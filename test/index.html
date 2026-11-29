@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.0.28
+  @version     : Beta 2.16.0.29
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5531,7 +5531,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.0.28</div>
+  <div class="kl-ver">Beta 2.16.0.29</div>
 </div>
 <script>
 (function(){
@@ -8247,7 +8247,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.0.28</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.0.29</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -45730,7 +45730,13 @@ async function kyfCcyAsk(o){
   const ccy = kyfQuoteCcy(o.ticker);
   const minor = kyfMinorCcy(ccy); const base = minor ? minor[0] : ccy;
   try{ await fetchFxRates([ccy]); }catch(e){}
-  const rate = (typeof kyfFxState === 'function' && kyfFxState(ccy) === 'live') ? toEUR(1, base) : 0;
+  let rate = (typeof kyfFxState === 'function' && kyfFxState(ccy) === 'live') ? toEUR(1, base) : 0;
+  // 2.16.0.29 : achat daté dans le passé et PRU en dollars : le taux de la date d'achat remplace celui du jour (même source que les opérations crypto)
+  let rateDate = '';
+  if(base === 'USD' && /^\d{4}-\d{2}-\d{2}$/.test(o.date || '')){
+    try{ const h = await Promise.race([kyfFxHistRate(o.date), new Promise(r => setTimeout(() => r(null), 6000))]); if(h > 0){ rate = 1 / h; rateDate = o.date; } }catch(e){}
+  }
+  const rateFr = rateDate ? rateDate.split('-').reverse().join('/') : '';
   const lbl = KYF_CCY_LABEL[ccy] || ccy;
   return new Promise(resolve => {
     const old = document.getElementById('kyfCcyOverlay'); if(old) old.remove();
@@ -45745,7 +45751,7 @@ async function kyfCcyAsk(o){
       + '<div style="font-size:11px;color:var(--text2);line-height:1.7"><strong style="color:var(--text)">' + esc(o.name || o.ticker) + '</strong> (' + esc(o.ticker) + ') cote en ' + esc(lbl) + '. Keep Your Folio convertit son cours en euros au taux du jour, puis le compare à votre PRU.</div>'
       + '<div style="' + sec + '">VOTRE PRU EST EN</div>'
       + '<button type="button" data-a="keep" style="' + btn + '">Euros<span style="display:block;font-weight:400;font-size:10px;color:var(--text3);margin-top:2px">Je garde mon PRU tel quel</span></button>'
-      + (rate > 0 ? '<button type="button" data-a="convert" style="' + btn + '">' + esc(lbl.charAt(0).toUpperCase() + lbl.slice(1)) + '<span style="display:block;font-weight:400;font-size:10px;color:var(--text3);margin-top:2px">KYF le convertit en euros au taux du jour (1 ' + esc(base) + ' = ' + String(rate.toFixed(4)).replace('.', ',') + ' €)' + (eurPru ? ', soit ' + esc(fmt(eurPru, 2)) + ' € par part' : '') + '</span></button>' : '')
+      + (rate > 0 ? '<button type="button" data-a="convert" style="' + btn + '">' + esc(lbl.charAt(0).toUpperCase() + lbl.slice(1)) + '<span style="display:block;font-weight:400;font-size:10px;color:var(--text3);margin-top:2px">Keep Your Folio le convertit en euros au taux ' + (rateFr ? 'du ' + esc(rateFr) + ', jour de votre achat' : 'du jour') + ' (1 ' + esc(base) + ' = ' + String(rate.toFixed(4)).replace('.', ',') + ' €)' + (eurPru ? ', soit ' + esc(fmt(eurPru, 2)) + ' € par part' : '') + '</span></button>' : '')
       + '<div id="kyfCcyEur" style="display:none"></div>'
       + '<button type="button" data-a="cancel" class="kyf-ccy-cancel" style="display:block;margin:16px auto 0;font-family:\'Inter\',sans-serif;font-size:10px;font-weight:700;padding:7px 14px;border-radius:8px;border:1px solid var(--border2);cursor:pointer">Annuler</button>'
       + '</div>';
@@ -45759,7 +45765,7 @@ async function kyfCcyAsk(o){
       if(b.getAttribute('data-a') !== 'cancel') hover(b); // Annuler : survol gris par la classe .kyf-ccy-cancel
       b.addEventListener('click', () => {
         const a = b.getAttribute('data-a');
-        if(a === 'convert') done({ action:'convert', rate, base });
+        if(a === 'convert') done({ action:'convert', rate, base, rateDate });
         else if(a === 'ticker') done({ action:'ticker', ticker: b.getAttribute('data-t') });
         else done({ action: a });
       });
@@ -45798,14 +45804,15 @@ async function kyfCcyGate(){
     if(!ccy || ccy === 'EUR') return true;
     window._kyfCcyBusy = true;
     let r;
-    try{ r = await kyfCcyAsk({ ticker:tk, name: sel ? sel.name : tk, isin: (sel && sel.isin) || (old && old.isin) || '', pru }); }
+    try{ const _dv = (document.getElementById('etfDateAchat')?.value || '').trim(), _today = new Date().toISOString().slice(0, 10);
+      r = await kyfCcyAsk({ ticker:tk, name: sel ? sel.name : tk, isin: (sel && sel.isin) || (old && old.isin) || '', pru, date: (/^\d{4}-\d{2}-\d{2}$/.test(_dv) && _dv < _today) ? _dv : '' }); }
     finally{ window._kyfCcyBusy = false; }
     if(r.action === 'cancel') return false;
     if(r.action === 'convert'){
       const eur = pru * r.rate;
       window._kyfPruSrc = { pru: pru };
       document.getElementById('etfPRU').value = String(eur.toFixed(4)).replace('.', ',');
-      window._kyfPruNote = 'PRU saisi en ' + r.base + ', converti en euros au taux du jour (' + String(r.rate.toFixed(4)).replace('.', ',') + ') le ' + new Date().toLocaleDateString('fr-FR');
+      window._kyfPruNote = 'PRU saisi en ' + r.base + ', converti en euros au taux ' + (r.rateDate ? 'du ' + r.rateDate.split('-').reverse().join('/') + ' (date d\'achat)' : 'du jour') + ' (' + String(r.rate.toFixed(4)).replace('.', ',') + ')' + (r.rateDate ? '' : ' le ' + new Date().toLocaleDateString('fr-FR'));
     }
     if(r.action === 'ticker'){
       _etfSelected = { name: sel ? sel.name : tk, ticker: r.ticker, isin: (sel && sel.isin) || (old && old.isin) || undefined };
@@ -54404,7 +54411,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.28\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.29\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -72833,7 +72840,7 @@ const GUIDE_PAGES = [
 // KYF_GUIDE_VERSION : numéro du guide (1.0, 1.1...), à incrémenter à chaque mise à jour du contenu.
 // KYF_GUIDE_POUR : numéro de version de KYF que le guide décrit (ex. 2.8.6.12). À mettre à jour en même temps, après avoir relu les changelogs depuis cette version.
 const KYF_GUIDE_VERSION = '1.42';
-const KYF_GUIDE_POUR = '2.16.0.28';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
+const KYF_GUIDE_POUR = '2.16.0.29';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
 function kyfGuideVersionLine_(){
   let site = ''; try{ site = (document.getElementById('versionBadge') || {}).textContent || ''; }catch(e){}
   site = String(site).replace(/^\s*Beta\s*/i, '').trim();
@@ -82673,6 +82680,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="display:none;font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;max-height:260px;overflow-y:auto;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.29 &middot; 29/11/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Ajout d\'un ETF ou d\'une action cotée en dollars : si vous renseignez une date d\'achat passée et que vous indiquez un PRU en dollars, il est converti en euros au taux de cette date (et plus au taux du jour).</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.28 &middot; 29/11/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Date à date : le point d\'info est collé au sélecteur de vue, avec le survol orange habituel.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.27 &middot; 29/11/2026</div>
