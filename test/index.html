@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.0.26
+  @version     : Beta 2.16.0.27
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5531,7 +5531,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.0.26</div>
+  <div class="kl-ver">Beta 2.16.0.27</div>
 </div>
 <script>
 (function(){
@@ -8247,7 +8247,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.0.26</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.0.27</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -15382,9 +15382,10 @@ document.addEventListener('keydown', (e)=>{
           <button type="button" class="bp-chip" data-bp="ytd" onclick="bpPreset('ytd')">Depuis le 1er janvier</button>
           <button type="button" class="bp-chip" data-bp="1a" onclick="bpPreset('1a')">1 an</button>
           <button type="button" class="bp-chip" data-bp="tout" onclick="bpPreset('tout')">Depuis le début</button>
+          <span id="bpVueHost" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px"></span>
         </div>
+        <div id="bpVueNoteHost"></div>
         <div id="bpRes"></div>
-        <div id="bpVue" style="margin-top:10px;font-family:'Inter',sans-serif;font-size:9px;color:var(--text3)"></div>
       </div>
     </div>
   </div>
@@ -24614,10 +24615,16 @@ function renderBilanPeriode(){
   let deb = document.getElementById('bpDeb').value, fin = document.getElementById('bpFin').value;
   if(deb > fin){ const t = deb; deb = fin; fin = t; }
   document.querySelectorAll('#bpChips .bp-chip').forEach(b => b.classList.toggle('on', b.getAttribute('data-bp') === window._bpPreset));
-  const vue = document.getElementById('bpVue');
-  if(vue){
-    const m = bpMode_(), ch = (k, t) => '<button type="button" class="bp-chip' + (m === k ? ' on' : '') + '" onclick="bpView(\'' + k + '\')" aria-pressed="' + (m === k) + '">' + t + '</button>';
-    vue.innerHTML = '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span>Vue :</span>' + ch('etf', 'ETF / Actions') + ch('total', 'Avec crypto') + ch('avper', 'Avec crypto et AV / PER') + '</div>';
+  // 2.16.0.27 : la vue (ETF / Actions, avec crypto, avec crypto et AV / PER) est un sélecteur KYF à droite des périodes, avec son point d'info
+  { const host = document.getElementById('bpVueHost'), m = bpMode_();
+    if(host){
+      if(!document.getElementById('bpVueSel')){
+        host.innerHTML = '<select id="bpVueSel" data-kyf-pg-look="field" onchange="bpView(this.value)" style="min-width:190px;font-size:11px;padding:6px 10px"><option value="etf">ETF / Actions</option><option value="total">Avec crypto</option><option value="avper">Avec crypto et AV / PER</option></select><span id="bpVueInfoHost"></span>';
+        try{ kyfPgInit(document.getElementById('bpVueSel')); }catch(e){}
+      }
+      const sel = document.getElementById('bpVueSel'); if(sel){ if(sel.value !== m) sel.value = m; try{ kyfPgSync(sel); }catch(e){} }
+      const ih = document.getElementById('bpVueInfoHost'); if(ih) ih.innerHTML = kyfInfoPtBtn('bpVueInfo');
+    }
   }
   const r = bpCalc_(deb, fin);
   if(!r){ box.innerHTML = '<div style="font-family:Inter,sans-serif;font-size:11px;color:var(--text3);padding:6px 2px 4px;line-height:1.6">Pas assez de séances sur cette période : choisissez des dates plus larges. Une séance est enregistrée chaque jour où Keep Your Folio est ouvert.</div>'; return; }
@@ -24638,8 +24645,12 @@ function renderBilanPeriode(){
     + cell('Au début', fmt(r.base, 0) + ' €') + cell('À la fin', fmt(r.val, 0) + ' €') + cell(r.vers >= 0 ? 'Versé' : 'Retiré', fmt(Math.abs(r.vers), 0) + ' €')
     + (r.best ? cell('Meilleur jour', '<span style="color:var(--green)">' + pc(r.best.r) + '</span>') : '') + (r.worst ? cell('Pire jour', '<span style="color:var(--red)">' + pc(r.worst.r) + '</span>') : '')
     + '</div>';
-  if(r.mode === 'avper' && r.avSansN > 0){
-    box.innerHTML += '<div style="' + F + 'font-size:10px;color:var(--text3);line-height:1.6;margin-top:12px">AV / PER : les versements de vos contrats ne sont enregistrés dans l\'historique que depuis cette version. Avant, la variation d\'un contrat est comptée comme un versement (pas comme un gain), pour ne pas gonfler le résultat. Cela concerne ' + r.avSansN + ' séance' + (r.avSansN > 1 ? 's' : '') + ' de cette période.</div>';
+  { const nh = document.getElementById('bpVueNoteHost');
+    if(nh){
+      let t = '<b>ETF / Actions</b> : vos lignes ETF et actions. <b>Avec crypto</b> : ajoute vos cryptomonnaies. <b>Avec crypto et AV / PER</b> : ajoute aussi vos contrats d\'assurance vie et PER, versements retirés.';
+      if(r.mode === 'avper' && r.avSansN > 0) t += '<br><br>AV / PER : les versements de vos contrats ne sont enregistrés dans l\'historique que depuis cette version. Avant, la variation d\'un contrat est comptée comme un versement (pas comme un gain), pour ne pas gonfler le résultat. Cela concerne ' + r.avSansN + ' séance' + (r.avSansN > 1 ? 's' : '') + ' de cette période.';
+      nh.innerHTML = kyfInfoPtNote('bpVueInfo', t, ';margin:-12px 0 16px');
+    }
   }
   try{ if(charts.bp){ charts.bp.destroy(); charts.bp = null; } }catch(e){}
   const cv = document.getElementById('bpCanvas');
@@ -54393,7 +54404,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.26\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.27\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -72822,7 +72833,7 @@ const GUIDE_PAGES = [
 // KYF_GUIDE_VERSION : numéro du guide (1.0, 1.1...), à incrémenter à chaque mise à jour du contenu.
 // KYF_GUIDE_POUR : numéro de version de KYF que le guide décrit (ex. 2.8.6.12). À mettre à jour en même temps, après avoir relu les changelogs depuis cette version.
 const KYF_GUIDE_VERSION = '1.42';
-const KYF_GUIDE_POUR = '2.16.0.26';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
+const KYF_GUIDE_POUR = '2.16.0.27';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
 function kyfGuideVersionLine_(){
   let site = ''; try{ site = (document.getElementById('versionBadge') || {}).textContent || ''; }catch(e){}
   site = String(site).replace(/^\s*Beta\s*/i, '').trim();
@@ -82662,6 +82673,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="display:none;font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;max-height:260px;overflow-y:auto;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.27 &middot; 29/11/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Bilan annuel, Date à date : les trois vues (ETF / Actions, avec crypto, avec crypto et AV / PER) deviennent un sélecteur à droite des périodes, avec un point d\'info collé au bouton qui reprend la phrase sur les versements des contrats.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.26 &middot; 29/11/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Retrait PEA / CTO vers un compte : si le compte crédité (un Livret A, par exemple) dépasse alors son plafond, le message de confirmation le signale. Rien n\'est bloqué.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.25 &middot; 29/11/2026</div>
