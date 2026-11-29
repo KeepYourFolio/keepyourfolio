@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.0.19
+  @version     : Beta 2.16.0.20
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -2767,6 +2767,7 @@ input[type=checkbox][style*="accent-color:var(--accent)"]:disabled,input.grp-chk
 }
 .sbp-drag-handle:hover,.sbp-drag-handle-sub:hover{opacity:1}
 .sbp-drag-handle:active,.sbp-drag-handle-sub:active{cursor:grabbing}
+/* 2.16.0.20 : Date à date : vue « avec crypto et AV / PER » */
 /* 2.16.0.19 : notes sous Affichage des menus, texte agrandi de 1 px */
 /* 2.16.0.18 : les réglages d'apparence ne sont plus réécrits à chaque chargement ; le retour dans Paramètres marche aussi sur l'onglet d'ouverture */
 /* 2.16.0.17 : trace des changements d'apparence (rapport technique) pour retrouver pourquoi les couleurs changent */
@@ -5528,7 +5529,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.0.19</div>
+  <div class="kl-ver">Beta 2.16.0.20</div>
 </div>
 <script>
 (function(){
@@ -8244,7 +8245,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.0.19</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.0.20</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -24528,8 +24529,11 @@ function setBilanMode(mode){
 function bpIso_(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
 function bpFr_(iso){ return iso ? iso.split('-').reverse().join('/') : ''; }
 function bpSnaps_(){ try{ return getSnapshotsAll().filter(x => x && x.date).sort((a,b) => a.date.localeCompare(b.date)); }catch(e){ return []; } }
+// Vue de la fenêtre Date à date : celle choisie dans la fenêtre, sinon celle du Bilan annuel (ETF/Actions ou avec crypto)
+function bpMode_(){ const v = window._bpView; return (v === 'etf' || v === 'total' || v === 'avper') ? v : (_bilanMode === 'total' ? 'total' : 'etf'); }
+function bpView(v){ window._bpView = v; renderBilanPeriode(); }
 function bpCalc_(deb, fin){
-  const snaps = bpSnaps_(), mode = _bilanMode === 'total' ? 'total' : 'etf';
+  const snaps = bpSnaps_(), mode = bpMode_();
   if(snaps.length < 2) return null;
   let ref = null;
   snaps.forEach(x => { if(x.date <= deb) ref = x; });
@@ -24538,9 +24542,10 @@ function bpCalc_(deb, fin){
   if(chain.length < 2) return null;
   const last = chain[chain.length-1];
   const t0 = Date.parse(ref.date), tN = Date.parse(last.date), span = (tN - t0) / 86400000;
-  let gain = 0, vers = 0, wFlows = 0, twr = 1, best = null, worst = null;
+  let gain = 0, vers = 0, wFlows = 0, twr = 1, best = null, worst = null, avSansN = 0, avSansD = '';
   for(let i = 1; i < chain.length; i++){
     const dl = kyfSnapDelta(chain[i-1], chain[i], mode);
+    if(dl.avSans){ avSansN++; avSansD = chain[i].date; }
     const flow = dl.val - dl.base - dl.varEur;
     gain += dl.varEur; vers += flow;
     if(dl.base > 0){
@@ -24552,7 +24557,7 @@ function bpCalc_(deb, fin){
   }
   const base = kyfSnapView(ref, mode).val, val = kyfSnapView(last, mode).val;
   const den = base + wFlows;
-  return { ref: ref, last: last, base: base, val: val, vers: vers, gain: gain, pct: den > 0 ? gain / den : null, twr: twr - 1, best: best, worst: worst, n: chain.length - 1, serie: chain.map(x => kyfSnapView(x, mode).val), dates: chain.map(x => x.date), mode: mode };
+  return { ref: ref, last: last, base: base, val: val, vers: vers, gain: gain, pct: den > 0 ? gain / den : null, twr: twr - 1, best: best, worst: worst, avSansN: avSansN, avSansD: avSansD, n: chain.length - 1, serie: chain.map(x => kyfSnapView(x, mode).val), dates: chain.map(x => x.date), mode: mode };
 }
 function bpPreset(k){
   const snaps = bpSnaps_();
@@ -24595,7 +24600,11 @@ function renderBilanPeriode(){
   let deb = document.getElementById('bpDeb').value, fin = document.getElementById('bpFin').value;
   if(deb > fin){ const t = deb; deb = fin; fin = t; }
   document.querySelectorAll('#bpChips .bp-chip').forEach(b => b.classList.toggle('on', b.getAttribute('data-bp') === window._bpPreset));
-  const vue = document.getElementById('bpVue'); if(vue) vue.textContent = 'Vue : ' + (_bilanMode === 'total' ? 'ETF / Actions avec crypto' : 'ETF / Actions');
+  const vue = document.getElementById('bpVue');
+  if(vue){
+    const m = bpMode_(), ch = (k, t) => '<button type="button" class="bp-chip' + (m === k ? ' on' : '') + '" onclick="bpView(\'' + k + '\')" aria-pressed="' + (m === k) + '">' + t + '</button>';
+    vue.innerHTML = '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span>Vue :</span>' + ch('etf', 'ETF / Actions') + ch('total', 'Avec crypto') + ch('avper', 'Avec crypto et AV / PER') + '</div>';
+  }
   const r = bpCalc_(deb, fin);
   if(!r){ box.innerHTML = '<div style="font-family:Inter,sans-serif;font-size:11px;color:var(--text3);padding:6px 2px 4px;line-height:1.6">Pas assez de séances sur cette période : choisissez des dates plus larges. Une séance est enregistrée chaque jour où Keep Your Folio est ouvert.</div>'; return; }
   const gc = r.gain >= 0 ? 'var(--green)' : 'var(--red)', sg = r.gain >= 0 ? '+' : '';
@@ -24615,6 +24624,9 @@ function renderBilanPeriode(){
     + cell('Au début', fmt(r.base, 0) + ' €') + cell('À la fin', fmt(r.val, 0) + ' €') + cell(r.vers >= 0 ? 'Versé' : 'Retiré', fmt(Math.abs(r.vers), 0) + ' €')
     + (r.best ? cell('Meilleur jour', '<span style="color:var(--green)">' + pc(r.best.r) + '</span>') : '') + (r.worst ? cell('Pire jour', '<span style="color:var(--red)">' + pc(r.worst.r) + '</span>') : '')
     + '</div>';
+  if(r.mode === 'avper' && r.avSansN > 0){
+    box.innerHTML += '<div style="' + F + 'font-size:10px;color:var(--text3);line-height:1.6;margin-top:12px">AV / PER : les versements de vos contrats ne sont enregistrés dans l\'historique que depuis cette version. Avant, la variation d\'un contrat est comptée comme un versement (pas comme un gain), pour ne pas gonfler le résultat. Cela concerne ' + r.avSansN + ' séance' + (r.avSansN > 1 ? 's' : '') + ' de cette période.</div>';
+  }
   try{ if(charts.bp){ charts.bp.destroy(); charts.bp = null; } }catch(e){}
   const cv = document.getElementById('bpCanvas');
   if(cv && typeof Chart !== 'undefined'){
@@ -54268,7 +54280,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.19\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.20\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -54488,6 +54500,7 @@ function kyfSnapExtras(etfInvesti, cryptoInvesti){
     invCrypto: parseFloat((cryptoInvesti||0).toFixed(2)),
     cash: (function(){ try{ return parseFloat((getCashPea() + getCashCto() + getCashCcp()).toFixed(2)); }catch(e){ return 0; } })(),   // espèces PEA + CTO + compte courant saisi (livrets et stablecoins sont déjà dans autres / crypto) : permet la courbe « espèces comprises »
     contrats: (function(){ try{ return JSON.parse(localStorage.getItem('kyf-av')||'[]').filter(d => d && d.type !== 'pee' && d.id).map(d => String(d.id)); }catch(e){ return undefined; } })(),   // liste des contrats : repère le jour où un contrat est ajouté (apport, pas gain)
+    invAv: (function(){ try{ return parseFloat((avCost + (typeof kyfPeeValeurComptee === 'function' ? kyfPeeValeurComptee() : 0)).toFixed(2)); }catch(e){ return parseFloat(avCost.toFixed(2)); } })(),   // 2.16.0.20 : coût / versements AV-PER seuls (vue « avec AV/PER » de Date à date)
     invAllV: 2,   // TRA-004 : version du calcul de invAll (absente = ancien calcul, coût AV compté deux fois)
     invAll: parseFloat(((etfInvesti||0) + (cryptoInvesti||0) + avCost + immo + liv + cf + orCost).toFixed(2))
   };
@@ -54548,12 +54561,22 @@ window.addEventListener('load', () => {
 function kyfSnapView(s, mode){
   if(mode === 'etf')    return { val: s.valorisation||0, inv: s.invEtf };
   if(mode === 'crypto') return { val: s.crypto||0,       inv: s.invCrypto };
+  if(mode === 'avper') return { val: (s.valorisation||0) + (s.crypto||0) + (s.av||0), inv: (s.invEtf !== undefined && s.invCrypto !== undefined && s.invAv !== undefined) ? s.invEtf + s.invCrypto + s.invAv : undefined };
   if(mode === 'total')  return { val: (s.valorisation||0) + (s.crypto||0), inv: (s.invEtf !== undefined && s.invCrypto !== undefined) ? s.invEtf + s.invCrypto : undefined };
   return { val: (s.autres !== undefined ? (s.total||0) + s.autres : (s.total||0)), inv: s.invAll };
 }
 // Variation entre deux snapshots, hors apports quand ils sont connus des deux côtés.
 // Si un seul des deux contient livrets/or/crowdfunding (ancien snapshot), on compare sur l'ancienne base pour éviter un faux bond.
 function kyfSnapDelta(prev, cur, mode){
+  // 2.16.0.20 : vue « avec AV/PER » = ETF/Actions + crypto (calcul habituel) + contrats AV/PER (variation de la valeur moins les versements).
+  // Séance sans coût AV/PER enregistré (avant cette version) : la variation du contrat est comptée comme un apport, jamais comme un gain.
+  if(mode === 'avper'){
+    const base = kyfSnapDelta(prev, cur, 'total');
+    const a = kyfSnapView(prev, 'avper'), b = kyfSnapView(cur, 'avper');
+    const connu = prev.invAv !== undefined && cur.invAv !== undefined && prev.av !== undefined && cur.av !== undefined;
+    const avGain = connu ? ((cur.av||0) - (prev.av||0)) - (cur.invAv - prev.invAv) : 0;
+    return { val: b.val, base: a.val, varEur: parseFloat((base.varEur + avGain).toFixed(2)), avSans: !connu && ((cur.av||0) > 0 || (prev.av||0) > 0) };
+  }
   let a, b;
   if(mode !== 'etf' && mode !== 'crypto' && mode !== 'total' && ((prev.autres === undefined) !== (cur.autres === undefined))){
     a = { val: prev.total||0 }; b = { val: cur.total||0 };
@@ -72686,7 +72709,7 @@ const GUIDE_PAGES = [
 // KYF_GUIDE_VERSION : numéro du guide (1.0, 1.1...), à incrémenter à chaque mise à jour du contenu.
 // KYF_GUIDE_POUR : numéro de version de KYF que le guide décrit (ex. 2.8.6.12). À mettre à jour en même temps, après avoir relu les changelogs depuis cette version.
 const KYF_GUIDE_VERSION = '1.42';
-const KYF_GUIDE_POUR = '2.16.0.19';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
+const KYF_GUIDE_POUR = '2.16.0.20';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
 function kyfGuideVersionLine_(){
   let site = ''; try{ site = (document.getElementById('versionBadge') || {}).textContent || ''; }catch(e){}
   site = String(site).replace(/^\s*Beta\s*/i, '').trim();
@@ -79602,6 +79625,9 @@ document.addEventListener('DOMContentLoaded', function(){
 const KYF_NOUVEAUTES = {
   badge: ['prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-11-29f', date: '2026-11-29', items: [
+      { titre: 'Date \u00e0 date : ajoutez vos assurances vie et PER', version: '2.16.0.20', texte: 'Dans Bilan annuel, ouvrez \u00ab Date \u00e0 date \u00bb : en bas de la fen\u00eatre, trois boutons Vue (ETF / Actions, Avec crypto, Avec crypto et AV / PER). La derni\u00e8re ajoute vos contrats d\u2019assurance vie et PER \u00e0 la performance, versements retir\u00e9s. Pour les jours d\u2019avant cette version, la variation d\u2019un contrat est compt\u00e9e comme un versement.' }
+    ] },
     { id: 'a-2026-11-29e', date: '2026-11-29', items: [
       { titre: 'Private equity : un même placement saisi plusieurs fois, une seule tuile', version: '2.16.0.12', texte: 'Facultatif. Si vous avez souscrit plusieurs fois au m\u00eame placement (m\u00eame nom, m\u00eame gestionnaire), vous pouvez le voir en une seule tuile avec le total, et le d\u00e9tail de chaque souscription au clic. Activez-le dans Param\u00e8tres, onglet Affichage : \u00ab Private equity : regrouper un m\u00eame placement saisi plusieurs fois \u00bb. D\u00e9sactiv\u00e9 par d\u00e9faut.' }
     ] },
@@ -79966,7 +79992,7 @@ function kyfAvisPromoOn_(){
 // Une pastille NOUVEAU ne vit que 48 heures après la date de sortie de sa fonction (ou jusqu'à ce qu'on ouvre le bouton concerné).
 // Chaque clé de KYF_NOUVEAUTES.badge DOIT avoir sa date ici ; sans date, la pastille est éteinte (un utilisateur ne doit jamais voir un arc-en-ciel de NOUVEAU).
 const KYF_NEW_BADGE_HOURS = 48;
-const KYF_NEW_BADGE_DATES = { prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-28', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-26', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27' };
+const KYF_NEW_BADGE_DATES = { prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-26', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27' };
 function kyfNewBadgesExpire_(){
   try{
     const now = Date.now();
@@ -82487,6 +82513,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="display:none;font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;max-height:260px;overflow-y:auto;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.20 &middot; 29/11/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Bilan Annuel, Date à date : nouvelle vue « Avec crypto et AV / PER » (boutons Vue en bas de la fenêtre) : vos contrats d\'assurance vie et PER entrent dans la performance, versements retirés. Pour les séances d\'avant cette version, leur variation est comptée comme un versement.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.19 &middot; 29/11/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Paramètres, Affichage des menus : les deux notes du bas (Bilan Annuel, widget Intraday) sont écrites 1 px plus grand.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.18 &middot; 29/11/2026</div>
