@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.0.22
+  @version     : Beta 2.16.0.23
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5531,7 +5531,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.0.22</div>
+  <div class="kl-ver">Beta 2.16.0.23</div>
 </div>
 <script>
 (function(){
@@ -8247,7 +8247,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.0.22</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.0.23</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -51195,6 +51195,7 @@ let _gsBestCount = 0;        // nombre d'items dans le premier niveau quand _gsT
 let _gsNoResultsQuery = null; // requete brute quand aucun resultat, meme approximatif
 
 function openGlobalSearch(){
+  window._gsSetCache = null;
   document.getElementById('globalSearchOverlay').style.display = 'block';
   document.getElementById('globalSearchModal').style.display = 'flex';
   document.body.style.overflow = 'hidden';
@@ -51350,6 +51351,40 @@ function kyfBuildSearchIndex(){
         action: () => { closeGlobalSearch(); showPage('assurance', null); kyfHighlightByText(label); } });
     });
   } catch(err){}
+  // 2.16.0.23 : réglages de Paramètres (tous les onglets) et pages du Guide
+  try{
+    if(!window._gsSetCache){
+      try{ const z = document.getElementById('sbpZone-assets'); if(z && !z.children.length) renderSidebarReorderTab(); }catch(_){}
+      edBuildIndex();
+      const seen = new Set(), out = [];
+      (_edIndex || []).forEach(e => {
+        const k = e.tab + '|' + e.text + '|' + (e.page || '') + '|' + (e.gen || '');
+        if(seen.has(k)) return; seen.add(k);
+        out.push({ type:'reglage', label:e.text, sub:'Paramètres · ' + (ED_TAB_NAMES[e.tab] || e.tab), kw:e.key, e });
+      });
+      window._gsSetCache = out;
+    }
+    window._gsSetCache.forEach(it => {
+      items.push({ type:'reglage', label:it.label, sub:it.sub, kw:it.kw, action: () => {
+        closeGlobalSearch();
+        setTimeout(() => {
+          try{
+            if(!edOpen) toggleEditor();
+            const e = it.e;
+            if(e.gen){ const g = document.getElementById(e.gen); if(g && g.style.display === 'none'){ const c = g.closest('.sbp-card'); if(c) e.el = c.querySelector('.sbp-card-t') || c; } }
+            _edResults = [e]; edSearchGo(0);
+          }catch(err){ console.warn('[KYF] recherche réglage', err); }
+        }, 120);
+      } });
+    });
+  } catch(err){}
+  try{
+    guideSearchBuildIndex().forEach(g => {
+      if(!g.title || /^sommaire$/i.test(g.title)) return;
+      items.push({ type:'guide', label:g.title, sub:'Guide' + (g.sub ? ' · ' + g.sub : ''), body:kyfSearchNormalize(g.body), bodyRaw:g.body,
+        action: () => { closeGlobalSearch(); setTimeout(() => { try{ openGuide(g.i); }catch(_){} }, 60); } });
+    });
+  } catch(err){}
   return items;
 }
 
@@ -51358,13 +51393,70 @@ function kyfSearchNormalize(s){
 }
 // Score de pertinence, même logique que la recherche du Guide : un match
 // dans le libellé compte plus qu'un match dans la sous-catégorie.
+const KYF_GS_SYN = [
+  ['neige','noel','flocon','flocons','fete'],
+  ['sauvegarde','backup','export','restaurer','restauration','archive'],
+  ['theme','sombre','dark','nuit','clair','apparence','couleur','couleurs'],
+  ['verrou','mot de passe','code','pin','securite','chiffrement','cadenas'],
+  ['doublon','doublons','regrouper','regroupement'],
+  ['impot','impots','fiscalite','fiscal','flat tax','pfu'],
+  ['supprimer','effacer','retirer','enlever','vider'],
+  ['masquer','cacher','afficher','visible'],
+  ['dividende','dividendes','coupon','revenu passif'],
+  ['loyer','loyers','locatif','revenus locatifs'],
+  ['bourse','courtier','broker','pea','cto'],
+  ['aide','guide','tuto','tutoriel','comment','faq'],
+  ['raccourci','raccourcis','clavier','touche','touches'],
+  ['police','typo','taille','texte','fonte']
+];
+function kyfGsAlts(q){
+  const alts = [q];
+  KYF_GS_SYN.forEach(g => g.forEach(w => {
+    if(q === w || (q.length >= 4 && w.startsWith(q))) g.forEach(o => { if(o !== w) alts.push(o); });
+  }));
+  return Array.from(new Set(alts)).slice(0, 8);
+}
+function kyfGsScoreOne(item, label, sub, kw, q, toks){
+  if(label === q) return 100;
+  if(label.startsWith(q)) return 92;
+  if(label.includes(q)) return 80;
+  if(kw && kw.includes(q)) return 62;
+  if(sub.includes(q)) return 50;
+  if(toks.length > 1){
+    const all = label + ' ' + sub + ' ' + (kw || '');
+    if(toks.every(t => all.includes(t))) return toks.every(t => label.includes(t)) ? 75 : 58;
+  }
+  return 0;
+}
 function kyfGlobalSearchScore(item, q){
   const label = kyfSearchNormalize(item.label);
   const sub = kyfSearchNormalize(item.sub || '');
-  if(label === q) return 100;
-  if(label.includes(q)) return 80;
-  if(sub.includes(q)) return 50;
-  return 0;
+  const kw = item.kw || '';
+  const toks = q.split(/\s+/).filter(Boolean);
+  let best = 0;
+  kyfGsAlts(q).forEach((alt, i) => {
+    const t = alt.split(/\s+/).filter(Boolean);
+    let sc = kyfGsScoreOne(item, label, sub, kw, alt, t);
+    if(sc && i > 0) sc = Math.max(sc - 12, 40);
+    if(sc > best) best = sc;
+  });
+  // Texte du Guide : match plus faible, mais utile ("comment faire X")
+  if(!best && item.body){
+    if(item.body.includes(q)) best = 30;
+    else if(toks.length > 1 && toks.every(t => item.body.includes(t))) best = 20;
+  }
+  if(best && item.type === 'page') best += 1;
+  return best;
+}
+// Petit extrait du Guide autour du mot cherché
+function kyfGsSnippet(item, q){
+  try{
+    const raw = item.bodyRaw || '', n = kyfSearchNormalize(raw);
+    const i = n.indexOf(q);
+    if(i < 0) return '';
+    const a = Math.max(0, i - 30), b = Math.min(raw.length, i + q.length + 60);
+    return (a > 0 ? '… ' : '') + raw.slice(a, b) + (b < raw.length ? ' …' : '');
+  }catch(e){ return ''; }
 }
 const KYF_GS_GOOD_THRESHOLD = 50;
 
@@ -51390,15 +51482,17 @@ function kyfGlobalSearchRun(query){
   if(!scored.length && q.length >= 3){
     const tolerance = Math.max(1, Math.ceil(q.length/4));
     scored = index.map(it=>{
-      const words = kyfSearchNormalize(it.label+' '+(it.sub||'')).split(/\s+/).filter(Boolean);
+      const words = kyfSearchNormalize(it.label+' '+(it.sub||'')+' '+(it.type === 'reglage' ? (it.kw||'') : '')).split(/\s+/).filter(Boolean);
       let best = Infinity;
       words.forEach(w=>{ const d = levenshtein(q, w); if(d < best) best = d; });
       return { item: it, best, score: Math.max(5, 40 - best*8) };
     }).filter(x => x.best <= tolerance);
   }
 
-  scored.sort((a,b)=> b.score - a.score);
+  const _ord = { page:0, action:1, reglage:2, data:3, guide:4 };
+  scored.sort((a,b)=> (b.score - a.score) || ((_ord[a.item.type] ?? 5) - (_ord[b.item.type] ?? 5)));
   scored = scored.slice(0, 40);
+  scored.forEach(x => { if(x.item.type === 'guide' && x.score < 50){ x.item.snip = kyfGsSnippet(x.item, q); } else if(x.item.snip) x.item.snip = ''; });
 
   if(!scored.length){
     // Rien trouvé, même approximativement : suggestions "vous voulez dire"
@@ -51425,10 +51519,11 @@ function kyfGlobalSearchRow(r, i){
   return `
     <div class="gs-result${i === _gsSelectedIdx ? ' gs-active' : ''}" data-idx="${i}" onclick="kyfGlobalSearchActivate(${i})"
       style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer">
-      <span style="font-size:9px;color:var(--text3);border:1px solid var(--border2);border-radius:4px;padding:1px 5px;flex-shrink:0;white-space:nowrap">${r.type === 'page' ? 'Page' : (r.type === 'action' ? 'Action' : 'Donnée')}</span>
+      <span style="font-size:9px;color:var(--text3);border:1px solid var(--border2);border-radius:4px;padding:1px 5px;flex-shrink:0;white-space:nowrap">${r.type === 'page' ? 'Page' : (r.type === 'action' ? 'Action' : (r.type === 'reglage' ? 'Réglage' : (r.type === 'guide' ? 'Guide' : 'Donnée')))}</span>
       <div style="min-width:0;flex:1">
         <div style="font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${guideSearchEscape(r.label)}</div>
-        ${r.sub ? '<div style="font-size:10px;color:var(--text3)">' + guideSearchEscape(r.sub) + '</div>' : ''}
+        ${r.sub ? '<div style="font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + guideSearchEscape(r.sub) + '</div>' : ''}
+        ${r.snip ? '<div style="font-size:10px;color:var(--text3);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + guideSearchEscape(r.snip) + '</div>' : ''}
       </div>
       ${r.kbd ? '<span style="flex-shrink:0">' + r.kbd.split(' + ').map(k => '<kbd class="kyf-kbd">' + guideSearchEscape(k) + '</kbd>').join(' + ') + '</span>' : ''}
     </div>
@@ -51449,6 +51544,7 @@ function kyfGlobalSearchRender(){
     box.innerHTML = `
       <div style="padding:16px 12px 6px;text-align:center">
         <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Rien trouvé pour <strong>${guideSearchEscape(_gsNoResultsQuery)}</strong></div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:8px">Essayez un mot plus court, une page, un réglage ou un terme du Guide.</div>
         <div style="font-size:10px;color:var(--text3);text-align:left;margin-bottom:2px">Vous voulez dire :</div>
       </div>
       ${_gsResults.map((r,i)=>kyfGlobalSearchRow(r,i)).join('')}
@@ -54294,7 +54390,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.22\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.23\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -72723,7 +72819,7 @@ const GUIDE_PAGES = [
 // KYF_GUIDE_VERSION : numéro du guide (1.0, 1.1...), à incrémenter à chaque mise à jour du contenu.
 // KYF_GUIDE_POUR : numéro de version de KYF que le guide décrit (ex. 2.8.6.12). À mettre à jour en même temps, après avoir relu les changelogs depuis cette version.
 const KYF_GUIDE_VERSION = '1.42';
-const KYF_GUIDE_POUR = '2.16.0.22';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
+const KYF_GUIDE_POUR = '2.16.0.23';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
 function kyfGuideVersionLine_(){
   let site = ''; try{ site = (document.getElementById('versionBadge') || {}).textContent || ''; }catch(e){}
   site = String(site).replace(/^\s*Beta\s*/i, '').trim();
@@ -82530,6 +82626,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="display:none;font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;max-height:260px;overflow-y:auto;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.23 &middot; 29/11/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Recherche (Ctrl+K) : elle trouve maintenant aussi les réglages de Paramètres (neige de fête, regroupements SCPI et private equity, barre d\'indices, polices&hellip;) et les pages du Guide, avec un extrait. Elle comprend les mots proches (noël, sauvegarde, thème sombre&hellip;) et plusieurs mots à la fois.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.22 &middot; 29/11/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Date à date : quand une séance (week-end, cours indisponibles) avait enregistré la crypto, les ETF ou l\'AV à zéro alors que la ligne est toujours détenue, la courbe plongeait puis remontait et le « pire jour » était faussé. La dernière valeur connue est maintenant reprise.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.21 &middot; 29/11/2026</div>
