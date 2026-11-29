@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.15.1.61
+  @version     : Beta 2.15.1.63
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5411,7 +5411,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.15.1.61</div>
+  <div class="kl-ver">Beta 2.15.1.63</div>
 </div>
 <script>
 (function(){
@@ -5627,7 +5627,7 @@ html.kyf-first #modalOnboardingChoice{animation:kspFade .45s cubic-bezier(.16,1,
           <span class="ksp-wait" role="status" tabindex="0" aria-describedby="kspWhy"><span class="ksp-wait-clip" aria-hidden="true"><i class="ksp-wait-fill"></i></span><span class="ksp-wait-txt">CHARGEMENT…<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span><span class="ksp-why-tip" id="kspWhy" role="tooltip"><b>Pourquoi ce chargement ?</b>Keep Your Folio fonctionne entièrement dans votre navigateur, sans serveur : le programme complet (graphiques, calculs, outils d’import) se télécharge sur votre appareil. C’est ce qui permet à vos données de rester chez vous.</span></span>
           <button type="button" class="ksp-start" onclick="kyfSplashNext()">ÉTAPE SUIVANTE<span>&#8594;</span></button>
         </div>
-        <div class="ksp-values"><span>GRATUIT</span><i>·</i><span>SANS PUBLICITÉ</span><i>·</i><span>SANS ABONNEMENT</span><i>·</i><span>LOCAL-FIRST</span><span class="ksp-ver">BETA 2.15.1.61 · <a href="#" onclick="kyfSplashJournal();return false">NOUVEAUTÉS</a></span></div>
+        <div class="ksp-values"><span>GRATUIT</span><i>·</i><span>SANS PUBLICITÉ</span><i>·</i><span>SANS ABONNEMENT</span><i>·</i><span>LOCAL-FIRST</span><span class="ksp-ver">BETA 2.15.1.63 · <a href="#" onclick="kyfSplashJournal();return false">NOUVEAUTÉS</a></span></div>
       </div>
     </div>
   </div>
@@ -8127,7 +8127,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.15.1.61</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.15.1.63</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -48314,6 +48314,8 @@ function atStyleBtns_(){
   const nav = document.getElementById('allTimeNav'); if(nav) nav.style.display = m === 'cont' ? 'block' : 'none';
 }
 const AT_DAY = 86400000, AT_MOIS = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+// Valeur de la courbe rebasée au début de la zone (option C)
+function atYb_(p){ const c = window._atBase || 1; return Math.round((p.cum / c - 1) * 10000) / 100; }
 function atApplyWin_(a, b, noMini){
   const st = window._atState; if(!st) return;
   const first = st.pts[0].x, last = st.pts[st.pts.length - 1].x, minW = 30 * AT_DAY;
@@ -48324,7 +48326,11 @@ function atApplyWin_(a, b, noMini){
   window._atWin = { a: a, b: b };
   const ch = charts.allTime;
   if(ch){
-    const vis = st.pts.filter(p => p.x >= a && p.x <= b); const ys = (vis.length > 1 ? vis : st.pts).map(p => p.y);
+    // Option C : la courbe repart de 0 % au début de la zone affichée (on lit la performance sur la période zoomée)
+    let _bp = st.pts[0]; for(let i = 0; i < st.pts.length && st.pts[i].x <= a; i++) _bp = st.pts[i];
+    window._atBase = _bp.cum > 0 ? _bp.cum : 1; window._atBaseDate = _bp.x;
+    ch.data.datasets[0].data = st.pts.map(p => ({ x: p.x, y: atYb_(p) }));
+    const vis = st.pts.filter(p => p.x >= a && p.x <= b); const ys = (vis.length > 1 ? vis : st.pts).map(p => atYb_(p));
     const lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys), pad = Math.max((hi - lo) * 0.18, 0.4);
     ch.options.scales.x.min = a; ch.options.scales.x.max = b;
     ch.options.scales.y.suggestedMin = Math.min(lo - pad, 0); ch.options.scales.y.suggestedMax = Math.max(hi + pad, 0);
@@ -48499,6 +48505,10 @@ function renderAllTimeCont_(H, ctx){
           c.fillText(AT_MOIS[mo], ca.left + 6, xs.top + (tk.padding !== undefined ? tk.padding : 3));
         }
       }
+      if((window._atBase || 1) !== 1 && Math.abs((window._atBase || 1) - 1) > 1e-9){
+        c.font = '600 11px Inter, sans-serif'; c.fillStyle = getCSSVar('--text3'); c.textAlign = 'left'; c.textBaseline = 'top';
+        c.fillText('Base 0 % au ' + new Date(window._atBaseDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) + ' (début de la zone)', ca.left + 6, ca.top - 20);
+      }
       c.restore();
     },
     afterEvent(ch, args){
@@ -48516,14 +48526,14 @@ function renderAllTimeCont_(H, ctx){
       tip.style.background = bg; tip.style.borderRadius = br + 'px'; tip.style.border = '1px solid ' + bc; tip.style.boxShadow = '0 6px 24px rgba(0,0,0,0.35)';
       const sg = v => (v >= 0 ? '+' : '') + v.toFixed(2) + ' %';
       tip.innerHTML = `<div style="display:flex;align-items:center;gap:14px;white-space:nowrap"><span style="font-size:11px;font-weight:600;color:${txt};opacity:0.92">${frDate(p.x)}</span>`
-        + `<span style="font-size:13px;font-weight:900;color:${accent}"><span style="font-size:10px;opacity:0.9;margin-right:4px">Cumulé</span>${sg(p.y)}</span>`
+        + `<span style="font-size:13px;font-weight:900;color:${accent}"><span style="font-size:10px;opacity:0.9;margin-right:4px">${(window._atBase || 1) !== 1 ? 'Sur la zone' : 'Cumulé'}</span>${sg(atYb_(p))}</span>`
         + `<span style="font-size:12px;font-weight:700;color:${p.ytd >= 0 ? '#4ade80' : '#ff6b7a'}"><span style="font-size:10px;opacity:0.9;margin-right:4px">Année ${p.yr}</span>${sg(p.ytd)}</span></div>`;
       tip.style.display = 'block';
       atTipPlace_(ch, tip, e);
     },
     afterDatasetsDraw(ch){
       const c = ch.ctx, ca = ch.chartArea, xs = ch.scales.x, ys = ch.scales.y, idx = (ch._atIdx !== null && ch._atIdx !== undefined) ? ch._atIdx : pts.length - 1, p = pts[idx];
-      if(p.x < xs.min || p.x > xs.max) return; const x = xs.getPixelForValue(p.x), y = ys.getPixelForValue(p.y);
+      if(p.x < xs.min || p.x > xs.max) return; const x = xs.getPixelForValue(p.x), y = ys.getPixelForValue(atYb_(p));
       c.save(); if(idx !== pts.length - 1 || ch._atIdx !== null && ch._atIdx !== undefined){ c.setLineDash([3, 4]); c.strokeStyle = 'rgba(240,180,41,0.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, ca.top); c.lineTo(x, ca.bottom); c.stroke(); c.setLineDash([]); }
       c.fillStyle = 'rgba(240,180,41,0.22)'; c.beginPath(); c.arc(x, y, 9, 0, 6.2832); c.fill(); c.fillStyle = accent; c.strokeStyle = getTipBg(); c.lineWidth = 2; c.beginPath(); c.arc(x, y, 4.5, 0, 6.2832); c.fill(); c.stroke(); c.restore();
     } };
@@ -48584,7 +48594,10 @@ function renderAllTimeChart(){
     const gn = (_gnPts || []).filter(p => p.yr === yr);
     if(gn.length){
       // Gain net de l'année (même méthode que les cartes du haut, Performance annuelle, Date à date et la vue Continu)
-      if(years.indexOf(yr) > 0 || _hy !== null) data.push({ x: 0, y: 0 });
+      // Départ à 0 au 1er janvier seulement si la séance de référence (dernière de l'année d'avant) est proche : après un long trou de données (plus de 45 jours),
+      // le trait partirait en diagonale depuis le 1er janvier et inventerait une montée qui n'a pas été suivie.
+      { const _pv = (_gnPts || []).filter(p => p.yr < yr).pop(), _gap = _pv ? (Date.UTC(yr, 0, 1) - _pv.x) / 86400000 : 0;
+        if((years.indexOf(yr) > 0 || _hy !== null) && _gap <= 45) data.push({ x: 0, y: 0 }); }
       gn.forEach(p => { const dt = new Date(p.x), dd = Math.round((Date.UTC(yr, dt.getUTCMonth(), dt.getUTCDate()) - Date.UTC(yr, 0, 1)) / 86400000); data.push({ x: dd, y: p.ytd }); });
     } else {
     // Année qui suit une année suivie : départ à 0 % au 1er janvier (référence = dernière séance de l'année d'avant)
@@ -53963,7 +53976,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.15.1.61\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.15.1.63\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -54288,6 +54301,12 @@ function kyfSnapDelta(prev, cur, mode){
         if(!/^\d{4}-\d{2}-\d{2}$/.test(d) || d <= prev.date || d > cur.date) return;
         const bl = kyfCryVenteBilan(o); if(bl.aQualifier) return;
         const g = bl.recupere - bl.investi; if(isFinite(g)) flows -= g;
+      });
+      // Swaps stablecoin ↔ crypto : variation de coût sans argent frais (voir _kyfSwapNeutre)
+      _ops.forEach(o => {
+        if(!o || o.type !== 'swap' || !window._kyfSwapNeutre || !isFinite(window._kyfSwapNeutre[o.id])) return;
+        const d = kyfCryptoOpDateISO(o.date); if(!/^\d{4}-\d{2}-\d{2}$/.test(d) || d <= prev.date || d > cur.date) return;
+        flows -= window._kyfSwapNeutre[o.id];
       });
     }catch(e){}
   }
@@ -62146,6 +62165,7 @@ function recalcPositionsFromOps(){
   // à l'utilisateur plutôt que de faire disparaître la position sans un mot - le plus souvent le signe d'un
   // doublon dans l'historique (ex : un relevé importé deux fois à des moments différents).
   window._cryptoQtyWarnings = [];
+  window._kyfSwapNeutre = {};   // swaps stablecoin ↔ crypto : variation du coût (invCrypto) sans argent frais, à retirer des flux du Gain net
   window._kyfSwapRealise = {};   // swaps crypto → stablecoin : traités comme une vente (coût, montant récupéré)
   window._kyfVentePru = {};   // PRU de la position au moment de chaque vente (coût de ce qui a été vendu)
   window._kyfVenteSansCout = {};   // CRY-008 : part de chaque vente portant sur une quantité à coût inconnu
@@ -62303,6 +62323,9 @@ function recalcPositionsFromOps(){
           _addEntry(key2, op.qte2, swapValue);
         }
       }
+      // Gain net : le stablecoin est compté dans la valeur crypto mais pas dans le coût. Crypto → stable : le coût baisse sans que la valeur change ; stable → crypto : l'inverse. Aucun des deux n'est un apport.
+      if(key2 && isStable && op.qte2 > 0 && !isStableSrc && costSrc){ window._kyfSwapNeutre[op.id] = -costSrc; }
+      else if(isStableSrc && !isStable && costSrc && cryptoState.stables.some(s => kyfStableCanonicalKey(s.nom) === kyfStableCanonicalKey(key))){ window._kyfSwapNeutre[op.id] = costSrc; }
       if(key2 && isStable && op.qte2 > 0 && !isStableSrc){
         // Crypto → stablecoin : comme une vente (le stablecoin est vu comme de l'argent) - gain ou perte réalisé
         window._kyfSwapRealise[op.id] = { investi: costSrc || 0, recupere: (Number(op.valeur) || 0) > 0 ? Number(op.valeur) : Math.round(op.qte2 * _stRate * 100) / 100 };
@@ -70775,7 +70798,7 @@ const GUIDE_PAGES = [
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Bilan annuel : lire les chiffres</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9"><strong style="color:var(--text)">Performance annuelle</strong> affiche deux barres par année. <strong style="color:var(--text)">Perf. des actifs</strong> est la performance de vos placements eux-mêmes, séance après séance, sans l'effet de vos versements. <strong style="color:var(--text)">Gain net</strong> est ce que vous avez réellement gagné ou perdu, divisé par le capital engagé, chaque versement ou retrait étant compté à sa vraie date. C'est le chiffre de référence : il est identique dans les cartes du haut, dans Date à date et dans l'Évolution annuelle. La pastille en euros sous l'année est le gain en euros. L'année en cours est notée « en cours ».</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px"><strong style="color:var(--text)">Évolution annuelle, par année</strong> a deux vues. <strong style="color:var(--text)">Continu</strong> (par défaut) trace une seule courbe qui continue d'année en année : chaque année repart là où la précédente s'est arrêtée. Faites glisser la zone jaune sous la courbe, utilisez les flèches ou cliquez sur une année pour naviguer. <strong style="color:var(--text)">Années superposées</strong> remet chaque année à 0 % au 1er janvier pour les comparer jour pour jour. Le dégradé sous la courbe est le plus marqué au niveau de la courbe et s'estompe vers la ligne 0. Si votre première année de suivi compte moins de 8 mois, elle est masquée des graphiques (Évolution et Performance annuelle) car son chiffre n'est pas représentatif ; le bouton en haut de la carte Évolution annuelle la réaffiche, et votre choix est sauvegardé avec vos réglages. Quand vous avez plus de 4 années de suivi, la vue Années superposées affiche par défaut l'année en cours et les 3 précédentes : les autres années sont des pastilles sous le graphique, à cliquer pour les afficher ou les masquer (« Tout afficher » les remet toutes). Une mini-courbe avec une zone jaune apparaît aussi : faites-la glisser ou étirez ses bords pour zoomer sur une période, et « Année entière » revient à la vue complète.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px"><strong style="color:var(--text)">Évolution annuelle, par année</strong> a deux vues. <strong style="color:var(--text)">Continu</strong> (par défaut) trace une seule courbe qui continue d'année en année : chaque année repart là où la précédente s'est arrêtée. Faites glisser la zone jaune sous la courbe, utilisez les flèches ou cliquez sur une année pour naviguer : quand vous zoomez sur une période, la courbe repart de 0 % au début de la zone (un petit texte « Base 0 % au… » le rappelle) et l'infobulle indique « Sur la zone », c'est-à-dire la performance sur la seule période affichée ; la vue complète redonne le cumul depuis le début du suivi. <strong style="color:var(--text)">Années superposées</strong> remet chaque année à 0 % au 1er janvier pour les comparer jour pour jour. Le dégradé sous la courbe est le plus marqué au niveau de la courbe et s'estompe vers la ligne 0. Si votre première année de suivi compte moins de 8 mois, elle est masquée des graphiques (Évolution et Performance annuelle) car son chiffre n'est pas représentatif ; le bouton en haut de la carte Évolution annuelle la réaffiche, et votre choix est sauvegardé avec vos réglages. Quand vous avez plus de 4 années de suivi, la vue Années superposées affiche par défaut l'année en cours et les 3 précédentes : les autres années sont des pastilles sous le graphique, à cliquer pour les afficher ou les masquer (« Tout afficher » les remet toutes). Une mini-courbe avec une zone jaune apparaît aussi : faites-la glisser ou étirez ses bords pour zoomer sur une période, et « Année entière » revient à la vue complète.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px"><strong style="color:var(--text)">Date à date</strong> (bouton en haut de la page) vous laisse choisir deux dates, ou un raccourci (1 mois, 6 mois, depuis le 1er janvier...), et affiche ce que vos placements ont rapporté sur la période, versements retirés. Survolez la courbe pour voir la valeur de chaque jour.</div>
       </div>
     `
@@ -72075,8 +72098,8 @@ const GUIDE_PAGES = [
 // ── Version du guide ──
 // KYF_GUIDE_VERSION : numéro du guide (1.0, 1.1...), à incrémenter à chaque mise à jour du contenu.
 // KYF_GUIDE_POUR : numéro de version de KYF que le guide décrit (ex. 2.8.6.12). À mettre à jour en même temps, après avoir relu les changelogs depuis cette version.
-const KYF_GUIDE_VERSION = '1.38';
-const KYF_GUIDE_POUR = '2.15.1.61';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
+const KYF_GUIDE_VERSION = '1.39';
+const KYF_GUIDE_POUR = '2.15.1.63';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
 function kyfGuideVersionLine_(){
   let site = ''; try{ site = (document.getElementById('versionBadge') || {}).textContent || ''; }catch(e){}
   site = String(site).replace(/^\s*Beta\s*/i, '').trim();
@@ -82105,6 +82128,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="display:none;font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;max-height:260px;overflow-y:auto;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.15.1.63 &middot; 29/11/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Bilan annuel, Évolution annuelle (vue Continu) : quand vous zoomez sur une période, la courbe repart maintenant de 0 % au début de la zone et un petit texte l'indique (« Base 0 % au … »). L'infobulle affiche « Sur la zone » à la place de « Cumulé ». Guide (1.39) mis à jour.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.15.1.62 &middot; 29/11/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Bilan annuel : un échange entre une crypto et un stablecoin n'apparaît plus comme un faux gain ou une fausse perte dans le gain net. Une année qui reprend après un long trou de données ne trace plus de diagonale depuis le 1er janvier dans « Années superposées ».</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.15.1.61 &middot; 29/11/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Bilan annuel, vue « Avec crypto » : la vente d'une crypto n'est plus comptée comme une perte (ou un gain) égale à sa plus-value. Le résultat réalisé de la vente est retiré des flux, comme pour les ETF et actions. Les courbes et le gain net restent justes le jour d'une vente.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.15.1.60 &middot; 29/11/2026</div>
