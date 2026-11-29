@@ -6,7 +6,7 @@
   @description : Lit les relevés de courtier PDF entièrement dans le
                  navigateur (aucun envoi) et produit le fichier que le
                  Dashboard KYF importe.
-  @version     : v2.514
+  @version     : v2.515
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -1472,13 +1472,13 @@
 
 <div id="convAnnonce" role="status">
   <svg class="ann-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
-  <span><b>Relevé Linxea sans résultat ?</b> Envoyez le contrat complet : la page 1 seule, sans les tableaux, ne peut pas être lue. Et si vous nous écrivez pour avoir un retour, pensez à indiquer votre adresse e-mail : sans elle, nous ne pouvons pas vous répondre.</span>
+  <span><b>Document en plusieurs pages ?</b> Dans le biffage, passez sur chaque page avec les flèches, noircissez, puis cochez « Inclure cette page dans l’envoi » : la page 1 seule, sans les tableaux, ne peut pas être lue. Et si vous nous écrivez pour avoir un retour, pensez à indiquer votre adresse e-mail : sans elle, nous ne pouvons pas vous répondre.</span>
   <button type="button" onclick="convCloseAnnonce()" aria-label="Fermer l’annonce"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
 </div>
 <script>
 // v2.512 : annonce fermable, la fermeture est retenue (par texte d'annonce) sur cet appareil
 (function(){
-  var K = 'kyfconv-annonce-fermee', ID = 'linxea-page1-mail-2026-11-10';
+  var K = 'kyfconv-annonce-fermee', ID = 'pages-biffage-2026-11-29';
   window.convCloseAnnonce = function(){ var e = document.getElementById('convAnnonce'); if(e) e.style.display = 'none'; try{ localStorage.setItem(K, ID); }catch(_){} };
   var shown = true; try{ shown = localStorage.getItem(K) !== ID; }catch(_){}
   if(shown){ var e = document.getElementById('convAnnonce'); if(e) e.style.display = 'flex'; }
@@ -1490,7 +1490,7 @@
   <div class="hero">
     <div class="hero-title">
     <h1>Convertisseur PDF <span>→ CSV</span> <span style="display:inline-block;background:#c99a06;color:#000;font-size:12px;font-weight:800;letter-spacing:.5px;padding:2px 8px;border-radius:6px;vertical-align:middle;">Bêta</span></h1>
-    <p>Détection automatique · v2.514 · Avis général sur le convertisseur</p>
+    <p>Détection automatique · v2.515 · Avis général sur le convertisseur</p>
     </div>
   </div>
 
@@ -1983,7 +1983,7 @@
     </div>
 
     <div id="bifferStep1">
-    <p style="line-height:1.7;margin:0 0 20px">Document non reconnu. Noircissez vos données personnelles (nom, IBAN, n° de compte, adresse, téléphone), puis cliquez sur « Suivant ».</p>
+    <p style="line-height:1.7;margin:0 0 20px">Document non reconnu. Noircissez vos données personnelles (nom, IBAN, n° de compte, adresse, téléphone), puis cliquez sur « Suivant ».<span id="bifferPagesHint"></span></p>
 
     <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px">
       <input type="text" id="bifferBankName" placeholder="Nom de la banque (facultatif)" style="flex:1;min-width:200px;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(var(--white-rgb),0.06);color:var(--text);font-family:inherit;font-size:12px">
@@ -2001,6 +2001,15 @@
       <input type="checkbox" id="bifferPageIncluded" checked onchange="bifferToggleIncludePage()" style="width:15px;height:15px;flex-shrink:0;cursor:pointer">
       Inclure cette page dans l'envoi
     </label>
+    <div id="bifferPagesCount" style="font-size:11.5px;color:var(--text3);margin-top:2px;line-height:1.6"></div>
+    <!-- v2.515 : avertissement avant l'étape 2 quand toutes les pages ne sont pas incluses (seule la page 1 l'est au départ, et des personnes envoyaient uniquement la page 1) -->
+    <div id="bifferPagesWarn" style="display:none;margin-top:14px;border:1px solid rgba(240,180,41,0.35);background:rgba(240,180,41,0.08);border-radius:8px;padding:10px 12px">
+      <div id="bifferPagesWarnTxt" style="font-size:12px;line-height:1.6;color:var(--text)"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button type="button" class="btn btn-primary" onclick="bifferPagesWarnBack()" style="padding:5px 11px;font-size:11px">Voir les autres pages</button>
+        <button type="button" class="btn btn-secondary" onclick="bifferPagesWarnGo()" style="padding:5px 11px;font-size:11px">Envoyer quand même</button>
+      </div>
+    </div>
     <div id="bifferVerifyResult" style="font-size:12px;font-weight:500;margin-top:18px;min-height:0;line-height:1.6"></div>
     <p style="font-size:11.5px;color:var(--text3);line-height:1.6;margin:16px 0 0">« Vérifier » ne repère pas tout : relisez toujours la page vous-même.</p>
     <div id="bifferStatusBanner" style="display:flex;align-items:center;gap:8px;margin-top:22px;padding:12px 14px;border-radius:8px;background:rgba(var(--white-rgb),0.04);border:1px solid var(--border);transition:background .15s,border-color .15s"></div>
@@ -2098,7 +2107,7 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         Annuler
       </button>
-      <button class="btn btn-primary" onclick="bifferGoToStep(2)">
+      <button class="btn btn-primary" onclick="bifferNext()">
         Suivant - Vérifier et envoyer
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </button>
@@ -2581,7 +2590,7 @@
 <script>
   /**
    * @file        KYF PDF to CSV - Convertisseur PDF intelligent
-   * @version     v2.514
+   * @version     v2.515
    * @description Convertisseur PDF → CSV pour KYF Dashboard.
    *              Détection automatique multi-courtiers, biffage pour les
    *              documents non reconnus (voir kyf_biffer_backend.gs).
@@ -2589,7 +2598,7 @@
    * @copyright   © 2026 Keep Your Folio (KYF) - keepyourfolio.fr
    * @license     AGPL-3.0-or-later
    */
-  console.log('%c Keep Your Folio %c PDF → CSV v2.514 %c keepyourfolio.fr ',
+  console.log('%c Keep Your Folio %c PDF → CSV v2.515 %c keepyourfolio.fr ',
     'background:#1a1f2e;color:#f0b429;font-weight:700;padding:4px 8px;border-radius:4px 0 0 4px',
     'background:#2563eb;color:#fff;font-weight:700;padding:4px 8px',
     'background:#1a1f2e;color:#aaa;padding:4px 8px;border-radius:0 4px 4px 0'
@@ -7437,7 +7446,9 @@
 
     document.getElementById('bifferOverlay').classList.add('visible');
     document.body.style.overflow = 'hidden';
+    { const w = document.getElementById('bifferPagesWarn'); if (w) w.style.display = 'none'; }
     bifferGoToStep(1);
+    try { bifferPagesRefresh(); } catch (_) {}
     bifferRenderDeletedPagesBar();
     await bifferRenderPage(1);
     bifferUpdateOverallStatus();
@@ -7520,6 +7531,38 @@
     // zone non noircie -ou le message neutre "aucune donnée détectée"- dès qu'on quittait
     // la page puis y revenait, alors que la page restait non validée.
     document.getElementById('bifferVerifyResult').innerHTML = _bifferVerifyResultHtml[n] || '';
+    try { bifferPagesRefresh(); } catch (_) {}
+  }
+
+  // v2.515 : combien de pages sont envoyées sur combien. Seule la page 1 est incluse au départ (une page non vérifiée
+  // n'est jamais incluse d'office) : le texte dit donc de passer sur chaque page, et un avertissement précède l'étape 2.
+  function bifferPagesRefresh() {
+    const active = bifferActivePages();
+    const inc = active.filter(n => _bifferIncludedPages.has(n)).length;
+    const hint = document.getElementById('bifferPagesHint'), cnt = document.getElementById('bifferPagesCount');
+    if (hint) hint.textContent = active.length > 1 ? ' Ce document a ' + active.length + ' pages : passez sur chacune avec les flèches, noircissez, puis cochez « Inclure cette page dans l\'envoi ». Seules les pages cochées sont envoyées.' : '';
+    if (cnt) cnt.textContent = active.length > 1 ? 'Pages envoyées : ' + inc + ' sur ' + active.length : '';
+    const w = document.getElementById('bifferPagesWarn'); if (w && inc === active.length) w.style.display = 'none';
+  }
+  function bifferNext() {
+    const active = bifferActivePages();
+    const inc = active.filter(n => _bifferIncludedPages.has(n)).length;
+    if (active.length > 1 && inc < active.length) {
+      const w = document.getElementById('bifferPagesWarn'), t = document.getElementById('bifferPagesWarnTxt');
+      if (t) t.textContent = 'Vous n\'envoyez que ' + inc + ' page' + (inc > 1 ? 's' : '') + ' sur ' + active.length + '. Les lignes détaillées (titres, supports, opérations) se trouvent souvent après la première page : sans elles, Keep Your Folio ne peut pas apprendre à lire ce document.';
+      if (w) { w.style.display = 'block'; try { w.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {} }
+      return;
+    }
+    bifferGoToStep(2);
+  }
+  function bifferPagesWarnBack() {
+    const w = document.getElementById('bifferPagesWarn'); if (w) w.style.display = 'none';
+    const next = bifferActivePages().find(n => !_bifferIncludedPages.has(n));
+    if (next) bifferGoToPage(next);
+  }
+  function bifferPagesWarnGo() {
+    const w = document.getElementById('bifferPagesWarn'); if (w) w.style.display = 'none';
+    bifferGoToStep(2);
   }
 
   // v2.480 : zoom de la page à noircir. Le zoom ne change que la taille d'affichage (CSS) : les coordonnées des traits
@@ -7707,6 +7750,7 @@
     if (checked) _bifferIncludedPages.add(_bifferCurrentPage);
     else _bifferIncludedPages.delete(_bifferCurrentPage);
     bifferUpdateOverallStatus();
+    try { bifferPagesRefresh(); } catch (_) {}
   }
 
   // Vérification géométrique : parmi le texte du PDF original qui RESSEMBLE
@@ -11022,6 +11066,9 @@
 // Chaque item peut porter version: 'v2.xxx' (la version du convertisseur qui l'apporte), affichée en petit à côté du titre.
 // Pas d'annonce = rien d'affiché. Chaque visiteur voit une seule fois les annonces non vues (3 au plus, 30 jours au plus, les plus récentes d'abord).
 const KYFC_NOUVEAUTES = [
+  { id: 'c-2026-11-29', date: '2026-11-29', items: [
+    { titre: 'Envoyer toutes les pages de votre document', version: 'v2.515', texte: 'Dans le biffage, seule la page 1 était cochée au départ. Le texte vous dit maintenant de passer sur chaque page, un compteur indique « Pages envoyées : 1 sur 3 », et une alerte vous prévient avant l’envoi s’il manque des pages. Les lignes détaillées sont souvent après la première page.', action: 'bifferIntakeOpen' }
+  ] },
   { id: 'c-2026-10-20', date: '2026-10-20', items: [
     { titre: 'Être prévenu quand votre banque est lue', version: 'v2.495', texte: 'Si vous nous envoyez un exemple de document, vous pouvez maintenant laisser votre e-mail (facultatif) pour savoir quand c’est réglé.' }
   ] },
