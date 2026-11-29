@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.0.16
+  @version     : Beta 2.16.0.17
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -255,6 +255,39 @@ function kyfDemoStart(){
     window.addEventListener('storage', function(e){
       if(e.key === 'kyf-wipe-now' && e.newValue){ try{ localStorage.setItem('__kyfShWipe', String(Date.now())); }catch(_){} location.reload(); }
     });
+  }catch(e){}
+})();
+// ── 2.16.0.17 : trace des changements de l'apparence (pea-style-v2) ──
+// Pour comprendre pourquoi les couleurs des courbes ou les polices changent parfois toutes seules (après un verrouillage ou un
+// rechargement) : chaque écriture ou effacement des réglages d'apparence est noté (heure, taille, nombre de réglages, qui l'a fait).
+// Aucune valeur personnelle, rien n'est envoyé : c'est joint au rapport technique des bugs. Les 50 derniers événements sont gardés.
+(function(){
+  try{
+    var KEY = '__kyfStyleTrace', S = 'pea-style-v2', P = Storage.prototype, oS = P.setItem, oR = P.removeItem, oC = P.clear;
+    function sum(v){
+      try{
+        var str = String(v), h = 0; for(var i = 0; i < str.length; i++){ h = (h * 31 + str.charCodeAt(i)) | 0; }
+        var o = JSON.parse(str), cp = o && o._chartPrefs; if(typeof cp === 'string') cp = JSON.parse(cp);
+        return { n: str.length, k: Object.keys(o || {}).length, cp: cp ? Object.keys(cp).length : 0, h: (h >>> 0).toString(36) };
+      }catch(e){ return { n: v == null ? 0 : String(v).length }; }
+    }
+    function who(){
+      try{ return (new Error().stack || '').split('\n').slice(2, 14).map(function(x){ var m = x.match(/at\s+(?:async\s+)?([^\s(]+)/); return m ? m[1].replace(/^.*\//, '') : ''; }).filter(function(x){ return x && !/^(P\.|localStorage\.|Storage\.|log$|who$|Object\.)/.test(x); }).slice(0, 5).join(' > '); }catch(e){ return ''; }
+    }
+    function log(op, v){
+      try{
+        var a = []; try{ a = JSON.parse(localStorage.getItem(KEY) || '[]'); }catch(e){}
+        var d = new Date(), e = sum(v); e.t = d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR'); e.op = op; e.by = who();
+        a.push(e); if(a.length > 50) a = a.slice(-50);
+        oS.call(localStorage, KEY, JSON.stringify(a));
+      }catch(e){}
+    }
+    P.setItem = function(k, v){ if(this === localStorage && k === S) log('écrit', v); return oS.apply(this, arguments); };
+    P.removeItem = function(k){ if(this === localStorage && k === S) log('effacé', null); return oR.apply(this, arguments); };
+    P.clear = function(){ if(this === localStorage) log('tout effacé', null); return oC.apply(this, arguments); };
+    var nav = ''; try{ var ne = performance.getEntriesByType('navigation')[0]; nav = ne ? ne.type : ''; }catch(e){}
+    log('chargement ' + nav, localStorage.getItem(S));
+    window.kyfStyleTrace = function(){ try{ return JSON.parse(localStorage.getItem(KEY) || '[]'); }catch(e){ return []; } };
   }catch(e){}
 })();
 // ── Compatibilité navigateurs anciens (Safari / iPhone avant iOS 16) ──
@@ -2734,6 +2767,7 @@ input[type=checkbox][style*="accent-color:var(--accent)"]:disabled,input.grp-chk
 }
 .sbp-drag-handle:hover,.sbp-drag-handle-sub:hover{opacity:1}
 .sbp-drag-handle:active,.sbp-drag-handle-sub:active{cursor:grabbing}
+/* 2.16.0.17 : trace des changements d'apparence (rapport technique) pour retrouver pourquoi les couleurs changent */
 /* 2.16.0.16 : la recherche de réglages (Ctrl K) trouve aussi les menus, réglages généraux, regroupements SCPI / private equity et la neige */
 /* 2.16.0.15 : Affichage des menus : réglages généraux lisibles (titre + explication), sous-menus fermés par défaut, bouton Tout déplier */
 /* 2.16.0.14 : après un rechargement (F5, Ctrl+F5, mise à jour), retour au pop-up et à l'onglet des Paramètres ouverts */
@@ -5492,7 +5526,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.0.16</div>
+  <div class="kl-ver">Beta 2.16.0.17</div>
 </div>
 <script>
 (function(){
@@ -8208,7 +8242,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.0.16</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.0.17</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -54232,7 +54266,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.16\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.17\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -66604,6 +66638,12 @@ function kyfBuildTechReport(){
   const d = window._kyfLastImportDiag;
   L.push('');
   L.push(d ? 'Dernier fichier importé (forme seulement) : type ' + (d.type || '?') + ', ' + d.lignes + ' lignes lues\n  Colonnes : ' + d.headers.join(' | ') : 'Dernier fichier importé : aucun depuis l\'ouverture de cette page');
+  try{
+    const tr = typeof kyfStyleTrace === 'function' ? kyfStyleTrace() : [];
+    L.push(''); L.push('Réglages d\'apparence, derniers changements (aucune valeur) :');
+    (tr.length ? tr.slice(-20) : []).forEach(x => L.push('  ' + x.t + ' · ' + x.op + ' · ' + (x.n || 0) + ' car., ' + (x.k || 0) + ' réglages, ' + (x.cp || 0) + ' courbes/graphiques · ' + (x.h || '') + (x.by ? ' · ' + x.by : '')));
+    if(!tr.length) L.push('  aucun');
+  }catch(e){}
   L.push('');
   try{ L.push(kyfBuildLogsReport()); }catch(e){}
   return L.join('\n');
@@ -72643,7 +72683,7 @@ const GUIDE_PAGES = [
 // KYF_GUIDE_VERSION : numéro du guide (1.0, 1.1...), à incrémenter à chaque mise à jour du contenu.
 // KYF_GUIDE_POUR : numéro de version de KYF que le guide décrit (ex. 2.8.6.12). À mettre à jour en même temps, après avoir relu les changelogs depuis cette version.
 const KYF_GUIDE_VERSION = '1.42';
-const KYF_GUIDE_POUR = '2.16.0.16';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
+const KYF_GUIDE_POUR = '2.16.0.17';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
 function kyfGuideVersionLine_(){
   let site = ''; try{ site = (document.getElementById('versionBadge') || {}).textContent || ''; }catch(e){}
   site = String(site).replace(/^\s*Beta\s*/i, '').trim();
@@ -82444,6 +82484,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="display:none;font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;max-height:260px;overflow-y:auto;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.17 &middot; 29/11/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Diagnostic : les changements des réglages d\'apparence (couleurs des courbes, polices) sont notés dans le rapport technique joint aux bugs, sans aucune valeur personnelle, pour retrouver pourquoi ils changent parfois tout seuls.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.16 &middot; 29/11/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Paramètres, recherche de réglages : elle trouve maintenant les menus, les réglages généraux, les regroupements SCPI et private equity (par exemple « doublon ») et la neige de fête, et mène directement au bon réglage.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.15 &middot; 29/11/2026</div>
