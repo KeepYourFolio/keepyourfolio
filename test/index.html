@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.0.33
+  @version     : Beta 2.16.0.35
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5531,7 +5531,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.0.33</div>
+  <div class="kl-ver">Beta 2.16.0.35</div>
 </div>
 <script>
 (function(){
@@ -8247,7 +8247,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.0.33</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.0.35</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -25256,6 +25256,7 @@ function kyfStaleTitle(p){
   return 'Cours non à jour : dernier cours connu' + when + '. Aucune source n\'a donné de cours frais (connexion ou source de prix indisponible). La variation du jour est inconnue.';
 }
 const KYF_STALE_ICO = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
+const KYF_AV_LINE_GUARD = 3;   // 2.16.0.35 : écart maximal toléré entre le cours d'une ligne de contrat et la valeur de son relevé (avant : 20 fois), même règle pour la séance du jour et les jours reconstitués
 function getEval(e, lp){ 
   if (!lp) return kyfEtfBase(e);
   const cur = lp.currency || getTickerCurrency(e.ticker, lp);
@@ -25266,7 +25267,7 @@ function getEval(e, lp){
   // valeur du relevé signale un mauvais rattachement (fonds en euros relié à un titre coté : 3 794 parts × 8 667 € = 32 millions) : on garde le relevé.
   if(e.contratId){
     const ref = kyfAvLineRefValue(e);
-    if(ref > 0 && (v > ref * 20 || v < ref / 20)) return ref;
+    if(ref > 0 && (v > ref * KYF_AV_LINE_GUARD || v < ref / KYF_AV_LINE_GUARD)) return ref;
   }
   return v;
 }
@@ -33837,10 +33838,19 @@ function kyfDgBuild(level){
       }
     }
     const grave = f.filter(x => x !== 'reconstituée' && x !== 'provisoire');
-    if(grave.length){ an.push({ d: s.date, f: f, amt: amt }); sus.add(i); if(i) sus.add(i - 1); if(i < S.length - 1) sus.add(i + 1); }
+    // Lignes qui expliquent l'écart de valorisation (2.16.0.34) : comparaison ligne à ligne avec la séance précédente, sans nom ni ticker (lignes A, B, C...)
+    let sub = [];
+    if(p && p._etfp && s._etfp && grave.some(x => x.startsWith('valorisation'))){
+      const a = p._etfp, b = s._etfp, ks = [...new Set([...Object.keys(a), ...Object.keys(b)])];
+      sub = ks.map(k => ({ k, v0: a[k] ? n0(a[k][1]) : null, v1: b[k] ? n0(b[k][1]) : null, rep: !!(b[k] && b[k][2]) })).map(x => ({ ...x, d: (x.v1 || 0) - (x.v0 || 0) }))
+        .filter(x => Math.abs(x.d) >= 500).sort((x, y) => Math.abs(y.d) - Math.abs(x.d)).slice(0, 4)
+        .map((x, j) => 'ligne ' + 'ABCD'[j] + ' : ' + (x.v0 === null ? 'apparue' : x.v1 === null ? 'disparue' : 'valeur modifiée') + (x.rep ? ', cours reporté' : '')
+          + (level >= 2 ? ' (environ ' + eur(x.d) + ')' : '') + (level >= 3 ? ' [avant ' + (x.v0 === null ? '-' : x.v0) + ' / après ' + (x.v1 === null ? '-' : x.v1) + ']' : ''));
+    }
+    if(grave.length){ an.push({ d: s.date, f: f, amt: amt, sub: sub }); sus.add(i); if(i) sus.add(i - 1); if(i < S.length - 1) sus.add(i + 1); }
   }
   L.push(''); L.push('Anomalies repérées : ' + an.length);
-  an.slice(-60).forEach(a => L.push('  ' + fr(a.d) + ' : ' + a.f.join(' ; ') + (level >= 2 && a.amt ? ' (environ ' + a.amt + ')' : '')));
+  an.slice(-60).forEach(a => { L.push('  ' + fr(a.d) + ' : ' + a.f.join(' ; ') + (level >= 2 && a.amt ? ' (environ ' + a.amt + ')' : '')); (a.sub || []).forEach(x => L.push('      ' + x)); });
   if(an.length > 60) L.push('  … (' + (an.length - 60) + ' plus anciennes non listées)');
   if(level >= 3){
     const skip = new Set(['indices', '_etfp', '_cgv']);
@@ -54532,7 +54542,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.33\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.35\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -55732,11 +55742,15 @@ function kyfCatchupBuildSnap(date, c){
     if (!price && c.strict && _qAt.get(e) > 0) (c.missing = c.missing || []).push(e.ticker);   // recalcul : jamais de cours inventé
     if (!price && _qAt.get(e) > 0) (c.fallback = c.fallback || []).push(e.ticker);   // cours de repli utilisé : la séance sera marquée incomplète
     // Fallback final : evalBase
-    const _realPx = !!price;
+    let _realPx = !!price;
     if (!price) price = kyfEtfBase(e) ? kyfEtfBase(e) / (e.qty || 1) : e.pru;
     if (price && _realPx) etfLastKnown[e.ticker] = price; // mémoriser pour le prochain jour (jamais un cours de repli : sinon le jour suivant le prendrait pour un vrai cours)
-    etfTotal += (price || 0) * _qAt.get(e);
-    if(e.ticker && _qAt.get(e) > 0) _ep[e.ticker] = _own && _realPx ? [price, parseFloat(((price || 0) * _qAt.get(e)).toFixed(2))] : [price || null, parseFloat(((price || 0) * _qAt.get(e)).toFixed(2)), 1];
+    let _lv = (price || 0) * _qAt.get(e);
+    // 2.16.0.34 : même garde-fou que la séance du jour (getEval) pour une ligne rattachée à un contrat AV/PER : un cours très éloigné de la valeur du relevé
+    // (mauvais rattachement à un titre coté, gestion pilotée) fait garder la valeur du relevé. Sans lui, les jours reconstitués gonflaient la valorisation ETF.
+    if(e.contratId){ try{ const _ref = kyfAvLineRefValue(e); if(_ref > 0 && (_lv > _ref * KYF_AV_LINE_GUARD || _lv < _ref / KYF_AV_LINE_GUARD)){ _lv = _ref; _realPx = false; } }catch(_){} }
+    etfTotal += _lv;
+    if(e.ticker && _qAt.get(e) > 0) _ep[e.ticker] = _own && _realPx ? [price, parseFloat(_lv.toFixed(2))] : [price || null, parseFloat(_lv.toFixed(2)), 1];
   });
   // R11 (N27) : lignes entièrement vendues depuis (absentes de ETF). Jamais de cours inventé : sans cours, ou si le journal est incohérent, la séance est signalée incomplète.
   let _ghInv = 0;
@@ -72994,7 +73008,7 @@ const GUIDE_PAGES = [
 // KYF_GUIDE_VERSION : numéro du guide (1.0, 1.1...), à incrémenter à chaque mise à jour du contenu.
 // KYF_GUIDE_POUR : numéro de version de KYF que le guide décrit (ex. 2.8.6.12). À mettre à jour en même temps, après avoir relu les changelogs depuis cette version.
 const KYF_GUIDE_VERSION = '1.42';
-const KYF_GUIDE_POUR = '2.16.0.33';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
+const KYF_GUIDE_POUR = '2.16.0.35';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
 function kyfGuideVersionLine_(){
   let site = ''; try{ site = (document.getElementById('versionBadge') || {}).textContent || ''; }catch(e){}
   site = String(site).replace(/^\s*Beta\s*/i, '').trim();
@@ -82843,6 +82857,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="display:none;font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;max-height:260px;overflow-y:auto;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.35 &middot; 30/11/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Lignes de contrat AV / PER : le garde-fou entre le cours et la valeur du relevé passe de 20 fois à 3 fois (séance du jour et jours reconstitués), pour qu\'une ligne mal rattachée ne gonfle plus la valorisation ETF.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.34 &middot; 30/11/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Jours reconstitués : une ligne rattachée à un contrat AV / PER dont le cours s\'éloigne de la valeur du relevé garde désormais cette valeur, comme pour la séance du jour (la valorisation ETF ne fait plus de pic). Diagnostic de l\'historique : il indique maintenant, pour chaque saut de valorisation, les lignes (A, B, C, sans nom) qui l\'expliquent.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.33 &middot; 30/11/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Restauration d\'un point : plus de boîte « Rechargement... » à valider. La fenêtre se ferme, un message s\'affiche et l\'application se recharge toute seule.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.32 &middot; 30/11/2026</div>
