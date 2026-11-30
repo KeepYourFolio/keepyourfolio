@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.0.40
+  @version     : Beta 2.16.0.43
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5531,7 +5531,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.0.40</div>
+  <div class="kl-ver">Beta 2.16.0.43</div>
 </div>
 <script>
 (function(){
@@ -8247,7 +8247,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.0.40</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.0.43</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -33767,7 +33767,7 @@ function kyfSnapDelUiRender(){
   if(!ds.length){ box.innerHTML = ''; return; }
   box.innerHTML = '<div style="border-top:1px solid var(--border);margin-top:14px;padding-top:14px"><div style="font-family:\'Inter\',sans-serif;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px">Supprimer une seule journée de l\'historique</div>'
     + '<div style="font-family:\'Inter\',sans-serif;font-size:10px;color:var(--text3);line-height:1.7;margin-bottom:10px">Utile si une journée a été enregistrée avec de mauvais montants (par exemple pendant la saisie de vos lignes). Seul ce jour est effacé, aussi dans votre sauvegarde Google ; le reste de l\'historique est conservé.</div>'
-    + '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' + kyfLkSel_('kyfSnapDelSel', ds.map(d => [d, fr(d)]), ds[0], '') + kyfLkBtn_('Supprimer cette journée', 'kyfSnapDelOne()', false, true) + '</div></div>';
+    + '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' + kyfLkSel_('kyfSnapDelSel', ds.map(d => [d, fr(d)]), ds[0], '') + '<button type="button" onclick="kyfSnapDelOne()" style="background:rgba(255,69,96,0.15);border:1px solid rgba(255,69,96,0.4);color:#ff4560;font-family:\'Inter\',sans-serif;font-size:11px;font-weight:700;padding:8px 14px;border-radius:6px;cursor:pointer;transition:background .15s" onmouseover="this.style.background=\'rgba(255,69,96,0.25)\'" onmouseout="this.style.background=\'rgba(255,69,96,0.15)\'">Supprimer cette journée</button>' + '</div></div>';
   kyfLkSelInit_('kyfSnapDelSel');
 }
 async function kyfSnapDelOne(){
@@ -50442,6 +50442,16 @@ function updateNotifBadge(){
 // Bugs corrigés dans la version actuelle - à mettre à jour à chaque release
 const KYF_BUG_FIXES = [];
 
+function kyfInfoPane(k){
+  document.querySelectorAll('#infoPanel .kyf-ip-pane').forEach(function(el){ el.style.display = (el.id === 'ipPane_' + k) ? 'block' : 'none'; });
+  document.querySelectorAll('#infoPanel .kyf-ip-nav').forEach(function(b){
+    var on = b.dataset.ip === k;
+    b.style.background = on ? 'rgba(240,180,41,0.18)' : 'transparent';
+    b.style.boxShadow = on ? 'inset 3px 0 0 #f0b429' : 'none';
+    b.style.color = on ? 'var(--text)' : 'var(--text2)';
+  });
+  try{ document.querySelector('#infoPanel .kyf-ip-pane').parentNode.scrollTop = 0; }catch(e){}
+}
 function toggleInfoPanel(){
   const panel   = document.getElementById('infoPanel');
   const overlay = document.getElementById('infoOverlay');
@@ -50450,6 +50460,7 @@ function toggleInfoPanel(){
   panel.style.display   = isOpen ? 'none' : 'flex';
   overlay.style.display = isOpen ? 'none' : 'block';
   document.body.style.overflow = isOpen ? '' : 'hidden';
+  if(!isOpen){ try{ kyfInfoPane(window.__kyfInfoStart || 'start'); window.__kyfInfoStart = null; }catch(e){} }
   // 2.14.2.09 : la fenêtre passe au-dessus de tout ce qui est affiché (visite guidée, autre fenêtre) au lieu de s'ouvrir derrière
   try{
     if(panel.dataset.z0 === undefined){ panel.dataset.z0 = panel.style.zIndex || ''; overlay.dataset.z0 = overlay.style.zIndex || ''; }
@@ -54555,7 +54566,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.40\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.43\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -60535,6 +60546,7 @@ function kyfRpDeleteAll(){ try{ indexedDB.deleteDatabase(KYF_RP_DB); }catch(e){}
 // donc ce qu'on ouvrait depuis elle (points de restauration, réinitialisation personnalisée) s'affichait derrière.
 function kyfBackToInfo(which){
   try{ if(which === 'reset') closeSelectiveResetModal(); else if(which === 'diag') kyfDiagClose(); }catch(e){}
+  try{ window.__kyfInfoStart = 'data'; }catch(e){}
   try{ const ip = document.getElementById('infoPanel'); if(ip && ip.style.display === 'none') toggleInfoPanel(); }catch(e){}
 }
 function kyfInfoPanelClose_(){ try{ const ip = document.getElementById('infoPanel'); if(ip && ip.style.display !== 'none') toggleInfoPanel(); }catch(e){} }
@@ -73049,7 +73061,7 @@ const GUIDE_PAGES = [
 // KYF_GUIDE_VERSION : numéro du guide (1.0, 1.1...), à incrémenter à chaque mise à jour du contenu.
 // KYF_GUIDE_POUR : numéro de version de KYF que le guide décrit (ex. 2.8.6.12). À mettre à jour en même temps, après avoir relu les changelogs depuis cette version.
 const KYF_GUIDE_VERSION = '1.42';
-const KYF_GUIDE_POUR = '2.16.0.40';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
+const KYF_GUIDE_POUR = '2.16.0.43';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
 function kyfGuideVersionLine_(){
   let site = ''; try{ site = (document.getElementById('versionBadge') || {}).textContent || ''; }catch(e){}
   site = String(site).replace(/^\s*Beta\s*/i, '').trim();
@@ -79965,6 +79977,9 @@ document.addEventListener('DOMContentLoaded', function(){
 const KYF_NOUVEAUTES = {
   badge: ['reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-11-30b', date: '2026-11-30', items: [
+      { titre: 'Avertissement clair sur smartphone', version: '2.16.0.43', texte: 'Keep Your Folio est conçu pour ordinateur. Sur un smartphone, un volet s\u2019ouvre en bas de l\u2019écran pour le dire clairement, avec un bouton pour copier le lien et l\u2019ouvrir sur ordinateur. Vous pouvez le fermer en glissant la petite barre vers le bas, ou avec « Continuer quand même ». L\u2019application Android est en préparation, bêta prévue d\u2019ici la fin de l\u2019année.' },
+    ] },
     { id: 'a-2026-11-30', date: '2026-11-30', items: [
       { titre: 'Diagnostic de l\u2019historique : rep\u00e9rer les trous et les anomalies', version: '2.16.0.37', texte: 'Si votre courbe vous semble fausse, ouvrez INFORMATIONS, Donn\u00e9es locales, ligne \u00ab Diagnostic de l\u2019historique \u00bb, puis Ouvrir. Il rep\u00e8re les jours manquants, les jours reconstitu\u00e9s sans assurance-vie et les sauts de valorisation sans variation du co\u00fbt, et nomme les lignes concern\u00e9es (A, B, C, sans aucun nom). Vous choisissez le niveau : forme seulement (aucun montant), montants arrondis au millier, ou s\u00e9ances exactes des jours suspects. Il faut que le verrouillage soit actif (mot de passe redemand\u00e9). Rien ne part tout seul : vous voyez le texte, le copiez ou le t\u00e9l\u00e9chargez, puis vous nous l\u2019envoyez vous-m\u00eame.' },
       { titre: 'R\u00e9initialisation personnalis\u00e9e en deux volets, sans d\u00e9filement', version: '2.16.0.39', texte: 'INFORMATIONS, Donn\u00e9es locales, R\u00e9initialisation personnalis\u00e9e : les modules sont rang\u00e9s en quatre familles \u00e0 gauche, et le volet de droite liste ce qui sera effac\u00e9 avec le bouton. \u00ab Tout s\u00e9lectionner \u00bb ne coche jamais l\u2019historique de patrimoine : il se choisit \u00e0 la main. Au survol de cette ligne, une infobulle explique pourquoi et les risques ; une fois coch\u00e9e, les cons\u00e9quences s\u2019affichent \u00e0 droite. Un bouton \u00ab INFORMATIONS \u00bb en haut de la fen\u00eatre permet d\u2019y revenir.' },
@@ -80662,6 +80677,10 @@ document.addEventListener('DOMContentLoaded', function(){
 // ════════════════════════════════════════════════════════════════
 
 const FAQ_DATA = [
+  {
+    q: "Puis-je utiliser Keep Your Folio sur smartphone ?",
+    a: "Keep Your Folio est conçu pour ordinateur et n'est pas compatible avec un petit écran : sur smartphone, un avertissement s'affiche à l'ouverture. Une application Android est en préparation, bêta prévue d'ici la fin de l'année. En attendant, ouvrez Keep Your Folio sur un ordinateur."
+  },
   {
     q: "Comment est-il possible que Keep Your Folio soit entièrement gratuit ?",
     a: "Keep Your Folio est un fichier HTML autonome, pas d'infrastructure à financer. Il fonctionne directement dans votre navigateur, sans base de données, sans backend. C'est une conviction : un outil de suivi patrimonial de qualité ne devrait pas être réservé à ceux qui paient un abonnement.<br><br>Le développement est financé grâce aux <strong style='color:var(--faq-strong);font-weight:700'>dons de la communauté</strong>, principalement pour couvrir l'abonnement à l'IA Claude (Anthropic), qui est au cœur du développement de Keep Your Folio. Si Keep Your Folio vous est utile, vous pouvez soutenir le projet via le bouton <svg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-1px'><path d='M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z'/></svg> de la topbar. Chaque don, même modeste, permet de continuer à améliorer Keep Your Folio."
@@ -82726,7 +82745,7 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
   </div>
 
 <div id="infoPanel" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
-  width:min(460px,92vw);max-height:82vh;z-index:10000;background:var(--bg2);
+  width:min(960px,94vw);height:min(560px,88vh);z-index:10000;background:var(--bg2);
   border:1px solid rgba(240,180,41,0.45);border-radius:16px;
   font-family:'Inter',sans-serif;font-size:11px;color:var(--text);
   box-shadow:0 8px 40px rgba(0,0,0,0.35);isolation:isolate;
@@ -82737,35 +82756,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
     <button type="button" onclick="toggleInfoPanel()" class="kyf-modal-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
   </div>
   <div id="infoBackEdRow" style="display:none;align-items:center;padding:8px 20px;flex-shrink:0;border-bottom:1px solid var(--border)"><button type="button" onclick="kyfEdReturnBack('info')" style="display:inline-flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:7px 11px;border-radius:8px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text2);cursor:pointer;transition:border-color .15s,color .15s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--text)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text2)'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Revenir aux paramètres</button></div>
-  <!-- Contenu scrollable -->
-  <div style="flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 20px 20px;scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
-
-  <!-- Premiers pas -->
-  <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:14px">
-    <div>
-      <div style="font-family:'Inter',sans-serif;font-size:12px;font-weight:700;color:var(--text2)">Premiers pas</div>
-      <div style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3)">Importer, ajouter une position, configurer une sauvegarde...</div>
-    </div>
-    <button onclick="toggleInfoPanel();openOnboardingChoice()" style="background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text3);font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:6px 10px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s" onmouseover="this.style.background='rgba(0,0,0,0.15)';this.style.color='var(--text2)'" onmouseout="this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text3)'">Revoir</button>
-  </div>
-
-  <!-- Visite guidée -->
-  <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:14px">
-    <div>
-      <div style="font-family:'Inter',sans-serif;font-size:12px;font-weight:700;color:var(--text2)">Visite guidée <span class="kyf-new-badge" data-new="visite" style="display:none;margin-left:6px;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none">NOUVEAU</span></div>
-      <div style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3)">Où trouver les menus, les icônes et les réglages, en quelques étapes.</div>
-    </div>
-    <button onclick="try{kyfNewBadgeSeen('visite')}catch(e){};toggleInfoPanel();kyfTourStart(null,'full')" style="margin-right:6px;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text3);font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:6px 10px;border-radius:6px;cursor:pointer" onmouseover="this.style.background='var(--hov-bg)';this.style.color='var(--text)'" onmouseout="this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text3)'">Complète</button><button onclick="try{kyfNewBadgeSeen('visite')}catch(e){};toggleInfoPanel();kyfTourStart(null,'quick')" style="background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text3);font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:6px 10px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s" onmouseover="this.style.background='var(--hov-bg)';this.style.color='var(--text)'" onmouseout="this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text3)'">Rapide</button>
-  </div>
-
-  <!-- Bandeau bugs corrigés -->
-  <div id="infoBugBanner" style="background:rgba(0,212,170,0.08);border:1px solid rgba(0,212,170,0.3);border-radius:8px;padding:10px 12px;margin-bottom:14px;display:none">
-    <div style="font-size:10px;font-weight:700;color:var(--green);margin-bottom:4px;letter-spacing:.5px">🔧 BUGS CORRIGÉS EN VERSION BETA 1</div>
-    <div id="infoBugList" style="font-size:10px;color:var(--text2);line-height:1.9"></div>
-  </div>
-
-  <!-- Version actuelle -->
-  <div id="verCard" style="background:linear-gradient(135deg,rgba(0,21,255,0.35) 0%,rgba(255,255,255,0.08) 50%,rgba(255,0,0,0.35) 100%);border-radius:8px;padding:10px 12px;margin-bottom:14px;outline:2px solid rgba(0,21,255,0.5)">
+  <!-- Contenu : double volet -->
+  <div style="flex:1;display:flex;min-height:0">
+  <div style="width:250px;flex:none;box-sizing:border-box;border-right:1px solid var(--border);background:var(--bg);padding:14px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;scrollbar-width:thin"><button type="button" class="kyf-ip-nav" data-ip="start" onclick="kyfInfoPane('start')" onmouseover="if(this.style.boxShadow==='none')this.style.background='var(--hov-bg)'" onmouseout="if(this.style.boxShadow==='none')this.style.background='transparent'" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:10px 12px;border-radius:8px;border:none;background:transparent;cursor:pointer;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text2);transition:background .15s,color .15s"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 4l14 8-14 8z"/></svg>PRISE EN MAIN</button><button type="button" class="kyf-ip-nav" data-ip="data" onclick="kyfInfoPane('data')" onmouseover="if(this.style.boxShadow==='none')this.style.background='var(--hov-bg)'" onmouseout="if(this.style.boxShadow==='none')this.style.background='transparent'" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:10px 12px;border-radius:8px;border:none;background:transparent;cursor:pointer;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text2);transition:background .15s,color .15s"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>DONNÉES LOCALES</button><button type="button" class="kyf-ip-nav" data-ip="legal" onclick="kyfInfoPane('legal')" onmouseover="if(this.style.boxShadow==='none')this.style.background='var(--hov-bg)'" onmouseout="if(this.style.boxShadow==='none')this.style.background='transparent'" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:10px 12px;border-radius:8px;border:none;background:transparent;cursor:pointer;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text2);transition:background .15s,color .15s"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>MENTIONS LÉGALES</button><button type="button" class="kyf-ip-nav" data-ip="road" onclick="kyfInfoPane('road')" onmouseover="if(this.style.boxShadow==='none')this.style.background='var(--hov-bg)'" onmouseout="if(this.style.boxShadow==='none')this.style.background='transparent'" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:10px 12px;border-radius:8px;border:none;background:transparent;cursor:pointer;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text2);transition:background .15s,color .15s"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 6h16M4 12h10M4 18h6"/></svg>ROADMAP</button><button type="button" class="kyf-ip-nav" data-ip="vers" onclick="kyfInfoPane('vers')" onmouseover="if(this.style.boxShadow==='none')this.style.background='var(--hov-bg)'" onmouseout="if(this.style.boxShadow==='none')this.style.background='transparent'" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:10px 12px;border-radius:8px;border:none;background:transparent;cursor:pointer;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text2);transition:background .15s,color .15s"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>HISTORIQUE DES VERSIONS</button><div style="flex:1;min-height:14px"></div><!-- Version actuelle -->
+  <div id="verCard" style="background:linear-gradient(135deg,rgba(0,21,255,0.35) 0%,rgba(255,255,255,0.08) 50%,rgba(255,0,0,0.35) 100%);border-radius:8px;padding:10px 12px;margin-bottom:0;outline:2px solid rgba(0,21,255,0.5)">
     <div style="display:flex;align-items:center;justify-content:space-between">
       <span id="versionBadgeAbout" style="font-size:16px;font-weight:700;color:var(--text-hi)">Beta 2.3.9.72_open_import</span>
     </div>
@@ -82778,22 +82772,24 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f0b429" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="12" x2="20" y2="12"/><polyline points="14 6 20 12 14 18"/></svg>
       <div><div style="font-size:9px;font-weight:700;color:#f0b429">DISPONIBLE</div><div id="verCmpNew" style="font-size:16px;font-weight:700;color:var(--text-hi)"></div></div>
     </div>
-    <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap">
+    <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;flex-direction:column;align-items:stretch">
       <span id="verCheckMsg" role="status" style="flex:1 1 auto;min-width:0;font-size:10px;line-height:1.5;font-weight:800;color:var(--text-hi)"></span>
-      <button type="button" id="verCheckBtn" onclick="kyfVersionManuel()" style="flex:0 0 auto;margin-left:auto;white-space:nowrap;font-family:'Inter',sans-serif;font-size:9px;font-weight:700;padding:7px 12px;border-radius:8px;border:none;background:#f0b429;color:#000;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:opacity .15s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><polyline points="21 3 21 8 16 8"/><polyline points="3 21 3 16 8 16"/></svg><span id="verCheckLbl">CHERCHER UNE MISE À JOUR</span></button>
+      <button type="button" id="verCheckBtn" onclick="kyfVersionManuel()" style="flex:0 0 auto;align-self:flex-end;white-space:nowrap;font-family:'Inter',sans-serif;font-size:8px;font-weight:700;padding:4px 9px;border-radius:6px;border:none;background:#f0b429;color:#000;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:opacity .15s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><polyline points="21 3 21 8 16 8"/><polyline points="3 21 3 16 8 16"/></svg><span id="verCheckLbl">CHERCHER UNE MISE À JOUR</span></button>
     </div>
   </div>
 
-  <!-- Données locales -->
+  </div>
+  <div style="flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;padding:20px 26px;scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+<div class="kyf-ip-pane" id="ipPane_start" style="display:none"><div style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text2);padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:14px;text-transform:uppercase">Prise en main</div><!-- Bandeau bugs corrigés -->
+  <div id="infoBugBanner" style="background:rgba(0,212,170,0.08);border:1px solid rgba(0,212,170,0.3);border-radius:8px;padding:10px 12px;margin-bottom:14px;display:none">
+    <div style="font-size:10px;font-weight:700;color:var(--green);margin-bottom:4px;letter-spacing:.5px">🔧 BUGS CORRIGÉS EN VERSION BETA 1</div>
+    <div id="infoBugList" style="font-size:10px;color:var(--text2);line-height:1.9"></div>
+  </div>
+
+  <div style="display:flex;gap:14px;flex-wrap:wrap"><div style="flex:1;min-width:220px;background:rgba(20,30,60,0.04);border:1px solid var(--border);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="width:34px;height:34px;border-radius:9px;background:rgba(240,180,41,0.2);border:1px solid rgba(240,180,41,0.5);display:flex;align-items:center;justify-content:center;color:var(--text)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 4l14 8-14 8z"/></svg></div><div style="font-size:12px;font-weight:700;color:var(--text2)">Premiers pas</div><div style="font-size:10px;color:var(--text2);line-height:1.55;flex:1">Importer, ajouter une position, configurer une sauvegarde.</div><div style="display:flex;gap:8px"><button onclick="toggleInfoPanel();openOnboardingChoice()" style="background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text3);font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:6px 10px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s" onmouseover="this.style.background='rgba(0,0,0,0.15)';this.style.color='var(--text2)'" onmouseout="this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text3)'">Revoir</button></div></div><div style="flex:1;min-width:220px;background:rgba(20,30,60,0.04);border:1px solid var(--border);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="width:34px;height:34px;border-radius:9px;background:rgba(240,180,41,0.2);border:1px solid rgba(240,180,41,0.5);display:flex;align-items:center;justify-content:center;color:var(--text)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></div><div style="font-size:12px;font-weight:700;color:var(--text2)">Visite guidée<span class="kyf-new-badge" data-new="visite" style="display:none;margin-left:8px;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none">NOUVEAU</span></div><div style="font-size:10px;color:var(--text2);line-height:1.55;flex:1">Où trouver les menus, les icônes et les réglages, en quelques étapes.</div><div style="display:flex;gap:8px"><button onclick="try{kyfNewBadgeSeen('visite')}catch(e){};toggleInfoPanel();kyfTourStart(null,'full')" style="margin-right:6px;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text3);font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:6px 10px;border-radius:6px;cursor:pointer" onmouseover="this.style.background='var(--hov-bg)';this.style.color='var(--text)'" onmouseout="this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text3)'">Complète</button><button onclick="try{kyfNewBadgeSeen('visite')}catch(e){};toggleInfoPanel();kyfTourStart(null,'quick')" style="background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text3);font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:6px 10px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s" onmouseover="this.style.background='var(--hov-bg)';this.style.color='var(--text)'" onmouseout="this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text3)'">Rapide</button></div></div></div></div><div class="kyf-ip-pane" id="ipPane_data" style="display:none"><div style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text2);padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:14px;text-transform:uppercase">Données locales</div><!-- Données locales -->
   <div style="margin-top:14px">
-    <div onclick="var c=this.nextElementSibling;var open=c.style.display!=='none';c.style.display=open?'none':'block';this.querySelector('.dl-arrow').style.transform=open?'rotate(-90deg)':'rotate(0deg)'" onmouseenter="this.querySelector('.dl-arrow').style.color='var(--accent)';this.querySelector('.dl-arrow').style.background=kyfChevronHoverBg()" onmouseleave="this.querySelector('.dl-arrow').style.color='var(--text3)';this.querySelector('.dl-arrow').style.background='transparent'"
-      style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:1px;
-      text-transform:uppercase;padding:6px 0;border-bottom:1px solid var(--border);
-      cursor:pointer;display:flex;align-items:center;justify-content:space-between;
-      user-select:none;margin-bottom:0">
-      DONNÉES LOCALES <span class="dl-arrow" style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;color:var(--text3);transition:transform .25s ease,background .15s;transform:rotate(-90deg)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
-    </div>
-    <div style="display:none;margin-top:10px">
+    
+    <div style="margin-top:10px">
       <div style="font-family:'Inter',sans-serif;font-size:13px;color:var(--text3);margin-bottom:10px;line-height:1.7">
         Données stockées dans votre navigateur.<br>Réinitialisez un module ou tout effacer.
       </div>
@@ -82848,15 +82844,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
   <!-- Modal Réinitialisation personnalisée -->
 
 
-  <!-- Mentions légales -->
+  </div><div class="kyf-ip-pane" id="ipPane_legal" style="display:none"><div style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text2);padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:14px;text-transform:uppercase">Mentions légales &amp; confidentialité</div><!-- Mentions légales -->
   <div style="margin-top:14px">
-    <div onclick="var c=this.nextElementSibling;var open=c.style.display!=='none';c.style.display=open?'none':'block';this.querySelector('.leg-arrow').style.transform=open?'rotate(-90deg)':'rotate(0deg)'" onmouseenter="this.querySelector('.leg-arrow').style.color='var(--accent)';this.querySelector('.leg-arrow').style.background=kyfChevronHoverBg()" onmouseleave="this.querySelector('.leg-arrow').style.color='var(--text3)';this.querySelector('.leg-arrow').style.background='transparent'"
-      style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:1px;
-      text-transform:uppercase;padding:6px 0;border-bottom:1px solid var(--border);
-      cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-      MENTIONS LÉGALES &amp; CONFIDENTIALITÉ <span class="leg-arrow" style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;color:var(--text3);transition:transform .25s ease,background .15s;transform:rotate(-90deg)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
-    </div>
-    <div style="display:none;padding:10px 0;font-size:11px;color:var(--text2);line-height:2">
+    
+    <div style="padding:10px 0;font-size:11px;color:var(--text2);line-height:2">
       <div style="background:rgba(0,212,170,0.07);border:1px solid rgba(0,212,170,0.2);border-radius:8px;padding:10px 14px;margin-bottom:10px">
         <div style="display:flex;align-items:center;gap:6px;font-weight:700;color:var(--green);font-size:11px;margin-bottom:6px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#f0b429" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> VOS DONNÉES VOUS APPARTIENNENT</div>
         <div>Keep Your Folio n'enregistre <b>aucune donnée sur un serveur</b>. Toutes vos configurations et portefeuilles sont stockés <b>localement</b> sur votre navigateur via le LocalStorage. Vous pouvez les effacer à tout moment en vidant l'historique de votre navigateur, ou directement depuis <b>Keep Your Folio → INFORMATIONS → Données locales</b>.</div>
@@ -82872,16 +82863,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
     </div>
   </div>
 
-  <!-- Roadmap -->
+  </div><div class="kyf-ip-pane" id="ipPane_road" style="display:none"><div style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text2);padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:14px;text-transform:uppercase">Roadmap</div><!-- Roadmap -->
   <div style="margin-top:14px">
-    <div onclick="var c=this.nextElementSibling;var open=c.style.display!=='none';c.style.display=open?'none':'block';this.querySelector('.rm-arrow').style.transform=open?'rotate(-90deg)':'rotate(0deg)'" onmouseenter="this.querySelector('.rm-arrow').style.color='var(--accent)';this.querySelector('.rm-arrow').style.background=kyfChevronHoverBg()" onmouseleave="this.querySelector('.rm-arrow').style.color='var(--text3)';this.querySelector('.rm-arrow').style.background='transparent'"
-      style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:1px;
-      text-transform:uppercase;padding:6px 0;border-bottom:1px solid var(--border);
-      cursor:pointer;display:flex;align-items:center;justify-content:space-between;
-      user-select:none;margin-bottom:0">
-      <span style="display:flex;align-items:center;gap:6px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 6h18M3 18h12"/><circle cx="19" cy="18" r="3"/><path d="M19 15v1.5"/><path d="M19 21v.5"/></svg> ROADMAP</span> <span class="rm-arrow" style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;color:var(--text3);transition:transform .25s ease,background .15s;transform:rotate(-90deg)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
-    </div>
-    <div style="display:none;margin-top:10px;font-family:'Inter',sans-serif;font-size:11px;color:var(--text3);line-height:2">
+    
+    <div style="margin-top:10px;font-family:'Inter',sans-serif;font-size:11px;color:var(--text3);line-height:2">
 
       <div style="display:flex;align-items:center;gap:5px;color:var(--text2);font-weight:700;font-size:10px;letter-spacing:1px;margin-bottom:6px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9"/></svg> EN COURS - BETA 2 Ouverte</div>
       <div style="display:flex;align-items:center;gap:5px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Corrections de bugs & stabilisation</div>
@@ -82902,19 +82887,19 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
     </div>
   </div>
 
-  <!-- Historique des versions -->
+  </div><div class="kyf-ip-pane" id="ipPane_vers" style="display:none"><div style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text2);padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:14px;text-transform:uppercase">Historique des versions</div><!-- Historique des versions -->
   <div style="margin-top:14px">
-    <div onclick="var c=this.nextElementSibling;var open=c.style.display!=='none';c.style.display=open?'none':'block';this.querySelector('.cla2').style.transform=open?'rotate(-90deg)':'rotate(0deg)'" onmouseenter="this.querySelector('.cla2').style.color='var(--accent)';this.querySelector('.cla2').style.background=kyfChevronHoverBg()" onmouseleave="this.querySelector('.cla2').style.color='var(--text3)';this.querySelector('.cla2').style.background='transparent'"
-      style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:1px;
-      text-transform:uppercase;padding:6px 0;border-bottom:1px solid var(--border);
-      cursor:pointer;display:flex;align-items:center;justify-content:space-between;
-      user-select:none;margin-bottom:6px">
-      HISTORIQUE DES VERSIONS <span class="cla2" style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;color:var(--text3);transition:transform .25s ease,background .15s;transform:rotate(-90deg)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
-    </div>
+    
     <div id="infoPanelChangelog"
-      style="display:none;font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
-      line-height:1.9;max-height:260px;overflow-y:auto;padding-right:6px;padding-bottom:14px;
+      style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
+      line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.43 &middot; 30/11/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">INFORMATIONS en double volet, sans défilement : un menu à gauche (Prise en main, Données locales, Mentions légales, Roadmap, Historique des versions) et la rubrique à droite. Premiers pas et Visite guidée côte à côte ; bouton « Chercher une mise à jour » plus petit.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.42 &middot; 30/11/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Réinitialisation personnalisée : le bouton « Supprimer cette journée » prend le même rouge et le même survol que « Réinitialiser la sélection ».</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.41 &middot; 30/11/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Smartphone : un grand volet « Pas compatible avec smartphone » s\'ouvre en bas de l\'écran (copier le lien pour l\'ouvrir sur ordinateur, fermeture en glissant la barre ou « Continuer quand même »). FAQ et Quoi de neuf mis à jour.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.40 &middot; 30/11/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Guide, FAQ et Quoi de neuf mis à jour : Diagnostic de l\'historique, réinitialisation personnalisée en deux volets, jours reconstitués corrigés.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.39 &middot; 30/11/2026</div>
@@ -90490,6 +90475,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
   </div>
   </div>
 
+  </div>
+  </div></div>
   </div><!-- /contenu scrollable -->
 </div>
 
@@ -227617,6 +227604,52 @@ setInterval(function(){ try{ if(!document.hidden) maAuto(); }catch(e){} }, 18000
     }catch(e){ console.warn('[KYF] restauration écran', e); }
   }
   if(document.readyState === 'complete') setTimeout(restore, 1200); else window.addEventListener('load', function(){ setTimeout(restore, 1200); });
+})();
+</script>
+<script>
+/* Avertissement smartphone : volet du bas, une fois par session (2.16.0.43) */
+(function(){
+  try{
+    var ua = navigator.userAgent || '';
+    var mobile = /Android.+Mobile|iPhone|iPod|Windows Phone/i.test(ua) || (/Mobi/i.test(ua) && !/iPad|Tablet/i.test(ua));
+    if(!mobile) return;
+    if(sessionStorage.getItem('kyf-mobwarn') === '1') return;
+  }catch(e){ return; }
+  function build(){
+    if(document.getElementById('kyfMobWarn')) return;
+    var o = document.createElement('div');
+    o.id = 'kyfMobWarn';
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(26,26,26,.55);display:flex;align-items:flex-end;font-family:Inter,system-ui,sans-serif;overscroll-behavior:contain;touch-action:none';
+    o.innerHTML =
+      '<div id="kyfMobSheet" role="dialog" aria-modal="true" aria-labelledby="kyfMobT" style="width:100%;box-sizing:border-box;background:#faf8f3;border-radius:22px 22px 0 0;padding:10px 24px calc(26px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;color:#1a1a1a;transition:transform .25s ease;max-height:100vh;overflow:hidden">' +
+        '<div id="kyfMobGrab" style="align-self:stretch;padding:6px 0 10px;display:flex;justify-content:center;touch-action:none"><div style="width:44px;height:5px;border-radius:3px;background:#c9c2ad"></div></div>' +
+        '<div style="width:60px;height:60px;border-radius:17px;background:#f0b429;display:flex;align-items:center;justify-content:center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>' +
+        '<h2 id="kyfMobT" style="margin:0;font-size:25px;line-height:1.15;font-weight:800">Pas compatible avec smartphone</h2>' +
+        '<p style="margin:0;font-size:15px;line-height:1.5;color:#3a3a3a">Keep Your Folio est conçu pour <b>ordinateur</b>. Ouvrez-le sur un écran large pour tout voir correctement.</p>' +
+        '<div style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;background:#fdf3d6;color:#3d2e00;font-size:13px;line-height:1.45"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span><b>Application Android en préparation.</b> Une bêta est prévue d’ici la fin de l’année.</span></div>' +
+        '<button id="kyfMobCopy" type="button" style="min-height:48px;border:0;border-radius:10px;background:#f0b429;color:#1a1a1a;font:700 15px Inter,system-ui,sans-serif;cursor:pointer">Copier le lien pour l’ouvrir sur ordinateur</button>' +
+        '<button id="kyfMobGo" type="button" style="min-height:48px;border-radius:10px;border:1.5px solid #1a1a1a;background:transparent;color:#1a1a1a;font:600 15px Inter,system-ui,sans-serif;cursor:pointer">Continuer quand même</button>' +
+      '</div>';
+    document.body.appendChild(o);
+    var prevOv = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
+    var sheet = document.getElementById('kyfMobSheet');
+    function close(){ try{ sessionStorage.setItem('kyf-mobwarn','1'); }catch(e){}
+      sheet.style.transform = 'translateY(105%)'; o.style.transition = 'opacity .25s'; o.style.opacity = '0';
+      setTimeout(function(){ o.remove(); document.documentElement.style.overflow = prevOv; }, 260); }
+    document.getElementById('kyfMobGo').onclick = close;
+    var cp = document.getElementById('kyfMobCopy');
+    cp.onclick = function(){
+      var url = location.href.split('#')[0];
+      function ok(){ cp.textContent = 'Lien copié'; }
+      try{ navigator.clipboard.writeText(url).then(ok, function(){ prompt('Copiez ce lien :', url); }); }catch(e){ prompt('Copiez ce lien :', url); }
+    };
+    var y0 = null, dy = 0, g = document.getElementById('kyfMobGrab');
+    g.addEventListener('touchstart', function(e){ y0 = e.touches[0].clientY; dy = 0; sheet.style.transition = 'none'; }, {passive:true});
+    g.addEventListener('touchmove', function(e){ if(y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); sheet.style.transform = 'translateY(' + dy + 'px)'; }, {passive:true});
+    g.addEventListener('touchend', function(){ if(y0 === null) return; y0 = null; sheet.style.transition = 'transform .25s ease';
+      if(dy > 70) close(); else sheet.style.transform = ''; });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
 </script>
 </body>
