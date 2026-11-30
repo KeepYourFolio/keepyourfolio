@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.0.47
+  @version     : Beta 2.16.0.48
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -3128,6 +3128,14 @@ html.kyf-boot #sidebar, html.kyf-boot #mainContent, html.kyf-boot #mainContent .
    ressemblait à une accolade) sur chaque item avant de disparaître. */
 #sidebar.mini .sb-item { padding: 10px 0; margin: 2px 6px; justify-content: center; border-left-width: 0; gap: 0; }
 /* Pastille « à enregistrer » (Investissement / DCA) : à droite du libellé, posée dans la marge droite de la ligne (le libellé garde toute sa place) ; menu replié : sur l'angle de l'icône */
+/* 2.16.0.48 : cadenas « Verrouiller maintenant » dans la sidebar (visible seulement si un mot de passe est défini) */
+.sb-lockbtn{display:none;flex-shrink:0;width:28px;height:28px;margin-left:auto;align-items:center;justify-content:center;border-radius:7px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;padding:0;transition:color .15s,border-color .15s,background .15s}
+.sb-lockbtn:hover,.sb-lockbtn:focus-visible{color:var(--accent);border-color:var(--accent);background:var(--hov-bg)}
+.sb-lockbtn svg{width:15px;height:15px}
+#sbLockRow{display:none}
+html.kyf-lk-on #sidebar:not(.mini) .sb-lockbtn{display:inline-flex}
+html.kyf-lk-on #sidebar.mini #sbLockRow{display:flex}
+@media (max-width:900px){ html.kyf-lk-on #sidebar .sb-lockbtn{display:none!important} html.kyf-lk-on #sidebar #sbLockRow{display:flex} }
 .sb-item { position: relative; }
 .sb-item .sb-badge { position: absolute; top: 50%; right: 3px; transform: translateY(-50%); min-width: 14px; height: 14px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: #e07b00; color: #fff; font: 700 9px/14px Inter, sans-serif; text-align: center; font-variant-numeric: tabular-nums; pointer-events: none; }
 #sidebar:not(.mini) .sb-item:has(> .sb-badge) { gap: 8px; }
@@ -5534,7 +5542,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.0.47</div>
+  <div class="kl-ver">Beta 2.16.0.48</div>
 </div>
 <script>
 (function(){
@@ -8080,7 +8088,10 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
     </div>
 
     <div class="sb-item" data-page="profil" data-label="Mon compte" onclick="showPage('profil',null)">
-      <span class="sb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span class="sb-label">Mon compte</span><span class="kyf-new-badge" data-new="shimg" style="display:none;flex-shrink:0;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none;margin-left:auto">NOUVEAU</span>
+      <span class="sb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span class="sb-label">Mon compte</span><button type="button" class="sb-lockbtn" title="Verrouiller maintenant" aria-label="Verrouiller maintenant" onclick="event.stopPropagation();kyfLockShow()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button><span class="kyf-new-badge" data-new="shimg" style="display:none;flex-shrink:0;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none;margin-left:auto">NOUVEAU</span>
+    </div>
+    <div class="sb-item" id="sbLockRow" data-label="Verrouiller" title="Verrouiller maintenant" role="button" tabindex="0" onclick="kyfLockShow()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();kyfLockShow()}">
+      <span class="sb-icon" style="color:#f0b429"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="sb-label">Verrouiller</span>
     </div>
     <div id="sbParamBtn" class="sb-item" data-label="Param&#xe8;tres" onclick="toggleEditor()">
       <span class="sb-icon"><svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"/></svg></span><span class="sb-label">Param&#xe8;tres</span><span class="kyf-new-badge" data-new="kpiset" style="display:none;flex-shrink:0;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none;margin-left:6px">NOUVEAU</span>
@@ -8250,7 +8261,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.0.47</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.0.48</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -54569,7 +54580,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.47\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.48\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -58977,7 +58988,7 @@ function toggleEditor(){
       if(overlay._h){ overlay.removeEventListener('touchend',overlay._h); overlay.removeEventListener('click',overlay._h); overlay._h=null; }
       if(overlay._wh){ overlay.removeEventListener('wheel',overlay._wh); overlay.removeEventListener('scroll',overlay._wh); overlay._wh=null; }
     }
-    if(window._kyfEdFromDiag){   // 2.16.0.47 : Paramètres ouvert depuis le Diagnostic : on rend la main au Diagnostic, resté ouvert
+    if(window._kyfEdFromDiag){   // 2.16.0.48 : Paramètres ouvert depuis le Diagnostic : on rend la main au Diagnostic, resté ouvert
       window._kyfEdFromDiag = false;
       panel.style.removeProperty('z-index'); if(overlay) overlay.style.removeProperty('z-index');
       try{ const dm = document.getElementById('kyfDiagHistModal'); if(dm && dm.style.display !== 'none'){ document.body.style.overflow = 'hidden'; kyfDiagHistUiRender(); } }catch(e){}
@@ -59068,10 +59079,10 @@ document.addEventListener('keydown', e => { if(!kyfLockIsOn_()) return; const o 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); })();
 
 // ── Réglage : Paramètres > Verrouillage ──
-function kyfLkBtn_(txt, fn, primary, danger){
+function kyfLkBtn_(txt, fn, primary, danger, extra){
   const col = primary ? 'background:#f0b429;color:#14161b;border:1px solid #f0b429' : danger ? 'background:transparent;color:var(--red);border:1px solid var(--red)' : 'background:transparent;color:var(--text);border:1px solid var(--border2)';
   const hov = primary ? "this.style.filter='brightness(1.1)'" : "this.style.background='var(--bg3)'", out = primary ? "this.style.filter='none'" : "this.style.background='transparent'";
-  return '<button type="button" onclick="' + fn + '" onmouseenter="' + hov + '" onmouseleave="' + out + '" style="' + col + ';border-radius:8px;padding:8px 14px;font-family:\'Inter\',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:filter .15s,background .15s">' + txt + '</button>';
+  return '<button type="button" onclick="' + fn + '" onmouseenter="' + hov + '" onmouseleave="' + out + '" style="' + col + ';border-radius:8px;padding:8px 14px;font-family:\'Inter\',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:filter .15s,background .15s;' + (extra || '') + '">' + txt + '</button>';
 }
 function kyfLkPwd_(id, ph, ac){
   return '<div class="pwd-wrap" style="width:100%;max-width:300px;margin-bottom:16px"><input id="' + id + '" type="password" autocomplete="' + (ac || 'new-password') + '" placeholder="' + ph + '" aria-label="' + ph + '" style="background:var(--btn-secondary-bg);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:\'Inter\',sans-serif;font-size:11px;padding:8px 10px;outline:none"><button type="button" class="pwd-eye" onmousedown="revealPwd(\'' + id + '\',true)" onmouseup="revealPwd(\'' + id + '\',false)" onmouseleave="revealPwd(\'' + id + '\',false)" ontouchstart="revealPwd(\'' + id + '\',true)" ontouchend="revealPwd(\'' + id + '\',false)" title="Maintenir pour voir" aria-label="Maintenir pour voir"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>';
@@ -59081,7 +59092,10 @@ function kyfLkMsg_(t){
   m.textContent = t || ''; m.style.display = t ? 'block' : 'none';
   if(t){ m.style.background = 'rgba(244,63,94,0.12)'; m.style.borderLeft = '3px solid var(--red)'; m.style.color = 'var(--text)'; m.style.fontWeight = '600'; }
 }
+function kyfLockSbSync(){ try{ document.documentElement.classList.toggle('kyf-lk-on', !!kyfLockCfg()); }catch(e){} }
+(function(){ const go = () => kyfLockSbSync(); if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); window.addEventListener('storage', go); })();
 function kyfLockUiRender(){
+  setTimeout(kyfLockSbSync, 0);
   const box = document.getElementById('kyfLockUi'); if(!box) return;
   const P = 'font-family:\'Inter\',sans-serif;font-size:10px;color:var(--text3);line-height:1.7;margin:0 0 12px';
   const msg = '<div id="kyfLkMsg" role="alert" style="display:none;font-family:\'Inter\',sans-serif;font-size:11px;line-height:1.5;padding:8px 12px;border-radius:0 8px 8px 0;margin:8px 0 10px;max-width:280px"></div>';
@@ -59109,7 +59123,8 @@ function kyfLockUiRender(){
     + '<label style="display:flex;align-items:center;gap:8px;font-family:\'Inter\',sans-serif;font-size:11px;color:var(--text2);cursor:pointer;margin-bottom:22px"><input type="checkbox" class="grp-chk" id="kyfLkOpen" onchange="kyfLkSetOpen(this.checked)"' + (c.onOpen ? ' checked' : '') + '> Demander le mot de passe à chaque ouverture de Keep Your Folio</label>';
   if(_kyfLkMode === 'change') h += kyfLkPwd_('kyfLkCur', 'Mot de passe actuel', 'current-password') + kyfLkPwd_('kyfLkPw1', 'Nouveau mot de passe (8 caractères min.)') + kyfLkPwd_('kyfLkPw2', 'Confirmer le nouveau mot de passe') + msg + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + kyfLkBtn_('Enregistrer', 'kyfLkChange()', true) + kyfLkBtn_('Annuler', 'kyfLkMode(\'main\')') + '</div>';
   else if(_kyfLkMode === 'off') h += '<p style="' + P + '">Saisissez votre mot de passe pour retirer le verrouillage.</p>' + kyfLkPwd_('kyfLkCur', 'Mot de passe actuel', 'current-password') + msg + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + kyfLkBtn_('Retirer le verrouillage', 'kyfLkOff()', false, true) + kyfLkBtn_('Annuler', 'kyfLkMode(\'main\')') + '</div>';
-  else h += '<div style="display:flex;gap:8px;flex-wrap:wrap">' + kyfLkBtn_('Verrouiller maintenant', 'kyfLockShow()', true) + kyfLkBtn_('Changer le mot de passe', 'kyfLkMode(\'change\')') + kyfLkBtn_('Retirer le verrouillage', 'kyfLkMode(\'off\')', false, true) + '</div>';
+  else h += '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">' + kyfLkBtn_('Verrouiller maintenant', 'kyfLockShow()', true, false, 'width:100%;min-width:0;text-align:center;box-sizing:border-box;padding:10px 8px;') + kyfLkBtn_('Changer le mot de passe', 'kyfLkMode(\'change\')', false, false, 'width:100%;min-width:0;text-align:center;box-sizing:border-box;padding:10px 8px;') + '</div>'
+    + '<div style="width:calc(50% - 5px);margin:18px auto 0">' + kyfLkBtn_('Retirer le verrouillage', 'kyfLkMode(\'off\')', false, true, 'width:100%;min-width:0;text-align:center;box-sizing:border-box;padding:10px 8px;') + '</div>';
   box.innerHTML = h; kyfLkSelInit_('kyfLkDelay');
 }
 function kyfLkSel_(id, opts, cur, onch){
@@ -59279,6 +59294,17 @@ function edBuildIndex(){
       idx.push({ text:t, tab:name, el, gen: gen ? gen.id : '', page: row ? row.dataset.page : '', key:edNorm(t) + ' ' + edNorm(d) + ' ' + edNorm(kw) + ' ' + edNorm(ED_TAB_NAMES[name] || '') });
     });
   });
+  // 2.16.0.48 : Verrouillage et écran de veille, entrées de recherche supplémentaires (le contenu est construit à la demande)
+  try{
+    const sec = {}; document.querySelectorAll('#edTab-securite .ed-section').forEach(el => { sec[edNorm(el.textContent).trim()] = el; });
+    const add = (txt, sect, kw) => { const el = sec[sect]; if(el) idx.push({ text:txt, tab:'securite', el, key:edNorm(txt) + ' ' + edNorm(kw) + ' ' + edNorm(ED_TAB_NAMES.securite || 'Verrouillage') }); };
+    add('Verrouiller maintenant (cadenas)', 'verrouillage', 'cadenas verrouiller maintenant sidebar barre laterale mon compte un clic');
+    add('Changer le mot de passe', 'verrouillage', 'changer modifier mot de passe password');
+    add('Retirer le verrouillage', 'verrouillage', 'retirer desactiver supprimer enlever verrou mot de passe');
+    add('Délai de verrouillage automatique', 'verrouillage', 'delai inactivite automatique jamais minutes bouton seulement ouverture');
+    add('Clé de récupération', 'verrouillage', 'cle recuperation oublie mot de passe perdu XXXX');
+    add('Écran de veille : inactivité', 'ecran de veille', 'inactivite delai minutes horloge astuce don masquer montants confidentialite');
+  }catch(e){}
   _edIndex = idx;
 }
 function edSearchRun(q){
@@ -73051,7 +73077,7 @@ const GUIDE_PAGES = [
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-bottom:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Activer le verrou</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9">Choisissez un mot de passe (8 caractères minimum) et confirmez-le. Réglez ensuite le délai : le verrou se met en place après 1, 5, 15, 30 minutes ou 1 heure d'inactivité, ou seulement quand vous cliquez sur le bouton de verrouillage (« Jamais »). Vous pouvez aussi cocher « Demander le mot de passe à chaque ouverture ». Tant que l'écran est verrouillé, aucun montant, aucun contrat ni aucune page n'est visible.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9">Choisissez un mot de passe (8 caractères minimum) et confirmez-le. Réglez ensuite le délai : le verrou se met en place après 1, 5, 15, 30 minutes ou 1 heure d'inactivité, ou seulement quand vous le décidez (« Jamais (bouton seulement) »). Dans ce cas, comme dans tous les autres, vous pouvez verrouiller à la main d'un clic sur le <strong style="color:var(--text)">petit cadenas</strong> de la barre latérale (à droite de « Mon compte », ou sous l'icône du profil quand la barre est repliée), ou avec le bouton « Verrouiller maintenant » de Paramètres &rarr; Verrouillage. Le cadenas n'apparaît que lorsqu'un mot de passe est défini. Vous pouvez aussi cocher « Demander le mot de passe à chaque ouverture ». Tant que l'écran est verrouillé, aucun montant, aucun contrat ni aucune page n'est visible.</div>
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-bottom:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">La clé de récupération</div>
@@ -73067,7 +73093,7 @@ const GUIDE_PAGES = [
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Changer ou désactiver</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9">Dans <strong style="color:var(--text)">Paramètres &rarr; Verrouillage</strong> : changer le mot de passe, désactiver le verrou (le mot de passe est demandé) ou régler le délai de l'écran de veille.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9">Dans <strong style="color:var(--text)">Paramètres &rarr; Verrouillage</strong> : verrouiller tout de suite, changer le mot de passe, désactiver le verrou (le mot de passe est demandé) ou régler le délai de l'écran de veille.</div>
       </div>
     `
   }
@@ -73075,8 +73101,8 @@ const GUIDE_PAGES = [
 // ── Version du guide ──
 // KYF_GUIDE_VERSION : numéro du guide (1.0, 1.1...), à incrémenter à chaque mise à jour du contenu.
 // KYF_GUIDE_POUR : numéro de version de KYF que le guide décrit (ex. 2.8.6.12). À mettre à jour en même temps, après avoir relu les changelogs depuis cette version.
-const KYF_GUIDE_VERSION = '1.42';
-const KYF_GUIDE_POUR = '2.16.0.47';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
+const KYF_GUIDE_VERSION = '1.43';
+const KYF_GUIDE_POUR = '2.16.0.48';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
 function kyfGuideVersionLine_(){
   let site = ''; try{ site = (document.getElementById('versionBadge') || {}).textContent || ''; }catch(e){}
   site = String(site).replace(/^\s*Beta\s*/i, '').trim();
@@ -79992,8 +80018,11 @@ document.addEventListener('DOMContentLoaded', function(){
 const KYF_NOUVEAUTES = {
   badge: ['reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-11-30c', date: '2026-11-30', items: [
+      { titre: 'Un cadenas pour verrouiller en un clic', version: '2.16.0.48', texte: 'Quand un mot de passe est défini (Paramètres, Verrouillage), un petit cadenas apparaît à droite de « Mon compte » dans la barre latérale (sous l\u2019icône de profil quand la barre est repliée). Un clic verrouille Keep Your Folio tout de suite. Dans Paramètres, Verrouillage, les boutons sont aussi mieux rangés.' },
+    ] },
     { id: 'a-2026-11-30b', date: '2026-11-30', items: [
-      { titre: 'Avertissement clair sur smartphone', version: '2.16.0.47', texte: 'Keep Your Folio est conçu pour ordinateur. Sur un smartphone, un volet s\u2019ouvre en bas de l\u2019écran pour le dire clairement, avec un bouton pour copier le lien et l\u2019ouvrir sur ordinateur. Vous pouvez le fermer en glissant la petite barre vers le bas, ou avec « Continuer quand même ». L\u2019application Android est en préparation, bêta prévue d\u2019ici la fin de l\u2019année.' },
+      { titre: 'Avertissement clair sur smartphone', version: '2.16.0.48', texte: 'Keep Your Folio est conçu pour ordinateur. Sur un smartphone, un volet s\u2019ouvre en bas de l\u2019écran pour le dire clairement, avec un bouton pour copier le lien et l\u2019ouvrir sur ordinateur. Vous pouvez le fermer en glissant la petite barre vers le bas, ou avec « Continuer quand même ». L\u2019application Android est en préparation, bêta prévue d\u2019ici la fin de l\u2019année.' },
     ] },
     { id: 'a-2026-11-30', date: '2026-11-30', items: [
       { titre: 'Diagnostic de l\u2019historique : rep\u00e9rer les trous et les anomalies', version: '2.16.0.37', texte: 'Si votre courbe vous semble fausse, ouvrez INFORMATIONS, Donn\u00e9es locales, ligne \u00ab Diagnostic de l\u2019historique \u00bb, puis Ouvrir. Il rep\u00e8re les jours manquants, les jours reconstitu\u00e9s sans assurance-vie et les sauts de valorisation sans variation du co\u00fbt, et nomme les lignes concern\u00e9es (A, B, C, sans aucun nom). Vous choisissez le niveau : forme seulement (aucun montant), montants arrondis au millier, ou s\u00e9ances exactes des jours suspects. Il faut que le verrouillage soit actif (mot de passe redemand\u00e9). Rien ne part tout seul : vous voyez le texte, le copiez ou le t\u00e9l\u00e9chargez, puis vous nous l\u2019envoyez vous-m\u00eame.' },
@@ -82909,6 +82938,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.48 &middot; 30/11/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Verrouillage : cadenas cliquable dans la barre latérale (à droite de « Mon compte », ou sous l\'icône quand la barre est repliée). Paramètres, Verrouillage : « Verrouiller maintenant » et « Changer le mot de passe » côte à côte, « Retirer le verrouillage » dessous, centré, tous de la même largeur et adaptés à la taille de l\'écran.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.47 &middot; 30/11/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Diagnostic de l\'historique : le texte est écrit 1 px plus grand, et « activer le verrouillage dans Paramètres » est un lien qui ouvre directement Paramètres, Verrouillage. Le Diagnostic reste ouvert derrière et se met à jour quand vous fermez Paramètres.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.46 &middot; 30/11/2026</div>
@@ -227630,11 +227661,11 @@ setInterval(function(){ try{ if(!document.hidden) maAuto(); }catch(e){} }, 18000
 })();
 </script>
 <script>
-/* Avertissement smartphone : volet du bas, une fois par session (2.16.0.47) */
+/* Avertissement smartphone : volet du bas, une fois par session (2.16.0.48) */
 (function(){
   try{
     var ua = navigator.userAgent || '';
-    var mobile = /Android.+Mobile|iPhone|iPod|Windows Phone/i.test(ua) || (/Mobi/i.test(ua) && !/iPad|Tablet/i.test(ua)) || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 600);   // 2.16.0.47 : détecte aussi le mode « version pour ordinateur » du navigateur du téléphone
+    var mobile = /Android.+Mobile|iPhone|iPod|Windows Phone/i.test(ua) || (/Mobi/i.test(ua) && !/iPad|Tablet/i.test(ua)) || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 600);   // 2.16.0.48 : détecte aussi le mode « version pour ordinateur » du navigateur du téléphone
     if(!mobile) return;
     if(sessionStorage.getItem('kyf-mobwarn') === '1') return;
   }catch(e){ return; }
