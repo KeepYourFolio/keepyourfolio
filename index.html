@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.0.118
+  @version     : Beta 2.16.0.121
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -2101,6 +2101,10 @@ tr.kyf-row-sel td{background:rgba(240,180,41,0.08);background:color-mix(in srgb,
 /* Lien dans une phrase (ouvre un panneau) */
 .kyf-inline-link{background:none;border:none;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px;transition:opacity .15s}
 .kyf-inline-link:hover{opacity:.7}
+/* 2.16.0.120 : pastille orange qui clignote sur le bouton Restaurer quand il vient d'apparaître ; disparaît au premier clic */
+.kyf-tb-pulse{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#ff9f43;border:1.5px solid var(--topbar-bg);animation:kyfTbPulse 1.5s ease-out infinite}
+@keyframes kyfTbPulse{0%{box-shadow:0 0 0 0 rgba(255,159,67,.75)}70%{box-shadow:0 0 0 8px rgba(255,159,67,0)}100%{box-shadow:0 0 0 0 rgba(255,159,67,0)}}
+@media (prefers-reduced-motion:reduce){.kyf-tb-pulse{animation:none}}
 /* Carte de la case « Appareil partagé » (survol en CSS, contour en couleur de classe) */
 .kyf-shared-card{border-color:var(--border);cursor:pointer;transition:background .15s,border-color .15s}
 .kyf-shared-card:hover{background:var(--hov-bg);border-color:var(--border2)}
@@ -5605,7 +5609,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.0.118</div>
+  <div class="kl-ver">Beta 2.16.0.121</div>
 </div>
 <script>
 (function(){
@@ -6014,7 +6018,7 @@ html.kyf-first #modalOnboardingChoice{animation:kspFade .45s cubic-bezier(.16,1,
     <div class="kb-foot">
       <div class="kb-thx"><b>MERCI À</b> <span class="ksp-thx-gold">GN37</span> <span class="ksp-thx-id">NB50816 · forum Linxea</span> <span class="kb-sep">·</span> Izidor, Sébastien M., Guillaume, Pernelle M. et à tous ceux qui font vivre Keep Your Folio.</div>
       <div class="kb-fraud"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/><polyline points="9 12 11 14 15 10"/></svg><span><b>Keep Your Folio ne vous demandera jamais un mot de passe</b>, quel que soit le moyen. Toute demande de ce type est une fraude.</span></div>
-      <div class="ksp-values"><span>GRATUIT</span><i>·</i><span>SANS PUBLICITÉ</span><i>·</i><span>SANS ABONNEMENT</span><i>·</i><span>LOCAL-FIRST</span><span class="ksp-ver">BETA 2.16.0.118</span></div>
+      <div class="ksp-values"><span>GRATUIT</span><i>·</i><span>SANS PUBLICITÉ</span><i>·</i><span>SANS ABONNEMENT</span><i>·</i><span>LOCAL-FIRST</span><span class="ksp-ver">BETA 2.16.0.121</span></div>
     </div>
   </div>
   <div class="ksp-c3" id="kyfSplashC3">
@@ -8222,12 +8226,15 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
     <button class="icon-btn" id="discreetBtn" onclick="kyfDiscreetToggle()" title="Mode discret : masquer les montants (Alt + M)" aria-pressed="false">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
+    </div>
+    <div class="tb-cap" id="tbCapIo" style="display:none">
     <button class="icon-btn" id="quickBackupBtn" onclick="exportConfig({quick:true})" title="Sauvegarder maintenant (fichier JSON daté)" aria-label="Sauvegarder maintenant" style="display:none;position:relative">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       <span id="quickBackupDot" style="display:none;position:absolute;top:-2px;right:-2px;width:7px;height:7px;border-radius:50%;background:#ff9f43;border:1.5px solid var(--topbar-bg)"></span>
     </button>
-    <button class="icon-btn" id="quickRestoreBtn" onclick="document.getElementById('quickRestoreFile').click()" title="Restaurer une sauvegarde (fichier JSON ou CGX)" aria-label="Restaurer une sauvegarde" style="display:none">
+    <button class="icon-btn" id="quickRestoreBtn" onclick="kyfTbRestoreSeen();document.getElementById('quickRestoreFile').click()" title="Restaurer une sauvegarde (fichier JSON ou CGX)" aria-label="Restaurer une sauvegarde" style="display:none;position:relative">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <span id="quickRestoreDot" class="kyf-tb-pulse" aria-hidden="true" style="display:none"></span>
     </button>
     <input type="file" id="quickRestoreFile" accept=".json,.cgx" style="display:none" onchange="importConfig(this)">
     </div>
@@ -8522,7 +8529,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.0.118</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.0.121</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -16493,14 +16500,19 @@ document.addEventListener('DOMContentLoaded', () => {
 // est averti au moment où il active un des boutons.
 const KYF_TBIO = { export:{ key:'kyf-tb-export', btn:'quickBackupBtn' }, import:{ key:'kyf-tb-import', btn:'quickRestoreBtn' } };
 function kyfTopbarIoApply(){
+  // 2.16.0.119 : le bouton Restaurer s'affiche à côté de Sauvegarder (une seule fois pour ceux qui n'avaient que Sauvegarder)
+  try{ if(!localStorage.getItem('kyf-tb-io2')){ localStorage.setItem('kyf-tb-io2','1'); if(localStorage.getItem(KYF_TBIO.export.key) === '1'){ localStorage.setItem(KYF_TBIO.import.key, '1'); localStorage.setItem('kyf-tb-import-new', '1'); } } }catch(_){}
   Object.keys(KYF_TBIO).forEach(k => {
     let on = false; try{ on = localStorage.getItem(KYF_TBIO[k].key) === '1'; }catch(_){}
     const b = document.getElementById(KYF_TBIO[k].btn), c = document.getElementById('tbIo-' + k);
     if(b) b.style.display = on ? '' : 'none';
     if(c) c.checked = on;
   });
+  try{ const g = document.getElementById('tbCapIo'); if(g) g.style.display = (localStorage.getItem(KYF_TBIO.export.key) === '1' || localStorage.getItem(KYF_TBIO.import.key) === '1') ? '' : 'none'; }catch(_){}
+  try{ const d = document.getElementById('quickRestoreDot'), rb = document.getElementById('quickRestoreBtn'); if(d) d.style.display = (localStorage.getItem('kyf-tb-import-new') === '1' && rb && rb.style.display !== 'none') ? '' : 'none'; }catch(_){}
 }
-function kyfTopbarIoSet(k, on){ try{ if(on) localStorage.setItem(KYF_TBIO[k].key, '1'); else localStorage.removeItem(KYF_TBIO[k].key); }catch(_){} kyfTopbarIoApply(); }
+function kyfTbRestoreSeen(){ try{ localStorage.removeItem('kyf-tb-import-new'); }catch(_){} const d = document.getElementById('quickRestoreDot'); if(d) d.style.display = 'none'; }
+function kyfTopbarIoSet(k, on){ try{ if(on){ const had = localStorage.getItem(KYF_TBIO.import.key) === '1'; localStorage.setItem(KYF_TBIO[k].key, '1'); if(k === 'export') localStorage.setItem(KYF_TBIO.import.key, '1'); if(!had && localStorage.getItem(KYF_TBIO.import.key) === '1') localStorage.setItem('kyf-tb-import-new', '1'); } else localStorage.removeItem(KYF_TBIO[k].key); }catch(_){} kyfTopbarIoApply(); }
 function kyfTopbarIoToggle(k, on){
   if(!on){ kyfTopbarIoSet(k, false); return; }
   const c = document.getElementById('tbIo-' + k); if(c) c.checked = false; // coché seulement après confirmation
@@ -16516,6 +16528,7 @@ function kyfTopbarIoToggle(k, on){
            + li('Rangez-le dans un endroit sûr (clé USB, disque chiffré, coffre) et ne le laissez pas traîner dans Téléchargements ou un espace partagé.')
            + li('Pour une sauvegarde <strong style="color:var(--text)">protégée par mot de passe</strong>, utilisez Mon compte, Export / Import avancé.')
            + li('Ne l\'envoyez à personne, pas même pour signaler un bug.')
+           + li('Le bouton <strong style="color:var(--text)">Restaurer</strong> s\'affiche aussi à côté : il remplace vos données actuelles par celles d\'un fichier.')
          : li('Restaurer une sauvegarde <strong style="color:var(--text)">remplace vos données actuelles</strong> par celles du fichier.')
            + li('N\'ouvrez que des fichiers que vous avez vous-même sauvegardés avec Keep Your Folio, jamais un fichier reçu d\'une source inconnue.')
            + li('Pensez à sauvegarder avant, pour pouvoir revenir en arrière.'))
@@ -55031,7 +55044,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.118\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.0.121\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -72382,6 +72395,10 @@ const GUIDE_PAGES = [
         <div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Restaurer le fichier d'une sauvegarde automatique</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9">Le fichier créé par la sauvegarde automatique (dossier local, GitHub ou WebDAV) est chiffré avec votre mot de passe de chiffrement : le bouton <strong style="color:var(--text)">Restaurer</strong> l'ouvre avec ce mot de passe. Si Keep Your Folio répond « Mot de passe incorrect », vérifiez que vous saisissez bien le mot de passe de la sauvegarde automatique.</div>
       </div>
+      <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
+        <div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Les boutons Sauvegarder et Restaurer de la barre du haut</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9">Deux raccourcis se trouvent dans la barre du haut, dans leur propre cercle : <strong style="color:var(--text)">Sauvegarder</strong> (flèche vers le bas) télécharge un fichier JSON daté, et <strong style="color:var(--text)">Restaurer</strong> (flèche vers le haut) recharge un fichier JSON ou .cgx. Ils sont masqués par défaut. Pour les afficher, allez dans <strong style="color:var(--accent)">Paramètres → Affichage → Autres réglages → Barre du haut</strong> et activez Sauvegarder : Restaurer apparaît avec lui, et une pastille orange clignote dessus jusqu'à votre premier clic. Restaurer remplace vos données actuelles par celles du fichier. Ces boutons sont seulement un raccourci : Mon compte → Export / Import avancé fait la même chose, avec mot de passe si vous le souhaitez.</div>
+      </div>
 `
   },
   {
@@ -81329,7 +81346,11 @@ const FAQ_DATA = [
   },
   {
     q: "Comment sauvegarder et transférer mon portefeuille ?",
-    a: "Cliquez sur <svg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-1px'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/><line x1='8' y1='13' x2='16' y2='13'/><line x1='8' y1='17' x2='16' y2='17'/></svg> dans la topbar → Export → un fichier JSON est téléchargé. Ce fichier contient toutes vos positions, transactions, DCA et paramètres. Pour restaurer sur un autre appareil, ouvrez Keep Your Folio → <svg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-1px'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/><line x1='8' y1='13' x2='16' y2='13'/><line x1='8' y1='17' x2='16' y2='17'/></svg> → Import → sélectionnez votre fichier JSON."
+    a: "Le plus simple : le bouton <strong style='color:var(--faq-strong);font-weight:700'>Sauvegarder</strong> de la barre du haut (flèche vers le bas) télécharge un fichier JSON daté, et le bouton <strong style='color:var(--faq-strong);font-weight:700'>Restaurer</strong> (flèche vers le haut, juste à côté) le recharge, par exemple sur un autre appareil. Ces deux boutons sont masqués par défaut : activez-les dans Paramètres → Affichage → Autres réglages → Barre du haut. Sans eux, passez par Mon compte → Sauvegarde et restauration → Export / Import avancé, où vous pouvez aussi protéger le fichier par un mot de passe. Restaurer remplace vos données actuelles par celles du fichier."
+  },
+  {
+    q: "Quelle différence entre les sauvegardes (fichier JSON, dossier local, Google Sheets) ?",
+    a: "Vos données vivent dans le navigateur de l'appareil : une sauvegarde sert à en garder une copie ailleurs. <strong style='color:var(--faq-strong);font-weight:700'>Fichier JSON</strong> (boutons de la barre du haut) : une copie faite à la main, quand vous le décidez. <strong style='color:var(--faq-strong);font-weight:700'>Dossier local</strong> (Mon compte → Sauvegarde et restauration, Chrome, Edge ou Opera) : une copie chiffrée enregistrée toute seule dans un dossier de votre ordinateur ; le dossier et le mot de passe se choisissent une fois, et après un redémarrage du navigateur il suffit parfois de cliquer sur « Réactiver la sauvegarde ». <strong style='color:var(--faq-strong);font-weight:700'>Google Sheets</strong> (icône Sheets de la barre du haut) : une copie automatique dans votre propre Google Drive, restaurable sur n'importe quel appareil avec « Restaurer depuis Google Sheets » ; la case « Appareil partagé, ne pas rester connecté » ne sert que sur un ordinateur qui n'est pas le vôtre. Notre conseil : Google Sheets si vous avez un compte Google, sinon le dossier local, et dans les deux cas un fichier JSON de temps en temps."
   },
   {
     q: "Que se passe-t-il si je télécharge un fichier corrompu lors de l'importation ?",
@@ -83448,6 +83469,12 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.121 &middot; 02/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Barre du haut : Sauvegarder et Restaurer ont maintenant leur propre cercle, séparé de l’œil et du thème. Le Guide (Export / Import) et la FAQ expliquent où les activer et la différence entre les façons de sauvegarder.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.120 &middot; 02/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Barre du haut : quand le bouton Restaurer apparaît, une pastille orange clignote dessus pour le repérer. Elle disparaît au premier clic.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.119 &middot; 02/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Barre du haut : le bouton Restaurer s’affiche maintenant à côté du bouton Sauvegarder, pour retrouver facilement où recharger un fichier.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.118 &middot; 01/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Aperçu de l’application mobile : une dernière image annonce « Et plein de choses à découvrir très bientôt ».</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.117 &middot; 01/12/2026</div>
