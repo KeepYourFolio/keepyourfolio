@@ -19700,7 +19700,7 @@ function kyfPlStyleEnsure(){
       // partagé ci-dessus (230px) - logo trop petit à cette taille, demande explicite.
       // Scopé à #scpiList uniquement : DCA, Dividendes et les autres consommateurs
       // de .kyf-pl-grid/.kyf-pl-tile gardent leur gabarit d'origine.
-      + '#scpiList .kyf-pl-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),270px))}';
+      + '#scpiList .kyf-pl-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),380px));gap:16px}';
     document.head.appendChild(st);
 }
 // Formulaire (ajout ou modification) affiché comme une tuile de la grille.
@@ -100406,6 +100406,14 @@ function kyfScpiLoyersData_(s){
   const mem = s && s._grp ? s._grp : (s ? [s] : []), rows = [], ctr = [];
   const cs = avLoad();
   mem.forEach(m => {
+    if(m && !m._fromAVContrat){
+      // SCPI en direct : les distributions saisies dans Dividendes (PC ou téléphone)
+      const kn = kyfScpiKey(m.nom) || String(m.nom || '').toLowerCase();
+      ctr.push({ cid:'direct', nom:'En direct', ant:0 });
+      let dv = []; try{ dv = divLoad(); }catch(e){}
+      dv.filter(d => d && d.enveloppe === 'scpi' && /^\d{4}-\d{2}-\d{2}$/.test(String(d.date || '')) && (kyfScpiKey(d.nom || d.ticker) || String(d.nom || d.ticker || '').toLowerCase()) === kn).forEach(d => rows.push({ d:String(d.date), m:parseFloat(d.montant) || 0, cid:'direct', nom:'En direct', src:d.src === 'tel' ? 'tel' : 'pc' }));
+      return;
+    }
     if(!m || !m._fromAVContrat) return;
     const c = cs.find(x => String(x.id) === String(m._fromAVContrat)); if(!c) return;
     const nom = m._avContratNom || c.contratNom || c.assureur || 'Contrat';
@@ -100422,11 +100430,11 @@ function kyfScpiLoyersOpen(key, groupKey){
   kyfScpiLoyersRender_(true);
 }
 function kyfScpiLoyersFind_(){
-  let list = []; try{ list = scpiFromAVContracts(); }catch(e){}
+  let list = []; try{ list = [...scpiLoad(), ...scpiFromAVContracts()]; }catch(e){}
   const key = _scpiLoyKey;
   if(key.indexOf('grp-') === 0){
     const k0 = key.slice(4);
-    const m = list.filter(x => (kyfScpiKey(x.nom) || String(x.nom || '').toLowerCase()) === k0);
+    const m = list.filter(x => x._fromAVContrat && (kyfScpiKey(x.nom) || String(x.nom || '').toLowerCase()) === k0);
     return m.length ? kyfScpiGroupe_(k0, m) : null;
   }
   return list.find(x => String(x.id) === key) || null;
@@ -100439,7 +100447,7 @@ function kyfScpiLoyersClose(){
 function kyfScpiLoyersKey_(e){ if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); kyfScpiLoyersClose(); } }
 function kyfScpiLoyersFilt(cid){ _scpiLoyFilt = String(cid || ''); kyfScpiLoyersRender_(false); }
 function kyfScpiLoyersYear(y){ _scpiLoyYear = String(y || ''); kyfScpiLoyersRender_(false); }
-function kyfScpiLoyersAdd(){ const cid = _scpiLoyFilt || ((kyfScpiLoyersData_(kyfScpiLoyersFind_() || {}).ctr[0] || {}).cid); if(!cid) return; kyfScpiLoyersClose(); try{ avLoyerOpen(cid); }catch(e){} }
+function kyfScpiLoyersAdd(){ const cid = _scpiLoyFilt || ((kyfScpiLoyersData_(kyfScpiLoyersFind_() || {}).ctr[0] || {}).cid); if(!cid) return; kyfScpiLoyersClose(); try{ if(cid === 'direct') openAddDividende(); else avLoyerOpen(cid); }catch(e){} }
 function kyfScpiLoyersRender_(first){
   const s = kyfScpiLoyersFind_(); if(!s){ if(first){ try{ showToast('SCPI introuvable.'); }catch(e){} } return; }
   const D = kyfScpiLoyersData_(s), multi = D.ctr.length > 1;
@@ -100697,29 +100705,36 @@ function renderSCPI(){
       </div>`;
     }
     const hasChart = sel && s.dateAchat && (s.revMens||0) > 0;
-    return `<div class="kyf-pl-tile" role="button" tabindex="0" aria-expanded="${sel?'true':'false'}" onclick="scpiSelect('${groupKey}','${s.id}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();scpiSelect('${groupKey}','${s.id}')}" style="cursor:pointer;${hasChart?'grid-column:span 2;':''}background:rgba(128,128,128,0.08);border:1px solid ${sel?'var(--accent)':'rgba(128,128,128,0.20)'};border-radius:12px;padding:14px 16px;outline:none">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
-        ${scpiVisualHTML(src, s.visualShape||'diamond', false, 36, k.pillColor, category, s.nom)}
+    return `<div class="kyf-pl-tile" role="button" tabindex="0" aria-expanded="${sel?'true':'false'}" onclick="scpiSelect('${groupKey}','${s.id}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();scpiSelect('${groupKey}','${s.id}')}" style="cursor:pointer;${hasChart?'grid-column:span 2;':''}background:rgba(128,128,128,0.08);border:1px solid ${sel?'var(--accent)':'rgba(128,128,128,0.20)'};border-radius:14px;padding:20px 22px;outline:none">
+      <div style="display:flex;align-items:center;gap:14px">
+        ${scpiVisualHTML(src, s.visualShape||'diamond', false, 44, k.pillColor, category, s.nom)}
         <div style="flex:1;min-width:0">
-          <div style="font-family:Inter,sans-serif;font-weight:700;font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${escapeHtml(s.nom)}">${escapeHtml(s.nom)}${kyfTiDot(s.titulaire)}</div>
-          <div style="font-family:Inter,sans-serif;font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${kyfPctTxt(s.parts)||'-'} parts · ${(s._nue && s._nue.actif) ? 'nue-prop.' + (s._nue.fin ? ' ' + s._nue.fin.slice(0,4) : '') : fmt(s.revMens||0,0)+' €/mois'+((s.revTheo && s.revTheo!==s.revMens) ? ' (théorique '+fmt(s.revTheo,0)+' €)' : '')}</div>
-          ${s._fromAVContrat ? `<div style="font-family:Inter,sans-serif;font-size:10px;font-weight:600;color:#9b6dff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${escapeHtml(s._avContratNom||'')}">${escapeHtml(s._avContratNom||'Contrat')}</div>` : ''}
+          <div style="font-family:Inter,sans-serif;font-weight:700;font-size:15px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${escapeHtml(s.nom)}">${escapeHtml(s.nom)}${kyfTiDot(s.titulaire)}</div>
+          <div style="font-family:Inter,sans-serif;font-size:12px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"${(s.revTheo && s.revTheo!==s.revMens) ? ` title="Loyer théorique ${fmt(s.revTheo,0)} €/mois"` : ''}>${kyfPctTxt(s.parts)||'-'} parts · ${(s._nue && s._nue.actif) ? 'nue-prop.' + (s._nue.fin ? ' ' + s._nue.fin.slice(0,4) : '') : fmt(s.revMens||0,0)+' €/mois'}</div>
+          ${s._fromAVContrat ? `<div style="font-family:Inter,sans-serif;font-size:12px;font-weight:700;color:#9b6dff;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${escapeHtml(s._avContratNom||'')}">${escapeHtml(s._avContratNom||'Contrat')}</div>` : ''}
         </div>
-        ${(s._fromAVContrat || s._grp) ? `<button type="button" class="kyf-mini-btn kyf-mini-accent" title="Historique des loyers" aria-label="Historique des loyers" onclick="event.stopPropagation();kyfScpiLoyersOpen('${escapeHtml(String(s.id))}','${groupKey}')" onkeydown="event.stopPropagation()" style="flex-shrink:0"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="9"/></svg>Loyers</button>` : ''}
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:${sel?'var(--accent)':'var(--text3)'};transition:transform .2s;transform:rotate(${sel?'0':'-90'}deg)"><polyline points="6 9 12 15 18 9"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:${sel?'var(--accent)':'var(--text3)'};transition:transform .2s;transform:rotate(${sel?'0':'-90'}deg)"><polyline points="6 9 12 15 18 9"/></svg>
       </div>
-      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px">
-        <div style="font-family:Inter,sans-serif;font-size:16px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap">${fmt(s.valActuel||0,0)} €</div>
-        <div style="font-family:Inter,sans-serif;font-size:10px;font-weight:700;color:${pvNr?'var(--text3)':(pv>=0?'var(--green)':'var(--red)')};white-space:nowrap" ${pvNr?'title="Prix de retrait non renseigné : valeur au prix de souscription, plus-value inconnue"':''}>${pvNr?'retrait non renseigné':((pv>=0?'+':'')+fmt(Math.round(pv),0)+' €')}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px">
+        <div style="min-width:0">
+          <div style="font-family:Inter,sans-serif;font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.5px;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap">${fmt(s.valActuel||0,0)} €</div>
+          <div style="font-family:Inter,sans-serif;font-size:14px;font-weight:700;margin-top:3px;color:${pvNr?'var(--text3)':(pv>=0?'var(--green)':'var(--red)')};white-space:nowrap" ${pvNr?'title="Prix de retrait non renseigné : valeur au prix de souscription, plus-value inconnue"':''}>${pvNr?'retrait non renseigné':((pv>=0?'+':'')+fmt(Math.round(pv),0)+' €')}</div>
+        </div>
+        <button type="button" class="kyf-mini-btn kyf-mini-accent" title="Historique des loyers" aria-label="Historique des loyers de ${escapeHtml(s.nom)}" onclick="event.stopPropagation();kyfScpiLoyersOpen('${escapeHtml(String(s.id))}','${groupKey}')" onkeydown="event.stopPropagation()" style="flex-shrink:0;height:32px;padding:0 13px;font-size:12px;gap:6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="9"/></svg>Loyers</button>
       </div>
       ${(()=>{
         if(s._nue && s._nue.actif) return '';
         const _est = !s._fromAVContrat, _loy = _est ? (k.revCumulDepuisAchat||0) : (s.loyersTot||0);
-        if(_est && !(_loy > 0)) return '';
         const _inv = s.valAchat||0, _val = s.valActuel||0;
         const _r = (_inv > 0 && _val > 0 && !pvNr) ? (_val + _loy - _inv) / _inv * 100 : null;
-        const _rt = _r === null ? '' : `<span style="font-weight:700;color:${_r>=0?'var(--green)':'var(--red)'}" title="Variation de la valeur + loyers perçus, sur le capital investi">rendement ${_r>=0?'+':''}${_r.toFixed(1).replace('.',',')} %</span>`;
-        return `<div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:6px;font-family:Inter,sans-serif;font-size:10px;color:var(--text3)"><span${_est?' title="Estimation : loyer mensuel x mois depuis l\'achat"':''}>loyers perçus ${_est?'~':''}<strong style="color:var(--text2)">${fmt(_loy,0)} €</strong></span>${_rt}</div>`;
+        const _tdv = parseFloat(s.td) > 0 ? String(s.td).replace('.',',') + ' %' : '';
+        if(!(_loy > 0) && _r === null && !_tdv) return '';
+        const st = (l, v, c, t) => `<div style="flex:1;min-width:0"${t?` title="${t}"`:''}><div style="font-family:Inter,sans-serif;font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--text3);white-space:nowrap">${l}</div><div style="font-family:Inter,sans-serif;font-size:16px;font-weight:700;margin-top:3px;color:${c};font-variant-numeric:tabular-nums;white-space:nowrap">${v}</div></div>`;
+        return `<div style="display:flex;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(128,128,128,0.20)">`
+          + st(_est ? 'LOYERS ~' : 'LOYERS PERÇUS', _loy > 0 ? fmt(_loy,0) + ' €' : '-', 'var(--text)', _est ? 'Estimation : loyer mensuel x mois depuis l\'achat' : '')
+          + st('RENDEMENT', _r === null ? '-' : ((_r>=0?'+':'') + _r.toFixed(1).replace('.',',') + ' %'), _r === null ? 'var(--text3)' : (_r>=0?'var(--green)':'var(--red)'), 'Variation de la valeur + loyers perçus, sur le capital investi')
+          + st('TAUX ANNONCÉ', _tdv || '-', _tdv ? 'var(--text)' : 'var(--text3)', '')
+          + `</div>`;
       })()}
       ${detail}
     </div>`;
