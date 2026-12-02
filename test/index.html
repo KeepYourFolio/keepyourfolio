@@ -80837,7 +80837,7 @@ const KYF_NOUVEAUTES = {
   annonces: [
     { id: 'a-2026-12-02', date: '2026-12-02', items: [
       { titre: 'Historique DCA : modifier, supprimer et ajouter une ligne', version: '2.16.0.146', important: true, texte: 'Dans Investissement / DCA, chaque ligne de l\u2019historique (ETF, crypto, assurance-vie et PER) a un menu \u22ef : Modifier (date, montant, cours, quantité) et Supprimer. Le bouton Ajouter une ligne permet de noter un achat oublié, pour mémoire ou compté dans le décompte. Une ligne modifiée garde son mode et porte la mention « modifié ». La position, le prix de revient et les espèces ne bougent pas.' },
-      { titre: 'SCPI : loyers et taux liés avec le téléphone', version: '2.16.4.0', texte: 'Les loyers de SCPI en assurance vie / PER reçus du téléphone apparaissent maintenant dans le journal des loyers du contrat (pastille Téléphone), y compris les anciens. Le taux annoncé d\u2019une SCPI s\u2019affiche aussi sur le téléphone. Faites Synchroniser sur le téléphone pour le voir.' },
+      { titre: 'SCPI : loyers et taux liés avec le téléphone', version: '2.16.4.0', texte: 'Les loyers de SCPI en assurance vie / PER reçus du téléphone apparaissent maintenant dans le journal des loyers du contrat (pastille Téléphone), y compris les anciens. Le taux annoncé d\u2019une SCPI est le même sur le PC et sur le téléphone, dans les deux sens. Cela marche aussi sans Google, avec les QR codes. Synchronisez le téléphone pour le voir.' },
       { titre: 'SCPI : favoris et bouton Afficher plus', version: '2.16.3.0', texte: 'Dans Immobilier, SCPI, les cartes tiennent trois par ligne. Cliquez l\u2019\u00e9toile d\u2019une carte pour la mettre en favori. Quand un groupe compte plus de 6 SCPI, seuls vos favoris (ou les 6 premi\u00e8res) s\u2019affichent, et le bouton Afficher les autres SCPI montre le reste.' },
       { titre: 'SCPI : cartes plus grandes et plus lisibles', version: '2.16.2.0', texte: 'Dans Immobilier, SCPI, les cartes sont plus larges, avec la valeur en gros et trois chiffres bien visibles : loyers perçus, rendement et taux annoncé. Le bouton Loyers est sur chaque carte, SCPI en direct comprise, et ouvre l\u2019historique des loyers.' },
       { titre: 'Historique des loyers d\u2019une SCPI en assurance vie / PER', version: '2.16.1.0', important: true, texte: 'Dans Immobilier, SCPI, la carte d\u2019une SCPI détenue dans un contrat a un bouton Loyers. Il ouvre la liste de tous les loyers reçus, avec les barres des 12 derniers mois, un filtre par contrat, un filtre par année et l\u2019origine de chaque loyer (PC ou Téléphone). Les loyers saisis sur le téléphone sont désormais enregistrés dans le journal du contrat et crédités au fonds euros, comme sur le PC.' },
@@ -83790,7 +83790,7 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.4.0 &middot; 02/12/2026</div>
-      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">SCPI et téléphone : le taux annoncé de la base SCPI est repris sur le téléphone, et les loyers de SCPI en contrat reçus du téléphone avant la 2.16.1.0 sont inscrits au journal des loyers du contrat (origine Téléphone), sans changer la valeur ni le fonds euros.</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">SCPI et téléphone : le taux annoncé (PC ou base SCPI) est repris sur le téléphone et inversement (un taux changé sur le téléphone met à jour la ligne du contrat), les loyers de SCPI en contrat reçus du téléphone avant la 2.16.1.0 sont inscrits au journal des loyers du contrat (origine Téléphone), et tout cela passe aussi par les QR codes, sans Google.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.0 &middot; 02/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">SCPI : cartes un peu plus compactes (3 par ligne sur un portable), étoile pour mettre une SCPI en favori, et au-delà de 6 SCPI dans un groupe, bouton « Afficher les autres SCPI ».</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.2.0 &middot; 02/12/2026</div>
@@ -227016,6 +227016,15 @@ function snapBuild(){
   { var _lt = snapLire('kyf-livrets-transactions'), _ids = {}; (snapLire('kyf-livrets') || []).forEach(function(x){ if(x && x.id != null) _ids[String(x.id)] = 1; });   // 2.14.1.12 : mouvements des livrets pour le téléphone (les 600 plus récents)
     D['kyf-livrets-transactions'] = snapPick(Array.isArray(_lt) ? _lt.filter(function(t){ return t && _ids[String(t.compteId)] && n(t.amount) !== 0; }).sort(function(x, y){ return String(y.date || '') < String(x.date || '') ? -1 : String(y.date || '') > String(x.date || '') ? 1 : 0; }).slice(0, 600) : [], ['compteId','date','label','amount']); }
   D['kyf-av'] = snapPick(snapLire('kyf-av'), ['id','type','contratNom','assureur','valeur','titulaire']);
+  // 2.16.4.0 : SCPI (liste, taux annoncé), lignes des contrats (taux, SCPI) et loyers du journal des contrats, pour les utilisateurs sans Google (QR codes)
+  try{
+    var _avS = snapLire('kyf-av') || [];
+    D['kyf-av'].forEach(function(c){ var s0 = _avS.filter(function(x){ return x && String(x.id) === String(c.id); })[0]; if(s0 && Array.isArray(s0.loyers) && s0.loyers.length) c.loyers = s0.loyers.filter(function(r){ return r && /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || '')) && Number(r.montant) > 0; }).sort(function(a, b){ return String(b.date) < String(a.date) ? -1 : 1; }).slice(0, 120).map(function(r){ return { date:r.date, montant:Number(r.montant), posId:r.posId, src:r.src === 'tel' ? 'tel' : 'pc' }; }); });
+    D['kyf-scpi'] = snapPick(snapLire('kyf-scpi'), ['id','nom','enveloppe','nueProp','nueFin','nuePrixPleine','td']);
+    var _avP = snapLire('kyf-av-positions') || {}, _pp = {};
+    Object.keys(_avP).forEach(function(cid){ var l = Array.isArray(_avP[cid]) ? _avP[cid] : []; if(l.length) _pp[cid] = snapPick(l, ['id','type','nom','ticker','isin','tauxRendement','tdDb']); });
+    D['kyf-av-positions'] = _pp;
+  }catch(e){}
   try{ var _pg = snapLire('kyf-av-prog'); if(Array.isArray(_pg)) D['kyf-av-prog'] = _pg.slice(0, 30).map(function(r){ return r && { id:r.id, contratId:r.contratId, srcNom:r.srcNom, montant:r.montant, nb:r.nb, debut:r.debut, actif:!!r.actif, pause:!!r.pause, fin:!!r.fin, arret:r.arret ? String(r.arret).slice(0, 80) : '', arretLe:r.arretLe || '', faits:Array.isArray(r.faits) ? r.faits.slice(0, 130) : [], sautes:Array.isArray(r.sautes) ? r.sautes.slice(0, 130) : [], entrees:(r.entrees || []).slice(0, 12).map(function(e){ return { nom:e.nom, pct:e.pct }; }) }; }).filter(Boolean); }catch(e){}   // 2.14.3.37 : plans progressifs pour le téléphone
   D['kyf-famille'] = snapPick(snapLire('kyf-famille'), ['id','prenom']);
   var cr = snapLire('pea-crypto-v1'), cl = (typeof cryptoState !== 'undefined' && cryptoState && Array.isArray(cryptoState.positions) && cryptoState.positions.length) ? cryptoState.positions : (cr && cr.positions);
@@ -227911,10 +227920,30 @@ function scpiAvLoyerAnnuler(ref){
     return true;
   }catch(e){ return false; }
 }
+// 2.16.4.0 : le taux de distribution changé sur le téléphone pour une SCPI en contrat devient le taux de la ligne du contrat
+function scpiAvMajMotif(o){
+  var td = parseFloat(String(o.td == null ? '' : o.td).replace(',', '.'));
+  if(!(td > 0 && td <= 30)) return 'SCPI dans un contrat AV ou PER : seul le taux de distribution peut être mis à jour ici, le reste est à saisir à la main dans le contrat.';
+  var r = scpiAvDivLigne(o); return r.err || '';
+}
+function scpiAvMajAppliquer(o){
+  var m = scpiAvMajMotif(o); if(m) return { err:m };
+  var r = scpiAvDivLigne(o), p = r.p, avant = { t:p.tauxRendement, d:p.tdDb };
+  p.tauxRendement = Math.round(parseFloat(String(o.td).replace(',', '.')) * 100) / 100; delete p.tdDb;
+  avPosSave(r.c.id, r.pos);
+  try{ renderAV(); }catch(e){} try{ renderSCPI(); }catch(e){} try{ kyfOnDataChanged(); }catch(e){}
+  return { ok:true, ref:{ k:'avtd', cid:r.c.id, pid:p.id, t:avant.t, d:avant.d } };
+}
+function scpiAvMajAnnuler(ref){
+  try{ var pos = avPosLoad(ref.cid), p = pos.filter(function(z){ return String(z.id) === String(ref.pid); })[0]; if(!p) return false;
+    if(ref.t === undefined) delete p.tauxRendement; else p.tauxRendement = ref.t; if(ref.d === undefined) delete p.tdDb; else p.tdDb = ref.d;
+    avPosSave(ref.cid, pos); try{ renderAV(); }catch(e){} try{ renderSCPI(); }catch(e){} try{ kyfOnDataChanged(); }catch(e){} return true; }catch(e){ return false; }
+}
 function scpiOpMotif(o){
   if(o.scpi_env === 'av' || o.scpi_env === 'per'){
     if(o.type === 'scpi_achat') return avLigneCreationMotif(scpiAvVersLigne(o));
     if(o.type === 'scpi_dividende') return scpiAvDivMotif(o);
+    if(o.type === 'scpi_maj') return scpiAvMajMotif(o);
     return 'SCPI dans un contrat AV ou PER : cette opération est à saisir à la main dans le contrat.';
   }
   if(o.nue) return 'Nue-propriété : à saisir à la main.';
@@ -227936,6 +227965,7 @@ function scpiOpAppliquer(o){
     var mot = scpiOpMotif(o); if(mot) return { err:mot };
     if((o.scpi_env === 'av' || o.scpi_env === 'per') && o.type === 'scpi_achat') return avLigneCreationAppliquer(scpiAvVersLigne(o));
     if((o.scpi_env === 'av' || o.scpi_env === 'per') && o.type === 'scpi_dividende') return scpiAvDivAppliquer(o);
+    if((o.scpi_env === 'av' || o.scpi_env === 'per') && o.type === 'scpi_maj') return scpiAvMajAppliquer(o);
     var data = JSON.parse(localStorage.getItem('kyf-scpi') || '[]'), k = kyfScpiKey(o.nom), env = o.scpi_env === 'sci' ? 'sci' : 'direct';
     var idx = -1; data.forEach(function(x, i){ if(idx < 0 && kyfScpiKey(x.nom) === k && (x.enveloppe || 'direct') === env) idx = i; }); if(idx < 0) data.forEach(function(x, i){ if(idx < 0 && kyfScpiKey(x.nom) === k) idx = i; });
     var q = parseFloat(String(o.qty).replace(',', '.')), px = parseFloat(String(o.prix).replace(',', '.')), avant = idx >= 0 ? JSON.parse(JSON.stringify(data[idx])) : null, id = avant ? avant.id : null;
@@ -228205,6 +228235,7 @@ function maAnnuler(ref){
     if(ref.k === 'avdca') return avVersAnnuler(ref);
     if(ref.k === 'avpos') return avLigneAchatAnnuler(ref);
     if(ref.k === 'avloy') return scpiAvLoyerAnnuler(ref);
+    if(ref.k === 'avtd') return scpiAvMajAnnuler(ref);
     if(ref.k === 'avloyh') return scpiAvLoyerAnnuler({ cid:ref.cid, rid:ref.rid, fe:'', montant:0 }) && (ref.pid ? avLigneAchatAnnuler({ k:'avpos', cid:ref.cid, pid:ref.pid, q0:ref.q0, pru0:ref.pru0, v0:ref.v0 }) : true);
     if(ref.k === 'orop') return orOpAnnuler(ref);
     if(ref.k === 'scpiop') return scpiOpAnnuler(ref);

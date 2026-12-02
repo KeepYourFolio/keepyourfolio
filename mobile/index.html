@@ -5384,6 +5384,8 @@ function scpiOpsOf(nom,ac){return ld(K.ops,[]).filter(function(o){return o&&isSc
 function isScpiLine(m,ac){try{if(!m||m.env==="Crypto"||m.nom==="Espèces")return false;if(scpiOpsOf(m.nom,ac).length)return true;return(ld("kyfm-scpil",[])||[]).some(function(p){return p&&(p.env==="av"||p.env==="per")&&scpiSame(p.nom,m.nom)})}catch(e){return false}}
 /* 3.112.0.1 : taux de distribution renseigné sur le PC (fiche de la SCPI), repris quand rien n’est saisi sur le téléphone */
 function scpiTdPc(nom,ac){var r=0;(ld("kyfm-scpil",[])||[]).forEach(function(p){if(r>0||!p||!(p.td>0)||!scpiSame(p.nom,nom))return;if(p.env==="av"||p.env==="per"){var ct=p.cid?comptes().filter(function(c){return c.kyf===p.cid})[0]:null;if(ac&&(!ct||ct.nom!==ac))return}r=p.td});return r}
+/* 3.112.0.2 : le taux saisi sur le téléphone gagne tant qu’il n’est pas parti vers le PC ; ensuite le taux du PC fait foi, pour que les deux restent identiques dans les deux sens */
+function scpiTdBest(SO,nom,ac){var t=0,dd="",sent=true;SO.forEach(function(o){if((o.type==="scpi_achat"||o.type==="scpi_maj")&&o.td!==undefined&&o.td!==""){var v=parseFloat(String(o.td).replace(",","."));if(v>0&&String(o.date||"")>=dd){t=v;dd=String(o.date||"");sent=o.st==="envoye"}}});var pc=scpiTdPc(nom,ac);if(t>0&&!sent)return t;return pc>0?pc:t}
 function scpiTd(SO){var t=0,dd="";SO.forEach(function(o){if((o.type==="scpi_achat"||o.type==="scpi_maj")&&o.td!==undefined&&o.td!==""){var v=parseFloat(String(o.td).replace(",","."));if(v>0&&String(o.date||"")>=dd){t=v;dd=String(o.date||"")}}});return t}
 function scpiHistHtml(){var SD=S.d||{},SN=SD.ln||"",SA=SD.ac||"",TD=today(),SO=scpiOpsOf(SN,SA),h="",
   DV0=SO.filter(function(o){return o.type==="scpi_dividende"&&/^\d{4}-\d{2}-\d{2}$/.test(String(o.date||""))&&o.date<=TD&&o.montant_c>0}).map(function(o){return{d:o.date,m:o.montant_c/100}}),
@@ -5393,7 +5395,7 @@ function scpiHistHtml(){var SD=S.d||{},SN=SD.ln||"",SA=SD.ac||"",TD=today(),SO=s
   DV=PCL.concat(DV0.filter(function(x){var k=x.d+"|"+x.m.toFixed(2);if(PCK[k]>0){PCK[k]--;return false}return true})),
   MM={},YY=[],ny=new Date(),cy=ny.getFullYear(),cm=ny.getMonth()+1;
   DV.forEach(function(x){var k=x.d.slice(0,7);MM[k]=(MM[k]||0)+x.m;var y=x.d.slice(0,4);if(YY.indexOf(y)<0)YY.push(y)});YY.sort().reverse();
-  var sel=S.sy==="Tout"||YY.indexOf(S.sy)>-1?S.sy:(YY.indexOf(String(cy))>-1?String(cy):(YY[0]||"Tout")),val=+SD.val||0,td=scpiTd(SO)||scpiTdPc(SN,SA),keys=[],labs=[],bars=[],T=0,nmo=12,i,k;
+  var sel=S.sy==="Tout"||YY.indexOf(S.sy)>-1?S.sy:(YY.indexOf(String(cy))>-1?String(cy):(YY[0]||"Tout")),val=+SD.val||0,td=scpiTdBest(SO,SN,SA),keys=[],labs=[],bars=[],T=0,nmo=12,i,k;
   if(sel==="Tout"){var ys=YY.slice().reverse();ys.forEach(function(y){var t=0;for(i=1;i<=12;i++)t+=MM[y+"-"+p2(i)]||0;bars.push(t);labs.push(y.slice(2));T+=t});if(ys.length){var f=Object.keys(MM).sort()[0];nmo=Math.max(1,(cy-+f.slice(0,4))*12+cm-+f.slice(5,7)+1)}}
   else{for(i=0;i<12;i++){var yy,mm;if(sel==="12"){var d0=new Date(cy,cm-1-11+i,1);yy=d0.getFullYear();mm=d0.getMonth()+1}else{yy=+sel;mm=i+1}k=yy+"-"+p2(mm);bars.push(MM[k]||0);labs.push("JFMAMJJASOND".charAt(mm-1)+(sel==="12"&&(i===0||mm===1)?'<i class="ssyr">'+String(yy).slice(2)+"</i>":""));T+=MM[k]||0}
     nmo=sel==="12"?12:(+sel===cy?cm:12)}
