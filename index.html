@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.1.34
+  @version     : Beta 2.16.1.35
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5612,7 +5612,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.1.34</div>
+  <div class="kl-ver">Beta 2.16.1.35</div>
 </div>
 <script>
 (function(){
@@ -8532,7 +8532,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.1.34</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.1.35</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -55329,7 +55329,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.1.34\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.1.35\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -65350,7 +65350,10 @@ function renderCryptoKPIs(){
   const gpTotal = gpLive - pertesConv;
   // Montant investi = tout ce qui a été mis : coût des cryptos encore détenues + coût des ventes clôturées
   // (= total des achats du CARNET D'ORDRES). Avant, seules les positions encore détenues comptaient.
-  const investiEur = g.investiNet || (pos.reduce((s,p)=>s+kyfCryCout(p),0) + investiVendu);
+  // 2.16.1.35 : un swap depuis un stablecoin saisi à part n'est pas de l'argent frais (le produit d'une vente, déjà compté dans le coût des ventes clôturées) :
+  // il donne son coût à la crypto reçue (gain juste) mais n'augmente plus le montant investi, sinon la même somme serait comptée deux fois
+  const _cryReinv = (() => { let t = 0; const m = window._kyfSwapNeutre || {}; (cryptoState.operations || []).forEach(o => { if(o && o.type === 'swap' && m[o.id] > 0) t += m[o.id]; }); return t; })();
+  const investiEur = g.investiNet || Math.max(0, pos.reduce((s,p)=>s+kyfCryCout(p),0) + investiVendu - _cryReinv);
   const investi = convertToDevise(investiEur);
   const totalBrutConv = convertToDevise(totalBrut / (1)); // totalBrut déjà en bonne devise via getCours
   // Même base que le montant G/P (latent + ventes réalisées) : le pourcentage a toujours le même signe que le montant
@@ -65380,6 +65383,7 @@ function renderCryptoKPIs(){
   set('ck-var24-sub', 'Depuis 00h00 aujourd\'hui');
   animateKpi('ck-investi',   fmt(investi,2)+' '+getCryptoSymbol());
   set('ck-investi-sub','montant total engagé');
+  { const el = document.getElementById('ck-investi-sub'); if(el) el.title = _cryReinv > 0 ? 'Cumul des achats (positions détenues + ventes clôturées). Les ' + fmt(convertToDevise(_cryReinv),2) + ' ' + getCryptoSymbol() + ' réinvestis depuis un stablecoin ne sont pas recomptés : cet argent était déjà dans vos achats.' : 'Cumul des achats : positions détenues + ventes clôturées'; }
 
   // ── Hero Crypto ──────────────────────────────────────────────
   try {
@@ -83809,7 +83813,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
-      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.1.34 &middot; 03/12/2026</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.1.35 &middot; 03/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Crypto, carte INVESTI : un swap depuis un stablecoin (par exemple le produit d'une vente réinvesti en Bitcoin) n'augmente plus le montant investi, car cet argent était déjà compté dans vos achats. La crypto reçue garde son prix d'achat, donc le gain reste juste. Avant, la même somme était comptée deux fois.</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Crypto : quand un stablecoin (USDC, USDT...) a été acheté avec une opération d'achat puis échangé contre une autre crypto, le montant investi ne change plus (avant, il était compté deux fois et le stablecoin restait affiché). Le swap débite le stablecoin et la crypto reçue reprend son coût.</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Opérations crypto : un échange (swap) affiche maintenant les deux cryptos dans la colonne Actif (par exemple USD Coin → Bitcoin) et sa valeur dans la colonne Montant, au lieu d'un tiret.</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Corbeille : avec Google, elle s'ouvre directement sur l'onglet qui contient le plus d'éléments (PC ou Mobile), sans avoir à cliquer. Le nom du téléphone s'affiche à droite des onglets PC et Mobile, et le titre de chaque élément n'est plus caché.</div>
