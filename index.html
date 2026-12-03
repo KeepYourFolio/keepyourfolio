@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.1.43
+  @version     : Beta 2.16.1.45
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5613,7 +5613,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.1.43</div>
+  <div class="kl-ver">Beta 2.16.1.45</div>
 </div>
 <script>
 (function(){
@@ -8543,7 +8543,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.1.43</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.1.45</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -47804,6 +47804,16 @@ async function kyfCryBourseFetch(t){
   if(arr.length < 3) throw new Error('historique vide');
   return arr;
 }
+// 2.16.1.44 : le repère se pose SUR la courbe. Un jour sans cours (week-end, jour férié) tombait entre deux points : on prend la valeur de la ligne à cette date (interpolation), pas celle du point précédent
+function kyfBourseYAt(pts, d){
+  const T = x => Date.parse(x + 'T12:00:00Z'), td = T(d);
+  if(td <= T(pts[0][0])) return pts[0][1];
+  for(let i = 1; i < pts.length; i++){
+    const ta = T(pts[i - 1][0]), tb = T(pts[i][0]);
+    if(td <= tb) return tb === ta ? pts[i][1] : pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * (td - ta) / (tb - ta);
+  }
+  return pts[pts.length - 1][1];
+}
 function kyfBourseTx(t){
   if(String(t).indexOf('cry:') === 0) return kyfCryBourseTx(t);
   return etfTransLoad().filter(x => x && x.ticker === t && (x.type === 'achat' || x.type === 'vente')).map(x => ({ d: kyfTwrIsoDate_(x.date), type: x.type, q: parseFloat(x.qty), p: parseFloat(x.prix) })).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x.d)).sort((a, b) => a.d < b.d ? 1 : -1);
@@ -47908,9 +47918,9 @@ function kyfBourseRender(){
       + '<path d="' + line + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
     if(pru) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(pru).toFixed(1) + '" y2="' + Y(pru).toFixed(1) + '" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="6 4"/>' + (() => { const lb = 'PRU ' + nf(pru), w = lb.length * 6.4 + 12, yy = Y(pru), top = yy - 22 >= T, ry = top ? yy - 22 : yy + 6; return '<rect x="' + (W - R - 4 - w + 6).toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + w.toFixed(1) + '" height="16" rx="5" fill="var(--bg2)" stroke="var(--accent)" stroke-width="1" style="pointer-events:none"/><text x="' + (W - R - 4).toFixed(1) + '" y="' + (ry + 11.5).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--accent)" style="pointer-events:none">' + lb + '</text>'; })();
     // Repères : achat = rond vert plein, vente = rond rouge plein, posés SUR la courbe au dernier cours connu à la date de l'opération (le prix exact de l'opération est dans la bulle et la liste)
-    txIn.forEach(x => { let q = null; pts.forEach(z => { if(z[0] <= x.d) q = z; }); if(!q) q = pts[0]; const c = x.w ? 'var(--accent)' : x.type === 'achat' ? 'var(--green)' : 'var(--red)'; g += '<circle class="kb-tx" data-i="' + tx.indexOf(x) + '" cx="' + X(x.d).toFixed(1) + '" cy="' + Y(q[1]).toFixed(1) + '" r="5.5" fill="' + c + '" stroke="var(--bg2)" stroke-width="2" style="cursor:pointer"/>'; });
+    txIn.forEach(x => { const q = [x.d, kyfBourseYAt(pts, x.d)]; const c = x.w ? 'var(--accent)' : x.type === 'achat' ? 'var(--green)' : 'var(--red)'; g += '<circle class="kb-tx" data-i="' + tx.indexOf(x) + '" cx="' + X(x.d).toFixed(1) + '" cy="' + Y(q[1]).toFixed(1) + '" r="5.5" fill="' + c + '" stroke="var(--bg2)" stroke-width="2" style="cursor:pointer"/>'; });
     // Dividendes : losange bleu posé sur la courbe, au dernier cours connu à la date du versement
-    dvIn.forEach(x => { let q = null; pts.forEach(z => { if(z[0] <= x.d) q = z; }); if(!q) q = pts[0]; const cx = X(x.d).toFixed(1), cy = Y(q[1]).toFixed(1); g += '<path class="kb-div" data-i="' + dv.indexOf(x) + '" d="M' + cx + ' ' + (cy - 7) + 'L' + (parseFloat(cx) + 7) + ' ' + cy + 'L' + cx + ' ' + (parseFloat(cy) + 7) + 'L' + (cx - 7) + ' ' + cy + 'Z" fill="var(--blue)" stroke="var(--bg2)" stroke-width="2" style="cursor:pointer"/>'; });
+    dvIn.forEach(x => { const q = [x.d, kyfBourseYAt(pts, x.d)]; const cx = X(x.d).toFixed(1), cy = Y(q[1]).toFixed(1); g += '<path class="kb-div" data-i="' + dv.indexOf(x) + '" d="M' + cx + ' ' + (cy - 7) + 'L' + (parseFloat(cx) + 7) + ' ' + cy + 'L' + cx + ' ' + (parseFloat(cy) + 7) + 'L' + (cx - 7) + ' ' + cy + 'Z" fill="var(--blue)" stroke="var(--bg2)" stroke-width="2" style="cursor:pointer"/>'; });
     g += '<g id="kbHov" style="display:none;pointer-events:none"><line id="kbVl" y1="' + T + '" y2="' + (HT - B) + '" stroke="var(--text2)" stroke-width=".8"/><circle id="kbDot" r="3.5" fill="var(--bg2)" stroke="' + col + '" stroke-width="2"/></g>';
     h += '<svg id="kyfBourseSvg" viewBox="0 0 ' + W + ' ' + HT + '" width="100%" role="img" aria-label="Courbe du cours de ' + escapeHtml(t) + '" style="display:block;cursor:crosshair;overflow:visible">' + g + '</svg>';
     const nOut = (kyfBourseOpt('bourseTx') ? tx.filter(x => !(x.d >= from && x.d <= today)).length : 0) + dv.filter(x => !(x.d >= from && x.d <= today)).length;
@@ -55449,7 +55459,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.1.43\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.1.45\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -71393,7 +71403,7 @@ const GUIDE_PAGES = [
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Tendance et fenêtre Bourse</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9">La colonne <strong style="color:var(--text)">TENDANCE</strong> montre une mini-courbe du cours par ligne (1 M ou 3 M), verte si le cours a monté, rouge s'il a baissé. Un clic ouvre la <strong style="color:var(--text)">fenêtre Bourse</strong> : cours, plus haut, plus bas, votre PRU, et vos achats, ventes et dividendes posés sur la courbe.<br>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9">La colonne <strong style="color:var(--text)">TENDANCE</strong> montre une mini-courbe du cours par ligne (1 M ou 3 M), verte si le cours a monté, rouge s'il a baissé. Un clic ouvre la <strong style="color:var(--text)">fenêtre Bourse</strong> : cours, plus haut, plus bas, votre PRU, et vos achats, ventes et dividendes posés sur la courbe, exactement sur la ligne même quand l'opération tombe un week-end ou un jour férié.<br>Les <strong style="color:var(--text)">cryptos</strong> ont leur courbe aussi : page Cryptomonnaies, menu <strong style="color:var(--text)">⋯</strong> de la ligne, puis <strong style="color:var(--text)">Courbe du cours</strong>. On y voit le cours en euros sur 1 mois à 1 an, votre PRU en pointillé, et vos achats (vert), ventes (rouge) et swaps (couleur d'accent). Les transferts n'y figurent pas, car ils n'ont pas de prix.<br>
         Les flèches de la fenêtre (ou les touches ← →) passent au titre suivant. Glissez d'un point à l'autre de la courbe pour lire la durée et l'écart de cours. L'étoile fixe la période d'ouverture.<br>
         Un cours inconnu s'affiche « indisponible » ; un cours isolé aberrant est écarté de la courbe et signalé sous le graphique.</div>
       </div>
@@ -72258,7 +72268,7 @@ const GUIDE_PAGES = [
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Private equity</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9">Page <strong style="color:var(--text)">Placements privés → Private equity</strong>, pour les fonds de capital-investissement (par exemple un fonds Bpifrance) et les sociétés non cotées que vous détenez en direct. Chaque placement a un nom, un gestionnaire, un type (<strong style="color:var(--text)">FCPR</strong>, <strong style="color:var(--text)">FCPI</strong>, <strong style="color:var(--text)">FIP</strong>, actions non cotées ou autre), un montant investi, une date de souscription, une <strong style="color:var(--text)">valeur actuelle estimée</strong> avec sa date (la dernière valeur communiquée par le gestionnaire), les distributions déjà perçues, une fin de blocage et un statut : Actif, Cédé ou Perdu. Quatre cartes résument le total investi, la valeur actuelle, la plus ou moins-value latente et les distributions perçues. Sans valeur actuelle, le placement est compté à son montant investi. Un placement cédé ou perdu n'est plus compté dans votre patrimoine. Le Private equity a sa part dans le donut du tableau de bord, il est trouvé par la recherche, peut être rangé dans un projet (page Groupes) et fait partie des sauvegardes. À ne pas confondre avec les fonds de private equity logés dans un contrat d'assurance vie ou de PER : ceux-là se saisissent dans le contrat.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9">Page <strong style="color:var(--text)">Placements privés → Private equity</strong>, pour les fonds de capital-investissement (par exemple un fonds Bpifrance) et les sociétés non cotées que vous détenez en direct. Chaque placement a un nom, un gestionnaire, un type (<strong style="color:var(--text)">FCPR</strong>, <strong style="color:var(--text)">FCPI</strong>, <strong style="color:var(--text)">FIP</strong>, actions non cotées ou autre), un montant investi, une date de souscription, une <strong style="color:var(--text)">valeur actuelle estimée</strong> avec sa date (la dernière valeur communiquée par le gestionnaire), les distributions déjà perçues, une fin de blocage et un statut : Actif, Cédé ou Perdu. Quatre cartes résument le total investi, la valeur actuelle, la plus ou moins-value latente et les distributions perçues. Sans valeur actuelle, le placement est compté à son montant investi. Un placement cédé ou perdu n'est plus compté dans votre patrimoine. Le Private equity a sa part dans le donut du tableau de bord, il est trouvé par la recherche, peut être rangé dans un projet (page Groupes) et fait partie des sauvegardes. Les fonds de private equity logés dans un contrat d'assurance vie ou de PER se saisissent dans le contrat : ils sont aussi listés sous vos placements, dans la partie <strong style="color:var(--text)">Dans vos assurances vie et PER</strong>, regroupés par fonds, avec leur <strong style="color:var(--text)">total</strong> à côté du titre. Ce total est déjà compté dans vos contrats : il ne s'ajoute pas aux cartes du haut ni à votre patrimoine (le point (i) le rappelle).</div>
       </div>
     `
   },
@@ -83942,6 +83952,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.1.45 &middot; 03/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Private equity : le total des fonds détenus dans vos assurances vie et PER s'affiche maintenant en évidence à côté du titre de cette partie, avec le nombre de fonds. Il reste hors de vos totaux, déjà comptés dans vos contrats.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.1.44 &middot; 03/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Graphiques de cours : les repères d'achat, de vente, de swap et de dividende sont maintenant posés exactement sur la courbe, même quand l'opération tombe un jour sans cours (week-end, jour férié).</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.1.43 &middot; 03/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Crypto : nouvelle courbe du cours d'une crypto (menu &#8943; de la ligne, Courbe du cours), avec le PRU et vos achats, ventes et swaps posés sur la courbe, comme pour les ETF.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.1.42 &middot; 03/12/2026</div>
@@ -101989,13 +102003,25 @@ function kyfPrvAvFunds(){
   }catch(e){}
   return Object.keys(by).map(k => by[k]).sort((a, b) => b.val - a.val);
 }
+function kyfPrvAvInfo(ev){
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  const old = document.getElementById('prvAvInfoPop'), b = document.getElementById('prvAvInfoBtn');
+  if(old){ old.remove(); if(b) b.setAttribute('aria-expanded', 'false'); return; }
+  if(!b) return; const r = b.getBoundingClientRect();
+  const d = document.createElement('div'); d.id = 'prvAvInfoPop';
+  d.style.cssText = 'position:fixed;top:' + Math.round(r.bottom + 8) + 'px;left:' + Math.max(8, Math.round(r.left - 8)) + 'px;width:min(300px,calc(100vw - 16px));z-index:10040;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:11px 13px;box-shadow:0 10px 32px rgba(0,0,0,.35);font-family:"Inter",sans-serif;font-size:11px;line-height:1.6;font-weight:400;letter-spacing:0;text-transform:none;color:var(--text2)';
+  d.textContent = 'Total des fonds de private equity que vous détenez dans vos assurances vie et PER. Ils sont déjà comptés dans vos contrats : ils ne s\u2019ajoutent pas aux cartes du haut ni à votre patrimoine.';
+  document.body.appendChild(d); b.setAttribute('aria-expanded', 'true');
+  const off = function(e){ if(!d.contains(e.target) && !b.contains(e.target)){ d.remove(); b.setAttribute('aria-expanded', 'false'); document.removeEventListener('mousedown', off, true); } };
+  document.addEventListener('mousedown', off, true);
+}
 function kyfPrvAvRender(){
   const box = document.getElementById('prvAvListe'); if(!box) return;
   const L = kyfPrvAvFunds();
   if(!L.length){ box.innerHTML = ''; return; }
   if(typeof kyfPlStyleEnsure === 'function') kyfPlStyleEnsure();
   const tot = L.reduce((t, g) => t + g.val, 0);
-  box.innerHTML = '<div style="margin-top:34px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><div style="font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--text)">DANS VOS ASSURANCES VIE ET PER</div><div style="font-size:10px;color:var(--text3)">' + fmt(tot, 0) + ' € · déjà comptés dans vos contrats, ils ne s\'ajoutent pas au total ci-dessus</div></div>'
+  box.innerHTML = '<div style="margin-top:34px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--text)">DANS VOS ASSURANCES VIE ET PER</div><div style="display:inline-flex;align-items:center;gap:8px"><span style="font-size:10px;color:var(--text3);letter-spacing:.5px">TOTAL</span><span style="font-size:15px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums">' + fmt(tot, 0) + ' €</span><span style="font-size:10px;color:var(--text3)">' + L.length + ' fonds</span><span id="prvAvInfoBtn" class="av-info-btn kyf-ibx" role="button" tabindex="0" aria-label="À propos de ce total" aria-expanded="false" title="À propos de ce total" onclick="kyfPrvAvInfo(event)" style="width:18px!important;height:18px!important;margin:0;vertical-align:middle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span></div></div>'
     + '<div class="kyf-pl-grid" style="margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),270px));gap:12px">' + L.map(g => {
       const open = !!_prvAvOpen[g.k], n = g.l.length;
       const det = open ? '<div onclick="event.stopPropagation()" style="cursor:default;margin-top:10px;padding-top:10px;border-top:1px solid rgba(128,128,128,0.20);display:flex;flex-direction:column;gap:6px">' + g.l.map(x => '<div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--text2)"><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(x.contrat) + (x.env ? ' · ' + escapeHtml(x.env) : '') + '</span><strong style="color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums">' + fmt(x.val, 0) + ' €</strong></div>').join('') + '</div>' : '';
