@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.1.45
+  @version     : Beta 2.16.1.46
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5613,7 +5613,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.1.45</div>
+  <div class="kl-ver">Beta 2.16.1.46</div>
 </div>
 <script>
 (function(){
@@ -8543,7 +8543,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.1.45</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.1.46</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -55459,7 +55459,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.1.45\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.1.46\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -55929,6 +55929,66 @@ async function kyfFixEtfCloses(){
   finally{ _kyfEtfCloseRunning = false; }
 }
 
+// ── Séance passée dont la crypto n'était pas figée : partie crypto recalée sur le cours de fin de journée ──
+// La crypto cote 24 h sur 24. Une séance vaut ce que KYF a vu à la dernière ouverture du jour ; si cette ouverture a eu lieu
+// avant 23 h 55 (Paris), la fin de la journée tombait sur la séance suivante. Utilisateur en décalage horaire (La Réunion :
+// la soirée de Paris est la nuit), chaque journée était donc incomplète, et le reste passait sur le lendemain. À l'ouverture
+// d'après, on lit le cours de chaque crypto à la fin du jour de Paris et on recale : valeur × (cours de fin ÷ cours utilisé).
+// Le cumul ne change pas, seule la répartition entre les journées devient juste.
+let _kyfCryCloseRunning = false;
+function kyfParisDayEndMs(date){   // dernier instant (en ms UTC) de la journée de Paris `date`
+  for(const off of [1, 2]){
+    const t = Date.parse(date + 'T24:00:00Z') - off * 3600000;
+    if(kyfParisNow(new Date(t - 60000)).date === date && kyfParisNow(new Date(t)).date !== date) return t;
+  }
+  return Date.parse(date + 'T22:59:00Z');
+}
+async function kyfFixCryCloses(){
+  if(_kyfCryCloseRunning) return;
+  if(Date.now() - (window._kyfCryCloseTry || 0) < 10 * 60000) return;
+  window._kyfCryCloseTry = Date.now();
+  const today = kyfParisNow().date;
+  let idx = []; try{ idx = JSON.parse(localStorage.getItem('kyf-snapshots-index') || '[]'); }catch(e){}
+  const limit = new Date(Date.parse(today + 'T12:00:00Z') - 12 * 86400000).toISOString().slice(0, 10);
+  const todo = idx.filter(d => d < today && d >= limit).map(d => kyfSnapStored(d)).filter(sn => sn && sn._cryEst && sn._cryp && !sn._cryClose);
+  if(!todo.length) return;
+  const ids = [...new Set(todo.flatMap(sn => Object.keys(sn._cryp)))];
+  _kyfCryCloseRunning = true;
+  try{
+    const hist = {};
+    for(const id of ids){   // 15 jours en points horaires, une crypto à la fois (limites CoinGecko)
+      try{
+        const r = await fetch(coingeckoUrl('coins/' + encodeURIComponent(id) + '/market_chart?vs_currency=eur&days=15'), { signal: AbortSignal.timeout(20000), cache: 'no-store' });
+        if(!r.ok) continue;
+        const o = await r.json(); hist[id] = (o.prices || []).filter(x => Array.isArray(x) && x[1] > 0);
+      }catch(e){}
+    }
+    let fixed = 0;
+    todo.forEach(sn => {
+      const end = kyfParisDayEndMs(sn.date); let diff = 0, done = 0;
+      const n = Object.keys(sn._cryp).length;
+      Object.entries(sn._cryp).forEach(([id, [used, eur]]) => {
+        const pts = hist[id]; if(!pts || !pts.length || !(used > 0)) return;
+        let best = null; pts.forEach(x => { if(!best || Math.abs(x[0] - end) < Math.abs(best[0] - end)) best = x; });
+        if(!best || Math.abs(best[0] - end) > 3 * 3600000) return;   // pas de point proche de la fin de journée : on ne devine pas
+        const ratio = best[1] / used;
+        if(Math.abs(ratio - 1) > 0.5) return;   // écart de plus de 50 % en une journée : donnée douteuse, ignorée
+        diff += eur * ratio - eur; done++;
+      });
+      if(!done) return;
+      sn.crypto = parseFloat(((sn.crypto || 0) + diff).toFixed(2));
+      sn.total  = parseFloat(((sn.total || 0) + diff).toFixed(2));
+      if(sn.investi > 0) sn.gainPct = parseFloat((((sn.valorisation || 0) + (sn.crypto || 0) - (sn.stables || 0) - sn.investi) / sn.investi * 100).toFixed(4));
+      sn._cryClose = true;
+      if(done === n){ delete sn._cryEst; if(!sn._etfEst) delete sn._est; }
+      try{ localStorage.setItem('kyf-snapshot-' + sn.date, JSON.stringify(sn)); fixed++; }catch(e){}
+      try{ kyfPushSnapshotOAuth(sn).catch(() => {}); }catch(e){}
+    });
+    if(fixed) console.log('[KYF Snapshot] ' + fixed + ' séance(s) : crypto recalée sur le cours de fin de journée');
+  }catch(e){ console.warn('[KYF Snapshot] cours crypto de fin de journée :', e.message || e); }
+  finally{ _kyfCryCloseRunning = false; }
+}
+
 // ── Pas de séance quand la bourse est fermée et qu'il n'y a pas de crypto ──
 // Un portefeuille sans crypto ne bouge pas le week-end ni les jours fériés de ses bourses : la séance de ces jours-là
 // n'aurait que des 0 % et encombrerait le journal, le Heatmap et les statistiques. Avec de la crypto (ou des
@@ -55978,6 +56038,7 @@ function tryDailySnapshot(){
   try{ kyfAvPerfRecord(); }catch(e){}   // 2.8.7.12 : valeur de chaque contrat AV/PER du jour
   try{ kyfSealPastSnapshots(today); }catch(e){}
   try{ kyfFixEtfCloses(); }catch(e){}   // en arrière-plan, une fois par jour
+  try{ kyfFixCryCloses(); }catch(e){}   // 2.16.1.46 : idem pour la partie crypto
   const old = kyfSnapStored(today);
   if(old && old._etfFinal && old._cryFinal) return;                          // séance définitive
   if(old && !old._prov && ((old.total || 0) + (old.autres || 0)) > 0) return; // séance enregistrée à l'ancienne méthode : on n'y touche pas
@@ -56060,6 +56121,13 @@ function tryDailySnapshot(){
       const ep = {};
       ETF.forEach(e => { const q = lp[e.ticker]; if(e.ticker && q && q.price > 0 && e.qty > 0) ep[e.ticker] = [q.price, parseFloat(getEval(e, q).toFixed(2))]; });
       if(Object.keys(ep).length) snap._etfp = ep;
+    }
+    // 2.16.1.46 : même principe pour la crypto. Cours utilisé et valeur de chaque crypto, pour recaler la séance sur le cours de fin de journée (23 h 59 à Paris) à l'ouverture suivante
+    if(frozenCry){ if(old && old._cryp) snap._cryp = old._cryp; }
+    else if(!cryFinal){
+      const cp = {};
+      pos.forEach(p => { const pr = kyfCryPriceForSnap(p.ticker, _cryLast); if(p.ticker && pr > 0 && p.qte > 0) cp[p.ticker] = [pr, parseFloat((pr * p.qte).toFixed(2))]; });
+      if(Object.keys(cp).length) snap._cryp = cp;
     }
 
     // Ligne sans cours ou taux de change absent : la valeur de bourse serait fausse (ligne comptée 0, dollars comptés comme des euros)
@@ -83952,6 +84020,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.1.46 &middot; 04/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Historique des séances : la partie crypto d'une journée est maintenant recalée sur le cours de fin de journée (23 h 59 à Paris) à l'ouverture suivante, comme la partie bourse l'était déjà avec les cours de clôture. Avant, si KYF n'avait été ouvert qu'en cours de journée (fréquent en décalage horaire, par exemple à La Réunion), la fin de la journée passait sur le lendemain. Le cumul ne change pas, chaque journée devient juste. Vaut pour les séances enregistrées à partir de cette version.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.1.45 &middot; 03/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Private equity : le total des fonds détenus dans vos assurances vie et PER s'affiche maintenant en évidence à côté du titre de cette partie, avec le nombre de fonds. Il reste hors de vos totaux, déjà comptés dans vos contrats.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.1.44 &middot; 03/12/2026</div>
