@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.2.7
+  @version     : Beta 2.16.2.9
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5620,7 +5620,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.2.7</div>
+  <div class="kl-ver">Beta 2.16.2.9</div>
 </div>
 <script>
 (function(){
@@ -5988,7 +5988,7 @@ html.kyf-first #modalOnboardingChoice{animation:kspFade .45s cubic-bezier(.16,1,
 #kyfSplash .kb-fraud{display:flex;align-items:center;gap:8px;font-size:10.5px;line-height:1.5;color:var(--text2)}
 #kyfSplash .kb-fraud svg{flex-shrink:0;stroke:var(--accent)}
 #kyfSplash .kb-fraud b{color:var(--text-hi)}
-/* 2.16.2.7 : écran d'accueil responsive sur portable 15 pouces (zoom 125 % / 150 %) : tout tient sans déborder en haut ni en bas */
+/* 2.16.2.9 : écran d'accueil responsive sur portable 15 pouces (zoom 125 % / 150 %) : tout tient sans déborder en haut ni en bas */
 @media (max-height:700px){
 #kyfSplash .ksp-card.ksp-b{padding:14px clamp(24px,3.6vw,48px) 10px;gap:8px}
 #kyfSplash .kb-hero{top:0;gap:6px}
@@ -8574,7 +8574,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.2.7</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.2.9</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -16759,6 +16759,7 @@ async function decryptAndImport(){
 
     addLog('infos', `Import sécurisé réussi : ${keys.length} clés restaurées`, 'io', 'lock');
     localStorage.setItem('kyf-has-imported', '1');
+    try{ localStorage.setItem(WELCOME_KEY, '1'); localStorage.setItem(ONBOARDING_CHOICE_KEY, '1'); }catch(e){}   // 2.16.2.9 : sauvegarde chiffrée restaurée = on saute les étapes d'accueil
     document.getElementById('importSecureForm').style.display = 'none';
     window._pendingEncrypted = null;
     toggleIOPanel();
@@ -17802,6 +17803,15 @@ async function oauthClearRemoteSheet_(token, sheetId){
  */
 let _oauthRemoteBackupDateTxt = null;
 function oauthShowRestoreChoice_(){
+  if(window._kyfAcctPending){   // 2.16.2.9 : connexion lancée depuis l'écran d'accueil : on demande directement, sans chercher dans les réglages
+    window._kyfAcctPending = false;
+    try{ kyfAcctDone(); }catch(e){}
+    setTimeout(async function(){
+      let ok = false;
+      try{ ok = await kyfAsk('Une sauvegarde' + (_oauthRemoteBackupDateTxt ? ' du ' + _oauthRemoteBackupDateTxt : '') + ' existe sur ce compte Google.\n\nLa restaurer maintenant ?', { kind:'info', ok:'Restaurer', cancel:'Plus tard' }); }catch(e){}
+      if(ok) oauthRestoreFromSheets();
+    }, 250);
+  }
   sheetsSetStatus(
     kyfStatusIcon('ok')+'Connecté'
     + `<div style="margin-top:6px;color:var(--text2)">Une sauvegarde${_oauthRemoteBackupDateTxt ? ' du '+_oauthRemoteBackupDateTxt : ''} existe sur ce compte.</div>`
@@ -20776,6 +20786,7 @@ function importConfig(input){
 
       addLog('infos', `Import réussi : ${imported} clés restaurées`, 'io', 'ok');
       localStorage.setItem('kyf-has-imported', '1');
+      try{ localStorage.setItem(WELCOME_KEY, '1'); localStorage.setItem(ONBOARDING_CHOICE_KEY, '1'); }catch(e){}   // 2.16.2.9 : sauvegarde restaurée = on saute les étapes d'accueil
       { const _p = document.getElementById('ioPanel'); if(_p && _p.style.display === 'block') toggleIOPanel(); }
       resetImportFileName();
 
@@ -55495,7 +55506,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.2.7\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.2.9\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -80585,7 +80596,7 @@ document.addEventListener('keydown', e => {
   kyfScRun(t);
 }, true);
 // ── Mode discret : floute les montants (texte, tableaux, graphiques) ─────
-// 2.16.2.7 : les quantités « N parts » (stablecoins, titres, SCPI) sont floutées comme les montants.
+// 2.16.2.9 : les quantités « N parts » (stablecoins, titres, SCPI) sont floutées comme les montants.
 // Choix d'affichage propre à l'appareil : mémorisé dans 'kyf-discreet-mode', volontairement absent des sauvegardes et de la synchronisation.
 // Les montants sont repérés dans le texte affiché (symbole monétaire, ou nombre à séparateurs dans une cellule de tableau) puis marqués .kyf-amt ; un observateur traite aussi les rendus suivants.
 const KYF_DISC_KEY = 'kyf-discreet-mode';
@@ -81282,7 +81293,7 @@ const KYF_NOUVEAUTES = {
   badge: ['compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
     { id: 'a-2026-12-06b', date: '2026-12-06', items: [
-      { titre: 'Nouvel appareil : retrouvez votre compte en 1 clic', version: '2.16.2.7', texte: 'Sur l\u2019écran d\u2019accueil, les boutons « Compte Google » et « Importer une sauvegarde » (en haut à droite) permettent de retrouver vos données en un seul clic, sans refaire les étapes de départ.' }
+      { titre: 'Nouvel appareil : retrouvez votre compte en 1 clic', version: '2.16.2.9', texte: 'Sur l\u2019écran d\u2019accueil, les boutons « Compte Google » et « Importer une sauvegarde » (en haut à droite) permettent de retrouver vos données en un seul clic, sans refaire les étapes de départ.' }
     ] },
     { id: 'a-2026-12-05', date: '2026-12-05', items: [
       { titre: 'Alertes : simulez vos objectifs de prix', version: '2.16.2.0', texte: 'Dans Alertes, la carte Objectifs de prix liste ceux fixés sur le téléphone, avec leur progression, et permet d\u2019en supprimer un ou tous. Le bouton Simuler mes objectifs ouvre une fenêtre à deux volets : votre patrimoine total aujourd\u2019hui puis si vos objectifs étaient atteints (ou seulement une part, au curseur), et le détail ligne par ligne avec la somme investie, la valeur visée et la plus-value. Cela marche aussi sans Google et pour les nouveaux utilisateurs.' }
@@ -84244,7 +84255,7 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
-      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.2.7 &middot; 05/12/2026</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.2.9 &middot; 05/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Mode discret : les quantités affichées en « parts » (stablecoins, titres) sont maintenant floutées comme les montants.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.2.0 &middot; 05/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Alertes : nouvelle carte « Objectifs de prix » (liste avec barre de progression, suppression d'un objectif ou de tous, avec confirmation) et fenêtre « Simuler mes objectifs » en deux volets : à gauche le patrimoine total aujourd'hui puis si les objectifs sont atteints (curseur pour une part seulement), à droite le détail par ligne avec la somme investie, la valeur visée, la plus-value et le rendement. Mêmes calculs que l'appli mobile. Les objectifs supprimés ici disparaissent aussi du téléphone à la synchronisation.</div>
@@ -229912,7 +229923,11 @@ document.addEventListener('visibilitychange', function(){ try{ if(!document.hidd
 })();
 </script>
 <style>
-/* 2.16.2.7 : bannière « Vous avez déjà un compte ? » (Google en 1 clic, restauration en 1 clic) */
+/* 2.16.2.9 : bannière « Vous avez déjà un compte ? » (Google en 1 clic, restauration en 1 clic) */
+/* 2.16.2.9 : depuis l'écran d'accueil, le mot de passe, la confirmation d'import et la restauration passent au-dessus de l'accueil (sinon ils restent cachés dessous) */
+html.kyf-first #ioOverlay{z-index:2147483000 !important}
+html.kyf-first #ioPanel{z-index:2147483001 !important}
+html.kyf-first #kyfConfirmOverlay{z-index:2147483002 !important}
 .kb-acct{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .kyf-acct-t{display:inline-flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:7px 12px;border-radius:8px;border:none;background:#f0b429;color:#000;cursor:pointer;transition:opacity .15s;white-space:nowrap}
 .kyf-acct-t:hover{opacity:.85}
@@ -229952,13 +229967,14 @@ function kyfAcctDone(){
   try{ kyfBlurBackground(false); }catch(e){}
 }
 function kyfAcctGo(a){
+  if(window._kyfAcctBusy) return; window._kyfAcctBusy = true; setTimeout(function(){ window._kyfAcctBusy = false; }, 1500);   // un seul clic = une seule action
   // L'écran d'accueil reste en place : seule la fenêtre Google (ou le choix du fichier) s'ouvre. Il se ferme une fois la connexion ou le fichier choisi.
   try{ kyfNewBadgeSeen('compte'); }catch(e){}
   if(a === 'file'){
     const f = document.getElementById('quickRestoreFile'); if(!f) return;
-    f.addEventListener('change', function(){ if(f.files && f.files.length) kyfAcctDone(); }, { once:true });
     f.click();
   } else {
+    window._kyfAcctPending = true;
     try{ oauthConnect(); }catch(e){}
     let n = 0;
     const iv = setInterval(function(){
