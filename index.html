@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.2.23
+  @version     : Beta 2.16.2.24
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5621,7 +5621,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.2.23</div>
+  <div class="kl-ver">Beta 2.16.2.24</div>
 </div>
 <script>
 (function(){
@@ -5663,7 +5663,7 @@ html.kyf-load body{overflow:hidden}
      quand l'application est chargée (kyfSplashReady) ; kyfSplashGo ferme l'écran. -->
 <style>
 #kyfSplash{display:none}
-/* 2.16.2.23 : pendant le chargement, les boutons de l'écran d'accueil ne sont pas encore stylés (blancs, par défaut du navigateur) : ils restent invisibles et non cliquables jusqu'à la fin du chargement */
+/* 2.16.2.24 : pendant le chargement, les boutons de l'écran d'accueil ne sont pas encore stylés (blancs, par défaut du navigateur) : ils restent invisibles et non cliquables jusqu'à la fin du chargement */
 #kyfSplash:not(.ready) button{visibility:hidden;pointer-events:none}
 #kyfSplash{--ksp-bg:#0b0b0c}
 [data-theme="light"] #kyfSplash{--ksp-bg:var(--bg)}
@@ -8577,7 +8577,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.2.23</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.2.24</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -17831,12 +17831,14 @@ async function oauthRestoreFromSheets(){
   sheetsSetStatus('Restauration en cours...','var(--text3)');
   window._kyfLastPullCount = -1; window._kyfForceRestore = true;
   try{ if(typeof kyfPullOnStartup==='function') await kyfPullOnStartup(); } finally { window._kyfForceRestore = false; }
-  if(window._kyfLastPullCount === 0){   // 2.16.2.23 : on ne dit plus « restaurée » quand rien n'a été reçu
-    sheetsSetStatus(kyfStatusIcon('err')+'Aucune donnée n\u2019a pu être restaurée depuis ce compte','#ff4560');
+  const _p = window._kyfPullStat || {};
+  try{ addLog('infos', 'Restauration Google : ' + (_p.lues||0) + ' lignes lues, ' + (_p.valides||0) + ' valides, ' + (_p.appliquees||0) + ' appliquées, ' + (_p.identiques||0) + ' déjà identiques, ' + (_p.ignorees||0) + ' ignorées' + ((_p.motifs||[]).length ? ' (' + _p.motifs.join(' ; ') + ')' : ''), 'io', 'ok'); }catch(e){}
+  if(window._kyfLastPullCount === 0){   // 2.16.2.24 : on ne dit plus « restaurée » quand rien n'a été reçu
+    sheetsSetStatus(kyfStatusIcon('err')+'Aucune donnée n\u2019a pu être restaurée depuis ce compte (' + (_p.lues||0) + ' lignes lues, ' + (_p.valides||0) + ' valides' + ((_p.motifs||[]).length ? ' ; ' + _p.motifs[0] : '') + ')','#ff4560');
     try{ showToast('La restauration n\u2019a rien reçu de ce compte Google. Vos données n\u2019ont pas été modifiées.'); }catch(e){}
     return;
   }
-  sheetsSetStatus(kyfStatusIcon('ok')+'Sauvegarde restaurée','var(--green)');
+  sheetsSetStatus(kyfStatusIcon('ok')+'Sauvegarde restaurée (' + (_p.appliquees||0) + ' données appliquées, ' + (_p.identiques||0) + ' déjà à jour)','var(--green)');
   addLog('infos', 'Restauration depuis Google Sheets réussie', 'io', 'ok');
   setTimeout(()=>location.reload(), 1200);
 }
@@ -17989,7 +17991,7 @@ async function oauthOnConnected(token){
     }
   } catch(e){}
 
-  if(window._kyfAcctPending){ try{ showToast('Connecté à Google. Recherche de votre sauvegarde…'); }catch(e){} }   // 2.16.2.23 : on dit ce qui se passe depuis l'écran d'accueil
+  if(window._kyfAcctPending){ try{ showToast('Connecté à Google. Recherche de votre sauvegarde…'); }catch(e){} }   // 2.16.2.24 : on dit ce qui se passe depuis l'écran d'accueil
   sheetsSetStatus('Création du Google Sheets...','var(--text3)');
   const sheetId = await oauthGetOrCreateSheet();
   if(!sheetId){ sheetsSetStatus(kyfStatusIcon('err')+'Impossible de créer le Sheets - vérifiez que "Google Sheets API" est activée dans Google Cloud Console','#ff4560'); if(window._kyfAcctPending){ window._kyfAcctPending = false; try{ showToast('Connecté à Google, mais le fichier de sauvegarde n’a pas pu être ouvert. Vérifiez votre connexion puis réessayez depuis Paramètres, Sauvegarde.'); }catch(e){} } return; }
@@ -18006,7 +18008,7 @@ async function oauthOnConnected(token){
   // sauvegarde pour quelqu'un qui change juste d'appareil.
   if(!kyfHasAnyAsset()){
     const peek = await oauthPeekRemoteData_(sheetId);
-    if(window._kyfAcctPending && !peek.hasData){ try{ showToast(peek.error ? 'Connecté à Google, mais la lecture de la sauvegarde a échoué. On continue : vous pourrez la restaurer plus tard depuis Paramètres, Sauvegarde.' : 'Connecté à Google. Aucune sauvegarde trouvée sur ce compte : on continue avec l’étape suivante.'); }catch(e){} }   // 2.16.2.23
+    if(window._kyfAcctPending && !peek.hasData){ try{ showToast(peek.error ? 'Connecté à Google, mais la lecture de la sauvegarde a échoué. On continue : vous pourrez la restaurer plus tard depuis Paramètres, Sauvegarde.' : 'Connecté à Google. Aucune sauvegarde trouvée sur ce compte : on continue avec l’étape suivante.'); }catch(e){} }   // 2.16.2.24
     if(peek.hasData){
       _oauthRemoteBackupDateTxt = peek.mostRecent ? new Date(peek.mostRecent).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}) : null;
       oauthShowRestoreChoice_();
@@ -22196,7 +22198,7 @@ function hydrateOrSpotFromCache(){
 }
 hydrateOrSpotFromCache();
 
-// Yahoo écrit BRK-B, BF.B... avec un tiret : avec le point le cours restait indisponible (2.16.2.23)
+// Yahoo écrit BRK-B, BF.B... avec un tiret : avec le point le cours restait indisponible (2.16.2.24)
 function kyfYTk(t){ return String(t||'').replace(/^([A-Z]{1,5})\.([AB])$/, '$1-$2'); }
 async function fetchPrice(ticker, googleCode){
   const tk=(ticker||'').toUpperCase().trim();
@@ -35865,13 +35867,15 @@ async function kyfPullOnStartup(){
     // recharger la page : rien de ce qui est affiché n'en dépend avant la prochaine navigation.
     const _passive = k => k === 'kyf-macro-data' || k === 'kyf-intraday-cache' || k === 'pea-crypto-intraday' || k === 'kyf-snapshots-index' || String(k).startsWith('kyf-snapshot-') || String(k).startsWith('kyf-alerts-');
     const reloadKeys = [];
-    const _force = !!window._kyfForceRestore;   // 2.16.2.23 : « Restaurer » demandé par l'utilisateur : la sauvegarde Google passe toujours, sans attendre et sans bandeau
+    const _force = !!window._kyfForceRestore;   // 2.16.2.24 : « Restaurer » demandé par l'utilisateur : la sauvegarde Google passe toujours, sans attendre et sans bandeau
     const _defer = !_force && !!window._kyfTouched;
     let _deferredAny = false;
 
+    const _st = window._kyfPullStat = { lues: rows.length, valides: 0, appliquees: 0, identiques: 0, ignorees: 0, attente: 0, motifs: [] };   // 2.16.2.24 : compte-rendu lisible de la restauration
     rows.forEach(row=>{
       const [key, rawData, timestamp] = row;
       if(!key || !rawData || !kyfSyncKeyOk(key)) return;
+      _st.valides++;
       const jsonData = kyfLZUnpack(rawData); // decompresse si valeur LZ-String
       const sheetsTs = timestamp ? new Date(timestamp).getTime() : 0;
       const localTs  = _force ? 0 : (ts[key]  || 0);
@@ -35897,7 +35901,7 @@ async function kyfPullOnStartup(){
               try{ showToast('Synchronisation : ' + _se + '. Corrige cette ligne pour que la sauvegarde reparte. Tes données de cet appareil sont gardées.'); }catch(e){}
             }
           }
-          return; } }
+          _st.ignorees++; if(_st.motifs.length < 3) _st.motifs.push(key + ' : ' + _se); return; } }
         // Séance plus pauvre que la copie de cet appareil (ex. crypto absente) : la copie locale est gardée et renvoyée
         if(localRaw && String(key).startsWith('kyf-snapshot-') && key !== 'kyf-snapshots-index' && kyfSnapPoorer(jsonData, localRaw)){
           console.warn('[KYF Sync] Séance plus pauvre ignorée pour', key, ': la copie de cet appareil est gardée et renvoyée');
@@ -35927,13 +35931,13 @@ async function kyfPullOnStartup(){
         // sans rien réécrire et surtout sans recharger la page.
         let _same = (localRaw === _newVal);
         if(!_same && localRaw !== null){ try{ _same = JSON.stringify(JSON.parse(localRaw)) === JSON.stringify(JSON.parse(_newVal)); }catch(e){} }
-        if(_same){ ts[key] = sheetsTs; count++; return; }
+        if(_same){ ts[key] = sheetsTs; count++; _st.identiques++; return; }
         // Page déjà utilisée : on n'écrit rien (sinon la page, restée sur les anciennes données, les réécraserait à la prochaine
         // sauvegarde) et on propose d'actualiser. L'horodatage local reste ancien : si l'utilisateur sauvegarde d'abord, le contrôle
         // d'envoi (« Le Sheet est plus récent ») prend le relais.
         if(_defer && !_passive(key) && (changedAtStart.has(key) || localRaw !== null)){
           window._kyfPullDeferred[key] = { val:_newVal, ts:sheetsTs, local:localRaw };
-          _deferredAny = true;
+          _deferredAny = true; _st.attente++;
           if(changedAtStart.has(key) && queue[key]){ delete queue[key]; queueTouched = true; }
           return;
         }
@@ -35945,6 +35949,7 @@ async function kyfPullOnStartup(){
           return;
         }
         _origSetItem(key, _newVal); // setItem sans déclencher la queue
+        _st.appliquees++;
         try{ if(!kyfIsEmptyData(key, _newVal)) kyfHadMark(key); }catch(e){}
         ts[key] = sheetsTs;
         count++;
@@ -55531,7 +55536,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.2.23\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.2.24\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -84393,7 +84398,7 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
-      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.2.23 &middot; 05/12/2026</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.2.24 &middot; 05/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Mode discret : les quantités affichées en « parts » (stablecoins, titres) sont maintenant floutées comme les montants.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.2.0 &middot; 05/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Alertes : nouvelle carte « Objectifs de prix » (liste avec barre de progression, suppression d'un objectif ou de tous, avec confirmation) et fenêtre « Simuler mes objectifs » en deux volets : à gauche le patrimoine total aujourd'hui puis si les objectifs sont atteints (curseur pour une part seulement), à droite le détail par ligne avec la somme investie, la valeur visée, la plus-value et le rendement. Mêmes calculs que l'appli mobile. Les objectifs supprimés ici disparaissent aussi du téléphone à la synchronisation.</div>
