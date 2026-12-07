@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.2.37
+  @version     : Beta 2.16.2.38
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5621,7 +5621,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.2.37</div>
+  <div class="kl-ver">Beta 2.16.2.38</div>
 </div>
 <script>
 (function(){
@@ -8577,7 +8577,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.2.37</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.2.38</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -229506,13 +229506,21 @@ function posCorrLigne(o){
       var r = avLigneAchatLigne({ compte:o.compte, compte_id:o.compte_id, enveloppe:env, ligne:o.ligne || o.nom, isin:o.isin, ticker:o.ticker });
       return r && r.p ? { k:'av', r:r, p:r.p } : null;
     }
-    if(env === 'PEA' || env === 'PEA-PME' || env === 'CTO'){
-      var cpt = (env === 'CTO' && kyfCtoComptes().length > 1) ? String(o.compte_id) : (kyfMobPeaOn(o) ? (kyfMobPeaCpt(o, false) || '__aucun') : null);
+    if(env === 'PEA' || env === 'PEA-PME' || env === 'CTO' || !env){
+      var cpt = (env === 'CTO' && kyfCtoComptes().length > 1) ? String(o.compte_id) : (env && kyfMobPeaOn(o) ? (kyfMobPeaCpt(o, false) || '__aucun') : null);
       var cl = function(t){ return String(t || '').toUpperCase().replace(/^([A-Z]{1,5})[-.]([AB])$/, '$1.$2'); };
-      var base = ETF.filter(function(x){ return x && (x.enveloppe || 'PEA') === env && (!cpt || String(kyfCptOf(x.enveloppe || 'PEA', x)) === cpt); });
-      var ls = base.filter(function(x){ return (tk && cl(x.ticker) === cl(tk)) || (isin && String(x.isin || '').toUpperCase() === isin); });
-      if(ls.length !== 1 && nm) ls = (ls.length ? ls : base).filter(function(x){ return String(x.name || '').trim().toLowerCase() === nm; });
-      return ls.length === 1 ? { k:'etf', p:ls[0] } : null;
+      // 2.16.2.38 : recherche en plusieurs passes, la première qui désigne UNE seule ligne gagne : (1) enveloppe + compte, (2) enveloppe seule, (3) toutes les enveloppes (le mobile n'envoie pas toujours l'ISIN, le compte ni l'enveloppe exacts)
+      var cherche = function(envOk, cptOk){
+        var base = ETF.filter(function(x){ return x && envOk((x.enveloppe || 'PEA')) && (!cptOk || String(kyfCptOf(x.enveloppe || 'PEA', x)) === cptOk); });
+        var ls = base.filter(function(x){ return (tk && cl(x.ticker) === cl(tk)) || (isin && String(x.isin || '').toUpperCase() === isin); });
+        if(ls.length !== 1 && nm) ls = (ls.length ? ls : base).filter(function(x){ return String(x.name || '').trim().toLowerCase() === nm; });
+        return ls.length === 1 ? ls[0] : null;
+      };
+      var tol = o.type === 'ticker_chg';   // les passes élargies ne servent qu'au changement de cotation (une correction de quantité ne doit jamais toucher une autre ligne)
+      var f = (env ? cherche(function(e){ return e === env; }, cpt) : null);
+      if(!f && tol && env && cpt) f = cherche(function(e){ return e === env; }, null);
+      if(!f && tol) f = cherche(function(e){ return e === 'PEA' || e === 'PEA-PME' || e === 'CTO'; }, null);
+      return f ? { k:'etf', p:f } : null;
     }
   }catch(e){}
   return null;
