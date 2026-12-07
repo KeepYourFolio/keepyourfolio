@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.2.39
+  @version     : Beta 2.16.2.40
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5621,7 +5621,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.2.39</div>
+  <div class="kl-ver">Beta 2.16.2.40</div>
 </div>
 <script>
 (function(){
@@ -8577,7 +8577,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.2.39</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.2.40</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -38122,7 +38122,23 @@ function kyfPickPlace(list, nom){
   return null;
 }
 function kyfFlagPlace(r){ return (r && r.ticker && !kyfBonnePlace(r.ticker)) ? Object.assign({}, r, { aConfirmer: true }) : r; }
+// 2.16.2.40 : un ISIN américain (US…) ou canadien (CA…) ne doit pas être proposé sur une place européenne (ex. Berkshire BRK.MI à Milan : cours faux, volume nul) : on cherche d'abord la cotation d'origine
 async function fiResolveTicker(nom, isin){
+  const r = await fiResolveTickerBase_(nom, isin);
+  try{
+    const cc = String(isin || '').toUpperCase().slice(0, 2);
+    if((cc === 'US' || cc === 'CA') && r && r.ticker){
+      const t = fiNormalizeTicker(r.ticker);
+      if(/\.[A-Z]{1,3}$/.test(t) && !/^[A-Z]{1,5}\.[AB]$/.test(t)){
+        const yh = (await fiYahooSearch(isin)).filter(q => q && q.ticker && !/\.[A-Z]{1,3}$/.test(fiNormalizeTicker(q.ticker)) || /^[A-Z]{1,5}\.[AB]$/.test(fiNormalizeTicker((q || {}).ticker)));
+        const bon = fiPickPreferred(yh, nom);
+        if(bon && bon.ticker) return bon;
+      }
+    }
+  }catch(e){}
+  return r;
+}
+async function fiResolveTickerBase_(nom, isin){
   // 1. Base locale par ISIN
   const localHints = await fiFindHintsByISIN(isin);
   let picked = fiPickPreferred(localHints, nom);
