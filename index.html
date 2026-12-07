@@ -29315,7 +29315,7 @@ function kyfDonut2Svg(grp, tot, big){
   const seg = (t, i, nm, v, col, a0, a1, ri, ro, extra) => {
     const m = (a0 + a1) / 2, sh = v / tot, off = sh > 0.999 ? 0 : (sh < 0.02 ? 4 : (big ? 14 : 8));
     const hit = '<path d="' + arc(a0, a1, ri, ro) + '" fill="#000" fill-opacity="0" style="pointer-events:all"/>';   // zone de survol FIXE : la tranche bouge, pas la zone (sinon, au bord, la tranche s'éloigne du curseur, le survol saute et l'animation clignote)
-    return '<g class="kyf-d2w" onmouseenter="kyfD2Hov(this.querySelector(\'.kyf-d2s\'),1)" onmouseleave="kyfD2Hov(this.querySelector(\'.kyf-d2s\'),0)"' + (t === 'c' && big ? ' onclick="event.stopPropagation();kyfD2Pick(' + i + ')" style="cursor:pointer"' : '') + '>' + hit + '<g class="kyf-d2s' + (t === 'c' && big && window._kyfD2Sel === i ? ' sel' : '') + '" data-gid="' + gid + '" data-t="' + t + '" data-i="' + i + '" data-n="' + escapeHtml(nm) + '" data-v="' + v + '" data-p="' + pc(v) + '" data-c="' + col + '" style="--tx:' + (off * Math.sin(m)).toFixed(1) + 'px;--ty:' + (-off * Math.cos(m)).toFixed(1) + 'px"><path d="' + arc(a0, a1, ri, ro) + '" fill="' + gref(col) + '"></path>' + (extra || '') + '</g></g>';
+    return '<g class="kyf-d2w" onpointerenter="if(event.pointerType!==\'touch\')kyfD2Hov(this.querySelector(\'.kyf-d2s\'),1)" onpointerleave="if(event.pointerType!==\'touch\')kyfD2Hov(this.querySelector(\'.kyf-d2s\'),0)"' + (t === 'c' && big ? ' onclick="event.stopPropagation();kyfD2Pick(' + i + ')" style="cursor:pointer"' : '') + '>' + hit + '<g class="kyf-d2s' + (t === 'c' && big && window._kyfD2Sel === i ? ' sel' : '') + '" data-gid="' + gid + '" data-t="' + t + '" data-i="' + i + '" data-n="' + escapeHtml(nm) + '" data-v="' + v + '" data-p="' + pc(v) + '" data-c="' + col + '" style="--tx:' + (off * Math.sin(m)).toFixed(1) + 'px;--ty:' + (-off * Math.cos(m)).toFixed(1) + 'px"><path d="' + arc(a0, a1, ri, ro) + '" fill="' + gref(col) + '"></path>' + (extra || '') + '</g></g>';
   };
   const full = grp.length === 1;
   grp.forEach((g, gi) => {
@@ -29352,7 +29352,7 @@ function kyfDonut2Svg(grp, tot, big){
 function kyfD2Css(){
   if(document.getElementById('kyfD2Css')) return;
   const st = document.createElement('style'); st.id = 'kyfD2Css';
-  st.textContent = '.kyf-d2w,.kyf-d2w *{outline:none!important;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}.kyf-d2s{transition:transform .22s ease,filter .22s ease;cursor:pointer}.kyf-d2s path{transition:opacity .22s ease,stroke-width .22s ease}.kyf-d2s.sel{filter:url(#kyfD2Sh)}.kyf-d2s.sel path{stroke:rgba(255,255,255,.95);stroke-width:2.5px;stroke-linejoin:round}.kyf-d2s.on:not(.sel){filter:url(#kyfD2Sh2)}.kyf-d2s.on,.kyf-d2s.sel{transform:translate(var(--tx),var(--ty))}.kyf-d2h .kyf-d2s:not(.on) path{opacity:.5}@media (prefers-reduced-motion:reduce){.kyf-d2s,.kyf-d2s path{transition:none}}';
+  st.textContent = '.kyf-d2w,.kyf-d2w *{outline:none!important;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}.kyf-d2s{transition:transform .22s ease,filter .22s ease;cursor:pointer;pointer-events:none}.kyf-d2s *{pointer-events:none}.kyf-d2s path{transition:opacity .22s ease,stroke-width .22s ease}.kyf-d2s.sel{filter:url(#kyfD2Sh)}.kyf-d2s.sel path{stroke:rgba(255,255,255,.95);stroke-width:2.5px;stroke-linejoin:round}.kyf-d2s.on:not(.sel){filter:url(#kyfD2Sh2)}.kyf-d2s.on,.kyf-d2s.sel{transform:translate(var(--tx),var(--ty))}.kyf-d2h .kyf-d2s:not(.on) path{opacity:.5}@media (prefers-reduced-motion:reduce){.kyf-d2s,.kyf-d2s path{transition:none}}';
   document.head.appendChild(st);
   if(!document.getElementById('kyfD2Flt')){
     const h = document.createElement('div'); h.id = 'kyfD2Flt'; h.setAttribute('aria-hidden', 'true'); h.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
@@ -69219,9 +69219,10 @@ function contactDownloadCopy(){
   <!-- Tabs -->
   <style>
     /* 5 onglets : largeur selon le contenu (plus de coupe d'AUTO), police et icônes réduites sur petit écran, défilement en dernier recours */
-    #notifTabs{overflow-x:auto;scrollbar-width:none}
+    #notifTabs{overflow-x:auto;scrollbar-width:none;justify-content:space-between;gap:0 !important}
     #notifTabs::-webkit-scrollbar{display:none}
-    #notifPanel .notif-tab{flex:1 1 auto !important;min-width:0;white-space:nowrap;padding-left:12px !important;padding-right:12px !important}   /* 2.16.2.44 : plus d'espace entre les menus */
+    #notifPanel .notif-tab{flex:0 0 auto !important;min-width:0;white-space:nowrap;padding-left:6px !important;padding-right:6px !important}   /* espaces réguliers entre les menus (space-between) et plus de rétrécissement : l'icône d'ERREURS n'est plus coupée */
+    #notifTabs:has(#ntab-rappels:not([style*="none"])) .notif-tab{padding-left:3px !important;padding-right:3px !important}
     @media (max-width:480px){ #notifPanel .notif-tab{font-size:10px !important;gap:2px !important} #notifPanel .notif-tab svg{display:none} }
   </style>
   <div id="notifTabs" style="display:flex;gap:clamp(12px,2.5vw,22px);border-bottom:1px solid var(--border);margin-bottom:10px">
