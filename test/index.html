@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.2.19
+  @version     : Beta 2.16.2.20
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5621,7 +5621,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.2.19</div>
+  <div class="kl-ver">Beta 2.16.2.20</div>
 </div>
 <script>
 (function(){
@@ -8575,7 +8575,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.2.19</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.2.20</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -22185,6 +22185,8 @@ function hydrateOrSpotFromCache(){
 }
 hydrateOrSpotFromCache();
 
+// Yahoo écrit BRK-B, BF.B... avec un tiret : avec le point le cours restait indisponible (2.16.2.20)
+function kyfYTk(t){ return String(t||'').replace(/^([A-Z]{1,5})\.([AB])$/, '$1-$2'); }
 async function fetchPrice(ticker, googleCode){
   const tk=(ticker||'').toUpperCase().trim();
   if(!tk)return null;
@@ -22251,7 +22253,7 @@ async function _doFetchPrice(ticker,googleCode){
   // Géré en bulk dans fetchAllPrices - ici fallback unitaire si bulk a échoué
   if(KYF_PRICE_URL && (Date.now() - (window._kyfGasBulkAt || 0)) > 5*60*1000){
     try {
-      const r = await fetch(KYF_PRICE_URL + '?ticker=' + t, {
+      const r = await fetch(KYF_PRICE_URL + '?ticker=' + kyfYTk(t), {
         signal: AbortSignal.timeout(8000), redirect: 'follow', mode: 'cors'
       });
       if(r.ok){
@@ -22519,7 +22521,7 @@ async function _fetchAllPricesInner(force=false){
     }catch(e){ needOrRefresh = true; }
     if(KYF_PRICE_URL && (ETF.length > 0 || needOrRefresh)){
       try {
-        let tickers = ETF.map(e => e.ticker).join(',');
+        let tickers = ETF.map(e => kyfYTk(e.ticker)).join(',');
         if(needOrRefresh) tickers = tickers ? tickers+','+OR_TICKERS : OR_TICKERS;
         window._kyfGasBulkAt = Date.now(); // le serveur de cours vient d'être interrogé pour tous les titres : pas de demandes unitaires derrière
         const r = await fetch(
@@ -22529,6 +22531,7 @@ async function _fetchAllPricesInner(force=false){
         if(r.ok){
           const bulk = await r.json();
           let count = 0;
+          ETF.forEach(e => { const y = kyfYTk(e.ticker); if(y !== e.ticker && bulk[y] && !bulk[e.ticker]) bulk[e.ticker] = bulk[y]; });
           ETF.forEach(e => {
             const d = bulk[e.ticker];
             if(d && d.price && d.stale){
@@ -55515,7 +55518,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.2.19\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.2.20\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -84377,7 +84380,7 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
-      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.2.19 &middot; 05/12/2026</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.2.20 &middot; 05/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Mode discret : les quantités affichées en « parts » (stablecoins, titres) sont maintenant floutées comme les montants.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.2.0 &middot; 05/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Alertes : nouvelle carte « Objectifs de prix » (liste avec barre de progression, suppression d'un objectif ou de tous, avec confirmation) et fenêtre « Simuler mes objectifs » en deux volets : à gauche le patrimoine total aujourd'hui puis si les objectifs sont atteints (curseur pour une part seulement), à droite le détail par ligne avec la somme investie, la valeur visée, la plus-value et le rendement. Mêmes calculs que l'appli mobile. Les objectifs supprimés ici disparaissent aussi du téléphone à la synchronisation.</div>
