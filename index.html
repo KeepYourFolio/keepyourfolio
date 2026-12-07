@@ -51510,6 +51510,7 @@ function updateNotifBadge(){
     if(rapEl) rapEl.textContent = rappelCount > 0 ? ' ('+rappelCount+')' : '';
     if(rapTab) rapTab.style.display = kyfGeoRappelCfg().on ? '' : 'none';
   }catch(_){}
+  try{ kyfNotifFitTabs(); }catch(_){}
 }
 
 // Bugs corrigés dans la version actuelle - à mettre à jour à chaque release
@@ -53355,6 +53356,7 @@ async function kyfCorbeilleClear(){
   }
   if(!(await kyfAsk(window.kyfCorbLie && window.kyfCorbLie() ? 'Vider définitivement la corbeille du PC ? Cette action est irréversible.' : 'Vider définitivement la corbeille ? Cette action est irréversible.'))) return;
   kyfCorbeilleSave([]);
+  if(window.kyfCorbLie && window.kyfCorbLie() && window.kyfCorbVider){ try{ await window.kyfCorbVider('pc'); }catch(_){} }
   renderCorbeilleList();
 }
 function kyfCorbeilleRestoreAll(){
@@ -53478,7 +53480,7 @@ function renderCorbeilleList(){
   if(list.length === 0 && remPc.length){
     box.innerHTML = remPc.map(kyfCorbRemoteRow).join('');
     if(emptyMsg) emptyMsg.style.display = 'none';
-    if(clearBtn) clearBtn.style.display = 'none';
+    if(clearBtn) clearBtn.style.display = '';
     if(restoreAllBtn) restoreAllBtn.style.display = 'none';
     return;
   }
@@ -53604,6 +53606,7 @@ function toggleNotifPanel(){
   if(isOpen) logs.infos = logs.infos.filter(e => !e.ephemeral);
   panel.style.display   = isOpen ? 'none' : 'flex';
   overlay.style.display = isOpen ? 'none' : 'block';
+  if(!isOpen){ try{ kyfNotifFitTabs(); }catch(_){} }
   document.body.style.overflow = isOpen ? '' : 'hidden';
   const edBtn = document.getElementById('edToggleBtn');
   if(edBtn) edBtn.style.display = isOpen ? '' : 'none';
@@ -53622,6 +53625,13 @@ function toggleNotifPanel(){
   }
 }
 
+function kyfNotifFitTabs(){
+  const t = document.getElementById('notifTabs'); if(!t || !t.clientWidth) return;
+  t.classList.remove('kyf-tabs-c1','kyf-tabs-c2');
+  if(t.scrollWidth > t.clientWidth + 1) t.classList.add('kyf-tabs-c1');
+  if(t.scrollWidth > t.clientWidth + 1) t.classList.add('kyf-tabs-c2');
+}
+window.addEventListener('resize', () => { try{ kyfNotifFitTabs(); }catch(_){} });
 function showNotifTab(tab, btn){
   activeNotifTab = tab;
   document.querySelectorAll('.notif-tab').forEach(b => {
@@ -69222,8 +69232,10 @@ function contactDownloadCopy(){
     #notifTabs{overflow-x:auto;scrollbar-width:none;justify-content:space-between;gap:0 !important}
     #notifTabs::-webkit-scrollbar{display:none}
     #notifPanel .notif-tab{flex:0 0 auto !important;min-width:0;white-space:nowrap;padding-left:6px !important;padding-right:6px !important}   /* espaces réguliers entre les menus (space-between) et plus de rétrécissement : l'icône d'ERREURS n'est plus coupée */
-    #notifTabs:has(#ntab-rappels:not([style*="none"])) .notif-tab{padding-left:3px !important;padding-right:3px !important}
+    #notifTabs:has(#ntab-rappels:not([style*="display:none"]):not([style*="display: none"])) .notif-tab{padding-left:3px !important;padding-right:3px !important}
     @media (max-width:480px){ #notifPanel .notif-tab{font-size:10px !important;gap:2px !important} #notifPanel .notif-tab svg{display:none} }
+    #notifTabs.kyf-tabs-c1 .notif-tab svg{display:none}   /* les 6 onglets + compteurs ne tiennent pas : icônes retirées pour que AUTO ne soit jamais coupé */
+    #notifTabs.kyf-tabs-c2 .notif-tab{font-size:10px !important;padding-left:3px !important;padding-right:3px !important}
   </style>
   <div id="notifTabs" style="display:flex;gap:clamp(12px,2.5vw,22px);border-bottom:1px solid var(--border);margin-bottom:10px">
     <button class="notif-tab kyf-ul active" id="ntab-errors"   onclick="showNotifTab('errors',this)"   style="flex:1;font-family:'Inter',sans-serif;font-size:11px;padding:8px 4px;background:none;border:none;border-bottom:0;color:var(--red);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> ERREURS <span id="nbadge-errors"></span></button>
@@ -229932,13 +229944,13 @@ async function cbSync(){
 }
 window.kyfCorbSync = cbSync;
 window.kyfCorbVider = async function(origine){
-  var x = _cb.remote.filter(function(z){ return z.origine === origine; }); if(!x.length) return;
+  var _isM = origine === 'mobile'; var x = _cb.remote.filter(function(z){ return (z.origine === 'mobile') === _isM; }); if(!x.length) return;
   var maj = x.map(function(z){ return { range: CORB_TAB + '!G' + z.ligne, values:[['vide']] }; });
   try{
     await kyfFetchAuth(shUrl('/values:batchUpdate'), { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ valueInputOption:'RAW', data:maj }) }, { timeoutMs:20000 });
-    _cb.remote = _cb.remote.filter(function(z){ return z.origine !== origine; });
+    _cb.remote = _cb.remote.filter(function(z){ return (z.origine === 'mobile') !== _isM; });
     try{ var sn = {}; _cb.remote.forEach(function(z){ sn[z.id] = z.origine; }); localStorage.setItem('kyf-corb-seen', JSON.stringify(sn)); }catch(e){}
-    try{ showToast('Corbeille du mobile vidée.'); }catch(e){}
+    try{ showToast(_isM ? 'Corbeille du mobile vidée.' : 'Corbeille du PC vidée.'); }catch(e){}
     try{ kyfCorbeilleRefreshBtn(); }catch(e){} renderCorbeilleList();
   }catch(e){ try{ showToast('Corbeille non vidée, réessayez.'); }catch(_){} }
 };
