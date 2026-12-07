@@ -29145,7 +29145,7 @@ function kyfCamFill(m){
   const scope = m._scope, it = KYF_CAM_ITEMS[scope], ex = kyfCamGet(scope), all = it.every(x => ex[x[0]]);
   const CK = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
   m.innerHTML = '<div style="font-size:8px;font-weight:800;letter-spacing:1.2px;color:var(--text3);padding:4px 10px 6px">AJOUTER AU CAMEMBERT</div>'
-    + it.map(x => { const on = !!ex[x[0]]; return '<button type="button" role="menuitemcheckbox" aria-checked="' + on + '" class="kyf-kpi-mi' + (on ? ' on' : '') + '" data-id="' + x[0] + '"><span class="bx">' + (on ? CK : '') + '</span><span>' + escapeHtml(x[1]) + '</span></button>'; }).join('')
+    + '<div class="kyf-cam-grid" role="none" style="grid-template-rows:repeat(' + Math.ceil(it.length / 2) + ',auto)">' + it.map(x => { const on = !!ex[x[0]]; return '<button type="button" role="menuitemcheckbox" aria-checked="' + on + '" class="kyf-kpi-mi' + (on ? ' on' : '') + '" data-id="' + x[0] + '"><span class="bx">' + (on ? CK : '') + '</span><span>' + escapeHtml(x[1]) + '</span></button>'; }).join('') + '</div>'
     + '<div style="height:1px;background:var(--border2);margin:6px 2px"></div><button type="button" role="menuitem" class="kyf-kpi-mi" data-all="1"><span class="bx" style="border-style:dashed"></span><span>' + (all ? 'Tout désélectionner' : 'Tout sélectionner') + '</span></button>';
   m.querySelectorAll('.kyf-kpi-mi').forEach(b => b.onclick = () => {
     const o = kyfCamGet(scope), id = b.dataset.id || '';
@@ -29159,7 +29159,7 @@ function kyfCamFill(m){
 function kyfCamOpen(scope, btn, fromKey){
   if(document.getElementById('kyfCamMenu')){ kyfCamClose(false); if(!fromKey) return; }
   const m = document.createElement('div'); m.id = 'kyfCamMenu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Ajouter au camembert'); m._scope = scope;
-  m.style.cssText = 'position:fixed;z-index:9000;min-width:240px;box-sizing:border-box;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,0.3);padding:6px;display:flex;flex-direction:column;gap:1px';
+  m.style.cssText = 'position:fixed;z-index:9000;width:min(440px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,0.3);padding:6px;display:flex;flex-direction:column;gap:1px';
   document.body.appendChild(m); kyfCamFill(m);
   const r = btn.getBoundingClientRect(), w = m.offsetWidth, hh = m.offsetHeight;
   m.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + 'px';
@@ -29226,8 +29226,8 @@ function kyfEnvUnifRender(){
         + '<td style="text-align:right;font-weight:700">' + fmt(r.val, 0) + ' €</td><td style="text-align:right;color:' + cl(r.gain) + '">' + (r.gain == null ? '-' : (r.gain > 0 ? '+' : '') + fmt(r.gain, 0) + ' €') + '</td><td style="text-align:right;color:var(--text2)">' + (tot > 0 ? fmt(r.val / tot * 100, 1) + ' %' : '-') + '</td></tr>') + kyfEnvDetHtml(r, fam, only)).join('')
       + '</tbody></table>' : '<div style="padding:18px;text-align:center;color:var(--text3);font-size:12px">Aucune enveloppe à afficher.</div>')
     + '<div style="font-size:10px;color:var(--text3);margin-top:10px;line-height:1.6">Positions et contrats seulement : les espèces des comptes ne sont pas comptées ici. Cliquez sur une ligne pour ouvrir la page correspondante.</div>'
-    + '<div style="display:flex;gap:10px;margin-top:16px"><div style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:8px 10px"><div style="font-size:9px;letter-spacing:.6px;color:var(--text3)">TITRES</div><div style="font-size:14px;font-weight:700;margin-top:2px">' + fmt(tT, 0) + ' €</div></div>'
-    + '<div style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:8px 10px"><div style="font-size:9px;letter-spacing:.6px;color:var(--text3)">ASSURANCE / PER</div><div style="font-size:14px;font-weight:700;margin-top:2px">' + fmt(tA, 0) + ' €</div></div></div></div>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px"><div style="flex:0 1 auto;min-width:0;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:8px 10px"><div style="font-size:9px;letter-spacing:.6px;color:var(--text3)">TITRES</div><div style="font-size:14px;font-weight:700;margin-top:2px">' + fmt(tT, 0) + ' €</div></div>'
+    + '<div style="flex:0 1 auto;min-width:0;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:8px 10px"><div style="font-size:9px;letter-spacing:.6px;color:var(--text3)">ASSURANCE / PER</div><div style="font-size:14px;font-weight:700;margin-top:2px">' + fmt(tA, 0) + ' €</div></div></div></div>'
     + '<div style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;margin:0 auto">' + (cats.some(c => c.children.length > 1) ? kyfClsDonutSwitch(det2, 'env') : '') + (det2 ? kyfDonut2Html(cats.map(c => ({ nom:c.nom, col:c.col, val:c.val, cls:c.children.slice().sort((a, b) => b.val - a.val).map((x, i, A) => ({ nom:x.nom, col:A.length > 1 ? kyfShade(c.col, 0.12 + 0.5 * i / A.length) : kyfShade(c.col, 0.2), val:x.val })) })).filter(g => g.val > 0), tot) : kyfEnvDonutHtml(cats.map(c => ({ nom:c.nom, col:c.col, val:c.val })), tot)) + '</div></div>';
   if(!det2) try{ kyfEnvDonutDraw(cats.map(c => ({ nom:c.nom, col:c.col, val:c.val })), tot); }catch(e){}
   try{ kyfFamBarSync(); }catch(_){}
@@ -47877,7 +47877,7 @@ function kyfTipPreset(tip, style, txt, parts, arrow){
     if(sa) pill.appendChild(kyfSaisonIcon(sa.ic, fg)); else pill.appendChild(mk('span', 'width:9px;height:9px;border-radius:50%;background:' + fg + ';box-shadow:0 0 0 3px rgba(255,255,255,.5);flex-shrink:0'));
     if(parts){
       pill.appendChild(mk('span', 'font-weight:600;opacity:.75', parts.d)); pill.appendChild(mk('span', '', parts.v));
-      if(parts.e) pill.appendChild(mk('span', 'background:' + fg + ';color:' + (/^\+/.test(parts.e) ? '#6EF0C0' : /^[-\u2212]/.test(parts.e) ? '#FF9AAB' : (sa ? '#fff' : '#F7C948')) + ';border-radius:999px;padding:1px 7px;font-size:' + px(11), parts.e));
+      if(parts.e) pill.appendChild(mk('span', 'background:var(--bg2);color:' + (/^\+/.test(parts.e) ? 'var(--green)' : /^[-\u2212]/.test(parts.e) ? 'var(--red)' : 'var(--text)') + ';border-radius:999px;padding:1px 7px;font-size:' + px(11), parts.e));
     } else pill.appendChild(mk('span', '', txt));
     tip.appendChild(pill);
     if(arrow){ const m = sa ? '#E9892B' : tail; tip.appendChild(mk('div', 'width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:9px solid ' + (sa ? 'rgba(120,120,120,.85)' : m) + ';margin:-1px 0 0 26px')); }
@@ -60264,6 +60264,9 @@ html.kyf-fam-off div:has(> #sciTitu), html.kyf-fam-off div:has(> #scpiTitu), htm
 .kyf-kpi-mi:hover, .kyf-kpi-mi:focus-visible{ background:var(--hov-bg); outline:none; }
 .kyf-kpi-mi .bx{ width:16px; height:16px; border-radius:5px; border:1.5px solid var(--border2); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; box-sizing:border-box; color:#000; }
 .kyf-kpi-mi.on .bx{ background:var(--accent); border-color:var(--accent); }
+.kyf-cam-grid{ display:grid; grid-auto-flow:column; grid-template-columns:1fr 1fr; column-gap:8px; row-gap:1px; }
+@media (max-width:480px){ .kyf-cam-grid{ grid-auto-flow:row; grid-template-columns:1fr; grid-template-rows:none !important; } }
+[data-theme="light"] #kyfCamMenu .kyf-kpi-mi.on .bx{ color:#fff; }
 .kyf-rep-val{ transition:color .15s; }
 .kyf-rep-val:hover{ color:var(--accent) !important; text-decoration:underline; text-underline-offset:4px; }
 .kyf-fam-row{ transition:border-color .15s,background .15s,transform .15s; }
