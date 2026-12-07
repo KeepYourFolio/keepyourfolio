@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.2.21
+  @version     : Beta 2.16.2.22
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5621,7 +5621,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.2.21</div>
+  <div class="kl-ver">Beta 2.16.2.22</div>
 </div>
 <script>
 (function(){
@@ -5663,6 +5663,8 @@ html.kyf-load body{overflow:hidden}
      quand l'application est chargée (kyfSplashReady) ; kyfSplashGo ferme l'écran. -->
 <style>
 #kyfSplash{display:none}
+/* 2.16.2.22 : pendant le chargement, les boutons de l'écran d'accueil ne sont pas encore stylés (blancs, par défaut du navigateur) : ils restent invisibles et non cliquables jusqu'à la fin du chargement */
+#kyfSplash:not(.ready) button{visibility:hidden;pointer-events:none}
 #kyfSplash{--ksp-bg:#0b0b0c}
 [data-theme="light"] #kyfSplash{--ksp-bg:var(--bg)}
 html.kyf-first #kyfSplash,html.kyf-demo-load #kyfSplash,#kyfSplash.dwait{display:flex}
@@ -8575,7 +8577,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.2.21</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.2.22</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -17772,11 +17774,12 @@ async function oauthPeekRemoteData_(sheetId){
       {}, { timeoutMs: 10000 }
     );
     const d = await r.json();
+    if(d && d.error) return { hasData:false, error:true };
     const rows = (d.values||[]).slice(1).filter(row => row[0] && row[1] && kyfSyncKeyOk(row[0]));
     if(!rows.length) return { hasData:false };
     const timestamps = rows.map(row => row[2] ? new Date(row[2]).getTime() : 0).filter(Boolean);
     return { hasData:true, mostRecent: timestamps.length ? Math.max(...timestamps) : null };
-  } catch(e){ return { hasData:false }; }
+  } catch(e){ return { hasData:false, error:true }; }
 }
 
 /**
@@ -17980,9 +17983,10 @@ async function oauthOnConnected(token){
     }
   } catch(e){}
 
+  if(window._kyfAcctPending){ try{ showToast('Connecté à Google. Recherche de votre sauvegarde…'); }catch(e){} }   // 2.16.2.22 : on dit ce qui se passe depuis l'écran d'accueil
   sheetsSetStatus('Création du Google Sheets...','var(--text3)');
   const sheetId = await oauthGetOrCreateSheet();
-  if(!sheetId){ sheetsSetStatus(kyfStatusIcon('err')+'Impossible de créer le Sheets - vérifiez que "Google Sheets API" est activée dans Google Cloud Console','#ff4560'); return; }
+  if(!sheetId){ sheetsSetStatus(kyfStatusIcon('err')+'Impossible de créer le Sheets - vérifiez que "Google Sheets API" est activée dans Google Cloud Console','#ff4560'); if(window._kyfAcctPending){ window._kyfAcctPending = false; try{ showToast('Connecté à Google, mais le fichier de sauvegarde n’a pas pu être ouvert. Vérifiez votre connexion puis réessayez depuis Paramètres, Sauvegarde.'); }catch(e){} } return; }
 
   localStorage.setItem('kyf-oauth-sheetid', sheetId);
   try{ kyfGConnSync(); }catch(e){}
@@ -17996,6 +18000,7 @@ async function oauthOnConnected(token){
   // sauvegarde pour quelqu'un qui change juste d'appareil.
   if(!kyfHasAnyAsset()){
     const peek = await oauthPeekRemoteData_(sheetId);
+    if(window._kyfAcctPending && !peek.hasData){ try{ showToast(peek.error ? 'Connecté à Google, mais la lecture de la sauvegarde a échoué. On continue : vous pourrez la restaurer plus tard depuis Paramètres, Sauvegarde.' : 'Connecté à Google. Aucune sauvegarde trouvée sur ce compte : on continue avec l’étape suivante.'); }catch(e){} }   // 2.16.2.22
     if(peek.hasData){
       _oauthRemoteBackupDateTxt = peek.mostRecent ? new Date(peek.mostRecent).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}) : null;
       oauthShowRestoreChoice_();
@@ -22185,7 +22190,7 @@ function hydrateOrSpotFromCache(){
 }
 hydrateOrSpotFromCache();
 
-// Yahoo écrit BRK-B, BF.B... avec un tiret : avec le point le cours restait indisponible (2.16.2.21)
+// Yahoo écrit BRK-B, BF.B... avec un tiret : avec le point le cours restait indisponible (2.16.2.22)
 function kyfYTk(t){ return String(t||'').replace(/^([A-Z]{1,5})\.([AB])$/, '$1-$2'); }
 async function fetchPrice(ticker, googleCode){
   const tk=(ticker||'').toUpperCase().trim();
@@ -55518,7 +55523,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.2.21\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.2.22\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -84380,7 +84385,7 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
-      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.2.21 &middot; 05/12/2026</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.2.22 &middot; 05/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Mode discret : les quantités affichées en « parts » (stablecoins, titres) sont maintenant floutées comme les montants.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.2.0 &middot; 05/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Alertes : nouvelle carte « Objectifs de prix » (liste avec barre de progression, suppression d'un objectif ou de tous, avec confirmation) et fenêtre « Simuler mes objectifs » en deux volets : à gauche le patrimoine total aujourd'hui puis si les objectifs sont atteints (curseur pour une part seulement), à droite le détail par ligne avec la somme investie, la valeur visée, la plus-value et le rendement. Mêmes calculs que l'appli mobile. Les objectifs supprimés ici disparaissent aussi du téléphone à la synchronisation.</div>
