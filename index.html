@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.3.44
+  @version     : Beta 2.16.3.46
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5695,7 +5695,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.3.44</div>
+  <div class="kl-ver">Beta 2.16.3.46</div>
 </div>
 <script>
 (function(){
@@ -8651,7 +8651,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.3.44</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.3.46</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -35068,11 +35068,6 @@ let _kyfRc = null;
 const KYF_RC_KEY = 'kyf-recalc-sauve';
 const kyfRcJj_ = d => d.slice(8, 10) + '/' + d.slice(5, 7);
 const kyfRcEur_ = v => fmt(v, 0) + ' €';
-function kyfRcBoutons_(){
-  return '<div style="display:flex;justify-content:center;align-items:center;gap:7px;margin:0 0 16px"><button type="button" onclick="kyfRecalcOpen()" onmouseenter="this.style.borderColor=\'var(--accent)\';this.style.color=\'var(--accent)\'" onmouseleave="this.style.borderColor=\'var(--border2)\';this.style.color=\'var(--text)\'" style="position:relative;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:9px;border:1px solid var(--border2);background:transparent;color:var(--text);font-family:\'Inter\',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:border-color .15s,color .15s">'
-    + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></svg>Recalculer mes dernières séances'
-    + '<span class="kyf-new-badge" data-new="recalc" style="display:none;position:absolute;top:-8px;right:-10px;font-size:7px;font-weight:800;letter-spacing:.4px;padding:1px 4px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none">NOUVEAU</span></button></div>';
-}
 async function kyfRecalcCalculer_(){
   const today = kyfParisNow().date, D = d => Date.parse(d + 'T12:00:00Z');
   let idx = []; try{ idx = JSON.parse(localStorage.getItem('kyf-snapshots-index') || '[]'); }catch(e){}
@@ -35201,6 +35196,7 @@ function kyfRcDessiner_(corps, avecOk){
 }
 async function kyfRecalcOpen(){
   if(document.getElementById('kyfRcOv')) return;
+  try{ kyfInfoPanelClose_(); }catch(e){}
   try{ localStorage.setItem(kyfNewBadgeKey_('recalc'), '1'); kyfNewBadgesRefresh(); }catch(e){}
   const o = document.createElement('div'); o.id = 'kyfRcOv'; o.setAttribute('oncontextmenu', 'return false');
   o.style.cssText = 'position:fixed;inset:0;z-index:100001;background:rgba(5,10,25,.55);display:flex;align-items:center;justify-content:center';
@@ -35245,7 +35241,7 @@ function kyfDiagHistUiRender(){
     + kyfInfoPtNote('dgIa', 'Si vous nous envoyez ce diagnostic, il pourra être lu par <strong style="color:var(--text)">Claude, l’IA d’Anthropic</strong>, pour trouver la panne.', ';margin-bottom:0;font-size:11.5px') + '</div>';
   const TITRE = (t, id) => '<div style="display:flex;align-items:center;gap:7px;font-family:\'Inter\',sans-serif;font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--text);margin:0 0 8px">' + t + (id ? kyfInfoPtBtn(id) : '') + '</div>' + (id ? kyfInfoPtNote(id, KYF_DG_INFO[id]) : '');
   const T = 'font-family:\'Inter\',sans-serif;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:4px', P = 'font-family:\'Inter\',sans-serif;font-size:11px;color:var(--text3);line-height:1.7;margin-bottom:10px';
-  const head = '<div>' + kyfRcBoutons_();
+  const head = '<div>';
   setTimeout(() => { try{ kyfNewBadgesRefresh(); }catch(e){} }, 0);
   if(!kyfLockCfg()){
     box.innerHTML = head + '<div style="' + P + '">Repère les trous et les anomalies de votre historique pour que vous puissiez nous envoyer un diagnostic, en connaissance de cause. Il contient des chiffres de votre patrimoine : il n\'est donc disponible que si le verrouillage est actif : <a href="#" onclick="kyfOpenSecuriteFromDiag();return false" style="color:var(--accent);font-weight:700;text-decoration:none" onmouseover="this.style.textDecoration=\'underline\'" onmouseout="this.style.textDecoration=\'none\'">activer le verrouillage dans Paramètres</a>.</div></div>';
@@ -56342,7 +56338,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.44\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.46\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -72596,7 +72592,7 @@ const GUIDE_PAGES = [
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Vue du tableau et ligne Espèces</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9"><strong style="color:var(--text)">Mélangé ou séparé</strong> : par défaut, l'onglet TOUT affiche une seule liste, avec une ligne de navigation entre vos comptes (menu des comptes, flèches, nombre de comptes). Pour un bloc par enveloppe, avec son titre et son sous-total, cochez « Séparer par enveloppe » dans le menu Vue. Le tri par colonne joue alors dans chaque bloc.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px"><strong style="color:var(--text)">Pastilles de compte</strong> : les petites pastilles rondes à droite du nom d'un titre (logo et nom du compte ou du contrat, comme PEA, PER ou CTO) se masquent avec la case « Pastilles de compte » du même menu Vue. Elles restent affichées par défaut. En vue « Séparer par enveloppe », la case est grisée : le nom du compte est déjà sur chaque bloc, les pastilles n'y sont donc pas affichées.</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px"><strong style="color:var(--text)">En-tête figé</strong> : quand vous faites défiler une longue liste, les titres de colonnes restent en haut et les lignes passent dessous. La barre des indices se retire, puis revient quand vous remontez tout en haut. C'est activé par défaut ; pour l'arrêter, décochez « En-tête figé » dans le menu Vue (l'icône en forme d'œil), sur les positions ETF / Actions comme sur la crypto.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px"><strong style="color:var(--text)">En-tête figé</strong> : quand vous faites défiler une longue liste, les titres de colonnes s'accrochent à la barre du haut et les lignes passent dessous (Portefeuille, Crypto, et aussi Or). La barre des indices n'est visible que tout en haut de la page. Pendant le défilement, sur ordinateur, l'annonce se range en pastille à gauche dans la barre du haut et « Quoi de neuf » en pastille à droite : un clic les ouvre. C'est activé par défaut ; pour l'arrêter, décochez « En-tête figé » dans le menu Vue (l'icône en forme d'œil), sur les positions ETF / Actions comme sur la crypto.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px"><strong style="color:var(--text)">Ligne Espèces</strong> : avec plusieurs comptes CTO, chaque compte affiche ses propres espèces, et leur somme reste égale au total (rien n'est compté deux fois). Un livret rattaché au PEA ou au CTO (Trade Republic, par exemple) s'ajoute à l'affichage des espèces, comme sur la page Comptes titres, sans changer le total. Un livret de courtier pas encore rattaché propose « lier au CTO ? ».</div>
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
@@ -74360,7 +74356,7 @@ const GUIDE_PAGES = [
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-bottom:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Recalculer mes dernières séances</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9">En haut de la fenêtre <strong style="color:var(--text)">Diagnostic de l'historique</strong>, ce bouton compare vos 10 dernières séances de bourse aux cours de clôture (partie ETF et actions). Il fonctionne même sans verrouillage actif. Un tableau montre le montant actuel, le montant recalculé et l'écart : les séances qui diffèrent sont cochées, et rien n'est modifié tant que vous ne cliquez pas sur <strong style="color:var(--text)">Corriger</strong>. Les week-ends et jours fériés qui suivent une séance corrigée suivent le même montant.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9">Dans <strong style="color:var(--text)">INFORMATIONS → Données locales → Recalculer mes dernières séances → Ouvrir</strong>, Keep Your Folio compare vos 10 dernières séances de bourse aux cours de clôture (partie ETF et actions). Il fonctionne même sans verrouillage actif. Un tableau montre le montant actuel, le montant recalculé et l'écart : les séances qui diffèrent sont cochées, et rien n'est modifié tant que vous ne cliquez pas sur <strong style="color:var(--text)">Corriger</strong>. Les week-ends et jours fériés qui suivent une séance corrigée suivent le même montant.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">Les séances corrigées sont enregistrées sur cet ordinateur, dans vos fichiers de sauvegarde exportés ensuite et, si elle est active, dans votre sauvegarde Google. <strong style="color:var(--text)">Revenir en arrière</strong> n'est possible que sur l'ordinateur où la correction a été faite. Un même titre détenu sur plusieurs lignes est additionné.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">À savoir : le jour où un titre détache un dividende, son cours baisse. La variation du jour en tient compte sur la ligne, mais l'historique des séances affiche encore cette baisse.</div>
       </div>
@@ -82307,17 +82303,20 @@ document.addEventListener('DOMContentLoaded', function(){
 const KYF_NOUVEAUTES = {
   badge: ['recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-08j', date: '2026-12-08', items: [
+      { titre: 'Recalculer mes séances a sa propre ligne', version: '2.16.3.45', texte: 'Le recalcul des dernières séances ne se trouve plus dans le Diagnostic de l\u2019historique. Où : fenêtre Informations, Données locales, « Recalculer mes dernières séances ».' }
+    ] },
     { id: 'a-2026-12-08i', date: '2026-12-08', items: [
       { titre: 'Titres des tableaux accrochés à la barre du haut', version: '2.16.3.44', texte: 'Sur un tableau long (Portefeuille, Crypto, Or), les titres de colonnes ne font plus qu\'un avec la barre du haut. Pendant le défilement, l\'annonce et « Quoi de neuf » se rangent en petites pastilles dans cette barre : un clic les ouvre. Sur un écran de 15 pouces, le tableau du Portefeuille tient aussi en largeur.' }
     ] },
     { id: 'a-2026-12-08h', date: '2026-12-08', items: [
-      { titre: 'Tableaux et journal plus lisibles', version: '2.16.3.40', texte: 'Sur un tableau long (Portefeuille, Crypto et maintenant Or), les titres de colonnes restent visibles dans une barre détachée du bandeau. Dans Mon historique, le Journal des séances a un seul bouton Info, en haut à droite. Les bulles du Portefeuille sont plus courtes.' }
+      { titre: 'Tableaux et journal plus lisibles', version: '2.16.3.40', texte: 'Sur un tableau long (Portefeuille, Crypto et maintenant Or), les titres de colonnes restent visibles pendant le défilement. Dans Mon historique, le Journal des séances a un seul bouton Info, en haut à droite. Les bulles du Portefeuille sont plus courtes.' }
     ] },
     { id: 'a-2026-12-08g', date: '2026-12-08', items: [
-      { titre: 'Historique : un titre détenu sur plusieurs lignes', version: '2.16.3.34', texte: 'Si vous détenez le même titre sur plusieurs lignes ou comptes, la correction aux cours de clôture n’en ajustait qu’une, ce qui pouvait fausser une séance. C’est corrigé. Pour vos séances passées : fenêtre Diagnostic de l’historique, bouton « Recalculer mes dernières séances ».' }
+      { titre: 'Historique : un titre détenu sur plusieurs lignes', version: '2.16.3.34', texte: 'Si vous détenez le même titre sur plusieurs lignes ou comptes, la correction aux cours de clôture n’en ajustait qu’une, ce qui pouvait fausser une séance. C’est corrigé. Pour vos séances passées : fenêtre Informations, Données locales, « Recalculer mes dernières séances ».' }
     ] },
     { id: 'a-2026-12-08f', date: '2026-12-08', items: [
-      { titre: 'Une séance de votre historique vous semble fausse ?', version: '2.16.3.33', texte: 'Vous pouvez recalculer vos 10 dernières séances de bourse aux cours de clôture : un aperçu montre les écarts, vous cochez les séances à corriger, et vous pouvez revenir en arrière. Où : fenêtre Informations, Diagnostic de l\u2019historique, bouton « Recalculer mes dernières séances ».' }
+      { titre: 'Une séance de votre historique vous semble fausse ?', version: '2.16.3.33', texte: 'Vous pouvez recalculer vos 10 dernières séances de bourse aux cours de clôture : un aperçu montre les écarts, vous cochez les séances à corriger, et vous pouvez revenir en arrière. Où : fenêtre Informations, Données locales, « Recalculer mes dernières séances ».' }
     ] },
     { id: 'a-2026-12-08e', date: '2026-12-08', items: [
       { titre: 'Réparé : Comptes titres, le détail du PEA-PME', version: '2.16.3.31', texte: 'Dans Comptes titres, en passant d\u2019un PEA ou d\u2019un CTO au PEA-PME, la partie Détail du compte gardait les chiffres du compte précédent. Elle se met maintenant à jour. Si vous aviez saisi quelque chose dans cet écran, vérifiez-le.' }
@@ -82326,7 +82325,7 @@ const KYF_NOUVEAUTES = {
       { titre: 'Diagnostic de l\u2019historique plus détaillé', version: '2.16.3.27', texte: 'Dans la fenêtre Informations, Diagnostic de l\u2019historique : plus de détails techniques, toujours sans nom de ligne ni ticker. Si vous nous l\u2019envoyez, il est susceptible d\u2019être lu par une IA (Claude, d\u2019Anthropic) pour trouver la cause.' }
     ] },
     { id: 'a-2026-12-08c', date: '2026-12-08', items: [
-      { titre: 'Portefeuille : les titres de colonnes restent visibles', version: '2.16.3.23', texte: 'Dans le Portefeuille, quand vous faites défiler une longue liste, la ligne des titres de colonnes reste en haut du tableau, La barre des indices se retire et revient quand vous remontez tout en haut. Pour l\u2019arrêter : menu Vue (l\u2019icône en forme d\u2019œil), case « En-tête figé ».' }
+      { titre: 'Portefeuille : les titres de colonnes restent visibles', version: '2.16.3.23', texte: 'Dans le Portefeuille, quand vous faites défiler une longue liste, la ligne des titres de colonnes reste en haut du tableau. La barre des indices se retire et revient quand vous remontez tout en haut. Pour l\u2019arrêter : menu Vue (l\u2019icône en forme d\u2019œil), case « En-tête figé ».' }
     ] },
     { id: 'a-2026-12-08b', date: '2026-12-08', items: [
       { titre: 'Un titre reste à 0 % ? Vérifiez en un clic', version: '2.16.3.18', texte: 'Dans Positions ETF et actions, quand un titre reste à 0 % marché ouvert, cliquez sur son point vert : sa fiche Yahoo Finance s\u2019ouvre. Au survol, la bulle du point est plus courte.' }
@@ -83296,7 +83295,7 @@ const FAQ_DATA = [
   },
   {
     q: "Ma courbe de valorisation a un pic ou un trou étrange : comment comprendre pourquoi ?",
-    a: "Regardez d'abord le <strong style='color:var(--faq-strong);font-weight:700'>Journal des séances</strong> (Mon historique → Historique séances) : les lignes marquées <strong style='color:var(--faq-strong);font-weight:700'>~</strong> sont des jours <strong style='color:var(--faq-strong);font-weight:700'>reconstitués</strong> automatiquement (vous n'étiez pas connecté ce jour-là) et peuvent différer d'une vraie séance. Pour aller plus loin, ouvrez <strong style='color:var(--faq-strong);font-weight:700'>INFORMATIONS → Données locales → Diagnostic de l'historique</strong> (le verrouillage doit être actif) : il repère les jours manquants, les jours sans assurance-vie, les sauts de valorisation sans variation du coût et indique quelles lignes les expliquent. Dans la même fenêtre, <strong style='color:var(--faq-strong);font-weight:700'>Recalculer mes dernières séances</strong> compare vos 10 dernières séances de bourse aux cours de clôture et vous laisse choisir celles à corriger. Vous choisissez ce qu'il contient (aucun montant, montants arrondis ou séances exactes) et vous l'envoyez vous-même si vous voulez de l'aide : rien ne part automatiquement."
+    a: "Regardez d'abord le <strong style='color:var(--faq-strong);font-weight:700'>Journal des séances</strong> (Mon historique → Historique séances) : les lignes marquées <strong style='color:var(--faq-strong);font-weight:700'>~</strong> sont des jours <strong style='color:var(--faq-strong);font-weight:700'>reconstitués</strong> automatiquement (vous n'étiez pas connecté ce jour-là) et peuvent différer d'une vraie séance. Pour aller plus loin, ouvrez <strong style='color:var(--faq-strong);font-weight:700'>INFORMATIONS → Données locales → Diagnostic de l'historique</strong> (le verrouillage doit être actif) : il repère les jours manquants, les jours sans assurance-vie, les sauts de valorisation sans variation du coût et indique quelles lignes les expliquent. Juste au-dessus, <strong style='color:var(--faq-strong);font-weight:700'>Recalculer mes dernières séances</strong> compare vos 10 dernières séances de bourse aux cours de clôture et vous laisse choisir celles à corriger. Vous choisissez ce qu'il contient (aucun montant, montants arrondis ou séances exactes) et vous l'envoyez vous-même si vous voulez de l'aide : rien ne part automatiquement."
   },
   {
     q: "Que se passe-t-il si je coche « Historique de patrimoine » dans la réinitialisation personnalisée ?",
@@ -85238,6 +85237,13 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:10px 12px">
           <div>
+            <div style="font-family:'Inter',sans-serif;font-size:12px;font-weight:700;color:var(--text2)">Recalculer mes dernières séances<span class="kyf-new-badge" data-new="recalc" style="display:none;margin-left:8px;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none">NOUVEAU</span></div>
+            <div style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3)">Corriger une séance fausse avec les cours de clôture, après aperçu</div>
+          </div>
+          <button onclick="kyfRecalcOpen()" style="background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text3);font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:6px 10px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap" onmouseover="this.style.background='rgba(0,0,0,0.15)';this.style.color='var(--text2)'" onmouseout="this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text3)'">OUVRIR</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:10px 12px">
+          <div>
             <div style="font-family:'Inter',sans-serif;font-size:12px;font-weight:700;color:var(--text2)">Diagnostic de l'historique<span class="kyf-new-badge" data-new="diaghist" style="display:none;margin-left:8px;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none">NOUVEAU</span></div>
             <div style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3)">Repérer les trous et les anomalies de vos courbes, à nous envoyer si vous le souhaitez</div>
           </div>
@@ -85319,6 +85325,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.46 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Guide et « Quoi de neuf » mis à jour : nouvel emplacement du recalcul des séances, titres accrochés à la barre du haut et pastilles.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.45 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; « Recalculer mes dernières séances » a sa propre ligne dans Informations, Données locales ; le Diagnostic de l'historique ne sert plus qu'au diagnostic.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.44 &middot; 08/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Tableaux longs : les titres de colonnes sont accrochés à la barre du haut, sans jour (ils ne disparaissent plus pendant le défilement). L'annonce et « Quoi de neuf » se rangent en pastilles dans la barre du haut.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.43 &middot; 08/12/2026</div>
