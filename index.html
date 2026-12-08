@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.3.34
+  @version     : Beta 2.16.3.40
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -17,17 +17,33 @@
 <head>
 <style id="kyfMobWarnCss">html.kyf-mobwarn body>*:not(#kyfMobWarn){visibility:hidden!important}html.kyf-mobwarn,html.kyf-mobwarn body{background:#ece7d9!important;overflow:hidden!important}.kyf-yfdot{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:-4px -4px -4px 0;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;vertical-align:middle;flex-shrink:0}.kyf-yfdot:hover,.kyf-yfdot:focus-visible{background:rgba(240,180,41,.35)}
 #mainContent.kyf-th-page{overflow-x:clip;overflow-y:visible}
-.etf-tbl thead th.kyf-th-fixe{position:sticky;top:var(--kyf-th-top,0px);z-index:150}
+/* 2.16.3.40 : page courte (Portefeuille, Crypto, Or) sans vide forcé en bas : il faisait défiler pour rien et cachait le haut sous le bandeau */
+body:has(#page-portfolio.active,#page-crypto.active,#page-or.active) #appShell{min-height:0!important}
+:is(.etf-tbl,.kyf-thx) thead th.kyf-th-fixe{position:sticky;top:var(--kyf-th-top,0px);z-index:150}
 #idxBandWrap{transition:opacity .22s ease,visibility .22s}
 body.kyf-th-sans-indices #idxBandWrap{opacity:0;visibility:hidden}
 body.kyf-th-sans-indices #idxBandWrap *{pointer-events:none!important}
+.hj-ib{position:relative;display:flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border-radius:8px;border:1px solid rgba(77,159,255,0.3);background:rgba(77,159,255,0.06);color:var(--text2);cursor:pointer;transition:background .15s,box-shadow .15s}
+.hj-ib:hover{background:rgba(77,159,255,0.14);box-shadow:0 2px 6px rgba(77,159,255,0.18)}
+.hj-dot{position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--bg2)}
+[data-theme="light"] .hj-dot{background:#f0b429}
+[data-theme="dark"] .hj-dot{background:#fb923c}
+/* 2.16.3.36 : tant que la notification « Quoi de neuf » est à l'écran, la bande des indices et des annonces s'efface (elles se chevauchaient) */
+body:has(#kyfNewCap:not(.kn-out)) #idxBandWrap{opacity:0;visibility:hidden}
+body:has(#kyfNewCap:not(.kn-out)) #idxBandWrap *{pointer-events:none!important}
 /* 2.16.3.29 : en-tête collé = une barre arrondie avec ombre douce (le fond de la case masque les lignes, la barre est dessinée derrière le texte) */
-.etf-tbl thead th.kyf-th-colle{background:var(--bg2)!important;border-color:transparent!important;box-shadow:0 -30px 0 var(--bg2),0 calc(-1 * var(--kyf-th-cache,0px)) 0 var(--bg2)!important;color:var(--text)!important;text-shadow:0 0 .6px currentColor}
-.etf-tbl thead th.kyf-th-colle[data-sort]:hover{color:var(--accent)!important}
+:is(.etf-tbl,.kyf-thx) thead th.kyf-th-colle{background:var(--kyf-th-fond,var(--bg2))!important;border-color:transparent!important;box-shadow:0 -18px 0 1px var(--kyf-th-fond,var(--bg2)),0 -36px 0 1px var(--kyf-th-fond,var(--bg2)),0 -54px 0 1px var(--kyf-th-fond,var(--bg2)),0 calc(-1 * var(--kyf-th-cache,0px)) 0 1px var(--kyf-th-fond,var(--bg2))!important;color:var(--text)!important;text-shadow:0 0 .6px currentColor}
+.etf-tbl,.kyf-thx{--kyf-th-fond:color-mix(in srgb,var(--bg2) 55%,var(--bg))}
+[data-theme="light"] .etf-tbl,[data-theme="light"] .kyf-thx{--kyf-th-fond:color-mix(in srgb,#fff 52%,var(--bg))}
+/* 2.16.3.38 : fond uni au-dessus des titres, sur toute la largeur de la carte, et barre détachée du bandeau du haut */
+:is(.etf-tbl,.kyf-thx) thead th.kyf-th-colle.kyf-th-g{box-shadow:0 -18px 0 1px var(--kyf-th-fond,var(--bg2)),0 -36px 0 1px var(--kyf-th-fond,var(--bg2)),0 -54px 0 1px var(--kyf-th-fond,var(--bg2)),0 calc(-1 * var(--kyf-th-cache,0px)) 0 1px var(--kyf-th-fond,var(--bg2)),-17px -18px 0 1px var(--kyf-th-fond,var(--bg2)),-17px -36px 0 1px var(--kyf-th-fond,var(--bg2)),-17px -54px 0 1px var(--kyf-th-fond,var(--bg2)),-17px calc(-1 * var(--kyf-th-cache,0px)) 0 1px var(--kyf-th-fond,var(--bg2))!important}
+:is(.etf-tbl,.kyf-thx) thead th.kyf-th-colle.kyf-th-d{box-shadow:0 -18px 0 1px var(--kyf-th-fond,var(--bg2)),0 -36px 0 1px var(--kyf-th-fond,var(--bg2)),0 -54px 0 1px var(--kyf-th-fond,var(--bg2)),0 calc(-1 * var(--kyf-th-cache,0px)) 0 1px var(--kyf-th-fond,var(--bg2)),17px -18px 0 1px var(--kyf-th-fond,var(--bg2)),17px -36px 0 1px var(--kyf-th-fond,var(--bg2)),17px -54px 0 1px var(--kyf-th-fond,var(--bg2)),17px calc(-1 * var(--kyf-th-cache,0px)) 0 1px var(--kyf-th-fond,var(--bg2))!important}
+:is(.etf-tbl,.kyf-thx) thead th.kyf-th-colle[data-sort]:hover{color:var(--accent)!important}
 .etf-tbl:not(.cry-tbl) thead tr th.kyf-th-colle.kyf-th-colle:nth-child(n){border-left-color:transparent!important}
-.etf-tbl thead th.kyf-th-colle::before{content:'';position:absolute;top:-4px;bottom:-4px;left:-9px;right:-9px;clip-path:inset(-20px 8px);z-index:-1;background:var(--bg3);border-top:1px solid var(--border2);border-bottom:1px solid var(--border2);box-shadow:0 9px 12px -7px rgba(10,20,50,.38);pointer-events:none}
-.etf-tbl thead th.kyf-th-colle.kyf-th-g::before{left:0;border-left:1px solid var(--border2);border-radius:14px 0 0 14px;clip-path:inset(-20px 8px -20px -20px)}
-.etf-tbl thead th.kyf-th-colle.kyf-th-d::before{right:0;border-right:1px solid var(--border2);border-radius:0 14px 14px 0;clip-path:inset(-20px -20px -20px 8px)}
+:is(.etf-tbl,.kyf-thx) thead th.kyf-th-colle::before{content:'';position:absolute;top:-4px;bottom:-4px;left:-9px;right:-9px;clip-path:inset(-20px 8px);z-index:-1;background:var(--bg3);border-top:1px solid var(--border2);border-bottom:1px solid var(--border2);box-shadow:0 10px 14px -6px rgba(10,20,50,.34),0 -4px 10px -6px rgba(10,20,50,.22);pointer-events:none}
+[data-theme="light"] :is(.etf-tbl,.kyf-thx) thead th.kyf-th-colle::before{background:#fff}
+:is(.etf-tbl,.kyf-thx) thead th.kyf-th-colle.kyf-th-g::before{left:0;border-left:1px solid var(--border2);border-radius:14px 0 0 14px;clip-path:inset(-20px 8px -20px -20px)}
+:is(.etf-tbl,.kyf-thx) thead th.kyf-th-colle.kyf-th-d::before{right:0;border-right:1px solid var(--border2);border-radius:0 14px 14px 0;clip-path:inset(-20px -20px -20px 8px)}
 </style>
 <script>(function(){try{var ua=navigator.userAgent||'';var m=/Android.+Mobile|iPhone|iPod|Windows Phone/i.test(ua)||(/Mobi/i.test(ua)&&!/iPad|Tablet/i.test(ua))||(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<=600);if(m&&sessionStorage.getItem('kyf-mobwarn')!=='1')document.documentElement.classList.add('kyf-mobwarn');}catch(e){}})();</script>
 
@@ -3953,6 +3969,7 @@ html.kyf-lk-on #sidebar.mini #sbLockRow{display:flex}
 /* ── TABLE ── */
 .tbl{width:100%;border-collapse:collapse}
 .etf-tbl{border-collapse:separate;border-spacing:0}
+.tbl.kyf-thx{border-collapse:separate;border-spacing:0}
 .etf-tbl th,.etf-tbl td{text-align:center!important}
 @keyframes priceFlashUp {
   0%   { background: color-mix(in srgb,var(--green) 35%,transparent); }
@@ -5639,7 +5656,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.3.34</div>
+  <div class="kl-ver">Beta 2.16.3.40</div>
 </div>
 <script>
 (function(){
@@ -8595,7 +8612,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.3.34</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.3.40</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -9607,7 +9624,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
         </div>
         <div id="orFamBar" style="display:none;margin:0 0 14px"></div>
         <div style="overflow-x:auto">
-          <table class="tbl" id="orTbl" style="width:100%">
+          <table class="tbl kyf-thx" id="orTbl" style="width:100%">
             <thead><tr>
               <th>MÉTAL</th><th>PRODUIT</th><th>QTÉ</th><th>POIDS</th><th>ACHAT</th><th>VALEUR</th><th>PV/MV</th><th>PRIME</th><th></th>
             </tr></thead>
@@ -15183,16 +15200,15 @@ function renderBudgetEngagements(){
 
   <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:20px;margin-bottom:14px;align-items:start">
     <div class="card" style="align-self:start;position:relative">
-      <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:6px">JOURNAL DES SÉANCES
-        <button type="button" id="hjInfoBtn" class="av-info-btn" onclick="hjInfoToggle(event)" title="Comment les séances sont enregistrées" aria-label="Informations sur l'enregistrement des séances" aria-expanded="false" style="width:22px;height:22px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
-        <button type="button" id="hjIncBtn" class="av-info-btn kyf-ibx" onclick="hjIncToggle(event)" title="Séance incomplète" aria-label="Séance incomplète exclue du journal" aria-expanded="false" style="width:22px;height:22px;display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><circle cx="12" cy="12" r="10" stroke-dasharray="3.2 3.2"/><line x1="12" y1="7.5" x2="12" y2="13"/><line x1="12" y1="16.5" x2="12.01" y2="16.5"/></svg></button></span>
-        <span style="color:var(--text3)" id="histCount">- … SÉANCES</span>
+      <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>JOURNAL DES SÉANCES</span>
+        <span style="display:flex;align-items:center;gap:12px"><span style="color:var(--text3)" id="histCount">- … SÉANCES</span>
+        <button type="button" id="hjInfoBtn" class="hj-ib" onclick="hjInfoToggle(event)" title="Informations sur le journal" aria-label="Informations sur le journal" aria-haspopup="true" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span id="hjIncDot" class="hj-dot" style="display:none"></span></button></span>
       </div>
-      <div id="hjIncPop" style="display:none;position:absolute;left:10px;top:38px;width:min(290px,calc(100% - 20px));z-index:61;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:11px 13px;box-shadow:0 10px 32px rgba(0,0,0,.35);font-size:10px;line-height:1.6;color:var(--text2);font-weight:400;letter-spacing:0;text-transform:none"></div>
-      <div id="hjInfoPop" style="display:none;position:absolute;left:10px;top:38px;width:min(250px,calc(100% - 20px));z-index:60;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:11px 13px;box-shadow:0 10px 32px rgba(0,0,0,.35);font-size:10px;line-height:1.6;color:var(--text2);font-weight:400;letter-spacing:0;text-transform:none">
-        Une ligne par jour, mise à jour à chaque ouverture de Keep Your Folio.<br>
-        <strong>22 h</strong> : la bourse est figée. <strong>23 h 55</strong> : la crypto l'est à son tour.<br>
-        <span style="color:var(--text3)">Si Keep Your Folio est fermé à ces heures, la ligne garde la dernière valeur vue ce jour-là. Un jour sans ouverture est reconstitué (~).</span>
+      <div id="hjInfoPop" style="display:none;position:absolute;right:10px;top:50px;width:min(300px,calc(100% - 20px));box-sizing:border-box;z-index:61;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:16px 18px;box-shadow:0 10px 32px rgba(0,0,0,.28);font-size:11px;line-height:1.7;color:var(--text2);font-weight:400;letter-spacing:0;text-transform:none">
+        <div id="hjIncPart" style="display:none"></div>
+        <div style="font-weight:700;color:var(--text);margin-bottom:2px">Enregistrement</div>Une ligne par jour, mise à jour à chaque ouverture.<br>Bourse figée à 22 h, crypto à 23 h 55.<br>Fermé à ces heures : la dernière valeur vue est gardée.
+        <div style="border-top:1px solid var(--border);margin:14px 0 12px"></div>
+        <div style="font-weight:700;color:var(--text);margin-bottom:2px">Lignes marquées ~</div>Jours sans ouverture, reconstitués avec Yahoo Finance. Les stablecoins y sont comptés au solde actuel (estimé).
       </div>
 
       <div id="histScrollWrap" style="overflow-y:auto">
@@ -15216,9 +15232,6 @@ function renderBudgetEngagements(){
             <button class="hist-pp-btn" data-n="20" onclick="setHistPerPage(20)" style="font-family:'Inter',sans-serif;font-size:9px;padding:3px 8px;border:none;background:var(--btn-secondary-bg);color:var(--text2);cursor:pointer;transition:all .15s" onmouseover="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--hov-bg)';this.style.color='var(--text)'}" onmouseout="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text2)'}">20</button>
           </div>
         </div>
-      </div>
-      <div style="font-family:'Inter',sans-serif;font-size:11px;color:var(--text3);padding:6px 4px 2px;line-height:1.8">
-        ~ les lignes marquées <span style="color:var(--text2);font-weight:700">~</span> sont des séances reconstituées automatiquement via Yahoo Finance : elles comblent les jours où vous n'étiez pas connecté, afin que votre historique reste complet même en cas d'absence prolongée. Leurs stablecoins sont comptés au solde actuel (estimé), car leur historique n'est pas suivi.
       </div>
     </div>
     <!-- Colonne droite : PERFORMANCE + STATISTIQUES empilés -->
@@ -24972,20 +24985,20 @@ function renderHistTablePage(){
 
     return row + demarcOpen + demarcClose;
   }).join('');
-  // Séances incomplètes (cryptos absentes ce jour-là) : exclues du journal et des statistiques, signalées par un bouton d'info
-  // dans l'en-tête (masqué tant qu'il n'y en a pas) et par la mention « exclue » à côté du compteur
+  // Séances incomplètes (cryptos absentes ce jour-là) : exclues du journal et des statistiques, signalées par un point sur le bouton
+  // Info de l'en-tête, avec le détail dans son panneau (2.16.3.37)
   try{
     const _incs = getSnapshotsIncomplete();
-    const _ib = document.getElementById('hjIncBtn'), _ip = document.getElementById('hjIncPop'), _hc = document.getElementById('histCount');
-    if(_hc) _hc.textContent = _hc.textContent.replace(/ \(\d+ exclues?\)$/, '') + (_incs.length ? ' (' + _incs.length + (_incs.length > 1 ? ' exclues)' : ' exclue)') : '');
-    if(_ib && _ip){
+    const _dot = document.getElementById('hjIncDot'), _ip = document.getElementById('hjIncPart');
+    if(_dot && _ip){
+      _dot.style.display = _incs.length ? 'block' : 'none';
+      _ip.style.display = _incs.length ? 'block' : 'none';
+      _ip.innerHTML = '';
       if(_incs.length){
-        const _lst = _incs.map(x => exD(x.date)).join(', ');
-        _ip.innerHTML = '<strong style="color:var(--text)">' + (_incs.length > 1 ? 'Séances incomplètes' : 'Séance incomplète') + '</strong> (' + _lst + ') : ' + kyfIncReason(_incs) + ' ' + (_incs.length > 1 ? 'Elles sont exclues' : 'Elle est exclue') + ' du journal et des statistiques ; l\'écart de la séance suivante est calculé depuis la dernière séance complète.'
-          + '<div style="margin-top:8px"><button type="button" onclick="kyfRecalcIncompleteSnaps()" class="kyf-mini-btn">Recalculer avec les cours de clôture</button></div>';
-        _ib.style.display = 'inline-flex';
-      } else {
-        _ib.style.display = 'none'; _ip.style.display = 'none'; _ib.setAttribute('aria-expanded', 'false');
+        const _n = _incs.length > 1, _lst = _incs.map(x => exD(x.date)).join(', ');
+        _ip.innerHTML = '<div style="font-weight:700;color:var(--text);margin-bottom:2px">' + (_n ? _incs.length + ' séances exclues (' : 'Séance exclue (') + _lst + ')</div>' + kyfIncReason(_incs).replace(/^./, c => c.toUpperCase())
+          + '<div style="margin-top:10px"><button type="button" onclick="kyfRecalcIncompleteSnaps()" class="kyf-mini-btn">Recalculer avec les cours de clôture</button></div>'
+          + '<div style="border-top:1px solid var(--border);margin:14px 0 12px"></div>';
       }
     }
   }catch(e){}
@@ -25990,8 +26003,11 @@ function kyfVolTitle(p){
 }
 function kyfOldQuoteHtml(p){
   const q = kyfQuoteOld(p); if(!q) return '';
-  const t = 'Dernier échange à ' + q.hm + ' alors que la place est ouverte : cette cotation est peu échangée, son prix peut ne pas refléter le marché actuel. Une autre cotation du même titre (par exemple Xetra, suffixe .DE) est peut-être plus à jour. Le prix affiché est utilisé tel quel dans les calculs.';
-  return `<div title="${kyfEscAttrStale(t)}" style="font-size:9px;margin-top:2px;display:flex;align-items:center;justify-content:center;gap:3px;color:var(--text2);font-weight:600">${KYF_STALE_ICO}dernier échange ${q.hm}</div>`;
+  return `<div title="Peu échangé&#10;Le prix peut être en retard sur le marché." style="cursor:help;font-size:9px;margin-top:2px;display:flex;align-items:center;justify-content:center;gap:3px;color:var(--text2);font-weight:600">${KYF_STALE_ICO}dernier échange ${q.hm}</div>`;
+}
+function kyfStaleShort_(p){
+  try{ if(p && p._ts){ const d = new Date(p._ts), o = { timeZone:'Europe/Paris' }; return 'Dernier cours : ' + d.toLocaleDateString('fr-FR', Object.assign({ day:'2-digit', month:'2-digit' }, o)) + ' à ' + d.toLocaleTimeString('fr-FR', Object.assign({ hour:'2-digit', minute:'2-digit' }, o)) + '.'; } }catch(e){}
+  return 'Aucun cours frais reçu.';
 }
 function kyfStaleTitle(p){
   let when = '';
@@ -48897,7 +48913,7 @@ function renderETFTable(lp){
             ${showCol('qte')?`<td>${kyfQteTxt(gQty) || '-'}</td>`:''}
             ${showCol('eval')?`<td style="font-weight:700">${fmt(gEval,2)} €</td>`:''}
             ${showCol('cours')?`<td style="text-align:center">${gP&&gP.price!==undefined?`<div style="font-weight:700;color:var(--text)">${fmt(gP.price,3)} ${getCurrencySymbol(gP.currency||getTickerCurrency(e.ticker,gP))}</div>`:''}</td>`:''}
-            ${showCol('varje')?(gVjAny&&gOldAll?`<td style="font-weight:700;color:var(--text3)"><span class="kyf-vjold" title="${escapeHtml(gOld0)} : ce taux n'est pas celui d'aujourd'hui, les lignes ne sont pas comptées dans la variation du jour"><svg class="kyf-vjold-i" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${(gVj>=0?'+':'')+fmt(gVj,2)+' €'}</span></td>`:gVjAny&&gOldN>0?`<td class="${gc(gVj)}"><span class="kyf-vjold" title="${gOldN} ligne${gOldN>1?'s':''} sur ${_gm.length} : ${escapeHtml(gOld0)}, non comptée${gOldN>1?'s':''} dans la variation du jour"><svg class="kyf-vjold-i" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${(gVj>=0?'+':'')+fmt(gVj,2)+' €'}</span></td>`:`<td class="${gVjAny?gc(gVj):''}">${gVjAny?(gVj>=0?'+':'')+fmt(gVj,2)+' €':'-'}</td>`):''}
+            ${showCol('varje')?(gVjAny&&gOldAll?`<td style="font-weight:700;color:var(--text3)"><span class="kyf-vjold" title="Valeur du ${escapeHtml(gOld0.slice(-5))}&#10;Pas comptée aujourd'hui."><svg class="kyf-vjold-i" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${(gVj>=0?'+':'')+fmt(gVj,2)+' €'}</span></td>`:gVjAny&&gOldN>0?`<td class="${gc(gVj)}"><span class="kyf-vjold" title="${gOldN} ligne${gOldN>1?'s':''} sur ${_gm.length} : ${escapeHtml(gOld0)}, non comptée${gOldN>1?'s':''} dans la variation du jour"><svg class="kyf-vjold-i" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${(gVj>=0?'+':'')+fmt(gVj,2)+' €'}</span></td>`:`<td class="${gVjAny?gc(gVj):''}">${gVjAny?(gVj>=0?'+':'')+fmt(gVj,2)+' €':'-'}</td>`):''}
             ${showCol('tend')?'<td></td>':''}
             ${showCol('gpe')?`<td class="${gc(gGp)}">${gGpInv>0?(gGp>=0?'+':'')+fmt(gGp,2)+' €':'-'}</td>`:''}
             ${showCol('gpp')?`<td class="${gc(gGp)}">${gGpInv>0?(gGp>=0?'+':'')+(gGp/gGpInv*100).toFixed(2)+' %':'-'}</td>`:''}
@@ -48941,11 +48957,11 @@ function renderETFTable(lp){
       ${showCol('cours')?`<td id="cours-${String(e.ticker||'').replace(/[^a-zA-Z0-9]/g,'_')}" style="white-space:nowrap;text-align:center">${hasLive?`
         <div style="font-weight:700;color:var(--text)"${kyfVolTitle(p)?` title="${kyfEscAttrStale(kyfVolTitle(p))}"`:''}>${fmt(p.price,3)} ${getCurrencySymbol(p.currency||getTickerCurrency(e.ticker,p))}</div>
         <div style="font-size:10px;margin-top:2px;display:flex;align-items:center;justify-content:center;${kyfMktStHtml(e.ticker,p)?'flex-wrap:wrap;':''}font-weight:${p.pct>=0?'700':'400'};${p.pct>=0?'color:var(--green)':'color:var(--red)'}">
-          ${stale?`<span title="${kyfEscAttrStale(kyfStaleTitle(p))}" style="display:inline-flex;align-items:center;gap:3px;color:var(--text2);font-weight:600">${KYF_STALE_ICO}non à jour</span>`:kyfMktStHtml(e.ticker,p)?kyfMktStHtml(e.ticker,p):p.pct===undefined||p.pct===null||isNaN(p.pct)?'':`${p.pct>=0?'▲':'▼'} ${Math.abs(p.pct*100).toFixed(2)}%`}${getTickerMarketDot(e.ticker, p)}${(()=>{ const n = kyfFxNote(p.currency||getTickerCurrency(e.ticker,p)); if(!n) return ''; const none = kyfFxState(p.currency||getTickerCurrency(e.ticker,p))==='none'; return `<span title="${kyfEscAttrStale(n)}" style="display:inline-flex;align-items:center;margin-left:4px;color:${none?'#ff9f1c':'var(--text2)'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg></span>`; })()}
+          ${stale?`<span title="Cours non à jour&#10;${kyfEscAttrStale(kyfStaleShort_(p))}" style="display:inline-flex;align-items:center;gap:3px;color:var(--text2);font-weight:600">${KYF_STALE_ICO}non à jour</span>`:kyfMktStHtml(e.ticker,p)?kyfMktStHtml(e.ticker,p):p.pct===undefined||p.pct===null||isNaN(p.pct)?'':`${p.pct>=0?'▲':'▼'} ${Math.abs(p.pct*100).toFixed(2)}%`}${getTickerMarketDot(e.ticker, p)}${(()=>{ const n = kyfFxNote(p.currency||getTickerCurrency(e.ticker,p)); if(!n) return ''; const none = kyfFxState(p.currency||getTickerCurrency(e.ticker,p))==='none'; return `<span title="${kyfEscAttrStale(n)}" style="display:inline-flex;align-items:center;margin-left:4px;color:${none?'#ff9f1c':'var(--text2)'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg></span>`; })()}
         </div>
         ${kyfOldQuoteHtml(p)}
       `:kyfTkWatchCell(e.ticker)}</td>`:''}
-      ${showCol('varje')?(stale?`<td style="font-weight:700;color:var(--text2)" title="Variation du jour inconnue (cours non à jour)">—</td>`:(kyfVarJOld_(e,lp)&&varJ!==null?`<td style="font-weight:700;color:var(--text3)"><span class="kyf-vjold" title="${escapeHtml(kyfVarJOld_(e,lp))} : ce taux n'est pas celui d'aujourd'hui, la ligne n'est pas comptée dans la variation du jour"><svg class="kyf-vjold-i" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${(varJ>=0?'+':'')+fmt(varJ,2)+' €'}</span></td>`:(boughtToday>0&&heldQ===0&&varJ!==null?`<td style="font-weight:700;color:var(--text2)" title="Acheté aujourd'hui : pas de variation du jour (la ligne n'était pas détenue à la clôture d'hier)">—</td>`:`<td class="${varJ!==null?varJ>=0?'up':'dn':''}" style="font-weight:700"${boughtToday>0&&varJ!==null?` title="${fmt(boughtToday,boughtToday%1?4:0)} part(s) achetée(s) aujourd'hui non comptée(s) : seules les parts détenues à la clôture d'hier entrent dans la variation du jour"`:''}>${varJ!==null?`<span style="position:relative;display:inline-block">${kyfDivDot_(e.ticker,p,heldQ,e.enveloppe||'PEA')}${(varJ>=0?'+':'')+fmt(varJ,2)+' €'}</span>`:''}</td>`))):''}
+      ${showCol('varje')?(stale?`<td style="font-weight:700;color:var(--text2)" title="Cours non à jour&#10;Variation du jour inconnue.">—</td>`:(kyfVarJOld_(e,lp)&&varJ!==null?`<td style="font-weight:700;color:var(--text3)"><span class="kyf-vjold" title="Valeur du ${escapeHtml(kyfVarJOld_(e,lp).slice(-5))}&#10;Pas comptée aujourd'hui."><svg class="kyf-vjold-i" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${(varJ>=0?'+':'')+fmt(varJ,2)+' €'}</span></td>`:(boughtToday>0&&heldQ===0&&varJ!==null?`<td style="font-weight:700;color:var(--text2)" title="Acheté aujourd'hui&#10;Compté à partir de demain.">—</td>`:`<td class="${varJ!==null?varJ>=0?'up':'dn':''}" style="font-weight:700"${boughtToday>0&&varJ!==null?` title="Achat du jour&#10;${fmt(boughtToday,boughtToday%1?4:0)} part(s) non comptée(s) aujourd'hui."`:''}>${varJ!==null?`<span style="position:relative;display:inline-block">${kyfDivDot_(e.ticker,p,heldQ,e.enveloppe||'PEA')}${(varJ>=0?'+':'')+fmt(varJ,2)+' €'}</span>`:''}</td>`))):''}
       ${showCol('tend')?kyfSparkCell(e):''}
       ${showCol('gpe')?`<td class="${noVal?'':gain>=0?'up':'dn'}">${noVal?'-':(gain>=0?'+':'')+fmt(gain,2)+' €'}</td>`:''}
       ${showCol('gpp')?`<td class="${noVal?'':gain>=0?'up':'dn'}">${!noVal&&invest>0&&!isNaN(gainPct)?(gain>=0?'+':'')+(gainPct*100).toFixed(2)+' %':'-'}</td>`:''}
@@ -50880,18 +50896,25 @@ setInterval(function(){
     const mc = document.getElementById('mainContent'); if(!mc) return;
     if(typeof kyfThOn === 'function' && !kyfThOn()){
       mc.classList.remove('kyf-th-page'); document.body.classList.remove('kyf-th-sans-indices');
-      document.querySelectorAll('table.etf-tbl').forEach(t => {
-        const card = t.closest('.card'); if(card && t.querySelector('th.kyf-th-fixe')) card.style.overflowX = 'auto';
+      document.querySelectorAll('table.etf-tbl,table.kyf-thx').forEach(t => {
+        const card = t.closest('.card'); if(card && t.querySelector('th.kyf-th-fixe')){ card.style.overflowX = t.id === 'orTbl' ? '' : 'auto'; if(t.id === 'orTbl') t.parentElement.style.overflowX = 'auto'; }
         t.querySelectorAll('th.kyf-th-fixe').forEach(th => { th.classList.remove('kyf-th-fixe', 'kyf-th-colle'); th.style.transform = ''; });
       });
       return;
     }
-    const tables = [...document.querySelectorAll('table.etf-tbl')].filter(t => t.offsetParent);
+    const basDe = q => { const el = document.querySelector(q); if(!el || !el.offsetHeight) return 0; const st = getComputedStyle(el); return (st.position === 'sticky' || st.position === 'fixed') ? (parseFloat(st.top) || 0) + el.offsetHeight : 0; };
+    const haut = Math.floor(Math.max(basDe('.topbar'), basDe('.nav')));
+    // 2.16.3.39 : seulement pour un tableau long, c'est-à-dire plus haut que la place visible sous le bandeau
+    const vues = [...document.querySelectorAll('table.etf-tbl,table.kyf-thx')].filter(t => t.offsetParent);
+    const tables = vues.filter(t => t.offsetHeight > window.innerHeight - haut - 18);
+    vues.filter(t => !tables.includes(t)).forEach(t => {
+      const ths = t.querySelectorAll('th.kyf-th-fixe'); if(!ths.length) return;
+      const card = t.closest('.card'); if(card) card.style.overflowX = t.id === 'orTbl' ? '' : 'auto';
+      if(t.id === 'orTbl') t.parentElement.style.overflowX = 'auto';
+      ths.forEach(th => { th.classList.remove('kyf-th-fixe', 'kyf-th-colle'); th.style.transform = ''; });
+    });
     mc.classList.toggle('kyf-th-page', tables.length > 0);
     if(!tables.length){ document.body.classList.remove('kyf-th-sans-indices'); return; }
-    let haut = 0;
-    const basDe = q => { const el = document.querySelector(q); if(!el || !el.offsetHeight) return 0; const st = getComputedStyle(el); return (st.position === 'sticky' || st.position === 'fixed') ? (parseFloat(st.top) || 0) + el.offsetHeight : 0; };
-    haut = Math.floor(Math.max(basDe('.topbar'), basDe('.nav')));
     // 2.16.3.22 : dès que les titres arrivent sous la barre d'indices, elle s'efface et les titres montent jusqu'au bandeau du haut
     const seuil = Math.max(haut, basDe('#idxBandWrap'));
     // 2.16.3.23 : une fois retirée, elle ne revient que tout en haut de la page (plus d'aller-retour pendant le défilement)
@@ -50904,11 +50927,13 @@ setInterval(function(){
     tables.forEach(t => {
       const card = t.closest('.card'), ths = t.querySelectorAll('thead th');
       if(!card || !ths.length) return;
-      const large = t.offsetWidth > card.clientWidth + 1;
+      const boite = t.id === 'orTbl' ? t.parentElement : card;   // l'Or a son propre cadre défilant dans la carte
+      const large = t.offsetWidth > boite.clientWidth + 1;
       const ov = large ? 'auto' : 'visible';
-      if(card.style.overflowX !== ov) card.style.overflowX = ov;
+      if(boite.style.overflowX !== ov) boite.style.overflowX = ov;
+      if(boite !== card && card.style.overflowX !== 'visible') card.style.overflowX = 'visible';
       let dy = 0;
-      const pose = haut + 9;   // 2.16.3.30 : la barre se pose juste sous le bandeau, sans changer la hauteur des titres (rien ne saute)
+      const pose = haut + 18;   // 2.16.3.30 : la barre se pose juste sous le bandeau, sans changer la hauteur des titres (rien ne saute)
       if(large){
         const r = t.getBoundingClientRect();
         dy = Math.max(0, Math.min(pose - r.top, r.height - 2 * t.tHead.offsetHeight));
@@ -56199,7 +56224,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.34\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.40\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -74215,6 +74240,12 @@ const GUIDE_PAGES = [
         <div style="font-size:13px;color:var(--text2);line-height:1.9">Si une courbe vous semble fausse (un pic, un trou, une performance qui ne colle pas), ouvrez <strong style="color:var(--text)">INFORMATIONS → Données locales → Diagnostic de l'historique → Ouvrir</strong>. Il faut que le verrouillage soit actif : le mot de passe de verrouillage est redemandé (valable 5 minutes), car le texte contient des chiffres de votre patrimoine. Le diagnostic repère les jours ouvrés sans séance, les jours reconstitués (marqués « ~ » dans le Journal des séances), les jours sans assurance-vie, les sauts de valorisation sans variation du coût et les contrats ajoutés ou retirés. Pour chaque saut, il indique les lignes concernées, nommées A, B, C, sans jamais citer un nom de ligne, de contrat ou de compte.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">Vous choisissez le niveau de détail : <strong style="color:var(--text)">niveau 1</strong> (forme seulement, aucun montant), <strong style="color:var(--text)">niveau 2</strong> (écarts arrondis au millier) ou <strong style="color:var(--text)">niveau 3</strong> (séances exactes des jours suspects, avec vos montants). Le texte s'affiche en entier avant tout envoi. Rien ne part automatiquement : vous le copiez ou vous le téléchargez en .txt, puis vous l'envoyez vous-même si vous le souhaitez.</div>
       </div>
+      <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-bottom:14px">
+        <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Recalculer mes dernières séances</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9">En haut de la fenêtre <strong style="color:var(--text)">Diagnostic de l'historique</strong>, ce bouton compare vos 10 dernières séances de bourse aux cours de clôture (partie ETF et actions). Il fonctionne même sans verrouillage actif. Un tableau montre le montant actuel, le montant recalculé et l'écart : les séances qui diffèrent sont cochées, et rien n'est modifié tant que vous ne cliquez pas sur <strong style="color:var(--text)">Corriger</strong>. Les week-ends et jours fériés qui suivent une séance corrigée suivent le même montant.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">Les séances corrigées sont enregistrées sur cet ordinateur, dans vos fichiers de sauvegarde exportés ensuite et, si elle est active, dans votre sauvegarde Google. <strong style="color:var(--text)">Revenir en arrière</strong> n'est possible que sur l'ordinateur où la correction a été faite. Un même titre détenu sur plusieurs lignes est additionné.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">À savoir : le jour où un titre détache un dividende, son cours baisse. La variation du jour en tient compte sur la ligne, mais l'historique des séances affiche encore cette baisse.</div>
+      </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Réinitialisation complète</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9">Efface tout (positions, transactions, crypto, immobilier, AV/PER, livrets, or, historique, préférences). Votre déverrouillage bêta et l'URL de connexion Google Sheets, si configurée, sont conservés pour ne pas avoir à tout reconfigurer.</div>
@@ -82158,6 +82189,9 @@ document.addEventListener('DOMContentLoaded', function(){
 const KYF_NOUVEAUTES = {
   badge: ['recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-08h', date: '2026-12-08', items: [
+      { titre: 'Tableaux et journal plus lisibles', version: '2.16.3.40', texte: 'Sur un tableau long (Portefeuille, Crypto et maintenant Or), les titres de colonnes restent visibles dans une barre détachée du bandeau. Dans Mon historique, le Journal des séances a un seul bouton Info, en haut à droite. Les bulles du Portefeuille sont plus courtes.' }
+    ] },
     { id: 'a-2026-12-08g', date: '2026-12-08', items: [
       { titre: 'Historique : un titre détenu sur plusieurs lignes', version: '2.16.3.34', texte: 'Si vous détenez le même titre sur plusieurs lignes ou comptes, la correction aux cours de clôture n’en ajustait qu’une, ce qui pouvait fausser une séance. C’est corrigé. Pour vos séances passées : fenêtre Diagnostic de l’historique, bouton « Recalculer mes dernières séances ».' }
     ] },
@@ -82760,7 +82794,7 @@ let _kyfCap = null;
 function kyfNewCapCss_(){
   if(document.getElementById('kyfNewCapCss')) return;
   const st = document.createElement('style'); st.id = 'kyfNewCapCss';
-  st.textContent = '#kyfNewCap{position:fixed;top:54px;left:50%;z-index:10060;box-sizing:border-box;width:min(620px,calc(100vw - 24px));background:color-mix(in srgb,var(--bg2) 86%,transparent);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid var(--border2);border-radius:26px;box-shadow:0 15px 35px rgba(0,0,0,.28),inset 0 .5px 0 rgba(255,255,255,.12);font-family:\'Inter\',sans-serif;color:var(--text);overflow:hidden;transform:translateX(-50%);animation:kyfNcIn .8s cubic-bezier(.2,1.2,.4,1) both}'
+  st.textContent = '#kyfNewCap{position:fixed;top:52px;left:50%;z-index:10060;box-sizing:border-box;width:min(620px,calc(100vw - 24px));background:color-mix(in srgb,var(--bg2) 86%,transparent);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid var(--border2);border-radius:26px;box-shadow:0 15px 35px rgba(0,0,0,.28),inset 0 .5px 0 rgba(255,255,255,.12);font-family:\'Inter\',sans-serif;color:var(--text);overflow:hidden;transform:translateX(-50%);animation:kyfNcIn .8s cubic-bezier(.2,1.2,.4,1) both}'
     + '[data-theme="light"] #kyfNewCap{box-shadow:0 15px 35px rgba(0,0,0,.12),inset 0 .5px 0 rgba(255,255,255,.5)}'
     + '#kyfNewCap.kn-open{border-radius:18px}#kyfNewCap.kn-out{animation:kyfNcOut .55s cubic-bezier(.6,0,.9,.4) both;pointer-events:none}'
     + '#kyfNewCap .kn-row{display:flex;align-items:center;gap:8px;padding:5px 5px 5px 8px;min-height:36px;flex-wrap:wrap}'
@@ -83141,7 +83175,7 @@ const FAQ_DATA = [
   },
   {
     q: "Ma courbe de valorisation a un pic ou un trou étrange : comment comprendre pourquoi ?",
-    a: "Regardez d'abord le <strong style='color:var(--faq-strong);font-weight:700'>Journal des séances</strong> (Mon historique → Historique séances) : les lignes marquées <strong style='color:var(--faq-strong);font-weight:700'>~</strong> sont des jours <strong style='color:var(--faq-strong);font-weight:700'>reconstitués</strong> automatiquement (vous n'étiez pas connecté ce jour-là) et peuvent différer d'une vraie séance. Pour aller plus loin, ouvrez <strong style='color:var(--faq-strong);font-weight:700'>INFORMATIONS → Données locales → Diagnostic de l'historique</strong> (le verrouillage doit être actif) : il repère les jours manquants, les jours sans assurance-vie, les sauts de valorisation sans variation du coût et indique quelles lignes les expliquent. Vous choisissez ce qu'il contient (aucun montant, montants arrondis ou séances exactes) et vous l'envoyez vous-même si vous voulez de l'aide : rien ne part automatiquement."
+    a: "Regardez d'abord le <strong style='color:var(--faq-strong);font-weight:700'>Journal des séances</strong> (Mon historique → Historique séances) : les lignes marquées <strong style='color:var(--faq-strong);font-weight:700'>~</strong> sont des jours <strong style='color:var(--faq-strong);font-weight:700'>reconstitués</strong> automatiquement (vous n'étiez pas connecté ce jour-là) et peuvent différer d'une vraie séance. Pour aller plus loin, ouvrez <strong style='color:var(--faq-strong);font-weight:700'>INFORMATIONS → Données locales → Diagnostic de l'historique</strong> (le verrouillage doit être actif) : il repère les jours manquants, les jours sans assurance-vie, les sauts de valorisation sans variation du coût et indique quelles lignes les expliquent. Dans la même fenêtre, <strong style='color:var(--faq-strong);font-weight:700'>Recalculer mes dernières séances</strong> compare vos 10 dernières séances de bourse aux cours de clôture et vous laisse choisir celles à corriger. Vous choisissez ce qu'il contient (aucun montant, montants arrondis ou séances exactes) et vous l'envoyez vous-même si vous voulez de l'aide : rien ne part automatiquement."
   },
   {
     q: "Que se passe-t-il si je coche « Historique de patrimoine » dans la réinitialisation personnalisée ?",
@@ -85164,6 +85198,18 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.40 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Portefeuille, Crypto et Or avec peu de lignes : moins de défilement inutile, le haut de la page n'est plus coupé par le bandeau.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.39 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Titres de colonnes fixes : seulement quand le tableau est long (plus haut que l'écran), sur Portefeuille, Crypto et maintenant Or.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.38 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Barre des titres fixe du Portefeuille : mieux détachée du bandeau du haut, avec un fond uni derrière.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.37 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Journal des séances : un seul bouton Info regroupe les explications et la séance exclue (point jaune ou orange quand il y en a une). Portefeuille : bulles au survol plus courtes et plus lisibles.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.36 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">La notification « Quoi de neuf » ne chevauche plus la bande des indices et des annonces.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.35 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Guide et questions fréquentes : recalculer les dernières séances.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.34 &middot; 08/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Historique : un titre détenu sur plusieurs lignes ou comptes est additionné dans le détail des séances (la correction aux cours de clôture n’en ajustait qu’une). La dernière séance suit la veille du cours en direct quand l’historique la contredit.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.33 &middot; 08/12/2026</div>
@@ -112849,22 +112895,10 @@ function avModeGestionChange(){
   try{ avUpdateCoutFrais(); }catch(_){}
 }
 function hjInfoClose(){ const pop = document.getElementById('hjInfoPop'); if(pop) pop.style.display = 'none'; document.getElementById('hjInfoBtn')?.setAttribute('aria-expanded','false'); }
-function hjIncClose(){ const pop = document.getElementById('hjIncPop'); if(pop) pop.style.display = 'none'; document.getElementById('hjIncBtn')?.setAttribute('aria-expanded','false'); }
-function hjIncToggle(e){
-  if(e) e.stopPropagation();
-  const pop = document.getElementById('hjIncPop'), b = document.getElementById('hjIncBtn'); if(!pop) return;
-  const open = pop.style.display === 'none';
-  if(open && typeof hjInfoClose === 'function') hjInfoClose();
-  pop.style.display = open ? 'block' : 'none';
-  if(b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
-}
-document.addEventListener('click', e => { const pop = document.getElementById('hjIncPop'); if(pop && pop.style.display !== 'none' && !pop.contains(e.target)) hjIncClose(); });
-document.addEventListener('keydown', e => { const pop = document.getElementById('hjIncPop'); if(e.key === 'Escape' && pop && pop.style.display !== 'none'){ hjIncClose(); } }, true);
 function hjInfoToggle(e){
   if(e) e.stopPropagation();
   const pop = document.getElementById('hjInfoPop'), b = document.getElementById('hjInfoBtn'); if(!pop) return;
   const open = pop.style.display === 'none';
-  if(open && typeof hjIncClose === 'function') hjIncClose();
   pop.style.display = open ? 'block' : 'none';
   if(b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
