@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.3.21
+  @version     : Beta 2.16.3.22
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -17,7 +17,10 @@
 <head>
 <style id="kyfMobWarnCss">html.kyf-mobwarn body>*:not(#kyfMobWarn){visibility:hidden!important}html.kyf-mobwarn,html.kyf-mobwarn body{background:#ece7d9!important;overflow:hidden!important}.kyf-yfdot{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:-4px -4px -4px 0;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;vertical-align:middle;flex-shrink:0}.kyf-yfdot:hover,.kyf-yfdot:focus-visible{background:rgba(240,180,41,.35)}
 #mainContent.kyf-th-page{overflow-x:clip;overflow-y:visible}
-.etf-tbl thead th.kyf-th-fixe{position:sticky;top:var(--kyf-th-top,0px);z-index:6;background-color:var(--bg2);box-shadow:0 1px 0 var(--border2),0 6px 10px -8px rgba(0,0,0,.45)}
+.etf-tbl thead th.kyf-th-fixe{position:sticky;top:var(--kyf-th-top,0px);z-index:150;background-color:var(--bg2);box-shadow:0 1px 0 var(--border2),0 6px 10px -8px rgba(0,0,0,.45)}
+#idxBandWrap{transition:opacity .22s ease,visibility .22s}
+body.kyf-th-sans-indices #idxBandWrap{opacity:0;visibility:hidden}
+body.kyf-th-sans-indices #idxBandWrap *{pointer-events:none!important}
 .etf-tbl thead th.kyf-th-colle{box-shadow:0 1px 0 var(--border2),0 6px 10px -8px rgba(0,0,0,.45)}
 .etf-tbl thead th.kyf-th-colle::before{content:'';position:absolute;left:-1px;right:-1px;bottom:100%;height:var(--kyf-th-cache,0px);background:var(--bg2);pointer-events:none}
 </style>
@@ -5631,7 +5634,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.3.21</div>
+  <div class="kl-ver">Beta 2.16.3.22</div>
 </div>
 <script>
 (function(){
@@ -8587,7 +8590,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.3.21</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.3.22</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -50605,7 +50608,7 @@ setInterval(function(){
     raf = 0;
     const mc = document.getElementById('mainContent'); if(!mc) return;
     if(typeof kyfThOn === 'function' && !kyfThOn()){
-      mc.classList.remove('kyf-th-page');
+      mc.classList.remove('kyf-th-page'); document.body.classList.remove('kyf-th-sans-indices');
       document.querySelectorAll('table.etf-tbl').forEach(t => {
         const card = t.closest('.card'); if(card && t.querySelector('th.kyf-th-fixe')) card.style.overflowX = 'auto';
         t.querySelectorAll('th.kyf-th-fixe').forEach(th => { th.classList.remove('kyf-th-fixe', 'kyf-th-colle'); th.style.transform = ''; });
@@ -50614,10 +50617,13 @@ setInterval(function(){
     }
     const tables = [...document.querySelectorAll('table.etf-tbl')].filter(t => t.offsetParent);
     mc.classList.toggle('kyf-th-page', tables.length > 0);
-    if(!tables.length) return;
+    if(!tables.length){ document.body.classList.remove('kyf-th-sans-indices'); return; }
     let haut = 0;
-    ['.topbar', '.nav', '#idxBandWrap'].forEach(q => { const el = document.querySelector(q); if(!el || !el.offsetHeight) return; const st = getComputedStyle(el); if(st.position === 'sticky' || st.position === 'fixed') haut = Math.max(haut, (parseFloat(st.top) || 0) + el.offsetHeight); });
-    haut = Math.round(haut);
+    const basDe = q => { const el = document.querySelector(q); if(!el || !el.offsetHeight) return 0; const st = getComputedStyle(el); return (st.position === 'sticky' || st.position === 'fixed') ? (parseFloat(st.top) || 0) + el.offsetHeight : 0; };
+    haut = Math.floor(Math.max(basDe('.topbar'), basDe('.nav')));
+    // 2.16.3.22 : dès que les titres arrivent sous la barre d'indices, elle s'efface et les titres montent jusqu'au bandeau du haut
+    const seuil = Math.max(haut, basDe('#idxBandWrap'));
+    document.body.classList.toggle('kyf-th-sans-indices', tables.some(t => { const r = t.getBoundingClientRect(); return r.top < seuil - 1 && r.bottom > seuil + t.tHead.offsetHeight; }));
     tables.forEach(t => {
       const card = t.closest('.card'), ths = t.querySelectorAll('thead th');
       if(!card || !ths.length) return;
@@ -50630,7 +50636,7 @@ setInterval(function(){
         dy = Math.max(0, Math.min(haut - r.top, r.height - 2 * t.tHead.offsetHeight));
       }
       const rt = t.getBoundingClientRect(), colle = rt.top < haut - 1 && rt.bottom > haut + t.tHead.offsetHeight;
-      const barre = document.querySelector('.topbar'), cache = Math.max(0, haut - (barre ? barre.offsetHeight : 0)) + 'px';
+      const cache = haut + 'px';   // rien ne doit transparaître au-dessus des titres, même à travers le bandeau du haut
       ths.forEach(th => {
         th.classList.add('kyf-th-fixe');
         th.classList.toggle('kyf-th-colle', colle);
@@ -50641,22 +50647,21 @@ setInterval(function(){
       });
     });
   }
-  // 2.16.3.20 : une ligne qui passe sous les titres s'efface en glissant (suit le défilement ; rien si « réduire les animations »)
+  // 2.16.3.20 : une ligne qui passe sous les titres devient floue et s'efface (suit le défilement ; rien si « réduire les animations »)
   const calme = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   function fondu(){
-    document.querySelectorAll('table.etf-tbl tr[data-kyf-fondu]').forEach(tr => { tr.style.opacity = ''; tr.style.transform = ''; tr.removeAttribute('data-kyf-fondu'); });
+    document.querySelectorAll('table.etf-tbl tr[data-kyf-fondu]').forEach(tr => { for(const td of tr.cells){ td.style.opacity = ''; td.style.filter = ''; } tr.removeAttribute('data-kyf-fondu'); });
     if(calme && calme.matches) return;
     document.querySelectorAll('table.etf-tbl').forEach(t => {
       const th = t.querySelector('thead th.kyf-th-colle'); if(!th) return;
       const bas = th.getBoundingClientRect().bottom;
       for(const tr of t.querySelectorAll('tbody tr')){
         const r = tr.getBoundingClientRect(); if(!r.height || r.bottom <= bas) continue;
-        const zone = r.height * 1.6, p = (r.top - bas + r.height * 0.8) / zone;
+        const p = (r.top - bas + r.height * 0.45) / (r.height * 0.9);
         if(p >= 1) break;
         const q = Math.max(0, p);
         tr.setAttribute('data-kyf-fondu', '');
-        tr.style.opacity = (0.08 + 0.92 * q).toFixed(3);
-        tr.style.transform = 'translateX(' + ((1 - q) * 10).toFixed(1) + 'px)';
+        for(const td of tr.cells){ td.style.opacity = (q * q * 0.85 + 0.05).toFixed(3); td.style.filter = 'blur(' + ((1 - q) * 6).toFixed(1) + 'px)'; }
       }
     });
   }
@@ -55931,7 +55936,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.21\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.22\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -72164,7 +72169,7 @@ const GUIDE_PAGES = [
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Vue du tableau et ligne Espèces</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9"><strong style="color:var(--text)">Mélangé ou séparé</strong> : par défaut, l'onglet TOUT affiche une seule liste, avec une ligne de navigation entre vos comptes (menu des comptes, flèches, nombre de comptes). Pour un bloc par enveloppe, avec son titre et son sous-total, cochez « Séparer par enveloppe » dans le menu Vue. Le tri par colonne joue alors dans chaque bloc.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px"><strong style="color:var(--text)">Pastilles de compte</strong> : les petites pastilles rondes à droite du nom d'un titre (logo et nom du compte ou du contrat, comme PEA, PER ou CTO) se masquent avec la case « Pastilles de compte » du même menu Vue. Elles restent affichées par défaut. En vue « Séparer par enveloppe », la case est grisée : le nom du compte est déjà sur chaque bloc, les pastilles n'y sont donc pas affichées.</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px"><strong style="color:var(--text)">En-tête figé</strong> : quand vous faites défiler une longue liste, les titres de colonnes restent en haut et les lignes s'effacent en passant dessous. C'est activé par défaut ; pour l'arrêter, décochez « En-tête figé » dans le menu Vue (l'icône en forme d'œil), sur les positions ETF / Actions comme sur la crypto.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px"><strong style="color:var(--text)">En-tête figé</strong> : quand vous faites défiler une longue liste, les titres de colonnes restent en haut, la barre des indices se retire et les lignes deviennent floues en passant dessous. C'est activé par défaut ; pour l'arrêter, décochez « En-tête figé » dans le menu Vue (l'icône en forme d'œil), sur les positions ETF / Actions comme sur la crypto.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px"><strong style="color:var(--text)">Ligne Espèces</strong> : avec plusieurs comptes CTO, chaque compte affiche ses propres espèces, et leur somme reste égale au total (rien n'est compté deux fois). Un livret rattaché au PEA ou au CTO (Trade Republic, par exemple) s'ajoute à l'affichage des espèces, comme sur la page Comptes titres, sans changer le total. Un livret de courtier pas encore rattaché propose « lier au CTO ? ».</div>
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
@@ -81870,7 +81875,7 @@ const KYF_NOUVEAUTES = {
   badge: ['entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
     { id: 'a-2026-12-08c', date: '2026-12-08', items: [
-      { titre: 'Portefeuille : les titres de colonnes restent visibles', version: '2.16.3.21', texte: 'Dans le Portefeuille, quand vous faites défiler une longue liste, la ligne des titres de colonnes reste en haut du tableau, et les lignes s\u2019effacent doucement en passant dessous. Pour l\u2019arrêter : menu Vue (l\u2019icône en forme d\u2019œil), case « En-tête figé ».' }
+      { titre: 'Portefeuille : les titres de colonnes restent visibles', version: '2.16.3.22', texte: 'Dans le Portefeuille, quand vous faites défiler une longue liste, la ligne des titres de colonnes reste en haut du tableau, et les lignes deviennent floues en passant dessous. La barre des indices se retire pendant ce temps. Pour l\u2019arrêter : menu Vue (l\u2019icône en forme d\u2019œil), case « En-tête figé ».' }
     ] },
     { id: 'a-2026-12-08b', date: '2026-12-08', items: [
       { titre: 'Un titre reste à 0 % ? Vérifiez en un clic', version: '2.16.3.18', texte: 'Dans Positions ETF et actions, quand un titre reste à 0 % marché ouvert, cliquez sur son point vert : sa fiche Yahoo Finance s\u2019ouvre. Au survol, la bulle du point est plus courte.' }
@@ -84863,6 +84868,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.22 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">En-tête figé : les icônes ne passent plus par-dessus, la barre des indices se retire, flou plus net.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.21 &middot; 08/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">En-tête figé : case dans le menu Vue (œil), activée par défaut ; Guide, « Quoi de neuf » et pastille NOUVEAU.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.20 &middot; 08/12/2026</div>
