@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.3.23
+  @version     : Beta 2.16.3.27
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5634,7 +5634,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.3.23</div>
+  <div class="kl-ver">Beta 2.16.3.27</div>
 </div>
 <script>
 (function(){
@@ -8590,7 +8590,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.3.23</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.3.27</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -34823,13 +34823,71 @@ function kyfDgSnaps_(){
   Object.keys(localStorage).forEach(k => { if(k.startsWith('kyf-snapshot-')){ const d = k.slice(13); if(/^\d{4}-\d{2}-\d{2}$/.test(d) && !idx.includes(d)) idx.push(d); } });
   return idx.map(d => { try{ return JSON.parse(localStorage.getItem('kyf-snapshot-' + d) || 'null'); }catch(e){ return null; } }).filter(s => s && s.date).sort((a, b) => a.date.localeCompare(b.date));
 }
+// 2.16.3.24 : de quoi comprendre une séance mal enregistrée, sans nom de ligne, sans ticker, sans cours ni quantité
+function kyfDgPlace_(t){
+  const x = String(t || '').toUpperCase();
+  if(/^0P/.test(x) || /^[A-Z]{2}[0-9A-Z]{9}[0-9]$/.test(x)) return 'fonds';
+  const i = x.lastIndexOf('.'); if(i < 0) return 'place US';
+  return 'place .' + x.slice(i + 1).replace(/[^A-Z]/g, '').slice(0, 3);
+}
+function kyfDgLire_(k, def){ try{ const v = JSON.parse(localStorage.getItem(k) || 'null'); return v || def; }catch(e){ return def; } }
+function kyfDgEcrire_(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function kyfDgRefus_(raison){
+  const L = kyfDgLire_('kyf-dg-refus', []), d = L[L.length - 1];
+  if(d && d.r === raison && Date.now() - d.t < 3600000) return;
+  L.push({ t: Date.now(), r: raison }); kyfDgEcrire_('kyf-dg-refus', L.slice(-10));
+}
+try{ const _o = kyfDgLire_('kyf-dg-ouvertures', []); if(!_o.length || Date.now() - _o[_o.length - 1] > 600000){ _o.push(Date.now()); kyfDgEcrire_('kyf-dg-ouvertures', _o.slice(-30)); } }catch(e){}
+function kyfDgQuand_(t){
+  if(!(t > 0)) return '?';
+  const f = tz => new Date(t).toLocaleString('fr-FR', Object.assign({ day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }, tz ? { timeZone: tz } : {}));
+  return f('Europe/Paris') + ' à Paris (' + f('') + ' sur l\'appareil)';
+}
+function kyfDgDetail_(S, level){
+  const L = [], off = -new Date().getTimezoneOffset() / 60, ua = navigator.userAgent || '';
+  const nav = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'autre';
+  L.push(''); L.push('APPAREIL');
+  L.push('  Heure de l\'appareil : UTC' + (off >= 0 ? '+' : '') + off + ' · Navigateur : ' + nav + ' · ' + (/Mobi|Android/.test(ua) ? 'téléphone ou tablette' : 'ordinateur'));
+  const O = kyfDgLire_('kyf-dg-ouvertures', []);
+  L.push('  Dernières ouvertures sur ce navigateur :'); if(!O.length) L.push('    aucune notée'); O.slice(-12).forEach(t => L.push('    ' + kyfDgQuand_(t)));
+  const R = kyfDgLire_('kyf-dg-refus', []);
+  if(R.length){ L.push('  Séances non enregistrées (donnée manquante) :'); R.forEach(x => L.push('    ' + kyfDgQuand_(x.t) + ' : ' + x.r)); }
+  const J = kyfDgLire_('kyf-dg-cloture', null);
+  L.push(''); L.push('CORRECTION AUX COURS DE CLÔTURE');
+  if(!J) L.push('  Aucun essai noté depuis cette version.');
+  else {
+    L.push('  Dernier essai : ' + kyfDgQuand_(J.t) + ' · ' + J.etat);
+    (J.seances || []).forEach(x => {
+      L.push('  Séance du ' + x.d.slice(8, 10) + '/' + x.d.slice(5, 7) + ' : ' + x.ok + ' ligne(s) sur ' + x.n + ' avec clôture');
+      const g = a => { const c = {}; (a || []).forEach(p => c[p] = (c[p] || 0) + 1); return Object.keys(c).map(p => c[p] + ' × ' + p).join(', '); };
+      if((x.sans || []).length) L.push('      sans clôture reçue : ' + g(x.sans));
+      if((x.ecart || []).length) L.push('      clôture ignorée (écart de plus de 25 %) : ' + g(x.ecart));
+    });
+  }
+  const der = S.slice(-6);
+  L.push(''); L.push('DERNIÈRES SÉANCES');
+  der.forEach(x => {
+    const e = x._catchup ? 'reconstituée' : x._etfClose ? 'cours de clôture' + (x._etfAlign ? ' (recalée le ' + x._etfAlign.slice(8, 10) + '/' + x._etfAlign.slice(5, 7) + ')' : '') : x._etfEst ? 'ESTIMÉE, clôture incomplète' : (x._etfFinal ? 'figée en direct' : 'en cours');
+    L.push('  ' + x.date.slice(8, 10) + '/' + x.date.slice(5, 7) + ' : ' + e + ' · dernier enregistrement ' + kyfDgQuand_(x.ts) + ' · ' + (x._etfp ? Object.keys(x._etfp).length + ' ligne(s)' : 'sans détail'));
+  });
+  if(level >= 3){
+    const lettres = {}, nom = k => { if(!(k in lettres)){ const n = Object.keys(lettres).length; lettres[k] = (n >= 26 ? String.fromCharCode(64 + Math.floor(n / 26)) : '') + String.fromCharCode(65 + n % 26); } return lettres[k]; };
+    L.push(''); L.push('VARIATION DE CHAQUE LIGNE, EN % (ni nom, ni cours, ni quantité)');
+    for(let i = Math.max(1, S.length - 4); i < S.length; i++){
+      const a = S[i - 1]._etfp, b = S[i]._etfp; if(!a || !b) continue;
+      const t = Object.keys(b).map(k => { const p0 = a[k] && +a[k][0], p1 = b[k] && +b[k][0]; const v = !(p0 > 0 && p1 > 0) ? 'nouvelle' : p0 === p1 ? 'cours inchangé' : ((p1 / p0 - 1) >= 0 ? '+' : '') + ((p1 / p0 - 1) * 100).toFixed(1).replace('.', ',') + ' %'; return nom(k) + ' (' + kyfDgPlace_(k) + ') ' + v; });
+      L.push('  ' + S[i].date.slice(8, 10) + '/' + S[i].date.slice(5, 7) + ' : ' + t.join(' ; '));
+    }
+  }
+  return L;
+}
 function kyfDgBuild(level){
   const S = kyfDgSnaps_(), L = [], fr = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
   const n0 = v => (parseFloat(v) || 0), pc = v => (v >= 0 ? '+' : '') + v.toFixed(1).replace('.', ',') + ' %';
   const eur = v => { const r = Math.round(v / 1000) * 1000; return (r >= 0 ? '+' : '-') + Math.abs(r).toLocaleString('fr-FR').replace(/ /g, ' ') + ' €'; };
   L.push('DIAGNOSTIC DE L\'HISTORIQUE Keep Your Folio');
   L.push('Version : ' + (typeof kyfGetVersion === 'function' ? kyfGetVersion() : '?') + ' · Généré le ' + new Date().toLocaleString('fr-FR'));
-  L.push('Niveau : ' + (level === 1 ? '1 (forme seulement, aucun montant)' : level === 2 ? '2 (écarts arrondis au millier)' : '3 (séances exactes des jours suspects)'));
+  L.push('Niveau : ' + (level === 1 ? '1 (forme seulement, aucun montant)' : level === 2 ? '2 (écarts arrondis au millier)' : '3 (détail complet, montants exacts)'));
   if(!S.length){ L.push(''); L.push('Aucune séance enregistrée.'); return L.join('\n'); }
   const real = S.filter(s => !s._catchup), rec = S.filter(s => s._catchup);
   L.push('Séances : ' + S.length + ' (' + real.length + ' réelles, ' + rec.length + ' reconstituées) du ' + fr(S[0].date) + ' au ' + fr(S[S.length - 1].date));
@@ -34885,7 +34943,7 @@ function kyfDgBuild(level){
   an.slice(-60).forEach(a => { L.push('  ' + fr(a.d) + ' : ' + a.f.join(' ; ') + (level >= 2 && a.amt ? ' (environ ' + a.amt + ')' : '')); (a.sub || []).forEach(x => L.push('      ' + x)); });
   if(an.length > 60) L.push('  … (' + (an.length - 60) + ' plus anciennes non listées)');
   if(level >= 3){
-    const skip = new Set(['indices', '_etfp', '_cgv']);
+    const skip = new Set(['indices', '_etfp', '_cgv', '_cryp']);
     const idxs = new Set(sus); for(let i = Math.max(0, S.length - 5); i < S.length; i++) idxs.add(i);
     L.push(''); L.push('Séances exactes (jours suspects, la veille, le lendemain et les 5 dernières) :');
     [...idxs].sort((a, b) => a - b).slice(-40).forEach(i => {
@@ -34893,14 +34951,16 @@ function kyfDgBuild(level){
       L.push('  ' + JSON.stringify(o));
     });
   }
+  try{ L.push(...kyfDgDetail_(S, level)); }catch(e){ L.push(''); L.push('Détail indisponible : ' + (e && e.message ? e.message : 'erreur')); }
   L.push(''); L.push('Aucun nom de ligne, de contrat, de compte ni de ticker n\'est inclus.');
+  L.push('Ce diagnostic est susceptible d\'être lu par une intelligence artificielle (Claude, d\'Anthropic) pour aider à trouver la cause.');
   return L.join('\n');
 }
 function kyfDgRefresh(){
   const sel = document.getElementById('kyfDgLvl'), pr = document.getElementById('kyfDgPrev'); if(!pr) return;
   const lv = parseInt(sel && sel.value, 10) || 1;
   try{ pr.value = kyfDgBuild(lv); }catch(e){ pr.value = 'Diagnostic indisponible : ' + (e && e.message ? e.message : 'erreur'); }
-  const w = document.getElementById('kyfDgWarn'); if(w) w.style.display = lv >= 3 ? 'block' : 'none';
+  const w = document.getElementById('kyfDgWarn'); if(w) w.style.display = lv >= 3 ? 'flex' : 'none';
 }
 async function kyfDgUnlock(){
   const c = kyfLockCfg(), i = document.getElementById('kyfDgPw'), m = document.getElementById('kyfDgMsg'); if(!c || !i || !m) return;
@@ -34919,8 +34979,22 @@ function kyfDgDownload(){
   const a = document.createElement('a'), u = URL.createObjectURL(new Blob([pr.value], { type: 'text/plain;charset=utf-8' }));
   a.href = u; a.download = 'diagnostic-historique-' + kyfSnapToday_() + '.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000);
 }
+const KYF_DG_INFO = {
+  dgPw: 'Le diagnostic repère les trous et les anomalies de votre historique. Vous voyez tout ce qui sera envoyé avant de décider.',
+  dgNiv: '<strong style="color:var(--text)">Niveau 1</strong> : la forme de l’historique, sans aucun montant.<br><strong style="color:var(--text)">Niveau 2</strong> : les écarts arrondis au millier.<br><strong style="color:var(--text)">Niveau 3</strong> : les montants exacts, le plus utile pour trouver une panne. Aucun nom de ligne ni ticker, quel que soit le niveau.',
+  dgTxt: 'Ce texte est exactement ce que vous enverrez. Rien ne part tout seul : vous le copiez ou le téléchargez, puis vous nous l’envoyez vous-même.'
+};
 function kyfDiagHistUiRender(){
   const box = document.getElementById('kyfDiagHistUi'); if(!box) return;
+  // 2.16.3.25 : fenêtre aérée ; encarts avec icône et phrase simple ; les explications longues sont dans les points d'info
+  const ENC = (id, coul, fond, ico, titre, texte, extra) => '<div ' + (id ? 'id="' + id + '" ' : '') + 'style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;margin:0 0 18px;border-radius:12px;background:' + fond + ';border:1px solid ' + coul + ';font-family:\'Inter\',sans-serif;' + (extra || '') + '">'
+    + '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + coul + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px">' + ico + '</svg>'
+    + '<div style="min-width:0"><div style="font-size:12.5px;font-weight:800;color:var(--text);margin-bottom:3px">' + titre + '</div><div style="font-size:12px;line-height:1.6;color:var(--text2)">' + texte + '</div></div></div>';
+  // 2.16.3.26 : une petite ligne ; le texte complet s'ouvre au clic
+  const IA = '<div style="margin:0 0 18px"><div style="display:flex;justify-content:center"><button type="button" id="dgIaBtn" onclick="kyfInfoPtToggle(\'dgIa\')" aria-expanded="' + (window._kyfInfoOpen.dgIa ? 'true' : 'false') + '" aria-controls="dgIaNote" onmouseenter="this.style.borderColor=\'var(--accent)\';this.style.color=\'var(--accent)\'" onmouseleave="this.style.borderColor=\'var(--border2)\';this.style.color=\'var(--text2)\'" style="display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:\'Inter\',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:border-color .15s,color .15s">'
+    + '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Lecture possible par une IA</button></div>'
+    + kyfInfoPtNote('dgIa', 'Si vous nous envoyez ce diagnostic, il pourra être lu par <strong style="color:var(--text)">Claude, l’IA d’Anthropic</strong>, pour trouver la panne.', ';margin-bottom:0;font-size:11.5px') + '</div>';
+  const TITRE = (t, id) => '<div style="display:flex;align-items:center;gap:7px;font-family:\'Inter\',sans-serif;font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--text);margin:0 0 8px">' + t + (id ? kyfInfoPtBtn(id) : '') + '</div>' + (id ? kyfInfoPtNote(id, KYF_DG_INFO[id]) : '');
   const T = 'font-family:\'Inter\',sans-serif;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:4px', P = 'font-family:\'Inter\',sans-serif;font-size:11px;color:var(--text3);line-height:1.7;margin-bottom:10px';
   const head = '<div>';
   if(!kyfLockCfg()){
@@ -34928,17 +35002,19 @@ function kyfDiagHistUiRender(){
     return;
   }
   if(Date.now() - _kyfDgOk > 300000){
-    box.innerHTML = head + '<div style="' + P + '">Repère les trous et les anomalies de votre historique. Vous voyez tout ce qui sera envoyé avant de décider. Entrez votre mot de passe de verrouillage pour continuer.</div>'
+    box.innerHTML = head + TITRE('Entrez votre mot de passe de verrouillage', 'dgPw') + '<div style="height:6px"></div>'
       + kyfLkPwd_('kyfDgPw', 'Mot de passe de verrouillage', 'current-password')
       + '<div id="kyfDgMsg" role="alert" style="font-family:\'Inter\',sans-serif;font-size:12px;color:var(--red);margin:-8px 0 8px"></div>'
-      + kyfLkBtn_('Déverrouiller le diagnostic', 'kyfDgUnlock()', false) + '</div>';
+      + kyfLkBtn_('Déverrouiller le diagnostic', 'kyfDgUnlock()', false) + '<div style="height:20px"></div>' + IA + '</div>';
     return;
   }
-  box.innerHTML = head + '<div style="' + P + '">Choisissez ce qui sera inclus. Le texte ci-dessous est exactement ce que vous enverrez : rien ne part automatiquement, vous le copiez ou le téléchargez, puis vous nous l\'envoyez vous-même.</div>'
-    + '<div style="margin-bottom:10px">' + kyfLkSel_('kyfDgLvl', [['1', 'Niveau 1 : forme seulement, aucun montant'], ['2', 'Niveau 2 : écarts arrondis au millier'], ['3', 'Niveau 3 : séances exactes des jours suspects']], '1', 'kyfDgRefresh()') + '</div>'
-    + '<div id="kyfDgWarn" style="display:none;font-family:\'Inter\',sans-serif;font-size:12px;line-height:1.6;color:var(--text);background:rgba(244,63,94,0.12);border-left:3px solid var(--red);border-radius:0 8px 8px 0;padding:8px 12px;margin-bottom:10px">Ce niveau contient vos montants exacts pour les jours suspects. Relisez le texte avant de l\'envoyer.</div>'
-    + '<textarea id="kyfDgPrev" readonly style="width:100%;box-sizing:border-box;height:180px;resize:vertical;font-family:monospace;font-size:11px;line-height:1.5;color:var(--text2);background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:10px;margin-bottom:10px"></textarea>'
-    + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + kyfLkBtn_('Copier', 'kyfDgCopy()', true) + kyfLkBtn_('Télécharger (.txt)', 'kyfDgDownload()', false) + '</div></div>';
+  box.innerHTML = head + IA
+    + TITRE('Que voulez-vous inclure ?', 'dgNiv')
+    + '<div style="margin-bottom:18px">' + kyfLkSel_('kyfDgLvl', [['1', 'Niveau 1 : forme seulement, aucun montant'], ['2', 'Niveau 2 : écarts arrondis au millier'], ['3', 'Niveau 3 : détail complet (montants exacts)']], '1', 'kyfDgRefresh()') + '</div>'
+    + ENC('kyfDgWarn', 'var(--red)', 'rgba(244,63,94,0.10)', '<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>', 'Vos montants exacts sont dedans', 'Jetez un œil au texte avant de l’envoyer, et envoyez-le en message privé, pas sur un forum.', 'display:none')
+    + TITRE('Ce que vous enverrez', 'dgTxt')
+    + '<textarea id="kyfDgPrev" readonly style="width:100%;box-sizing:border-box;height:clamp(110px,22vh,260px);resize:vertical;font-family:monospace;font-size:11px;line-height:1.6;color:var(--text2);background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;margin-bottom:18px"></textarea>'
+    + '<div style="display:flex;gap:10px;flex-wrap:wrap">' + kyfLkBtn_('Copier', 'kyfDgCopy()', true) + kyfLkBtn_('Télécharger (.txt)', 'kyfDgDownload()', false) + '</div></div>';
   kyfLkSelInit_('kyfDgLvl'); kyfDgRefresh();
 }
 // 2.16.0.67 : depuis Contact, le formulaire se réduit (rien n'est effacé), le diagnostic s'ouvre, et le contact revient à sa fermeture
@@ -55920,7 +55996,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.23\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.27\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -56364,9 +56440,16 @@ async function kyfFixEtfCloses(){
   _kyfEtfCloseRunning = true;
   try{
     const r = await fetch(KYF_HIST_URL + '?action=history&tickers=' + encodeURIComponent(tickers.join(',')) + '&days=15&t=' + Date.now(), { signal: AbortSignal.timeout(30000), cache: 'no-store' });
-    if(!r.ok) return;
+    if(!r.ok){ kyfDgEcrire_('kyf-dg-cloture', { t: Date.now(), etat: 'serveur en erreur (' + (parseInt(r.status, 10) || 0) + ')' }); return; }
     const hist = ((await r.json()) || {}).history || {};
     let fixed = 0, pending = 0;
+    try{
+      kyfDgEcrire_('kyf-dg-cloture', { t: Date.now(), etat: 'réponse reçue (' + tickers.filter(t => hist[t]).length + ' titre(s) sur ' + tickers.length + ')', seances: todo.map(sn => {
+        const x = { d: sn.date, n: 0, ok: 0, sans: [], ecart: [] };
+        Object.entries(sn._etfp).forEach(([t, [used]]) => { x.n++; const c = parseFloat((hist[t] || {})[sn.date]); if(!(c > 0) || !(used > 0)) x.sans.push(kyfDgPlace_(t)); else if(Math.abs(c / used - 1) > 0.25) x.ecart.push(kyfDgPlace_(t)); else x.ok++; });
+        return x;
+      }) });
+    }catch(e){}
     todo.forEach(sn => {
       let diff = 0, done = 0, moved = false;
       const n = Object.keys(sn._etfp).length;
@@ -56391,7 +56474,7 @@ async function kyfFixEtfCloses(){
     if(pending) window._kyfEtfCloseWait = 60 * 60000;
     else localStorage.setItem('kyf-etfclose-checked-v2', today);
     if(fixed) console.log('[KYF Snapshot] ' + fixed + ' séance(s) recalée(s) sur le cours de clôture');
-  }catch(e){ console.warn('[KYF Snapshot] cours de clôture :', e.message || e); }
+  }catch(e){ console.warn('[KYF Snapshot] cours de clôture :', e.message || e); try{ kyfDgEcrire_('kyf-dg-cloture', { t: Date.now(), etat: 'serveur injoignable ou réponse illisible' }); }catch(_){} }
   finally{ _kyfEtfCloseRunning = false; }
 }
 
@@ -56642,7 +56725,7 @@ function tryDailySnapshot(){
     if(!frozenEtf){
       let _prevP = {};
       try{ const _ix = JSON.parse(localStorage.getItem('kyf-snapshots-index') || '[]').filter(d => d < today); const _ps = _ix.length ? kyfSnapStored(_ix[_ix.length - 1]) : null; _prevP = (_ps && _ps._etfp) || {}; }catch(e){}
-      if(ETF.some(e => kyfEtfNoPrice(e, lp) && _prevP[e.ticker]) || kyfFxMissingCcy(lp).length) return;
+      if(ETF.some(e => kyfEtfNoPrice(e, lp) && _prevP[e.ticker]) || kyfFxMissingCcy(lp).length){ try{ kyfDgRefus_(kyfFxMissingCcy(lp).length ? 'taux de change absent' : 'cours absent pour au moins une ligne'); }catch(e){} return; }
     }
 
     // Aucun cours ETF disponible (réseau coupé, cache vide) alors que la séance précédente avait une valorisation ETF : la bourse serait
@@ -56654,7 +56737,7 @@ function tryDailySnapshot(){
         if(_q.length && !_q.some(e => { const x = lp[e.ticker]; return (x && x.price > 0) || kyfEtfBase(e) > 0; })){
           const _jx = JSON.parse(localStorage.getItem('kyf-snapshots-index') || '[]').filter(d => d < today).sort();
           const _pj = _jx.length ? kyfSnapStored(_jx[_jx.length - 1]) : null;
-          if(_pj && (_pj.valorisation || 0) > 0) return;
+          if(_pj && (_pj.valorisation || 0) > 0){ try{ kyfDgRefus_('aucun cours disponible'); }catch(e){} return; }
         }
       }catch(e){}
     }
@@ -81858,6 +81941,9 @@ document.addEventListener('DOMContentLoaded', function(){
 const KYF_NOUVEAUTES = {
   badge: ['entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-08d', date: '2026-12-08', items: [
+      { titre: 'Diagnostic de l\u2019historique plus détaillé', version: '2.16.3.27', texte: 'Dans la fenêtre Informations, Diagnostic de l\u2019historique : plus de détails techniques, toujours sans nom de ligne ni ticker. Si vous nous l\u2019envoyez, il est susceptible d\u2019être lu par une IA (Claude, d\u2019Anthropic) pour trouver la cause.' }
+    ] },
     { id: 'a-2026-12-08c', date: '2026-12-08', items: [
       { titre: 'Portefeuille : les titres de colonnes restent visibles', version: '2.16.3.23', texte: 'Dans le Portefeuille, quand vous faites défiler une longue liste, la ligne des titres de colonnes reste en haut du tableau, La barre des indices se retire et revient quand vous remontez tout en haut. Pour l\u2019arrêter : menu Vue (l\u2019icône en forme d\u2019œil), case « En-tête figé ».' }
     ] },
@@ -84852,6 +84938,14 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.27 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Diagnostic : bouton IA centré.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.26 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Diagnostic : l’information sur l’IA tient sur une petite ligne, texte complet au clic.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.25 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Diagnostic de l’historique : fenêtre plus aérée, avertissements plus clairs, points d’info.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.24 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Diagnostic de l’historique plus détaillé (sans nom ni ticker ; le nom des cryptos n’y figure plus), avec l’information qu’il peut être lu par une IA (Claude, Anthropic).</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.23 &middot; 08/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">En-tête figé : flou supprimé, les lignes passent dessous ; la barre des indices revient seulement tout en haut.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.22 &middot; 08/12/2026</div>
@@ -92772,12 +92866,12 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
        comme aboutPanel et les autres popups, pour se positionner par rapport
        à la fenêtre entière. -->
   <div id="kyfDiagHistOverlay" oncontextmenu="return false" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:10500"></div>
-  <div id="kyfDiagHistModal" oncontextmenu="return false" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(520px,94vw);max-height:88vh;z-index:10501;background:var(--bg2);border:1px solid var(--border2);border-radius:16px;overflow:hidden;flex-direction:column;font-family:'Inter',sans-serif">
+  <div id="kyfDiagHistModal" oncontextmenu="return false" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(600px,94vw);max-height:92vh;z-index:10501;background:var(--bg2);border:1px solid var(--border2);border-radius:16px;overflow:hidden;flex-direction:column;font-family:'Inter',sans-serif">
     <div style="flex-shrink:0;padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
       <span style="font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>DIAGNOSTIC DE L'HISTORIQUE</span>
       <span style="display:flex;align-items:center;gap:10px"><button type="button" onclick="kyfBackToInfo('diag')" class="kyf-back-info" aria-label="Revenir à la fenêtre Informations"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg><span id="kyfDiagBackTxt">INFORMATIONS</span></button><button type="button" onclick="kyfDiagClose()" class="kyf-modal-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></span>
     </div>
-    <div style="padding:16px 22px 20px;overflow-y:auto;overscroll-behavior:contain"><div id="kyfDiagHistUi"></div></div>
+    <div style="padding:22px 28px 26px;overflow-y:auto;overscroll-behavior:contain;min-height:0"><div id="kyfDiagHistUi"></div></div>
   </div>
   <div id="kyfVarJOverlay" onclick="kyfVarJClose()" oncontextmenu="kyfVarJClose();return false" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999999"></div>
   <div id="kyfVarJModal" oncontextmenu="return false" role="dialog" aria-modal="true" aria-label="Détail de la variation du jour" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(860px,94vw);max-height:92vh;z-index:10000000;background:var(--bg2);border:1px solid var(--border2);border-radius:16px;overflow:hidden;flex-direction:column;font-family:'Inter',sans-serif">
