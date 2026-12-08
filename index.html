@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.3.31
+  @version     : Beta 2.16.3.32
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5639,7 +5639,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.3.31</div>
+  <div class="kl-ver">Beta 2.16.3.32</div>
 </div>
 <script>
 (function(){
@@ -8595,7 +8595,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.3.31</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.3.32</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -34883,6 +34883,28 @@ function kyfDgDetail_(S, level){
       const t = Object.keys(b).map(k => { const p0 = a[k] && +a[k][0], p1 = b[k] && +b[k][0]; const v = !(p0 > 0 && p1 > 0) ? 'nouvelle' : p0 === p1 ? 'cours inchangé' : ((p1 / p0 - 1) >= 0 ? '+' : '') + ((p1 / p0 - 1) * 100).toFixed(1).replace('.', ',') + ' %'; return nom(k) + ' (' + kyfDgPlace_(k) + ') ' + v; });
       L.push('  ' + S[i].date.slice(8, 10) + '/' + S[i].date.slice(5, 7) + ' : ' + t.join(' ; '));
     }
+    // 2.16.3.32 : le cours en direct a sa propre « clôture de la veille » ; on la compare à celle enregistrée dans l'historique, ligne par ligne
+    try{
+      const auj = kyfParisNow().date, pr = S.filter(x => x.date < auj && x._etfp && !kyfMarketsClosedOn(x.date)).pop(), lp = window._lp || {};
+      if(pr){
+        const pc2 = r => (r >= 0 ? '+' : '') + (r * 100).toFixed(1).replace('.', ',') + ' %', eu = v => (v >= 0 ? '+' : '') + v.toFixed(2).replace('.', ',') + ' €', jj = pr.date.slice(8, 10) + '/' + pr.date.slice(5, 7);
+        let jour = 0, ecart = 0, n = 0;
+        L.push(''); L.push('COURS EN DIRECT CONTRE SÉANCE DU ' + jj + ' ENREGISTRÉE');
+        ETF.forEach(e => {
+          if(!(parseFloat(e.qty) > 0) || !e.ticker) return;
+          const q = lp[e.ticker], av = pr._etfp[e.ticker], l = nom(e.ticker) + ' (' + kyfDgPlace_(e.ticker) + ')';
+          if(!q || !(q.price > 0) || !(q.prev > 0)){ L.push('  ' + l + ' : pas de cours en direct complet'); return; }
+          const v = getEval(e, q); jour += v * (1 - q.prev / q.price); n++;
+          let t = '  ' + l + ' : jour ' + pc2(q.price / q.prev - 1);
+          if(av && +av[0] > 0){ const d = q.prev / +av[0] - 1; ecart += v / q.price * (q.prev - +av[0]); t += ' · veille du direct contre ' + jj + ' enregistré ' + (Math.abs(d) < 0.0005 ? 'identique' : pc2(d) + (Math.abs(d) >= 0.01 ? '  <-- DÉSACCORD' : '')); }
+          else t += ' · absente de la séance du ' + jj;
+          t += ' · échangé ' + (q.lt > 0 ? kyfDgQuand_(q.lt * 1000) : 'heure inconnue') + ' · source ' + String(q.source || '?') + (q._stale ? ' (ancien)' : '');
+          L.push(t);
+        });
+        L.push('  Variation du jour selon les cours en direct (' + n + ' ligne(s)) : ' + eu(jour));
+        L.push('  Effet des désaccords sur la séance du ' + jj + ' : ' + eu(ecart));
+      }
+    }catch(e){ L.push('  comparaison impossible'); }
   }
   return L;
 }
@@ -56009,7 +56031,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.31\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.32\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -84965,6 +84987,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.32 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Diagnostic niveau 3 : comparaison ligne par ligne entre le cours en direct et la dernière séance enregistrée.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.31 &middot; 08/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Comptes titres : le détail se met à jour en passant au PEA-PME.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.30 &middot; 08/12/2026</div>
