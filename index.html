@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.3.46
+  @version     : Beta 2.16.3.51
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5695,7 +5695,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.3.46</div>
+  <div class="kl-ver">Beta 2.16.3.51</div>
 </div>
 <script>
 (function(){
@@ -8651,7 +8651,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.3.46</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.3.51</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -35063,7 +35063,7 @@ function kyfDgDownload(){
 }
 // ── 2.16.3.33 : recalculer les dernières séances (aperçu, puis choix séance par séance) ──
 // Chaque séance : valeur de chaque ligne × (clôture ÷ cours utilisé), donc quantité et devise de ce jour-là respectées.
-// La dernière séance est aussi contrôlée avec la « clôture de la veille » du cours en direct. Rien n'est modifié sans validation ; copie gardée.
+// Dernière séance sans clôture : la « clôture de la veille » du cours en direct la remplace, et le détail le dit. Rien n'est modifié sans validation ; copie gardée.
 let _kyfRc = null;
 const KYF_RC_KEY = 'kyf-recalc-sauve';
 const kyfRcJj_ = d => d.slice(8, 10) + '/' + d.slice(5, 7);
@@ -35082,15 +35082,16 @@ async function kyfRecalcCalculer_(){
   let veille = !kyfMarketsClosedOn(today);   // la « veille » du direct ne vaut que pour la dernière séance avant aujourd'hui
   const derniere = jours[jours.length - 1];
   if(veille && derniere) for(let t = D(derniere) + 86400000; t < D(today); t += 86400000){ if(!kyfMarketsClosedOn(new Date(t).toISOString().slice(0, 10))) veille = false; }
+  const repli = new Set();
   const cloture = (t, d) => {
     let c = parseFloat((hist[t] || {})[d]);
     if(veille && d === derniere){
       const q = (window._lp || {})[t];
-      if(q && !q._stale && q.source !== 'cache' && q.source !== 'google' && q.prev > 0 && q.lt > 0 && !(q.div > 0) && /\.(PA|AS|DE|MI|SW)$/i.test(t) && kyfParisNow(new Date(q.lt * 1000)).date === today && (!(c > 0) || Math.abs(q.prev / c - 1) >= 0.01)) c = q.prev;
+      if(q && !q._stale && q.source !== 'cache' && q.source !== 'google' && q.prev > 0 && q.lt > 0 && !(q.div > 0) && /\.(PA|AS|DE|MI|SW)$/i.test(t) && kyfParisNow(new Date(q.lt * 1000)).date === today && !(c > 0)){ c = q.prev; repli.add(t + '|' + d); }
     }
     return c;
   };
-  return { lignes: snaps.map(sn => kyfRcUne_(sn, sn.date, cloture)), passees, cloture };
+  return { lignes: snaps.map(sn => kyfRcUne_(sn, sn.date, cloture)), passees, cloture, repli };
 }
 // ── 2.16.3.34 : un même titre sur plusieurs lignes ou comptes : le détail de la séance additionne les lignes (avant, seule la dernière était notée) ──
 function kyfEpAdd_(ep, qte, t, px, v, qty, rep_){
@@ -35121,13 +35122,13 @@ function kyfEpCompleter_(sn){
 }
 function kyfRcUne_(sn, jourCours, cloture){
   const comp = kyfEpCompleter_(sn);
-  let diff = comp.diff, sans = 0; const ep = {};
+  let diff = comp.diff, sans = 0; const ep = {}, det = [];
   Object.entries(comp.ep).forEach(([t, [used, eur, report, qte]]) => {
     const c = cloture(t, jourCours);
-    if(!(c > 0) || !(used > 0) || Math.abs(c / used - 1) > 0.25){ sans++; ep[t] = comp.ep[t]; return; }
-    const v = parseFloat((eur * c / used).toFixed(2)); diff += v - eur; ep[t] = qte > 0 ? [c, v, 0, qte] : [c, v];
+    if(!(c > 0) || !(used > 0) || Math.abs(c / used - 1) > 0.25){ sans++; ep[t] = comp.ep[t]; det.push({ t, used, c, d: 0, motif: !(c > 0) ? 'pas de clôture' : !(used > 0) ? 'pas de cours enregistré' : 'clôture trop différente, ignorée' }); return; }
+    const v = parseFloat((eur * c / used).toFixed(2)); diff += v - eur; ep[t] = qte > 0 ? [c, v, 0, qte] : [c, v]; det.push({ t, used, c, d: v - eur });
   });
-  return { date: sn.date, avant: sn.valorisation || 0, apres: parseFloat(((sn.valorisation || 0) + diff).toFixed(2)), diff, sans, ep };
+  return { date: sn.date, avant: sn.valorisation || 0, apres: parseFloat(((sn.valorisation || 0) + diff).toFixed(2)), diff, sans, ep, det, doublons: comp.diff };
 }
 function kyfRcEcrire_(sn){
   localStorage.setItem('kyf-snapshot-' + sn.date, JSON.stringify(sn));
@@ -35140,6 +35141,12 @@ function kyfRcAppliquerUne_(sn, x, today){
   sn._etfp = x.ep; sn._etfClose = true; sn._etfAlign = today; sn._etfRecalc = today;
   delete sn._etfEst; if(!sn._cryEst) delete sn._est;
   kyfRcEcrire_(sn);
+}
+// 2.16.3.47 : après une correction, calendrier (heatmap), courbes et journal sont redessinés sans recharger la page
+function kyfRcAffichages_(){
+  try{ refreshAfterCatchup(); }catch(e){}
+  try{ const p = document.getElementById('page-heatmap'); if(p && p.classList.contains('active')) renderHeatmap(); }catch(e){}
+  try{ const h = document.getElementById('page-historique'); if(h && h.classList.contains('active')) renderHistPage(); }catch(e){}
 }
 function kyfRecalcAppliquer(){
   if(!_kyfRc || !_kyfRc.res) return;
@@ -35159,6 +35166,8 @@ function kyfRecalcAppliquer(){
     });
   }catch(e){ try{ showToast('Écriture impossible : rien d’autre n’a été modifié.'); }catch(_){} kyfRecalcClose(); return; }
   kyfRecalcClose();
+  kyfRcAffichages_();
+  kyfBackToInfo('recalc');
   try{ showToast(choix.length + (choix.length > 1 ? ' séances corrigées.' : ' séance corrigée.')); }catch(e){}
   try{ kyfDiagHistUiRender(); }catch(e){}
 }
@@ -35167,6 +35176,8 @@ function kyfRecalcRevenir(){
   if(!c || !c.s || !c.s.length) return;
   try{ c.s.forEach(kyfRcEcrire_); localStorage.removeItem(KYF_RC_KEY); }catch(e){ return; }
   kyfRecalcClose();
+  kyfRcAffichages_();
+  kyfBackToInfo('recalc');
   try{ showToast('Séances remises comme avant.'); }catch(e){}
   try{ kyfDiagHistUiRender(); }catch(e){}
 }
@@ -35181,18 +35192,50 @@ function kyfRcCompte(){
 }
 function kyfRcDessiner_(corps, avecOk){
   const box = document.getElementById('kyfRcBox'); if(!box) return;
-  const B = 'font-family:\'Inter\',sans-serif;font-size:12px;font-weight:700;padding:11px 18px;border-radius:9px;cursor:pointer;transition:filter .15s,border-color .15s,color .15s;';
-  const SEC = B + 'background:transparent;border:1px solid var(--border2);color:var(--text2)', H = ' onmouseenter="this.style.borderColor=\'var(--accent)\';this.style.color=\'var(--accent)\'" onmouseleave="this.style.borderColor=\'var(--border2)\';this.style.color=\'var(--text2)\'"';
+  // 2.16.3.47 : mêmes petits boutons et même survol que les autres fenêtres de Keep Your Folio
+  const B = 'font-family:\'Inter\',sans-serif;font-size:9px;text-transform:uppercase;padding:8px 16px;border-radius:7px;cursor:pointer;transition:background .15s,opacity .15s;';
+  const SEC = B + 'background:none;border:1px solid var(--border2);color:var(--text3)', H = ' onmouseover="this.style.background=\'var(--hov-bg)\'" onmouseout="this.style.background=\'none\'"';
   const jaune = document.documentElement.getAttribute('data-theme') === 'light' ? '#f0b429' : '#e8890c';
   let copie = false; try{ copie = !!localStorage.getItem(KYF_RC_KEY); }catch(e){}
-  box.innerHTML = '<div style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;margin-bottom:14px">Choisissez les séances à corriger' + kyfInfoPtBtn('rcAide') + '</div>'
-    + kyfInfoPtNote('rcAide', 'Keep Your Folio refait chaque séance : vos quantités de ce jour-là, aux cours de clôture. La dernière séance est aussi contrôlée avec la « clôture de la veille » du cours en direct. Seule la partie bourse change. Une copie est gardée pour revenir en arrière.')
+  box.innerHTML = '<div style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;margin-bottom:14px">Choisissez les séances à corriger' + kyfInfoPtBtn('rcAide')
+    + '<button type="button" onclick="kyfBackToInfo(\'recalc\')" class="kyf-back-info" aria-label="Revenir à la fenêtre Informations" style="margin-left:auto;flex-shrink:0"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>INFORMATIONS</button></div>'
+    + kyfInfoPtNote('rcAide', 'Keep Your Folio refait chaque séance : vos quantités de ce jour-là, aux cours de clôture. Un clic sur une séance montre le détail ligne par ligne. Seule la partie bourse change. Une copie est gardée pour revenir en arrière.')
     + corps
     + '<div style="display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:10px;margin-top:24px">'
     + (copie ? '<button type="button" onclick="kyfRecalcRevenir()" style="' + SEC + ';margin-right:auto"' + H + '>Revenir en arrière</button>' : '')
     + '<button type="button" onclick="kyfRecalcClose()" style="' + SEC + '"' + H + '>' + (avecOk ? 'Annuler' : 'Fermer') + '</button>'
-    + (avecOk ? '<button type="button" id="kyfRcOk" onclick="kyfRecalcAppliquer()" onmouseenter="if(!this.disabled)this.style.filter=\'brightness(1.08)\'" onmouseleave="this.style.filter=\'\'" style="' + B + 'background:' + jaune + ';border:1px solid ' + jaune + ';color:#000">Corriger</button>' : '') + '</div>';
+    + (avecOk ? '<button type="button" id="kyfRcOk" onclick="kyfRecalcAppliquer()" onmouseover="if(!this.disabled)this.style.opacity=\'.85\'" onmouseout="if(!this.disabled)this.style.opacity=\'1\'" style="' + B + 'font-weight:700;background:' + jaune + ';border:1px solid ' + jaune + ';color:#000">Corriger</button>' : '') + '</div>';
   if(avecOk) kyfRcCompte();
+}
+// 2.16.3.50 : détail d'une séance, ligne par ligne (cours enregistré, clôture, écart), pour vérifier avant de corriger
+function kyfRcNom_(t){ const e = ETF.find(e => e.ticker === t); return escapeHtml(e && e.name && e.name !== t ? e.name + ' (' + t + ')' : t); }
+function kyfRcDetHtml_(x, repli){
+  const cols = 'display:grid;grid-template-columns:1fr 80px 80px 66px;gap:0 8px;align-items:center;';
+  const cours = v => v > 0 ? Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 3 }) : '-';
+  const vus = x.det.filter(l => l.motif || Math.abs(l.d) >= 0.005 || (repli && repli.has(l.t + '|' + x.date))).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+  const n = x.det.length - vus.length;
+  let h = '<div style="margin:4px 0 8px;padding:8px 12px;border-radius:10px;background:var(--bg3);font-size:11.5px">';
+  if(vus.length) h += '<div style="' + cols + 'font-size:10px;color:var(--text3);padding-bottom:4px"><span>Ligne</span><span>Enregistré</span><span>Clôture</span><span>Écart</span></div>';
+  vus.forEach(l => {
+    const direct = repli && repli.has(l.t + '|' + x.date);
+    h += '<div style="' + cols + 'padding:4px 0;border-top:1px solid var(--border)"><span style="min-width:0">' + kyfRcNom_(l.t)
+      + (l.motif || direct ? '<span style="display:block;font-size:10px;color:var(--text3)">' + (l.motif || 'clôture reprise du cours en direct') + '</span>' : '') + '</span>'
+      + '<span>' + cours(l.used) + '</span><span>' + cours(l.c) + '</span>'
+      + '<span style="font-weight:600;color:' + (Math.abs(l.d) < 0.5 ? 'var(--text3)' : l.d > 0 ? 'var(--green)' : 'var(--red)') + '">' + (l.motif ? 'gardé' : (l.d > 0 ? '+' : '') + fmt(l.d, Math.abs(l.d) < 10 ? 2 : 0) + ' €') + '</span></div>';
+  });
+  if(Math.abs(x.doublons) >= 0.5) h += '<div style="padding:4px 0;border-top:1px solid var(--border)">Titre détenu sur plusieurs lignes, remis dans le détail : ' + (x.doublons > 0 ? '+' : '') + fmt(x.doublons, 0) + ' €</div>';
+  h += '<div style="padding-top:5px;font-size:10px;color:var(--text3)">' + (n ? n + ' autre' + (n > 1 ? 's' : '') + ' ligne' + (n > 1 ? 's' : '') + ' identique' + (n > 1 ? 's' : '') + '. ' : '') + 'Cours dans la devise du titre.</div></div>';
+  return h;
+}
+function kyfRcDetail(date, ev){
+  if(ev && ev.target && ev.target.tagName === 'INPUT') return;
+  const box = document.getElementById('kyfRcBox'); if(!box) return;
+  box.querySelectorAll('[data-det]').forEach(p => {
+    const moi = p.getAttribute('data-det'), ouvrir = moi === date && p.style.display === 'none';
+    p.style.display = ouvrir ? 'block' : 'none';
+    const c = box.querySelector('[data-chev="' + moi + '"]'); if(c){ c.style.transform = ouvrir ? 'rotate(180deg)' : ''; c.setAttribute('aria-expanded', ouvrir ? 'true' : 'false'); }
+    if(ouvrir) setTimeout(() => { try{ p.scrollIntoView({ block: 'nearest' }); }catch(e){} }, 0);
+  });
 }
 async function kyfRecalcOpen(){
   if(document.getElementById('kyfRcOv')) return;
@@ -35211,17 +35254,21 @@ async function kyfRecalcOpen(){
   moi.res = res;
   const L = res.lignes, diff = x => Math.abs(x.diff) >= 1;
   if(!L.length){ kyfRcDessiner_(P('Aucune séance avec le détail de vos lignes n’est disponible pour le recalcul.'), false); return; }
-  const cols = 'display:grid;grid-template-columns:34px 70px 1fr 1fr 92px;align-items:center;gap:0 6px;', trou = L.filter(x => x.sans).length;
-  let h = P(L.some(diff) ? 'Les séances qui diffèrent sont déjà cochées. Rien n’est encore modifié.' : 'Aucune différence : vos dernières séances correspondent aux cours de clôture.')
-    + '<div style="margin-top:18px;font-size:13px"><div style="' + cols + 'padding:0 6px 8px;font-size:11px;color:var(--text3);border-bottom:1px solid var(--border2)"><span></span><span>Séance</span><span>Actuel</span><span>Recalculé</span><span>Écart</span></div>';
-  L.forEach(x => {
+  const cols = 'display:grid;grid-template-columns:34px 70px 1fr 1fr 92px 20px;align-items:center;gap:0 6px;', trou = L.filter(x => x.sans).length;
+  const chev = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+  let h = P(L.some(diff) ? 'Les séances qui diffèrent sont déjà cochées. Cliquez sur une séance pour voir le détail. Rien n’est encore modifié.' : 'Aucune différence : vos dernières séances correspondent aux cours de clôture.')
+    + '<div style="margin-top:18px;font-size:13px"><div style="' + cols + 'padding:0 6px 8px;font-size:11px;color:var(--text3);border-bottom:1px solid var(--border2)"><span></span><span>Séance</span><span>Actuel</span><span>Recalculé</span><span>Écart</span><span></span></div>';
+  [...L].sort((a, b) => b.date.localeCompare(a.date)).forEach(x => {   // 2.16.3.49 : de la plus récente à la plus ancienne
     const d = diff(x);
-    h += '<label style="' + cols + 'padding:8px 6px;border-bottom:1px solid var(--border);cursor:' + (d ? 'pointer' : 'default') + '">'
-      + (d ? '<input type="checkbox" data-d="' + x.date + '" checked onchange="kyfRcCompte()" style="width:17px;height:17px;margin:0;accent-color:#f0b429;cursor:pointer">' : '<span></span>')
+    h += '<div onclick="kyfRcDetail(\'' + x.date + '\',event)" onmouseover="this.style.background=\'var(--hov-bg)\'" onmouseout="this.style.background=\'\'" style="' + cols + 'padding:7px 6px;border-bottom:1px solid var(--border);cursor:pointer">'
+      + (d ? '<input type="checkbox" data-d="' + x.date + '" checked onchange="kyfRcCompte()" aria-label="Corriger la séance du ' + kyfRcJj_(x.date) + '" style="width:17px;height:17px;margin:0;accent-color:#f0b429;cursor:pointer">' : '<span></span>')
       + '<span>' + kyfRcJj_(x.date) + (x.sans ? ' *' : '') + '</span><span>' + kyfRcEur_(x.avant) + '</span><span style="font-weight:' + (d ? 700 : 400) + '">' + kyfRcEur_(x.apres) + '</span>'
-      + '<span style="font-weight:' + (d ? 600 : 400) + ';color:' + (d ? (x.diff > 0 ? 'var(--green)' : 'var(--red)') : 'var(--text3)') + '">' + (d ? (x.diff > 0 ? '+' : '') + kyfRcEur_(x.diff) : 'identique') + '</span></label>';
+      + '<span style="font-weight:' + (d ? 600 : 400) + ';color:' + (d ? (x.diff > 0 ? 'var(--green)' : 'var(--red)') : 'var(--text3)') + '">' + (d ? (x.diff > 0 ? '+' : '') + kyfRcEur_(x.diff) : 'identique') + '</span>'
+      + '<button type="button" data-chev="' + x.date + '" aria-expanded="false" aria-label="Détail de la séance du ' + kyfRcJj_(x.date) + '" style="background:none;border:0;padding:0;color:var(--text3);cursor:pointer;display:flex;justify-content:center;transition:transform .15s">' + chev + '</button></div>'
+      + '<div data-det="' + x.date + '" style="display:none">' + kyfRcDetHtml_(x, res.repli) + '</div>';
   });
-  h += '</div>' + (trou ? '<div style="font-size:11px;color:var(--text3);margin-top:10px">* au moins une ligne sans clôture : sa valeur actuelle est gardée.</div>' : '');
+  const manque = [...new Set(L.flatMap(x => x.det.filter(l => l.motif).map(l => l.t)))].map(kyfRcNom_);
+  h += '</div>' + (trou ? '<div style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.6">* sans clôture exploitable, valeur actuelle gardée : <span style="color:var(--text2);font-weight:600">' + manque.join(', ') + '</span></div>' : '');
   kyfRcDessiner_(h, L.some(diff));
 }
 const KYF_DG_INFO = {
@@ -56338,7 +56385,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.46\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.51\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -56809,7 +56856,6 @@ async function kyfFixEtfCloses(){
       Object.entries(sn._etfp).forEach(([t, [used, eur, report, qte]]) => {
         let close = parseFloat((hist[t] || {})[sn.date]), repli = false;
         if(!(close > 0) && hier){ close = veille(t, used); repli = close > 0; }
-        else if(hier){ const v = veille(t, close), q = (window._lp || {})[t]; if(v > 0 && !(q.div > 0) && Math.abs(v / close - 1) >= 0.01){ close = v; repli = true; } }   // 2.16.3.34 : historique en désaccord avec la veille du direct
         if(!(close > 0) || !(used > 0)) return;
         const ratio = close / used;
         if(Math.abs(ratio - 1) > 0.25) return;
@@ -62743,7 +62789,7 @@ function kyfRpDeleteAll(){ try{ indexedDB.deleteDatabase(KYF_RP_DB); }catch(e){}
 // donc ce qu'on ouvrait depuis elle (points de restauration, réinitialisation personnalisée) s'affichait derrière.
 function kyfBackToInfo(which){
   if(which === 'diag' && window._kyfDiagFromContact){ try{ kyfDiagClose(); }catch(e){} return; }   // ouvert depuis Contact : on revient au Contact
-  try{ if(which === 'reset') closeSelectiveResetModal(); else if(which === 'diag') kyfDiagClose(); }catch(e){}
+  try{ if(which === 'reset') closeSelectiveResetModal(); else if(which === 'diag') kyfDiagClose(); else if(which === 'recalc') kyfRecalcClose(); }catch(e){}
   try{ window.__kyfInfoStart = 'data'; }catch(e){}
   try{ const ip = document.getElementById('infoPanel'); if(ip && ip.style.display === 'none') toggleInfoPanel(); }catch(e){}
 }
@@ -74356,7 +74402,8 @@ const GUIDE_PAGES = [
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-bottom:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Recalculer mes dernières séances</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9">Dans <strong style="color:var(--text)">INFORMATIONS → Données locales → Recalculer mes dernières séances → Ouvrir</strong>, Keep Your Folio compare vos 10 dernières séances de bourse aux cours de clôture (partie ETF et actions). Il fonctionne même sans verrouillage actif. Un tableau montre le montant actuel, le montant recalculé et l'écart : les séances qui diffèrent sont cochées, et rien n'est modifié tant que vous ne cliquez pas sur <strong style="color:var(--text)">Corriger</strong>. Les week-ends et jours fériés qui suivent une séance corrigée suivent le même montant.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9">Dans <strong style="color:var(--text)">INFORMATIONS → Données locales → Recalculer mes dernières séances → Ouvrir</strong>, Keep Your Folio compare vos 10 dernières séances de bourse aux cours de clôture (partie ETF et actions). Il fonctionne même sans verrouillage actif. Un tableau montre, de la séance la plus récente à la plus ancienne, le montant actuel, le montant recalculé et l'écart : les séances qui diffèrent sont cochées, un clic sur une séance montre le détail ligne par ligne (cours enregistré, clôture, écart), les lignes sans clôture sont nommées, et rien n'est modifié tant que vous ne cliquez pas sur <strong style="color:var(--text)">Corriger</strong>. Les week-ends et jours fériés qui suivent une séance corrigée suivent le même montant. Après une correction ou un retour en arrière, vous revenez dans Informations, et le calendrier, les courbes et le journal se mettent à jour ; le bouton <strong style="color:var(--text)">Informations</strong> en haut de la fenêtre permet aussi d'y revenir.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">Avant de corriger, ouvrez les séances qui ont un gros écart et comparez les clôtures avec Yahoo Finance. Une étoile signale une séance où au moins une ligne n'a pas de clôture exploitable : sa valeur actuelle est gardée. Si seule la clôture de la dernière séance manque, Keep Your Folio peut la reprendre du cours en direct, et le détail l'indique.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">Les séances corrigées sont enregistrées sur cet ordinateur, dans vos fichiers de sauvegarde exportés ensuite et, si elle est active, dans votre sauvegarde Google. <strong style="color:var(--text)">Revenir en arrière</strong> n'est possible que sur l'ordinateur où la correction a été faite. Un même titre détenu sur plusieurs lignes est additionné.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">À savoir : le jour où un titre détache un dividende, son cours baisse. La variation du jour en tient compte sur la ligne, mais l'historique des séances affiche encore cette baisse.</div>
       </div>
@@ -82303,6 +82350,9 @@ document.addEventListener('DOMContentLoaded', function(){
 const KYF_NOUVEAUTES = {
   badge: ['recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-08k', date: '2026-12-08', items: [
+      { titre: 'Recalcul des séances : vérifiez avant de corriger', version: '2.16.3.50', texte: 'Cliquez sur une séance pour voir le détail ligne par ligne : cours enregistré, clôture et écart. Les lignes sans clôture sont nommées. Où : fenêtre Informations, Données locales, « Recalculer mes dernières séances ».' }
+    ] },
     { id: 'a-2026-12-08j', date: '2026-12-08', items: [
       { titre: 'Recalculer mes séances a sa propre ligne', version: '2.16.3.45', texte: 'Le recalcul des dernières séances ne se trouve plus dans le Diagnostic de l\u2019historique. Où : fenêtre Informations, Données locales, « Recalculer mes dernières séances ».' }
     ] },
@@ -85325,6 +85375,16 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.51 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Guide complété : recalcul des séances.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.50 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Recalcul des séances : détail ligne par ligne au clic, lignes sans clôture nommées. Le cours en direct ne remplace plus une clôture existante (il ne sert que si la clôture manque).</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.49 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Recalcul des séances : liste de la plus récente à la plus ancienne.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.48 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Recalcul des séances : bouton pour revenir à Informations, et retour automatique dans Informations après une correction.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.47 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Recalcul des séances : boutons comme les autres fenêtres ; après une correction (ou un retour en arrière), calendrier, courbes et journal se mettent à jour tout de suite.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.46 &middot; 08/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Guide et « Quoi de neuf » mis à jour : nouvel emplacement du recalcul des séances, titres accrochés à la barre du haut et pastilles.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.45 &middot; 08/12/2026</div>
