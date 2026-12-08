@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.3.33
+  @version     : Beta 2.16.3.34
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5639,7 +5639,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.3.33</div>
+  <div class="kl-ver">Beta 2.16.3.34</div>
 </div>
 <script>
 (function(){
@@ -8595,7 +8595,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.3.33</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.3.34</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -35042,12 +35042,40 @@ async function kyfRecalcCalculer_(){
   };
   return { lignes: snaps.map(sn => kyfRcUne_(sn, sn.date, cloture)), passees, cloture };
 }
+// ── 2.16.3.34 : un même titre sur plusieurs lignes ou comptes : le détail de la séance additionne les lignes (avant, seule la dernière était notée) ──
+function kyfEpAdd_(ep, qte, t, px, v, qty, rep_){
+  const a = ep[t]; qte[t] = (qte[t] || 0) + (parseFloat(qty) || 0);
+  if(!a){ ep[t] = rep_ ? [px, v, 1] : [px, v]; return; }
+  ep[t] = [px, parseFloat((a[1] + v).toFixed(2)), (rep_ || a[2]) ? 1 : 0, qte[t]];
+}
+// Séance enregistrée avant cette version : les autres lignes du même titre sont dans la valorisation mais pas dans le détail. On les remet dans le détail
+// (au cours noté), et on rend la différence à appliquer à la valorisation. Seulement si les quantités n'ont pas changé et si les montants concordent à 25 % près.
+function kyfEpCompleter_(sn){
+  const rien = { ep: sn._etfp, diff: 0 };
+  try{
+    const G = {}; ETF.forEach(e => { if(e.ticker && parseFloat(e.qty) > 0) (G[e.ticker] = G[e.ticker] || []).push(e); });
+    const dup = Object.keys(sn._etfp || {}).filter(t => (G[t] || []).length > 1 && !(sn._etfp[t][3] > 0));
+    if(!dup.length) return rien;
+    const tr = (typeof etfTransLoad === 'function') ? etfTransLoad() : [];
+    const ep = Object.assign({}, sn._etfp); let autres = 0;
+    for(const t of dup){
+      if(G[t].some(e => Math.abs(kyfEtfQtyAt(e, sn.date, tr) - (parseFloat(e.qty) || 0)) > 1e-9)) return rien;
+      const qd = parseFloat(G[t][G[t].length - 1].qty), qt = G[t].reduce((a, e) => a + parseFloat(e.qty), 0), [px, eur] = sn._etfp[t];
+      const tot = parseFloat((eur * qt / qd).toFixed(2)); autres += tot - eur; ep[t] = [px, tot, 0, qt];
+    }
+    let reste = (sn.valorisation || 0) - Object.values(sn._etfp).reduce((a, v) => a + (v[1] || 0), 0);
+    ETF.forEach(e => { if(parseFloat(e.qty) > 0 && !(e.ticker && sn._etfp[e.ticker])) reste -= kyfEtfBase(e) || 0; });
+    if(!(autres > 0) || Math.abs(reste / autres - 1) > 0.25) return rien;
+    return { ep, diff: autres - reste };
+  }catch(e){ return rien; }
+}
 function kyfRcUne_(sn, jourCours, cloture){
-  let diff = 0, sans = 0; const ep = {};
-  Object.entries(sn._etfp).forEach(([t, [used, eur]]) => {
+  const comp = kyfEpCompleter_(sn);
+  let diff = comp.diff, sans = 0; const ep = {};
+  Object.entries(comp.ep).forEach(([t, [used, eur, report, qte]]) => {
     const c = cloture(t, jourCours);
-    if(!(c > 0) || !(used > 0) || Math.abs(c / used - 1) > 0.25){ sans++; ep[t] = [used, eur]; return; }
-    const v = parseFloat((eur * c / used).toFixed(2)); diff += v - eur; ep[t] = [c, v];
+    if(!(c > 0) || !(used > 0) || Math.abs(c / used - 1) > 0.25){ sans++; ep[t] = comp.ep[t]; return; }
+    const v = parseFloat((eur * c / used).toFixed(2)); diff += v - eur; ep[t] = qte > 0 ? [c, v, 0, qte] : [c, v];
   });
   return { date: sn.date, avant: sn.valorisation || 0, apres: parseFloat(((sn.valorisation || 0) + diff).toFixed(2)), diff, sans, ep };
 }
@@ -56171,7 +56199,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.33\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.34\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -56635,17 +56663,20 @@ async function kyfFixEtfCloses(){
       }) });
     }catch(e){}
     todo.forEach(sn => {
-      let diff = 0, done = 0, moved = false;
+      const comp = kyfEpCompleter_(sn);
+      let diff = comp.diff, done = 0, moved = comp.diff !== 0;
+      sn._etfp = Object.assign({}, comp.ep);
       const n = Object.keys(sn._etfp).length, hier = estVeille(sn.date);
-      Object.entries(sn._etfp).forEach(([t, [used, eur]]) => {
+      Object.entries(sn._etfp).forEach(([t, [used, eur, report, qte]]) => {
         let close = parseFloat((hist[t] || {})[sn.date]), repli = false;
         if(!(close > 0) && hier){ close = veille(t, used); repli = close > 0; }
+        else if(hier){ const v = veille(t, close), q = (window._lp || {})[t]; if(v > 0 && !(q.div > 0) && Math.abs(v / close - 1) >= 0.01){ close = v; repli = true; } }   // 2.16.3.34 : historique en désaccord avec la veille du direct
         if(!(close > 0) || !(used > 0)) return;
         const ratio = close / used;
         if(Math.abs(ratio - 1) > 0.25) return;
         const val = parseFloat((eur * ratio).toFixed(2));
         diff += val - eur; done++; if(repli) secours++;
-        if(ratio !== 1){ sn._etfp[t] = [close, val]; moved = true; }   // cours retenu = clôture : un nouvel essai ne corrige jamais deux fois
+        if(ratio !== 1){ sn._etfp[t] = qte > 0 ? [close, val, 0, qte] : [close, val]; moved = true; }   // cours retenu = clôture : un nouvel essai ne corrige jamais deux fois
       });
       if(done < n) pending++;
       if(!done || (!moved && done < n)) return;   // rien de nouveau pour cette séance
@@ -56693,8 +56724,8 @@ function kyfRealignLastEtf(today){
   sn.valorisation = parseFloat(live.toFixed(2));
   sn.total        = parseFloat(((sn.total || 0) + diff).toFixed(2));
   if(sn.investi > 0) sn.gainPct = parseFloat((((sn.valorisation || 0) + (sn.crypto || 0) - (sn.stables || 0) - sn.investi) / sn.investi * 100).toFixed(4));
-  const ep = {};
-  ETF.forEach(e => { const q = lp[e.ticker]; if(e.ticker && q && q.price > 0 && e.qty > 0) ep[e.ticker] = [q.price, parseFloat(getEval(e, q).toFixed(2))]; });
+  const ep = {}, qte = {};
+  ETF.forEach(e => { const q = lp[e.ticker]; if(e.ticker && q && q.price > 0 && e.qty > 0) kyfEpAdd_(ep, qte, e.ticker, q.price, parseFloat(getEval(e, q).toFixed(2)), e.qty); });
   if(Object.keys(ep).length) sn._etfp = ep;
   sn._etfClose = true; sn._etfAlign = today;
   delete sn._etfEst; if(!sn._cryEst) delete sn._est;
@@ -56893,8 +56924,8 @@ function tryDailySnapshot(){
     // Cours utilisé et valeur en € de chaque titre : permet de recaler la séance sur le vrai cours de clôture plus tard
     if(frozenEtf){ if(old && old._etfp) snap._etfp = old._etfp; }
     else {
-      const ep = {};
-      ETF.forEach(e => { const q = lp[e.ticker]; if(e.ticker && q && q.price > 0 && e.qty > 0) ep[e.ticker] = [q.price, parseFloat(getEval(e, q).toFixed(2))]; });
+      const ep = {}, qte = {};
+      ETF.forEach(e => { const q = lp[e.ticker]; if(e.ticker && q && q.price > 0 && e.qty > 0) kyfEpAdd_(ep, qte, e.ticker, q.price, parseFloat(getEval(e, q).toFixed(2)), e.qty); });
       if(Object.keys(ep).length) snap._etfp = ep;
     }
     // 2.16.1.46 : même principe pour la crypto. Cours utilisé et valeur de chaque crypto, pour recaler la séance sur le cours de fin de journée (23 h 59 à Paris) à l'ouverture suivante
@@ -57445,7 +57476,7 @@ function kyfEtfCarryValue_(ticker, date, qtyAtDate, qtyAtFn){
       if(!key) return null;
       const v = snap._etfp[key]; if(!Array.isArray(v) || !(v[1] > 0)) return null;
       const qd = qtyAtFn(d); if(!(Math.abs(qd - qtyAtDate) < 1e-6)) return null;   // quantité changée entre les deux : valeur non transposable
-      return v[1];
+      return v[3] > 0 ? v[1] * qtyAtDate / v[3] : v[1];   // 2.16.3.34 : titre sur plusieurs lignes : la part de celle-ci
     }
   }catch(e){}
   return null;
@@ -57479,7 +57510,7 @@ function kyfCatchupBuildSnap(date, c){
   const { etfHistory, cryptoHistory, etfLastKnown, cryptoPositions } = c, _etfTr = c.etfTr, _cryOps = c.cryOps;
   // Calculer valorisation ETF ce jour-là
   let etfTotal = 0;
-  const _qAt = new Map(), _ep = {};   // _ep : cours et valeur de chaque ligne ce jour-là ([cours, valeur €, 1 si cours reporté]), pour le Détail du jour du Heatmap
+  const _qAt = new Map(), _ep = {}, _epQ = {};   // _ep : cours et valeur de chaque ligne ce jour-là ([cours, valeur €, 1 si cours reporté]), pour le Détail du jour du Heatmap
   ETF.forEach(e => {
     _qAt.set(e, kyfEtfQtyAt(e, date, _etfTr));
     const history = etfHistory[e.ticker];
@@ -57497,7 +57528,7 @@ function kyfCatchupBuildSnap(date, c){
     if (!price && _qAt.get(e) > 0 && kyfEtfIlliquid_(e)){ const _u = kyfEtfIlliquidPx_(e); if(_u > 0) price = _u; }   // fonds non coté sans aucun cours : valeur unitaire actuelle reportée
     if (!price && _qAt.get(e) > 0){
       const _cv = kyfEtfCarryValue_(e.ticker, date, _qAt.get(e), d0 => kyfEtfQtyAt(e, d0, _etfTr));   // week-end : valeur de la dernière clôture réelle
-      if(_cv !== null){ etfTotal += _cv; if(e.ticker) _ep[e.ticker] = [null, parseFloat(_cv.toFixed(2)), 1]; return; }
+      if(_cv !== null){ etfTotal += _cv; if(e.ticker) kyfEpAdd_(_ep, _epQ, e.ticker, null, parseFloat(_cv.toFixed(2)), _qAt.get(e), true); return; }
     }
     if (!price && c.strict && _qAt.get(e) > 0) (c.missing = c.missing || []).push(e.ticker);   // recalcul : jamais de cours inventé
     if (!price && _qAt.get(e) > 0) (c.fallback = c.fallback || []).push(e.ticker);   // cours de repli utilisé : la séance sera marquée incomplète
@@ -57510,7 +57541,7 @@ function kyfCatchupBuildSnap(date, c){
     // (mauvais rattachement à un titre coté, gestion pilotée) fait garder la valeur du relevé. Sans lui, les jours reconstitués gonflaient la valorisation ETF.
     if(e.contratId){ try{ const _ref = kyfAvLineRefValue(e); if(_ref > 0 && (_lv > _ref * KYF_AV_LINE_GUARD || _lv < _ref / KYF_AV_LINE_GUARD)){ _lv = _ref; _realPx = false; } }catch(_){} }
     etfTotal += _lv;
-    if(e.ticker && _qAt.get(e) > 0) _ep[e.ticker] = _own && _realPx ? [price, parseFloat(_lv.toFixed(2))] : [price || null, parseFloat(_lv.toFixed(2)), 1];
+    if(e.ticker && _qAt.get(e) > 0) kyfEpAdd_(_ep, _epQ, e.ticker, _own && _realPx ? price : (price || null), parseFloat(_lv.toFixed(2)), _qAt.get(e), !(_own && _realPx));
   });
   // R11 (N27) : lignes entièrement vendues depuis (absentes de ETF). Jamais de cours inventé : sans cours, ou si le journal est incohérent, la séance est signalée incomplète.
   let _ghInv = 0;
@@ -82127,6 +82158,9 @@ document.addEventListener('DOMContentLoaded', function(){
 const KYF_NOUVEAUTES = {
   badge: ['recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-08g', date: '2026-12-08', items: [
+      { titre: 'Historique : un titre détenu sur plusieurs lignes', version: '2.16.3.34', texte: 'Si vous détenez le même titre sur plusieurs lignes ou comptes, la correction aux cours de clôture n’en ajustait qu’une, ce qui pouvait fausser une séance. C’est corrigé. Pour vos séances passées : fenêtre Diagnostic de l’historique, bouton « Recalculer mes dernières séances ».' }
+    ] },
     { id: 'a-2026-12-08f', date: '2026-12-08', items: [
       { titre: 'Une séance de votre historique vous semble fausse ?', version: '2.16.3.33', texte: 'Vous pouvez recalculer vos 10 dernières séances de bourse aux cours de clôture : un aperçu montre les écarts, vous cochez les séances à corriger, et vous pouvez revenir en arrière. Où : fenêtre Informations, Diagnostic de l\u2019historique, bouton « Recalculer mes dernières séances ».' }
     ] },
@@ -85130,6 +85164,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.34 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Historique : un titre détenu sur plusieurs lignes ou comptes est additionné dans le détail des séances (la correction aux cours de clôture n’en ajustait qu’une). La dernière séance suit la veille du cours en direct quand l’historique la contredit.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.33 &middot; 08/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Diagnostic de l'historique : recalculer les dernières séances, avec aperçu et retour en arrière.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.32 &middot; 08/12/2026</div>
