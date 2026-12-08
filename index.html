@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.3.12
+  @version     : Beta 2.16.3.17
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -4676,6 +4676,7 @@ button[onmousedown*="kyfSpinStart"]:active { background: var(--kyf-spin-active) 
   color: var(--text3);
 }
 
+.av-info-btn.kyf-divi{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:4px;width:22px;height:22px;padding:0}
 .kyf-info-icon {
   width: 17px;
   height: 17px;
@@ -5625,7 +5626,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.3.12</div>
+  <div class="kl-ver">Beta 2.16.3.17</div>
 </div>
 <script>
 (function(){
@@ -8581,7 +8582,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.3.12</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.3.17</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -14120,6 +14121,65 @@ function kyfValDate_(p){
 }
 // 2.16.0.102 : texte « dernière valeur du JJ/MM » si le fonds est écarté de la variation du jour à cause de sa date, sinon vide.
 function kyfVarJOld_(e, lp){ const r = kyfVarJLine(e, lp); return (!r.ok && /^dernière valeur du/.test(r.why)) ? r.why : ''; }
+// 2.16.3.15 : point d'information « dividende détaché », placé avant le montant sans décaler la colonne. Visible le jour du détachement seulement.
+function kyfDivDot_(tk, p, qty, env){
+  if(!p || !(p.div > 0) || p._stale || p.source === 'cache' || !(qty > 0) || kyfLtPasAujourdhui_(p)) return '';
+  const cur = p.currency || getTickerCurrency(tk, p);
+  return '<button type="button" class="av-info-btn kyf-divi" title="Dividende détaché aujourd\'hui" aria-expanded="false" aria-label="Dividende détaché aujourd\'hui : explication" data-div="' + Number(p.div) + '" data-qty="' + Number(qty) + '" data-sym="' + escapeHtml(getCurrencySymbol(cur)) + '" data-cur="' + escapeHtml(cur) + '" data-tk="' + escapeHtml(tk) + '" data-env="' + escapeHtml(String(env || '')) + '" onclick="event.stopPropagation();kyfDivInfo_(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>';
+}
+function kyfDivInfoClose_(){ const b = document.getElementById('kyfDivPop'); if(b){ if(b._from) b._from.setAttribute('aria-expanded','false'); b.remove(); } }
+function kyfDivInfo_(btn){
+  const was = document.getElementById('kyfDivPop'), same = was && was._from === btn;
+  kyfDivInfoClose_(); if(same) return;
+  const d = +btn.dataset.div, q = +btn.dataset.qty, sym = btn.dataset.sym, box = document.createElement('div');
+  box.id = 'kyfDivPop'; box._from = btn; btn.setAttribute('aria-expanded','true');
+  box.style.cssText = 'position:fixed;z-index:100000;width:300px;box-sizing:border-box;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;box-shadow:0 12px 28px var(--shadow);padding:18px 20px;font-family:Inter,sans-serif;font-size:12px;line-height:1.7;color:var(--text2);text-align:left;font-weight:500;white-space:normal';
+  box.innerHTML = '<div style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:8px">Dividende détaché aujourd\'hui</div>'
+    + '<div><strong style="color:var(--text)">' + escapeHtml(fmt(d, d % 0.01 > 0.0001 ? 4 : 2) + ' ' + sym) + ' par part</strong>, soit environ ' + escapeHtml(fmt(d * q, 2) + ' ' + sym) + ' pour vos parts, avant impôt.</div>'
+    + '<div style="margin-top:8px">Le cours baisse d\'autant : ce n\'est pas une perte. La variation du jour en tient compte.</div>';
+  // 2.16.3.17 : enregistrer ce dividende (saisie pré-remplie, rien n'est enregistré sans validation)
+  const tk = btn.dataset.tk, env = kyfDivEnvKey_(btn.dataset.env), cur = btn.dataset.cur;
+  if(kyfDivDejaSaisi_(tk, env)){
+    box.innerHTML += '<div style="margin-top:12px;font-weight:700;color:var(--text)">Un dividende de cette ligne est déjà enregistré récemment.</div>';
+  } else {
+    const go = document.createElement('button'); go.type = 'button'; go.id = 'kyfDivPopSave'; go.textContent = 'ENREGISTRER CE DIVIDENDE';
+    go.style.cssText = 'margin-top:14px;width:100%;font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:9px 16px;border-radius:8px;border:none;background:#f0b429;color:#000;cursor:pointer;transition:opacity .15s';
+    go.onmouseenter = () => { go.style.opacity = '.85'; }; go.onmouseleave = () => { go.style.opacity = '1'; };
+    go.onclick = () => { kyfDivInfoClose_(); kyfDivPrefill_(tk, env, toEUR(d * q, cur), q, d, sym); };
+    box.appendChild(go);
+  }
+  document.body.appendChild(box);
+  const r = btn.getBoundingClientRect(), h = box.offsetHeight;
+  box.style.left = Math.max(8, Math.min(window.innerWidth - 308, r.left - 140)) + 'px';
+  box.style.top = (r.bottom + 8 + h > window.innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8) + 'px';
+}
+function kyfDivEnvKey_(env){
+  const v = String(env || '').toLowerCase();
+  return v.indexOf('pea') === 0 ? 'pea' : v.indexOf('per') === 0 ? 'per' : v.indexOf('av') === 0 || v.indexOf('ass') === 0 ? 'av' : 'cto';
+}
+function kyfDivDejaSaisi_(tk, env){
+  try{ return divLoad().some(x => String(x.ticker || '').toUpperCase() === String(tk).toUpperCase() && String(x.enveloppe || 'cto') === env && Math.abs(Date.now() - new Date(x.date).getTime()) < 15 * 86400000); }catch(e){ return false; }
+}
+// Le jour du détachement l'argent n'est pas encore versé : la case « Créditer le cash » est décochée.
+function kyfDivPrefill_(tk, env, montant, qty, parPart, sym){
+  openAddDividende();
+  const set = (id, v) => { const e = document.getElementById(id); if(e){ e.value = v; e.dispatchEvent(new Event('input', { bubbles:true })); } };
+  const sel = document.getElementById('divEnveloppe'); if(sel){ sel.value = env; if(typeof kyfPgLabel === 'function') kyfPgLabel(sel); }
+  divEnvSync();
+  set('divTicker', tk);
+  if(Number.isFinite(montant)) set('divMontant', montant.toFixed(2));
+  set('divQty', String(parseFloat(qty.toFixed(6))));
+  set('divNote', 'Estimation brute (' + String(parPart).replace('.', ',') + ' ' + sym + ' par part) à vérifier au versement');
+  const cc = document.getElementById('divCashCredit'); if(cc) cc.checked = false;
+}
+// fenêtre d'information seule : se ferme par un clic à côté (gauche ou droit), Échap ou défilement
+['mousedown','contextmenu'].forEach(t => document.addEventListener(t, ev => {
+  const b = document.getElementById('kyfDivPop');
+  if(b && !b.contains(ev.target) && !b._from.contains(ev.target)){ kyfDivInfoClose_(); if(t === 'contextmenu') ev.preventDefault(); }
+}, true));
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape') kyfDivInfoClose_(); });
+window.addEventListener('scroll', kyfDivInfoClose_, true);
+
 function kyfVarJLine(e, lp){
   const p = lp && lp[e.ticker];
   let why = '';
@@ -22381,7 +22441,7 @@ async function _doFetchPrice(ticker,googleCode){
       if(r.ok){
         const d = await r.json();
         if(d.price && d.prev && !d.stale){
-          const p = { price: d.price, prev: d.prev, change: d.change || d.price - d.prev, pct: d.pct || (d.price - d.prev) / d.prev, source: 'gas' };
+          const p = { price: d.price, prev: d.prev, change: d.change || d.price - d.prev, pct: d.pct || (d.price - d.prev) / d.prev, source: 'gas', lt: d.lt > 0 ? d.lt : undefined, currency: d.currency, div: d.div > 0 ? d.div : undefined };
           priceCacheSet(ticker, p);
           return p;
         }
@@ -22608,9 +22668,15 @@ async function kyfApplyNight(livePrices, list){
     T.forEach(t=>{
       const e = window._kyfNt[t], o = livePrices[t];
       if(!e || !(e.p > 0) || !o) return;
-      if(Math.abs(e.p - o.price) / o.price > .25) return;
-      const prev = o.prev > 0 ? o.prev : o.price;
-      livePrices[t] = Object.assign({}, o, { price: e.p, change: e.p - prev, pct: (e.p - prev) / prev, nt: e.at });
+      // 2.16.3.14 : clôture (reg) et veille (p0) reçues du serveur, gardées à part au cas où la ligne porte déjà un cours de nuit
+      const reg = o.nt ? o.reg : o.price, p0 = o.nt ? o.p0 : o.prev;
+      if(!(reg > 0) || Math.abs(e.p - reg) / reg > .25) return;
+      // 2.16.3.14 : le soir même, on compare à la veille. Dès le lendemain à New York (avant l'ouverture), on compare à la dernière clôture,
+      // sinon la variation additionnait la séance d'hier et la pré-ouverture (titre affiché en baisse alors qu'il monte).
+      const ny = ms => new Date(ms).toLocaleDateString('fr-CA', { timeZone:'America/New_York' });
+      const next = o.lt > 0 ? ny(o.lt * 1000) < ny(Date.now()) : (o.state === 'PRE' || o.state === 'PREPRE');
+      const prev = next ? reg : (p0 > 0 ? p0 : reg);
+      livePrices[t] = Object.assign({}, o, { price: e.p, prev: prev, change: e.p - prev, pct: (e.p - prev) / prev, nt: e.at, reg: reg, p0: p0 });
     });
   }catch(x){}
 }
@@ -22707,6 +22773,7 @@ async function _fetchAllPricesInner(force=false){
                 currency: d.currency || getTickerCurrency(e.ticker, d),
                 source: 'gas',
                 lt: d.lt > 0 ? d.lt : undefined, state: d.state,
+                div: d.div > 0 ? d.div : undefined,   // 2.16.3.15 : dividende détaché ce jour-là (script de prix v2.16)
                 vol: d.vol > 0 ? d.vol : undefined, vq: d.vq > 0 ? d.vq : undefined   // heure du dernier échange (script de prix v2.12 et +) et état du marché
               };
               priceCacheSet(e.ticker, livePrices[e.ticker]);
@@ -48593,7 +48660,7 @@ function renderETFTable(lp){
         </div>
         ${kyfOldQuoteHtml(p)}
       `:kyfTkWatchCell(e.ticker)}</td>`:''}
-      ${showCol('varje')?(stale?`<td style="font-weight:700;color:var(--text2)" title="Variation du jour inconnue (cours non à jour)">—</td>`:(kyfVarJOld_(e,lp)&&varJ!==null?`<td style="font-weight:700;color:var(--text3)"><span class="kyf-vjold" title="${escapeHtml(kyfVarJOld_(e,lp))} : ce taux n'est pas celui d'aujourd'hui, la ligne n'est pas comptée dans la variation du jour"><svg class="kyf-vjold-i" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${(varJ>=0?'+':'')+fmt(varJ,2)+' €'}</span></td>`:(boughtToday>0&&heldQ===0&&varJ!==null?`<td style="font-weight:700;color:var(--text2)" title="Acheté aujourd'hui : pas de variation du jour (la ligne n'était pas détenue à la clôture d'hier)">—</td>`:`<td class="${varJ!==null?varJ>=0?'up':'dn':''}" style="font-weight:700"${boughtToday>0&&varJ!==null?` title="${fmt(boughtToday,boughtToday%1?4:0)} part(s) achetée(s) aujourd'hui non comptée(s) : seules les parts détenues à la clôture d'hier entrent dans la variation du jour"`:''}>${varJ!==null?(varJ>=0?'+':'')+fmt(varJ,2)+' €':''}</td>`))):''}
+      ${showCol('varje')?(stale?`<td style="font-weight:700;color:var(--text2)" title="Variation du jour inconnue (cours non à jour)">—</td>`:(kyfVarJOld_(e,lp)&&varJ!==null?`<td style="font-weight:700;color:var(--text3)"><span class="kyf-vjold" title="${escapeHtml(kyfVarJOld_(e,lp))} : ce taux n'est pas celui d'aujourd'hui, la ligne n'est pas comptée dans la variation du jour"><svg class="kyf-vjold-i" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${(varJ>=0?'+':'')+fmt(varJ,2)+' €'}</span></td>`:(boughtToday>0&&heldQ===0&&varJ!==null?`<td style="font-weight:700;color:var(--text2)" title="Acheté aujourd'hui : pas de variation du jour (la ligne n'était pas détenue à la clôture d'hier)">—</td>`:`<td class="${varJ!==null?varJ>=0?'up':'dn':''}" style="font-weight:700"${boughtToday>0&&varJ!==null?` title="${fmt(boughtToday,boughtToday%1?4:0)} part(s) achetée(s) aujourd'hui non comptée(s) : seules les parts détenues à la clôture d'hier entrent dans la variation du jour"`:''}>${varJ!==null?`<span style="position:relative;display:inline-block">${kyfDivDot_(e.ticker,p,heldQ,e.enveloppe||'PEA')}${(varJ>=0?'+':'')+fmt(varJ,2)+' €'}</span>`:''}</td>`))):''}
       ${showCol('tend')?kyfSparkCell(e):''}
       ${showCol('gpe')?`<td class="${noVal?'':gain>=0?'up':'dn'}">${noVal?'-':(gain>=0?'+':'')+fmt(gain,2)+' €'}</td>`:''}
       ${showCol('gpp')?`<td class="${noVal?'':gain>=0?'up':'dn'}">${!noVal&&invest>0&&!isNaN(gainPct)?(gain>=0?'+':'')+(gainPct*100).toFixed(2)+' %':'-'}</td>`:''}
@@ -55766,7 +55833,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.12\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.17\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -56196,41 +56263,46 @@ function kyfSealPastSnapshots(todayDate){
 let _kyfEtfCloseRunning = false;
 async function kyfFixEtfCloses(){
   if(_kyfEtfCloseRunning || !KYF_HIST_URL) return;
-  if(Date.now() - (window._kyfEtfCloseTry || 0) < 10 * 60000) return;   // échec réseau : nouvel essai 10 min plus tard, pas à chaque calcul
+  if(Date.now() - (window._kyfEtfCloseTry || 0) < (window._kyfEtfCloseWait || 10 * 60000)) return;   // échec réseau : nouvel essai 10 min plus tard ; cours manquant : 1 h
+  window._kyfEtfCloseWait = 10 * 60000;
   window._kyfEtfCloseTry = Date.now();
   const today = kyfParisNow().date;
-  if(localStorage.getItem('kyf-etfclose-checked') === today) return;
+  // 2.16.3.13 : le jour n'est coché que si toutes les séances sont entièrement recalées (avant : coché même sans aucune correction, plus d'essai avant le lendemain)
+  if(localStorage.getItem('kyf-etfclose-checked-v2') === today) return;
   let idx = []; try{ idx = JSON.parse(localStorage.getItem('kyf-snapshots-index') || '[]'); }catch(e){}
   const limit = new Date(Date.parse(today + 'T12:00:00Z') - 12 * 86400000).toISOString().slice(0, 10);
   const todo = idx.filter(d => d < today && d >= limit).map(d => kyfSnapStored(d)).filter(sn => sn && sn._etfEst && sn._etfp && !sn._etfClose);
-  if(!todo.length){ localStorage.setItem('kyf-etfclose-checked', today); return; }
+  if(!todo.length) return;
   const tickers = [...new Set(todo.flatMap(sn => Object.keys(sn._etfp)))];
   _kyfEtfCloseRunning = true;
   try{
     const r = await fetch(KYF_HIST_URL + '?action=history&tickers=' + encodeURIComponent(tickers.join(',')) + '&days=15&t=' + Date.now(), { signal: AbortSignal.timeout(30000), cache: 'no-store' });
     if(!r.ok) return;
     const hist = ((await r.json()) || {}).history || {};
-    let fixed = 0;
+    let fixed = 0, pending = 0;
     todo.forEach(sn => {
-      let diff = 0, done = 0;
+      let diff = 0, done = 0, moved = false;
       const n = Object.keys(sn._etfp).length;
       Object.entries(sn._etfp).forEach(([t, [used, eur]]) => {
         const close = parseFloat((hist[t] || {})[sn.date]);
         if(!(close > 0) || !(used > 0)) return;
         const ratio = close / used;
         if(Math.abs(ratio - 1) > 0.25) return;
-        diff += eur * ratio - eur; done++;
+        const val = parseFloat((eur * ratio).toFixed(2));
+        diff += val - eur; done++;
+        if(ratio !== 1){ sn._etfp[t] = [close, val]; moved = true; }   // cours retenu = clôture : un nouvel essai ne corrige jamais deux fois
       });
-      if(!done) return;
+      if(done < n) pending++;
+      if(!done || (!moved && done < n)) return;   // rien de nouveau pour cette séance
       sn.valorisation = parseFloat(((sn.valorisation || 0) + diff).toFixed(2));
       sn.total        = parseFloat(((sn.total || 0) + diff).toFixed(2));
       if(sn.investi > 0) sn.gainPct = parseFloat((((sn.valorisation || 0) + (sn.crypto || 0) - (sn.stables || 0) - sn.investi) / sn.investi * 100).toFixed(4));
-      sn._etfClose = true;
-      if(done === n){ delete sn._etfEst; if(!sn._cryEst) delete sn._est; }
+      if(done === n){ sn._etfClose = true; delete sn._etfEst; if(!sn._cryEst) delete sn._est; }
       try{ localStorage.setItem('kyf-snapshot-' + sn.date, JSON.stringify(sn)); fixed++; }catch(e){}
       try{ kyfPushSnapshotOAuth(sn).catch(() => {}); }catch(e){}
     });
-    localStorage.setItem('kyf-etfclose-checked', today);
+    if(pending) window._kyfEtfCloseWait = 60 * 60000;
+    else localStorage.setItem('kyf-etfclose-checked-v2', today);
     if(fixed) console.log('[KYF Snapshot] ' + fixed + ' séance(s) recalée(s) sur le cours de clôture');
   }catch(e){ console.warn('[KYF Snapshot] cours de clôture :', e.message || e); }
   finally{ _kyfEtfCloseRunning = false; }
@@ -81697,6 +81769,7 @@ const KYF_NOUVEAUTES = {
   badge: ['compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
     { id: 'a-2026-12-08', date: '2026-12-08', items: [
+      { titre: 'Dividende détaché : la variation du jour n\u2019affiche plus de fausse baisse', version: '2.16.3.15', texte: 'Le jour où un ETF ou une action détache son dividende, la variation du jour en tient compte. Dans Positions ETF et actions, un petit (i) avant le montant de la colonne VAR.J explique le montant détaché et permet d\u2019enregistrer le dividende (saisie pré-remplie, à valider).' },
       { titre: 'Crowdfunding : filtrer et trier vos projets', version: '2.16.3.01', texte: 'Dans Crowdfunding, le bouton « Filtrer et trier » au-dessus des tuiles permet de ne garder que certaines plateformes ou certains statuts, et de trier par échéance la plus proche, montant, taux ou date de souscription. Votre choix est mémorisé.' }
     ] },
     { id: 'a-2026-12-07a', date: '2026-12-07', items: [
@@ -84683,6 +84756,16 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.17 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Dividende détaché : un bouton dans le point d'information ouvre la saisie du dividende, pré-remplie.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.16 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Dividende détaché : le point d'information reprend le dessin des autres points d'information.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.15 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Dividende détaché : un point (i) avant le montant de la colonne VAR.J explique pourquoi le cours a baissé.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.14 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Actions américaines avant l'ouverture de New York : la variation compare désormais le cours du moment à la dernière clôture, et non plus à celle de la séance d'avant.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.13 &middot; 08/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Historique des séances : si le cours de clôture d'une journée passée n'est pas encore disponible, Keep Your Folio réessaie désormais plus tard dans la même journée, et à chaque actualisation de la page, jusqu'à ce que la séance soit entièrement corrigée.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.12 &middot; 08/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Un clic sur le donut de la répartition ne laisse plus de cadre noir autour de lui. Menus des notifications plus espacés.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.2.33 &middot; 05/12/2026</div>
