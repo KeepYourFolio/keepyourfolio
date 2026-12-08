@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.3.10
+  @version     : Beta 2.16.3.12
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5625,7 +5625,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.3.10</div>
+  <div class="kl-ver">Beta 2.16.3.12</div>
 </div>
 <script>
 (function(){
@@ -8581,7 +8581,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.3.10</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.3.12</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -22578,6 +22578,43 @@ function hidePfChartLoading(){
 // et leur animation d'entrée (de zéro) donnait l'impression que la page se vidait puis se remplissait.
 // On coupe l'animation pendant un rafraîchissement (hors tout premier chargement).
 let _kyfNoAnimTimer = null;
+// 2.16.3.12 : actions américaines lues en continu (3 h à 2 h, lundi au vendredi), comme la crypto. Quand la séance régulière de New York
+// est fermée (soir, nuit, avant l'ouverture), on prend le dernier cours de la séance étendue (action=night du serveur de prix, cache 5 min).
+// La veille (prev) reste la clôture précédente : la variation du jour = cours actuel contre la veille.
+async function kyfApplyNight(livePrices, list){
+  try{
+    if(!KYF_PRICE_URL) return;
+    const wd = new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Paris',weekday:'short'}).format(new Date());
+    if(wd === 'Sat' || wd === 'Sun'){ window._kyfNt = {}; return; }
+    window._kyfNt = window._kyfNt || {};
+    const now = Date.now();
+    const T = (list||[]).map(e=>e.ticker).filter(t=>{
+      const o = livePrices[t];
+      return o && o.price > 0 && !o._stale && /^[A-Z]{1,5}([.-][AB])?$/.test(t) && String(o.currency||'USD').toUpperCase()==='USD' && kyfTickerPlace(t,o)==='US';
+    }).slice(0,12);
+    await Promise.all(T.map(async t=>{
+      const e = window._kyfNt[t];
+      if(e && now - e.at < 300000) return;
+      try{
+        const r = await fetch(KYF_PRICE_URL + '?action=night&ticker=' + encodeURIComponent(kyfYTk(t)), { signal: AbortSignal.timeout(12000), redirect: 'follow' });
+        const j = r.ok ? await r.json() : null;
+        if(!j || !j.ok) return;
+        if(j.ms === 'REGULAR' || /FUND/i.test(j.ty||'') || !j.pts || !j.pts.length){ window._kyfNt[t] = {at:now,p:0}; return; }
+        let l = null;
+        for(let i=j.pts.length-1;i>=0;i--){ if(j.pts[i] && j.pts[i][1] > 0){ l = j.pts[i]; break; } }
+        window._kyfNt[t] = {at:now, p: l ? +l[1] : 0};
+      }catch(x){}
+    }));
+    T.forEach(t=>{
+      const e = window._kyfNt[t], o = livePrices[t];
+      if(!e || !(e.p > 0) || !o) return;
+      if(Math.abs(e.p - o.price) / o.price > .25) return;
+      const prev = o.prev > 0 ? o.prev : o.price;
+      livePrices[t] = Object.assign({}, o, { price: e.p, change: e.p - prev, pct: (e.p - prev) / prev, nt: e.at });
+    });
+  }catch(x){}
+}
+
 async function fetchAllPrices(force=false){
   const _refresh = !!window._etfLoaded;
   let _prevAnim;
@@ -22714,6 +22751,7 @@ async function _fetchAllPricesInner(force=false){
       }
     }
 
+    await kyfApplyNight(livePrices, ETF);
     // Sources en panne ou hors ligne : dernier cours connu plutôt que 0 €, et l'indicateur le signale
     try{
       const lk = kyfLastPricesLoad();
@@ -50505,7 +50543,7 @@ function getTickerMarketDot(ticker, priceObj){
     else                                 state = 'closed';
   } else {
     // US / monde (séance de nuit du Nasdaq à partir du 7 décembre 2026 pour les actions américaines)
-    if(kyfTickerPlace(ticker, priceObj) === 'US' && now.getTime() >= KYF_NX)  state = kyfMktSt(now) ? 'closed' : 'open';
+    if(kyfTickerPlace(ticker, priceObj) === 'US' && now.getTime() >= KYF_NX)  state = kyfMktSt(now) ? 'closed' : 'open';   // 2.16.3.12 : actions US lues en continu de 3 h à 2 h (lundi au vendredi), comme la crypto : voyant vert sur toute la plage
     else if(t >= 15*60+30 && t < 22*60)      state = 'open';
     else if(t >= 22*60 && t < 23*60)     state = 'consolidation';
     else                                  state = 'closed';
@@ -51503,7 +51541,7 @@ function updateNotifBadge(){
   const badge   = document.getElementById('notifBadge');
   const btn     = document.getElementById('notifBtn');
   if(!badge) return;
-  // 2.16.3.10 : comme la corbeille, la cloche n'apparaît que s'il y a une notification (elle reste tant que la fenêtre est ouverte)
+  // 2.16.3.12 : comme la corbeille, la cloche n'apparaît que s'il y a une notification (elle reste tant que la fenêtre est ouverte)
   try{ const _np = document.getElementById('notifPanel'); if(btn) btn.style.display = (total > 0 || logs.auto.length > 0 || (_np && _np.style.display !== 'none')) ? '' : 'none'; }catch(_){}
   if(total > 0){
     badge.style.display = 'block';
@@ -55728,7 +55766,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.10\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.12\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -84645,7 +84683,7 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
-      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.10 &middot; 08/12/2026</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.12 &middot; 08/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Un clic sur le donut de la répartition ne laisse plus de cadre noir autour de lui. Menus des notifications plus espacés.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.2.33 &middot; 05/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Mode discret : les quantités affichées en « parts » (stablecoins, titres) sont maintenant floutées comme les montants.</div>
@@ -84882,7 +84920,7 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.79 &middot; 30/11/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Opérations du téléphone : un achat de SCPI dans un contrat Assurance vie ou PER n'est plus « à vérifier ». Il s'applique tout seul (avec Google relié) en ajoutant la SCPI comme ligne du contrat, ou en renforçant la ligne existante, et peut être annulé depuis le journal. Dans les autres cas, le bouton Valider ne ferme plus la fenêtre sans rien faire : il affiche la raison.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.78 &middot; 30/11/2026</div>
-      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">COMPTES TITRES : séance de nuit du Nasdaq. À partir du lundi 7 décembre 2026, une action américaine est considérée ouverte de 3 h à 2 h (heure de Paris), du lundi au samedi matin. La ligne n'affiche plus « Ouvre dans… » pendant la séance de nuit, le voyant de marché passe au vert, et la pause de 2 h à 3 h ou le week-end indique la vraie réouverture (« Ouvre dans 30 min », « Ouvre lundi 3 h 00 »). Les autres places boursières ne changent pas.</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">COMPTES TITRES : séance de nuit du Nasdaq. À partir du lundi 7 décembre 2026, une action américaine est considérée ouverte de 3 h à 2 h (heure de Paris), du lundi au samedi matin. La ligne n'affiche plus « Ouvre dans… » pendant la séance de nuit, le voyant reste vert et le cours suit en continu, comme la crypto (le prix de nuit est lu toutes les 5 minutes), et la pause de 2 h à 3 h ou le week-end indique la vraie réouverture (« Ouvre dans 30 min », « Ouvre lundi 3 h 00 »). Les autres places boursières ne changent pas.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.77 &middot; 30/11/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">SCPI : le logo de la société de gestion (Corum, Iroko, Remake, Sofidy, Perial...) s'affiche tel quel à la place de l'icône d'immeuble, comme les autres logos. Une photo ou une icône choisie à la main reste prioritaire. Sans logo trouvé, l'icône d'immeuble reste.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.0.76 &middot; 30/11/2026</div>
