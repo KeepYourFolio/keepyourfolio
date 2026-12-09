@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.4.00
+  @version     : Beta 2.16.4.02
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -62,6 +62,8 @@ body.kyf-th-dock #idxBandWrap *{pointer-events:none!important}
 body.kyf-th-dock #kyfNewCap:not(.kn-open){visibility:hidden;pointer-events:none;transition:opacity .35s ease,transform .35s ease,visibility 0s linear .35s}
 body.kyf-th-dock #kyfNewCap:not(.kn-open):not(.kn-out){opacity:0!important;transform:translate(-50%,-14px) scale(.96)!important}
 body.kyf-th-dock:not(.kyf-ann-ouvert) #kyfAnnonceBand{transform:translateY(-10px) scale(.96)!important}
+/* 2.16.4.02 : l'annonce ouverte puis refermée : fond et ombre suivent le même fondu (avant, ils changeaient d'un coup au début du mouvement) */
+body.kyf-th-dock #kyfAnnonceBand{transition:opacity .35s ease,transform .35s ease,background-color .35s ease,box-shadow .35s ease!important}
 body.kyf-th-dock.kyf-ann-ouvert #idxBandWrap{opacity:1!important;visibility:visible!important}
 body.kyf-th-dock.kyf-ann-ouvert #idxBandWrap#idxBandWrap #idxBand{visibility:hidden!important}
 body.kyf-th-dock.kyf-ann-ouvert #idxBandWrap#idxBandWrap #kyfAnnonceBand,body.kyf-th-dock.kyf-ann-ouvert #idxBandWrap#idxBandWrap #kyfAnnonceBand *{pointer-events:auto!important}
@@ -5707,7 +5709,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.4.00</div>
+  <div class="kl-ver">Beta 2.16.4.02</div>
 </div>
 <script>
 (function(){
@@ -8663,7 +8665,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.4.00</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.4.02</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -51191,8 +51193,11 @@ setInterval(function(){
     const basDe = q => { const el = document.querySelector(q); if(!el || !el.offsetHeight) return 0; const st = getComputedStyle(el); return (st.position === 'sticky' || st.position === 'fixed') ? (parseFloat(st.top) || 0) + el.offsetHeight : 0; };
     const haut = Math.floor(Math.max(basDe('.topbar'), basDe('.nav')));
     // 2.16.3.39 : seulement pour un tableau long, c'est-à-dire plus haut que la place visible sous le bandeau
+    // 2.16.4.01 : sur un grand écran, 15 lignes tiennent en entier et les titres ne se fixaient jamais (alors qu'en vue séparée par enveloppe,
+    // plus haute, si). Un tableau est « long » dès qu'il ne tiendrait pas sur un portable : seuil plafonné à 520 px (environ 11 lignes).
     const vues = [...document.querySelectorAll('table.etf-tbl,table.kyf-thx')].filter(t => t.offsetParent);
-    const tables = vues.filter(t => t.offsetHeight > window.innerHeight - haut - 18);
+    const seuilLong = Math.min(window.innerHeight - haut - 18, 520);
+    const tables = vues.filter(t => t.offsetHeight > seuilLong);
     vues.filter(t => !tables.includes(t)).forEach(t => {
       const ths = t.querySelectorAll('th.kyf-th-fixe'); if(!ths.length) return;
       const card = t.closest('.card'); if(card) card.style.overflowX = t.id === 'orTbl' ? '' : 'auto';
@@ -51238,7 +51243,7 @@ setInterval(function(){
   function basAnnonces(){
     let b = 0;
     const a = document.getElementById('kyfAnnonceBand'); if(!cache(a)) b = a.offsetHeight + 56;
-    const n = document.getElementById('kyfNewCap'); if(n && !n.classList.contains('kn-out')) b = Math.max(b, 52 + n.offsetHeight + 4);
+    const n = document.getElementById('kyfNewCap'); if(n && !n.classList.contains('kn-out') && !n.classList.contains('kn-leave')) b = Math.max(b, 52 + n.offsetHeight + 4);
     return b;
   }
   function piece(id, cls){
@@ -51288,7 +51293,7 @@ setInterval(function(){
       } else { ranger(pa); document.body.classList.remove('kyf-ann-ouvert'); }
     }
     if(pn){
-      if(on && cap && !cap.classList.contains('kn-out')){
+      if(on && cap && !cap.classList.contains('kn-out') && !cap.classList.contains('kn-leave')){
         const dot = cap.querySelector('.kn-dot'), nb = parseInt(dot && dot.textContent, 10) || 1;
         const maj_ = boite('#lastUpd', { right:milieu + 100 }), droite = boite('.topbar .tb-right', { left:window.innerWidth - 450 });
         poser(pn, maj_.right - x0, droite.left - x0, '<i>' + nb + '</i><span>' + (nb > 1 ? 'nouveautés' : 'nouveauté') + '</span>');
@@ -56571,7 +56576,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.4.00\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.4.02\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -73107,7 +73112,7 @@ const GUIDE_PAGES = [
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Vue du tableau et ligne Espèces</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9"><strong style="color:var(--text)">Mélangé ou séparé</strong> : par défaut, l'onglet TOUT affiche une seule liste, avec une ligne de navigation entre vos comptes (menu des comptes, flèches, nombre de comptes). Pour un bloc par enveloppe, avec son titre et son sous-total, cochez « Séparer par enveloppe » dans le menu Vue. Le tri par colonne joue alors dans chaque bloc.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px"><strong style="color:var(--text)">Pastilles de compte</strong> : les petites pastilles rondes à droite du nom d'un titre (logo et nom du compte ou du contrat, comme PEA, PER ou CTO) se masquent avec la case « Pastilles de compte » du même menu Vue. Elles restent affichées par défaut. En vue « Séparer par enveloppe », la case est grisée : le nom du compte est déjà sur chaque bloc, les pastilles n'y sont donc pas affichées.</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px"><strong style="color:var(--text)">En-tête figé</strong> : quand vous faites défiler une longue liste, les titres de colonnes s'accrochent à la barre du haut et les lignes passent dessous (Portefeuille, Crypto, et aussi Or). La barre des indices n'est visible que tout en haut de la page. Pendant le défilement, sur ordinateur, l'annonce se range en pastille à gauche dans la barre du haut et « Quoi de neuf » en pastille à droite : un clic les ouvre. C'est activé par défaut ; pour l'arrêter, décochez « En-tête figé » dans le menu Vue (l'icône en forme d'œil), sur les positions ETF / Actions comme sur la crypto.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px"><strong style="color:var(--text)">En-tête figé</strong> : quand vous faites défiler une longue liste (à partir d'une dizaine de lignes environ, même sur un grand écran), les titres de colonnes s'accrochent à la barre du haut et les lignes passent dessous (Portefeuille, Crypto, et aussi Or). La barre des indices n'est visible que tout en haut de la page. Pendant le défilement, sur ordinateur, l'annonce se range en pastille à gauche dans la barre du haut et « Quoi de neuf » en pastille à droite : un clic les ouvre. C'est activé par défaut ; pour l'arrêter, décochez « En-tête figé » dans le menu Vue (l'icône en forme d'œil), sur les positions ETF / Actions comme sur la crypto.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px"><strong style="color:var(--text)">Ligne Espèces</strong> : avec plusieurs comptes CTO, chaque compte affiche ses propres espèces, et leur somme reste égale au total (rien n'est compté deux fois). Un livret rattaché au PEA ou au CTO (Trade Republic, par exemple) s'ajoute à l'affichage des espèces, comme sur la page Comptes titres, sans changer le total. Un livret de courtier pas encore rattaché propose « lier au CTO ? ».</div>
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
@@ -83458,11 +83463,13 @@ function kyfNewCapCss_(){
     + '#kyfNewCap .kn-list{max-height:min(50vh,380px);overflow-y:auto;padding:0 20px 12px;scrollbar-width:thin;animation:kyfNcList .3s ease-out both}'
     + '#kyfNewCap .kn-it{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border)}'
     + '#kyfNewCap .kn-tag{font-size:9px;letter-spacing:1px;font-weight:700;border-radius:4px;padding:3px 6px;flex-shrink:0;margin-top:2px;background:var(--bg3);color:var(--text3)}#kyfNewCap .kn-tag.imp{background:#f0b429;color:#1a1200;font-size:10px;padding:3px 8px}'
+    + '#kyfNewCap.kn-clos{animation:kyfNcFold .35s ease both;pointer-events:none}'
+    + '@keyframes kyfNcFold{0%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translate(-50%,-14px) scale(.96)}}'
     + '@keyframes kyfNcIn{0%{transform:translate(-50%,-40px) scale(.4);opacity:0}100%{transform:translateX(-50%);opacity:1}}'
     + '@keyframes kyfNcOut{0%{transform:translateX(-50%);opacity:1}25%{transform:translate(-50%,6px) scale(1.02);opacity:1}100%{transform:translate(calc(-50% + var(--dx,400px)),var(--dy,-60px)) scale(.08);opacity:0}}'
     + '@keyframes kyfNcList{0%{opacity:0;transform:translateY(-6px)}100%{opacity:1;transform:none}}'
     + '@keyframes kyfNcPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,180,41,.5)}60%{box-shadow:0 0 0 8px rgba(240,180,41,0)}}'
-    + '@media (prefers-reduced-motion:reduce){#kyfNewCap,#kyfNewCap.kn-out,#kyfNewCap .kn-dot,#kyfNewCap .kn-list{animation:none!important}}';
+    + '@media (prefers-reduced-motion:reduce){#kyfNewCap,#kyfNewCap.kn-out,#kyfNewCap.kn-clos,#kyfNewCap .kn-dot,#kyfNewCap .kn-list{animation:none!important}}';
   document.head.appendChild(st);
 }
 function kyfNewCapMarkSeen_(){ try{ if(KYF_NOUVEAUTES.annonces.length) localStorage.setItem(KYF_NEW_SEEN_KEY, KYF_NOUVEAUTES.annonces[0].id); }catch(e){} }
@@ -83544,6 +83551,13 @@ function kyfNewCapClose(why){
   const done = () => { try{ el.remove(); }catch(e){} if(_kyfCap === c) _kyfCap = null; try{ if(!document.getElementById('kyfNewModal')) kyfNewReleaseAnnonce(); }catch(e){} };
   let reduce = false; try{ reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
   if(reduce){ done(); return; }
+  if(document.body.classList.contains('kyf-th-dock')){   // 2.16.4.02 : titres accrochés : ouverte, elle s'efface d'un seul mouvement vers la barre du haut (la pastille avec) ; déjà rangée, elle est invisible : on la retire sans la faire filer vers la cloche
+    const ouverte = el.classList.contains('kn-open');
+    el.classList.add('kn-leave'); if(ouverte) el.classList.add('kn-clos');
+    try{ window.dispatchEvent(new Event('resize')); }catch(e){}
+    setTimeout(done, ouverte ? 380 : 300);
+    return;
+  }
   try{   // elle file vers la cloche : on calcule le trajet
     const r = el.getBoundingClientRect(), b = document.getElementById('notifBtn'), br = b ? b.getBoundingClientRect() : null;
     if(br && br.width){ el.style.setProperty('--dx', Math.round(br.left + br.width / 2 - (r.left + r.width / 2)) + 'px'); el.style.setProperty('--dy', Math.round(br.top + br.height / 2 - (r.top + r.height / 2)) + 'px'); }
@@ -83551,8 +83565,22 @@ function kyfNewCapClose(why){
   el.classList.add('kn-out');
   setTimeout(done, 600);
 }
+// 2.16.4.02 : « Réduire » = un seul mouvement. Avant : le contenu disparaissait d'un coup, la fenêtre se fondait ensuite, puis 6 s plus tard une capsule
+// invisible réapparaissait pour filer vers la cloche. Titres accrochés : toute la fenêtre, contenu compris, s'efface vers la barre du haut ; sinon la hauteur se referme.
+function kyfNewCapFold_(c){
+  const el = c.el; c.closing = true; kyfNewCapBack_(false);
+  const fin = () => { c.closing = false; if(_kyfCap !== c || c.leaving) return; el.style.height = el.style.transition = el.style.borderRadius = ''; el.classList.remove('kn-clos'); c.open = false; kyfNewCapRender_(); kyfNewCapSync_(); kyfNewCapArm_(6000); };
+  let reduce = false; try{ reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  if(reduce){ fin(); return; }
+  if(document.body.classList.contains('kyf-th-dock')){ el.classList.add('kn-clos'); setTimeout(fin, 370); return; }
+  const row = el.querySelector('.kn-row'), h0 = el.offsetHeight, h1 = row ? row.offsetHeight + 2 : 40;
+  el.style.height = h0 + 'px'; void el.offsetHeight;
+  el.style.transition = 'height .3s ease, border-radius .3s ease'; el.style.height = h1 + 'px'; el.style.borderRadius = '26px';
+  setTimeout(fin, 320);
+}
 function kyfNewCapAct(a){
-  const c = _kyfCap; if(!c || c.leaving) return;
+  const c = _kyfCap; if(!c || c.leaving || c.closing) return;
+  if(a === 'read' && c.open){ kyfNewCapFold_(c); return; }
   if(a === 'close') kyfNewCapClose('x');
   else if(a === 'off') kyfNewOpenPref();
   else if(a === 'read'){
@@ -85848,6 +85876,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.4.02 &middot; 09/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; « Quoi de neuf » : « Réduire » et la croix ne font plus qu\u2019une seule animation (toute la fenêtre s\u2019efface d\u2019un seul mouvement vers la barre du haut quand les titres sont accrochés, la hauteur se referme sinon). Avant, le contenu disparaissait d\u2019un coup, puis la fenêtre se fondait, puis une capsule invisible repartait vers la cloche. L\u2019annonce rangée dans la barre du haut se referme avec le même fondu.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.4.01 &middot; 09/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Titres de colonnes fixes (Portefeuille, Crypto, Or) : sur un grand écran, un tableau d\u2019une quinzaine de lignes les fixe aussi, comme en vue séparée par enveloppe. Avant, il fallait que le tableau dépasse la hauteur de l\u2019écran ; le seuil est maintenant plafonné à environ 11 lignes.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.4.00 &middot; 09/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Points de restauration sans Google : avec une sauvegarde GitHub ou dans un dossier, le point quotidien et ceux pris avant une synchronisation ou une restauration sont copiés dans un second fichier chiffré à côté de la sauvegarde (8 points au plus, tous appareils confondus, sans les données propres à l’appareil). Ils apparaissent dans Restauration, rubrique « Sur votre compte GitHub » ou « Dans votre dossier de sauvegarde ». WebDAV n’est pas concerné (serveurs WebDAV bloqués par la politique de sécurité de la page).</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.66 &middot; 09/12/2026</div>
