@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.4.02
+  @version     : Beta 2.16.4.04
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5709,7 +5709,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.4.02</div>
+  <div class="kl-ver">Beta 2.16.4.04</div>
 </div>
 <script>
 (function(){
@@ -7105,147 +7105,58 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
   </div>
 </div>
 
-<!-- ETF VUE MODAL -->
-<div id="etfSettingsOverlay" onclick="closeETFSettings()" style="display:none;position:fixed;inset:0;z-index:9993;background:rgba(0,0,0,0.6)"></div>
-<div id="etfSettingsModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
-  width:min(820px,94vw);max-height:90vh;overflow-y:auto;z-index:9994;background:var(--bg2);border:1px solid var(--border2);
-  border-radius:16px;padding:22px;font-family:'Inter',sans-serif;box-shadow:0 12px 48px rgba(0,0,0,0.4)">
-
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
-    <span style="font-weight:700;font-size:13px;color:var(--text)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> MODIFIER LA VUE</span>
-    <button type="button" onclick="closeETFSettings()" class="kyf-modal-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-  </div>
-
+<!-- ETF VUE MODAL (double volets, 2.16.4.04) : clic à côté et clic droit sur le fond bloqués -->
+<div id="etfSettingsOverlay" oncontextmenu="return false" style="display:none;position:fixed;inset:0;z-index:9993;background:rgba(0,0,0,0.6)"></div>
+<div id="etfSettingsModal" oncontextmenu="if(!/^(INPUT|TEXTAREA)$/.test(event.target.tagName))return false" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(860px,94vw);height:min(440px,90vh);overflow:hidden;z-index:9994;background:var(--bg2);border:1px solid var(--border2);
+  border-radius:16px;font-family:'Inter',sans-serif;box-shadow:0 12px 48px rgba(0,0,0,0.4)">
   <style>
-    #etfSettingsModal .kyf-vue-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-items:start}
-    #etfSettingsModal .kyf-vue-col + .kyf-vue-col{border-left:1px solid var(--border);padding-left:26px}
-    @media (max-width:760px){
-      #etfSettingsModal .kyf-vue-cols{grid-template-columns:1fr}
-      #etfSettingsModal .kyf-vue-col + .kyf-vue-col{border-left:none;padding-left:0;border-top:1px solid var(--border);padding-top:11px}
-    }
-  </style>
-  <div class="kyf-vue-cols">
-  <div class="kyf-vue-col">
-  <!-- Logos -->
-  <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);user-select:none">
-    <div>
-      <div style="font-size:11px;color:var(--text2);font-weight:600">Afficher les logos</div>
-      <div style="font-size:10px;color:var(--text3);margin-top:2px">Icônes dans le tableau</div>
-    </div>
-    <label class="kyf-toggle" title="Afficher les logos">
-      <input type="checkbox" id="etfLogoToggle" checked>
-      <span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span>
-    </label>
-  </div>
-
-  <!-- Regrouper les doublons (2.14.2.202) -->
-  <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);user-select:none">
-    <div>
-      <div style="font-size:11px;color:var(--text2);font-weight:600">Regrouper les doublons</div>
-      <div style="font-size:10px;color:var(--text3);margin-top:2px">Un même fonds détenu plusieurs fois : une ligne Total, détail dépliable</div>
-    </div>
-    <label class="kyf-toggle" title="Regrouper les doublons">
-      <input type="checkbox" id="etfGroupDup">
-      <span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span>
-    </label>
-  </div>
-
-  <!-- Tri -->
-  <div style="padding:11px 0;border-bottom:1px solid var(--border)">
-    <div style="font-size:11px;color:var(--text2);font-weight:600;margin-bottom:8px">Tri des positions</div>
-    <div style="display:flex;flex-direction:column;gap:5px">
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;color:var(--text3)">
-        <input type="radio" name="etfSort" value="manual" style="accent-color:var(--accent)" checked> Ordre manuel
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;color:var(--text3)">
-        <input type="radio" name="etfSort" value="name" style="accent-color:var(--accent)"> Par nom (A → Z)
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;color:var(--text3)">
-        <input type="radio" name="etfSort" value="montant_desc" style="accent-color:var(--accent)"> Par montant investi ↓
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;color:var(--text3)">
-        <input type="radio" name="etfSort" value="eval_desc" style="accent-color:var(--accent)"> Par valorisation ↓ (plus grosse répartition)
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;color:var(--text3)">
-        <input type="radio" name="etfSort" value="gp_desc" style="accent-color:var(--accent)"> Par G/P % ↓
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;color:var(--text3)">
-        <input type="radio" name="etfSort" value="gpe_desc" style="accent-color:var(--accent)"> Par G/P en € ↓ (meilleure plus-value)
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;color:var(--text3)">
-        <input type="radio" name="etfSort" value="gpe_asc" style="accent-color:var(--accent)"> Par G/P en € ↑ (plus grosse perte)
-      </label>
-    </div>
-  </div>
-
-  <!-- Colonnes -->
-  <div style="padding:11px 0;margin-bottom:14px">
-    <div style="font-size:11px;color:var(--text2);font-weight:600;margin-bottom:8px">Colonnes visibles</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px" id="etfColOptions">
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--text3)"><input type="checkbox" value="investi" checked style="accent-color:var(--accent)"> INVESTI</label>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--text3)"><input type="checkbox" value="pru" checked style="accent-color:var(--accent)"> PRU</label>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--text3)"><input type="checkbox" value="qte" checked style="accent-color:var(--accent)"> QTÉ</label>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--text3)"><input type="checkbox" value="eval" checked style="accent-color:var(--accent)"> ÉVAL.</label>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--text3)"><input type="checkbox" value="cours" checked style="accent-color:var(--accent)"> COURS</label>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--text3)"><input type="checkbox" value="varje" checked style="accent-color:var(--accent)"> VAR.J €</label>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--text3)"><input type="checkbox" value="tend" checked style="accent-color:var(--accent)"> TENDANCE</label>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--text3)"><input type="checkbox" value="gpe" checked style="accent-color:var(--accent)"> G/P €</label>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--text3)"><input type="checkbox" value="gpp" checked style="accent-color:var(--accent)"> G/P %</label>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--text3)"><input type="checkbox" value="repartition" checked style="accent-color:var(--accent)"> RÉPART.</label>
-    </div>
-  </div>
-
-  <!-- Tendance et fenêtre Bourse -->
-  <div style="padding:11px 0;margin-bottom:14px;border-top:1px solid var(--border)">
-    <div style="font-size:11px;color:var(--text2);font-weight:600;margin-bottom:4px">Fenêtre Bourse (clic sur la mini-courbe)</div>
-    <div style="font-size:10px;color:var(--text3);margin-bottom:4px">La colonne TENDANCE se masque dans « Colonnes visibles ».</div>
-  <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;user-select:none">
-    <div><div style="font-size:11px;color:var(--text2);font-weight:600">Ouvrir la fenêtre au clic</div><div style="font-size:10px;color:var(--text3);margin-top:2px">Cours du titre sur 1 mois à 1 an</div></div>
-    <label class="kyf-toggle" title="Ouvrir la fenêtre au clic"><input type="checkbox" id="etfBourseOn" checked><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></label>
-  </div>
-  <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;user-select:none">
-    <div><div style="font-size:11px;color:var(--text2);font-weight:600">Achats et ventes</div><div style="font-size:10px;color:var(--text3);margin-top:2px">Repères verts et rouges sur la courbe</div></div>
-    <label class="kyf-toggle" title="Achats et ventes"><input type="checkbox" id="etfBourseTx" checked><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></label>
-  </div>
-  <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;user-select:none">
-    <div><div style="font-size:11px;color:var(--text2);font-weight:600">Dividendes</div><div style="font-size:10px;color:var(--text3);margin-top:2px">Losanges bleus sur la courbe</div></div>
-    <label class="kyf-toggle" title="Dividendes"><input type="checkbox" id="etfBourseDiv" checked><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></label>
-  </div>
-  <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;user-select:none">
-    <div><div style="font-size:11px;color:var(--text2);font-weight:600">Ligne PRU</div><div style="font-size:10px;color:var(--text3);margin-top:2px">Titres cotés en euros</div></div>
-    <label class="kyf-toggle" title="Ligne PRU"><input type="checkbox" id="etfBoursePru" checked><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></label>
-  </div>
-  </div>
-
-  </div>
-  <div class="kyf-vue-col">
-  <!-- Sous-totaux par enveloppe -->
-  <div style="padding:11px 0;margin-bottom:6px">
-    <div style="font-size:11px;color:var(--text2);font-weight:600">Sous-totaux par enveloppe</div>
-    <div style="font-size:10px;color:var(--text3);margin:2px 0 8px">Montants affichés sur la ligne de titre de chaque enveloppe. Décochez pour un tableau plus léger.</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px" id="etfSubOptions">
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--text3)"><input type="checkbox" value="PEA" checked style="accent-color:var(--accent)"> PEA</label>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--text3)"><input type="checkbox" value="PEA-PME" checked style="accent-color:var(--accent)"> PEA-PME</label>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--text3)"><input type="checkbox" value="CTO" checked style="accent-color:var(--accent)"> CTO</label>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--text3)"><input type="checkbox" value="AV" checked style="accent-color:var(--accent)"> Assurance Vie</label>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--text3)"><input type="checkbox" value="PER" checked style="accent-color:var(--accent)"> PER</label>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--text3)"><input type="checkbox" value="PEE" checked style="accent-color:var(--accent)"> PEE</label>
-    </div>
-  </div>
-
-  <!-- Clôture d'hier : source de la variation du jour -->
-  <style>
-    .kyf-ref-card{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:background .15s,border-color .15s}
+    #etfSettingsModal{display:none;flex-direction:column}
+    #etfSettingsModal .kyf-vue-body{display:flex;flex:1;min-height:0}
+    #etfSettingsModal .kyf-vue-side{width:210px;flex:none;box-sizing:border-box;border-right:1px solid var(--border);background:var(--bg);padding:14px;display:flex;flex-direction:column;gap:4px}
+    #etfSettingsModal .kyf-vue-nav{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:11px 12px;border-radius:8px;border:none;background:transparent;box-shadow:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;color:var(--text2);transition:background .15s}
+    #etfSettingsModal .kyf-vue-nav:hover{background:var(--hov-bg)}
+    #etfSettingsModal .kyf-vue-nav.on{background:rgba(240,180,41,0.18);box-shadow:inset 3px 0 0 #f0b429;color:var(--text)}
+    #etfSettingsModal .kyf-vue-main{flex:1;min-width:0;padding:20px 26px;overflow-y:auto;scrollbar-width:thin}
+    #etfSettingsModal .kyf-vue-pane{display:none}
+    #etfSettingsModal .kyf-vue-h{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:var(--text2);margin:0 0 10px}
+    #etfSettingsModal .kyf-vue-pane .kyf-vue-h:not(:first-child){margin-top:18px}
+    #etfSettingsModal .kyf-vue-i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border-radius:50%;border:1px solid var(--border2);background:none;color:var(--text3);cursor:pointer;flex:none;transition:color .15s,border-color .15s,background .15s}
+    #etfSettingsModal .kyf-vue-i:hover{color:#f0b429;border-color:#f0b429;background:rgba(240,180,41,0.12)}
+    #etfSettingsModal .kyf-vue-ip{margin:-2px 0 12px;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-size:10px;line-height:1.7;color:var(--text3)}
+    #etfSettingsModal .kyf-vue-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--border);user-select:none}
+    #etfSettingsModal .kyf-vue-t{font-size:11px;color:var(--text2);font-weight:600}
+    #etfSettingsModal .kyf-vue-s{font-size:10px;color:var(--text3);margin-top:2px}
+    #etfSettingsModal .kyf-vue-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+    #etfSettingsModal .kyf-vue-chk{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;color:var(--text3)}
+    #etfSettingsModal .kyf-vue-foot{display:flex;gap:10px;padding:14px 22px;border-top:1px solid var(--border);flex:none}
+    .kyf-ref-card{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:background .15s,border-color .15s;margin-bottom:8px}
     .kyf-ref-card:hover{background:var(--hov-bg)}
     .kyf-ref-card.on{border-color:var(--accent)}
     .kyf-ref-t{display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:3px}
     .kyf-ref-l{display:block;font-size:10px;line-height:1.55;color:var(--text3)}
     .kyf-ref-p{color:var(--green);font-weight:700}.kyf-ref-m{color:var(--red);font-weight:700}
+    @media (max-width:760px){
+      #etfSettingsModal .kyf-vue-body{flex-direction:column}
+      #etfSettingsModal .kyf-vue-side{width:auto;flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--border);padding:8px}
+      #etfSettingsModal .kyf-vue-nav{width:auto;white-space:nowrap}
+      #etfSettingsModal .kyf-vue-grid{grid-template-columns:1fr}
+    }
   </style>
-  <div style="padding:11px 0 14px;border-top:1px solid var(--border);margin-bottom:6px">
-    <div style="font-size:11px;color:var(--text2);font-weight:600">Clôture d'hier (variation du jour)</div>
-    <div style="font-size:10px;color:var(--text3);margin:2px 0 8px">Le cours en direct vient toujours de Yahoo. Seule la référence d'hier change.</div>
-    <div style="display:flex;flex-direction:column;gap:6px">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--border);flex:none">
+    <span style="font-weight:700;font-size:13px;color:var(--text)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> MODIFIER LA VUE</span>
+    <button type="button" onclick="closeETFSettings()" class="kyf-modal-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <div class="kyf-vue-body">
+    <div class="kyf-vue-side"><button type="button" class="kyf-vue-nav" data-vp="tableau" onclick="kyfVuePane('tableau')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg><span>Tableau</span></button><button type="button" class="kyf-vue-nav" data-vp="colonnes" onclick="kyfVuePane('colonnes')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg><span>Colonnes</span></button><button type="button" class="kyf-vue-nav" data-vp="bourse" onclick="kyfVuePane('bourse')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 3 8-9"/><path d="M15 5h5v5"/></svg><span>Fenêtre Bourse</span></button><button type="button" class="kyf-vue-nav" data-vp="soustotaux" onclick="kyfVuePane('soustotaux')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h9M5 18h5"/></svg><span>Sous-totaux</span></button><button type="button" class="kyf-vue-nav" data-vp="cloture" onclick="kyfVuePane('cloture')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Clôture d'hier</span></button></div>
+    <div class="kyf-vue-main"><div class="kyf-vue-pane" id="vuePane_tableau"><div class="kyf-vue-h"><span>Tableau</span></div><div class="kyf-vue-row"><div><div class="kyf-vue-t">Afficher les logos</div><div class="kyf-vue-s">Icônes dans le tableau</div></div>
+      <label class="kyf-toggle" title="Afficher les logos"><input type="checkbox" id="etfLogoToggle" checked><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></label></div><div class="kyf-vue-row"><div><div class="kyf-vue-t">Regrouper les doublons</div><div class="kyf-vue-s">Un même fonds détenu plusieurs fois</div></div>
+      <label class="kyf-toggle" title="Regrouper les doublons"><input type="checkbox" id="etfGroupDup"><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></label></div><div class="kyf-vue-h"><span>Tri des positions</span></div><div class="kyf-vue-grid"><label class="kyf-vue-chk"><input type="radio" name="etfSort" value="manual" style="accent-color:var(--accent)" checked> Ordre manuel</label><label class="kyf-vue-chk"><input type="radio" name="etfSort" value="name" style="accent-color:var(--accent)"> Par nom (A → Z)</label><label class="kyf-vue-chk"><input type="radio" name="etfSort" value="montant_desc" style="accent-color:var(--accent)"> Par montant investi ↓</label><label class="kyf-vue-chk"><input type="radio" name="etfSort" value="eval_desc" style="accent-color:var(--accent)"> Par valorisation ↓</label><label class="kyf-vue-chk"><input type="radio" name="etfSort" value="gp_desc" style="accent-color:var(--accent)"> Par G/P % ↓</label><label class="kyf-vue-chk"><input type="radio" name="etfSort" value="gpe_desc" style="accent-color:var(--accent)"> Par G/P en € ↓</label><label class="kyf-vue-chk"><input type="radio" name="etfSort" value="gpe_asc" style="accent-color:var(--accent)"> Par G/P en € ↑</label></div></div><div class="kyf-vue-pane" id="vuePane_colonnes"><div class="kyf-vue-h"><span>Colonnes visibles</span><button type="button" class="kyf-vue-i" aria-label="Plus d'informations" onclick="kyfVueInfo(this)"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="17" x2="12" y2="11"/><circle cx="12" cy="7" r="0.75" fill="currentColor" stroke="none"/></svg></button></div><div class="kyf-vue-ip" style="display:none">La colonne TENDANCE est la mini-courbe sur laquelle on clique pour ouvrir la fenêtre Bourse.</div><div class="kyf-vue-grid" id="etfColOptions"><label class="kyf-vue-chk"><input type="checkbox" value="investi" checked style="accent-color:var(--accent)"> INVESTI</label><label class="kyf-vue-chk"><input type="checkbox" value="pru" checked style="accent-color:var(--accent)"> PRU</label><label class="kyf-vue-chk"><input type="checkbox" value="qte" checked style="accent-color:var(--accent)"> QTÉ</label><label class="kyf-vue-chk"><input type="checkbox" value="eval" checked style="accent-color:var(--accent)"> ÉVAL.</label><label class="kyf-vue-chk"><input type="checkbox" value="cours" checked style="accent-color:var(--accent)"> COURS</label><label class="kyf-vue-chk"><input type="checkbox" value="varje" checked style="accent-color:var(--accent)"> VAR.J €</label><label class="kyf-vue-chk"><input type="checkbox" value="tend" checked style="accent-color:var(--accent)"> TENDANCE</label><label class="kyf-vue-chk"><input type="checkbox" value="gpe" checked style="accent-color:var(--accent)"> G/P €</label><label class="kyf-vue-chk"><input type="checkbox" value="gpp" checked style="accent-color:var(--accent)"> G/P %</label><label class="kyf-vue-chk"><input type="checkbox" value="repartition" checked style="accent-color:var(--accent)"> RÉPART.</label></div></div><div class="kyf-vue-pane" id="vuePane_bourse"><div class="kyf-vue-h"><span>Fenêtre Bourse (clic sur la mini-courbe)</span><button type="button" class="kyf-vue-i" aria-label="Plus d'informations" onclick="kyfVueInfo(this)"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="17" x2="12" y2="11"/><circle cx="12" cy="7" r="0.75" fill="currentColor" stroke="none"/></svg></button></div><div class="kyf-vue-ip" style="display:none">Pour masquer la mini-courbe elle-même, décochez TENDANCE dans « Colonnes ».</div><div class="kyf-vue-row"><div><div class="kyf-vue-t">Ouvrir la fenêtre au clic</div><div class="kyf-vue-s">Cours du titre sur 1 mois à 1 an</div></div>
+      <label class="kyf-toggle" title="Ouvrir la fenêtre au clic"><input type="checkbox" id="etfBourseOn" checked><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></label></div><div class="kyf-vue-row"><div><div class="kyf-vue-t">Achats et ventes</div><div class="kyf-vue-s">Repères verts et rouges sur la courbe</div></div>
+      <label class="kyf-toggle" title="Achats et ventes"><input type="checkbox" id="etfBourseTx" checked><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></label></div><div class="kyf-vue-row"><div><div class="kyf-vue-t">Dividendes</div><div class="kyf-vue-s">Losanges bleus sur la courbe</div></div>
+      <label class="kyf-toggle" title="Dividendes"><input type="checkbox" id="etfBourseDiv" checked><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></label></div><div class="kyf-vue-row"><div><div class="kyf-vue-t">Ligne PRU</div><div class="kyf-vue-s">Titres cotés en euros</div></div>
+      <label class="kyf-toggle" title="Ligne PRU"><input type="checkbox" id="etfBoursePru" checked><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></label></div></div><div class="kyf-vue-pane" id="vuePane_soustotaux"><div class="kyf-vue-h"><span>Sous-totaux par enveloppe</span><button type="button" class="kyf-vue-i" aria-label="Plus d'informations" onclick="kyfVueInfo(this)"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="17" x2="12" y2="11"/><circle cx="12" cy="7" r="0.75" fill="currentColor" stroke="none"/></svg></button></div><div class="kyf-vue-ip" style="display:none">Montants affichés sur la ligne de titre de chaque enveloppe. Décochez pour un tableau plus léger.</div><div class="kyf-vue-grid" id="etfSubOptions"><label class="kyf-vue-chk"><input type="checkbox" value="PEA" checked style="accent-color:var(--accent)"> PEA</label><label class="kyf-vue-chk"><input type="checkbox" value="PEA-PME" checked style="accent-color:var(--accent)"> PEA-PME</label><label class="kyf-vue-chk"><input type="checkbox" value="CTO" checked style="accent-color:var(--accent)"> CTO</label><label class="kyf-vue-chk"><input type="checkbox" value="AV" checked style="accent-color:var(--accent)"> Assurance Vie</label><label class="kyf-vue-chk"><input type="checkbox" value="PER" checked style="accent-color:var(--accent)"> PER</label><label class="kyf-vue-chk"><input type="checkbox" value="PEE" checked style="accent-color:var(--accent)"> PEE</label></div></div><div class="kyf-vue-pane" id="vuePane_cloture"><div class="kyf-vue-h"><span>Clôture d'hier (variation du jour)</span><button type="button" class="kyf-vue-i" aria-label="Plus d'informations" onclick="kyfVueInfo(this)"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="17" x2="12" y2="11"/><circle cx="12" cy="7" r="0.75" fill="currentColor" stroke="none"/></svg></button></div><div class="kyf-vue-ip" style="display:none">Le cours en direct vient toujours de Yahoo. Seule la référence d'hier change.</div><div style="display:flex;flex-direction:column;gap:6px">
       <label class="kyf-ref-card" onclick="kyfSetRefVeille('yahoo')">
         <input type="radio" name="etfRefVeille" value="yahoo" style="accent-color:var(--accent);margin-top:2px">
         <span><span class="kyf-ref-t">Yahoo Finance (par défaut)</span>
@@ -7259,18 +7170,14 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
           <span class="kyf-ref-l"><b class="kyf-ref-m">&minus;</b> Seulement les places connues de Google (sinon Yahoo prend le relais). Avant l'ouverture : 0 % au lieu de la dernière séance.</span></span>
       </label>
     </div>
-    <div id="kyfRefVeilleMsg" class="kyf-ok-green" role="status" aria-live="polite" style="display:flex;align-items:center;gap:5px;min-height:16px;margin-top:6px;font-size:10px;font-weight:700;opacity:0;transition:opacity .3s"></div>
+    <div id="kyfRefVeilleMsg" class="kyf-ok-green" role="status" aria-live="polite" style="display:flex;align-items:center;gap:5px;min-height:16px;margin-top:8px;font-size:10px;font-weight:700;opacity:0;transition:opacity .3s"></div></div></div>
   </div>
-
-  </div>
-  </div>
-
-  <div style="display:flex;gap:10px">
+  <div class="kyf-vue-foot">
     <button onclick="etfSettingsReset()" style="flex:1;font-family:'Inter',sans-serif;font-size:9px;
-      font-weight:700;padding:8px 16px;border-radius:8px;border:1px solid var(--border2);
+      font-weight:700;padding:10px 16px;border-radius:8px;border:1px solid var(--border2);
       background:none;color:var(--text3);cursor:pointer;transition:background .15s" onmouseover="this.style.background='var(--hov-bg)'" onmouseout="this.style.background='none'">RÉINITIALISER</button>
     <button onclick="etfSettingsSave()" style="flex:2;font-family:'Inter',sans-serif;font-size:9px;
-      font-weight:700;padding:8px 16px;border-radius:8px;border:none;
+      font-weight:700;padding:10px 16px;border-radius:8px;border:none;
       background:#f0b429;color:#000;cursor:pointer;transition:opacity .15s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">APPLIQUER</button>
   </div>
 </div>
@@ -8665,7 +8572,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.4.02</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.4.04</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -9386,7 +9293,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
           <label id="etfAcctRow" style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--text3);cursor:pointer" title="Les petites pastilles rondes avec le logo et le nom du compte ou du contrat (PEA, PER, CTO…) à droite du nom de chaque titre."><span style="display:inline-flex;align-items:center;gap:6px">Pastilles de compte<span class="kyf-new-badge" data-new="acctpast" style="display:none;font-size:7px;font-weight:800;letter-spacing:.4px;padding:1px 4px;border-radius:999px;background:#f0b429;color:#000">NOUVEAU</span></span><span class="kyf-toggle"><input type="checkbox" id="etfAcctChk" checked onchange="kyfAcctToggle(this.checked)"><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></span></label>
           <label id="etfThRow" style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--text3);cursor:pointer" title="Cochée : les titres de colonnes restent en haut pendant le défilement."><span style="display:inline-flex;align-items:center;gap:6px">En-tête figé<span class="kyf-new-badge" data-new="entete" style="display:none;font-size:7px;font-weight:800;letter-spacing:.4px;padding:1px 4px;border-radius:999px;background:#f0b429;color:#000">NOUVEAU</span></span><span class="kyf-toggle"><input type="checkbox" id="etfThChk" checked onchange="kyfThToggle(this.checked)"><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></span></label>
-          <button id="etfVueCols" type="button" onclick="kyfVueClose();openETFSettings()" style="background:none;border:none;padding:0;text-align:left;font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text2);cursor:pointer;text-decoration:underline;text-underline-offset:2px">Colonnes, sous-totaux…</button>
+          <button id="etfVueCols" type="button" onclick="kyfVueClose();openETFSettings()" style="position:relative;background:none;border:none;padding:0;text-align:left;font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text2);cursor:pointer;text-decoration:underline;text-underline-offset:2px">Colonnes, sous-totaux…<span class="kyf-new-badge" data-new="vuedouble" style="display:none;position:absolute;top:-8px;right:-10px;font-size:7px;font-weight:800;letter-spacing:.4px;padding:1px 4px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.25)">NOUVEAU</span></button>
         </div>
         </span>
         <button id="etfRefreshBtn" type="button" onclick="kyfEtfRefreshNow()" title="Actualiser les cours du tableau (sans recharger la page)" aria-label="Actualiser les cours du tableau des positions" style="display:inline-flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;padding:7px 9px;border:1px solid var(--border2);border-radius:8px;background:var(--btn-secondary-bg);color:var(--text2);cursor:pointer;transition:background .15s,color .15s" onmouseover="this.style.background='var(--hov-bg)';this.style.color='var(--text)'" onmouseout="this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text2)'"><svg id="etfRefreshIc" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
@@ -10085,7 +9992,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
             <th style="padding:8px 10px;text-align:left;color:var(--text3);font-size:9px;letter-spacing:.5px">SECTEURS</th>
             <th style="padding:8px 10px;text-align:left;color:var(--text3);font-size:9px;letter-spacing:.5px">GÉO</th>
             <th style="padding:8px 10px;text-align:center;color:var(--text3);font-size:9px;letter-spacing:.5px">COLLECTE</th>
-            <th style="padding:8px 10px;text-align:center;color:var(--text3);font-size:9px;letter-spacing:.5px" title="Délai entre la souscription et le premier dividende">JOUISSANCE</th>
+            <th style="padding:8px 10px;text-align:center;color:var(--text3);font-size:9px;letter-spacing:.5px" title="Délai de jouissance : mois avant le 1er dividende">JOUISSANCE</th>
             <th style="padding:8px 10px;text-align:center;color:var(--text3);font-size:9px;letter-spacing:.5px" title="Comparer"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 3v18"/><path d="M5 7l-3 7a3.5 3.5 0 0 0 6 0z"/><path d="M19 7l-3 7a3.5 3.5 0 0 0 6 0z"/><path d="M5 7h14"/><path d="M8 21h8"/></svg></th>
             <th style="padding:8px 10px;text-align:center;color:var(--text3);font-size:9px"></th>
           </tr>
@@ -25078,7 +24985,7 @@ function renderHistTablePage(){
     let _refTip = '';
     if(_stt && !isBase && nextDate && !catchupDateSet.has(nextDate)){
       const _pt = data[globalIdx+1][0], _pp = kyfParisNow(new Date(_pt > 1e11 ? _pt : _pt * 1000));
-      _refTip = ' title="Écart depuis la dernière valeur enregistrée (le ' + _pp.date.slice(8, 10) + '/' + _pp.date.slice(5, 7) + ' à ' + _pp.h + ' h ' + String(_pp.m).padStart(2, '0') + '). Peut différer de la variation du jour du Portefeuille et de la Crypto."';
+      _refTip = ' title="Depuis la dernière valeur (le ' + _pp.date.slice(8, 10) + '/' + _pp.date.slice(5, 7) + ' à ' + _pp.h + ' h ' + String(_pp.m).padStart(2, '0') + ')."';
     }
     const row = isBase
       ? `<tr><td>${dateCellFull}</td><td style="${isReconstituted?'color:var(--text3)':''}">${fmt(h[1],2)} €</td><td style="${_soft}">point de départ</td><td style="${_soft}">${data.length > 1 ? '—' : 'variation dès la prochaine séance'}</td><td style="${_soft}">—</td></tr>`
@@ -28838,7 +28745,7 @@ function renderDCA(){
         '<td>'+escapeHtml(String(h.type||'').toUpperCase().replace('PER-COL','PERECO').replace('PER-OB','PER OBL.'))+'</td>'+
         '<td>'+fmt(h.montant,2)+' €</td>'+
         '<td>'+escapeHtml(compLbl[h.comp]||(h.comp?h.comp:'-'))+'</td>'+
-        '<td>'+(h.memo?'<span title="Noté pour mémoire : le contrat n\'a pas bougé" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#6b7280;color:#fff">POUR MÉMOIRE</span>':h.statut==='attente'?'<span title="Prélevée, pas encore créditée : ne compte pas dans le total investi. Cliquez sur la coche pour confirmer le crédit." style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#3b9eff;color:#fff">EN ATTENTE DE CRÉDIT</span>':h.ecart?'<span title="'+escapeHtml('Échéance antérieure au relevé importé'+(h.releve?' le '+fd(h.releve):'')+' : Keep Your Folio la suppose incluse dans ce relevé et ne l\'a pas ajoutée au total investi.')+'" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#d99a00;color:#fff">DANS LE RELEVÉ</span>':(h.statut==='reel'?'<span title="Validée avec le relevé de l\'assureur'+(h.valide?' le '+escapeHtml(fd(h.valide)):'')+'" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#1fa85a;color:#fff">RÉEL</span>':(h.manuel?'<span title="Ajoutée à la main parce que le relevé ne la contenait pas" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#3b9eff;color:#fff">AJOUTÉ</span>':(h.recon?'<span title="Échéance déduite de la règle et de sa dernière exécution, non enregistrée à l\'époque" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#6b7280;color:#fff">RECONSTITUÉ</span>':((h.statut==='estim'||h.statut==='estim-ok')?'<span title="'+(h.statut==='estim-ok'?'Estimation conservée : parts et dates de valeur non vérifiées avec le relevé':'Appliquée par Keep Your Folio avec la répartition de la règle : montants estimés, à valider avec le relevé de l\'assureur')+'" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#d99a00;color:#fff">ESTIMATION</span>':'<span style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#1fa85a;color:#fff">AUTO</span>')))))+(h.modif?'<span title="Date ou montant corrigés à la main" style="margin-left:5px;font-size:9px;color:var(--text3);font-style:italic">modifié</span>':'')+'</td>'+
+        '<td>'+(h.memo?'<span title="Noté pour mémoire : le contrat n\'a pas bougé" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#6b7280;color:#fff">POUR MÉMOIRE</span>':h.statut==='attente'?'<span title="Prélevée, pas encore créditée : cochez pour confirmer" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#3b9eff;color:#fff">EN ATTENTE DE CRÉDIT</span>':h.ecart?'<span title="'+escapeHtml('Antérieure au relevé importé'+(h.releve?' le '+fd(h.releve):'')+' : supposée incluse')+'" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#d99a00;color:#fff">DANS LE RELEVÉ</span>':(h.statut==='reel'?'<span title="Validée avec le relevé'+(h.valide?' le '+escapeHtml(fd(h.valide)):'')+'" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#1fa85a;color:#fff">RÉEL</span>':(h.manuel?'<span title="Ajoutée à la main (absente du relevé)" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#3b9eff;color:#fff">AJOUTÉ</span>':(h.recon?'<span title="Déduite de la règle, non enregistrée à l\'époque" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#6b7280;color:#fff">RECONSTITUÉ</span>':((h.statut==='estim'||h.statut==='estim-ok')?'<span title="'+(h.statut==='estim-ok'?'Estimation conservée, non vérifiée avec le relevé':'Montants estimés par la règle : à valider avec le relevé')+'" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#d99a00;color:#fff">ESTIMATION</span>':'<span style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#1fa85a;color:#fff">AUTO</span>')))))+(h.modif?'<span title="Date ou montant corrigés à la main" style="margin-left:5px;font-size:9px;color:var(--text3);font-style:italic">modifié</span>':'')+'</td>'+
         '<td style="text-align:right">'+(function(){
           var it = [], hid = escJsAttr(String(h.id)), heid = escapeHtml(String(h.id));
           if(h.statut === 'attente') it.push(['avDcaCreditOpen', 'Confirmer le crédit', KYF_ICONS.check]);
@@ -28985,6 +28892,15 @@ function kyfSetRefVeille(v){
     clearTimeout(st._t); st._t = setTimeout(() => { st.style.opacity = '0'; }, 3000);
   }
 }
+function kyfVuePane(k){
+  document.querySelectorAll('#etfSettingsModal .kyf-vue-pane').forEach(el => { el.style.display = (el.id === 'vuePane_' + k) ? 'block' : 'none'; });
+  document.querySelectorAll('#etfSettingsModal .kyf-vue-nav').forEach(b => b.classList.toggle('on', b.dataset.vp === k));
+  const m = document.querySelector('#etfSettingsModal .kyf-vue-main'); if(m) m.scrollTop = 0;
+}
+function kyfVueInfo(btn){
+  const p = btn.closest('.kyf-vue-h').nextElementSibling;
+  if(p && p.classList.contains('kyf-vue-ip')) p.style.display = (p.style.display === 'none') ? 'block' : 'none';
+}
 function openETFSettings(){
   const s = etfSettingsLoad();
   kyfRefVeilleSync();
@@ -29007,7 +28923,9 @@ function openETFSettings(){
   document.querySelectorAll('#etfSubOptions input[type=checkbox]').forEach(cb => {
     cb.checked = subt[cb.value] !== false;
   });
-  document.getElementById('etfSettingsModal').style.display = 'block';
+  kyfVuePane('tableau');
+  document.querySelectorAll('#etfSettingsModal .kyf-vue-ip').forEach(el => { el.style.display = 'none'; });
+  document.getElementById('etfSettingsModal').style.display = 'flex';
   document.getElementById('etfSettingsOverlay').style.display = 'block';
   document.body.style.overflow = 'hidden'; // bloque le scroll de la page derrière
 }
@@ -42560,7 +42478,7 @@ function kyfImportAvPerHtml(){
       ${per ? kyfImportCompSelectHtml('missing', i, r) : ''}
       ${same ? '<span style="grid-column:span 2;font-size:10px;color:var(--text3)">identique au contrat</span>'
         : (lead ? `<div style="display:flex;align-items:center;min-width:0"><input id="fiMissingIsin${i}" class="imp-in" value="${escapeHtml(r.isin||'')}" placeholder="ISIN" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();kyfMissingIsinResolve(${i});document.getElementById('fiMissingTicker${i}')?.focus();}" onchange="kyfMissingIsinResolve(${i})" onblur="kyfMissingIsinResolve(${i})" oninput="if(/^[A-Za-z]{2}[A-Za-z0-9]{9}[0-9]$/.test(this.value.trim()))kyfMissingIsinResolve(${i})">${kyfIsinBtn(r.name||'', '', 12)}</div>
-          <div style="position:relative;display:flex;align-items:center;min-width:0"><input id="fiMissingTicker${i}" class="imp-in" placeholder="Ticker Yahoo" title="Ticker Yahoo Finance : nécessaire pour suivre le prix en direct. Sans lui, la ligne garde sa valeur du relevé." onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();this.blur();}">${kyfTickerBtn(r.name||'', r.isin||'', 12)}<div id="fiMissingHint${i}" style="position:absolute;left:0;top:calc(100% + 1px);font-size:9px;line-height:11px;color:var(--text3);white-space:nowrap;pointer-events:none"></div></div>`
+          <div style="position:relative;display:flex;align-items:center;min-width:0"><input id="fiMissingTicker${i}" class="imp-in" placeholder="Ticker Yahoo" title="Ticker Yahoo : nécessaire pour le prix en direct" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();this.blur();}">${kyfTickerBtn(r.name||'', r.isin||'', 12)}<div id="fiMissingHint${i}" style="position:absolute;left:0;top:calc(100% + 1px);font-size:9px;line-height:11px;color:var(--text3);white-space:nowrap;pointer-events:none"></div></div>`
           : '<span style="grid-column:span 2;font-size:10px;color:var(--text3)">↑ même fonds : ISIN et ticker communs</span>')}
       <span class="import-row-qty" style="min-width:0;font-weight:600;color:var(--text)">${money(r)}</span>
     </div>`;
@@ -42647,7 +42565,7 @@ function importRenderPreviewETF(){
       const _amt = fmt(r.valMkt>0 ? r.valMkt : (r.pru||0)*(r.qty||0),2) + ' €';
       const _lead = kyfMissingLead(i) === i;
       if(!_av){   // ETF / Actions : fiche « à corriger » lisible (le champ vide reste permis : la ligne est alors ignorée)
-        const _info = r._mismatch ? 'Ticker ' + escapeHtml(r._mismatch.ticker) + ' écarté : son cours en direct (' + fmt(r._mismatch.live,2) + ') ne correspond pas au cours du relevé (' + fmt(r._mismatch.csv,2) + ')' : '';
+        const _info = r._mismatch ? 'Ticker ' + escapeHtml(r._mismatch.ticker) + ' écarté : cours en direct (' + fmt(r._mismatch.live,2) + ') différent du relevé (' + fmt(r._mismatch.csv,2) + ')' : '';
         const _lab = 'font-size:9px;font-weight:700;letter-spacing:.6px;color:var(--text3);margin:0 0 4px';
         const _inp = 'width:100%;box-sizing:border-box;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text);font-family:Inter,sans-serif;font-size:12px;padding:8px 10px;border-radius:7px;outline:none;transition:border-color .15s';
         return `
@@ -42665,7 +42583,7 @@ function importRenderPreviewETF(){
           <div><div style="${_lab}">ISIN</div>
             <div style="display:flex;align-items:center;gap:6px"><input id="fiMissingIsin${i}" value="${escapeHtml(r.isin||'')}" placeholder="ex : IE00B4L5Y983" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();kyfMissingIsinResolve(${i});document.getElementById('fiMissingTicker${i}')?.focus();}" onchange="kyfMissingIsinResolve(${i})" onblur="kyfMissingIsinResolve(${i})" oninput="if(/^[A-Za-z]{2}[A-Za-z0-9]{9}[0-9]$/.test(this.value.trim()))kyfMissingIsinResolve(${i})" style="${_inp};text-transform:uppercase">${kyfIsinBtn(r.name, r.ticker || '', 13)}</div></div>
           <div><div style="${_lab}">TICKER YAHOO <span style="font-weight:400;letter-spacing:0">· recommandé</span></div>
-            <div style="display:flex;align-items:center;gap:6px"><input id="fiMissingTicker${i}" placeholder="ex : CW8.PA" autocomplete="off" spellcheck="false" title="Ticker Yahoo Finance : nécessaire pour suivre le prix en direct. Sans lui, la ligne garde sa valeur du relevé." onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();this.blur();}" style="${_inp}">${kyfTickerBtn(r.name, r.isin || '', 13)}</div></div>
+            <div style="display:flex;align-items:center;gap:6px"><input id="fiMissingTicker${i}" placeholder="ex : CW8.PA" autocomplete="off" spellcheck="false" title="Ticker Yahoo : nécessaire pour le prix en direct" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();this.blur();}" style="${_inp}">${kyfTickerBtn(r.name, r.isin || '', 13)}</div></div>
         </div>
         <div id="fiMissingHint${i}" style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.5">Collez l'ISIN : le ticker Yahoo est cherché tout seul. Sans ticker, la ligne garde sa valeur du relevé (pas de prix en direct). Ligne non voulue : supprimez-la ensuite du tableau. Ticker introuvable ? ${kyfBaseAjoutLinkHtml()}</div>`}
       </div>`;
@@ -42676,14 +42594,14 @@ function importRenderPreviewETF(){
           ${_av ? `<input type="checkbox" id="fiMissingKeep${i}" ${_missSame[i]?'':'checked'} title="Ajouter cette ligne au contrat">` : '<span></span>'}
           <div style="min-width:0">
             <div title="${escapeHtml(r.name)}" style="color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(r.name)}</div>
-            <div style="font-size:10px;color:${r._mismatch?'var(--accent)':'var(--text3)'};margin-top:2px">${!_lead ? '<span title="Même fonds que la ligne au-dessus : le ticker saisi vaut pour les deux">Même fonds que ci-dessus</span>' : (r._mismatch ? '<span title="Ticker ' + escapeHtml(r._mismatch.ticker) + ' écarté : son cours en direct (' + fmt(r._mismatch.live,2) + ') ne correspond pas au cours du relevé (' + fmt(r._mismatch.csv,2) + ')">Ticker ' + escapeHtml(r._mismatch.ticker) + ' écarté</span> · ' : (r.isin ? escapeHtml(r.isin) + ' · ' : '')) +  '<span onclick="var d=document.getElementById(\'fiMissingMore'+i+'\');d.style.display=d.style.display===\'none\'?\'flex\':\'none\'" style="cursor:pointer;white-space:nowrap;text-decoration:underline dotted;text-underline-offset:2px" title="Renseigner ou corriger l\'ISIN / le ticker">ISIN / ticker</span>'}</div>
+            <div style="font-size:10px;color:${r._mismatch?'var(--accent)':'var(--text3)'};margin-top:2px">${!_lead ? '<span title="Même fonds que la ligne au-dessus">Même fonds que ci-dessus</span>' : (r._mismatch ? '<span title="Ticker ' + escapeHtml(r._mismatch.ticker) + ' écarté : cours en direct (' + fmt(r._mismatch.live,2) + ') différent du relevé (' + fmt(r._mismatch.csv,2) + ')">Ticker ' + escapeHtml(r._mismatch.ticker) + ' écarté</span> · ' : (r.isin ? escapeHtml(r.isin) + ' · ' : '')) +  '<span onclick="var d=document.getElementById(\'fiMissingMore'+i+'\');d.style.display=d.style.display===\'none\'?\'flex\':\'none\'" style="cursor:pointer;white-space:nowrap;text-decoration:underline dotted;text-underline-offset:2px" title="Renseigner ou corriger l\'ISIN / le ticker">ISIN / ticker</span>'}</div>
           </div>
           ${kyfImportIsPer()?kyfImportCompSelectHtml('missing',i,r):'<span></span>'}
           <span class="import-row-qty" style="color:var(--text2)">${_amt}</span>
         </div>
         ${!_lead ? '' : `<div id="fiMissingMore${i}" style="display:${_av?'none':'flex'};flex-wrap:wrap;align-items:center;gap:6px;padding:0 2px 8px 25px">
           <input id="fiMissingIsin${i}" value="${escapeHtml(r.isin||'')}" placeholder="ISIN" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();kyfMissingIsinResolve(${i});document.getElementById('fiMissingTicker${i}')?.focus();}" onchange="kyfMissingIsinResolve(${i})" onblur="kyfMissingIsinResolve(${i})" oninput="if(/^[A-Za-z]{2}[A-Za-z0-9]{9}[0-9]$/.test(this.value.trim()))kyfMissingIsinResolve(${i})" style="width:110px;flex-shrink:0;box-sizing:border-box;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text3);font-size:10px;padding:5px 8px;border-radius:5px;outline:none">${kyfIsinBtn(r.name, r.ticker || '', 12)}
-          <input id="fiMissingTicker${i}" placeholder="Ticker Yahoo recommandé (ex: CW8.PA)" title="Ticker Yahoo Finance : nécessaire pour suivre le prix en direct. Sans lui, la ligne garde sa valeur du relevé." onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();this.blur();}" style="flex:1;min-width:0;box-sizing:border-box;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text);font-size:10px;padding:5px 8px;border-radius:5px;outline:none">${kyfTickerBtn(r.name, r.isin || '', 12)}
+          <input id="fiMissingTicker${i}" placeholder="Ticker Yahoo recommandé (ex: CW8.PA)" title="Ticker Yahoo : nécessaire pour le prix en direct" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();this.blur();}" style="flex:1;min-width:0;box-sizing:border-box;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text);font-size:10px;padding:5px 8px;border-radius:5px;outline:none">${kyfTickerBtn(r.name, r.isin || '', 12)}
           <div id="fiMissingHint${i}" style="flex-basis:100%;font-size:9px;color:var(--text3);margin-top:2px">Collez l'ISIN : le ticker Yahoo est cherché tout seul. Ticker Yahoo recommandé : sans lui, pas de prix en direct, la ligne garde sa valeur du relevé. Ticker introuvable ? ${kyfBaseAjoutLinkHtml()}</div>
         </div>`}
       </div>`;};
@@ -42717,7 +42635,7 @@ function importRenderPreviewETF(){
       // confirme que le biais Europe (fiScoreResult, KYF 2.3.5.9) a joué,
       // plutôt que de laisser l'utilisateur deviner pourquoi ce résultat-là.
       const euTag = /\.(PA|AS|DE|MI|L|SW|BR|LS|MC|VI|ST|CO|HE)$/i.test(r.ticker||'')
-        ? ' <span title="Place de cotation européenne, préférée par défaut aux ETF listés uniquement aux US" style="font-size:8px;font-weight:700;color:var(--text3);letter-spacing:.3px;border:1px solid var(--border);border-radius:3px;padding:0 3px;vertical-align:1px;white-space:nowrap">EU</span>' /* badge simplifié (était « EUROPE (DÉFAUT) », trop large) : explication complète au survol */
+        ? ' <span title="Place européenne, préférée par défaut" style="font-size:8px;font-weight:700;color:var(--text3);letter-spacing:.3px;border:1px solid var(--border);border-radius:3px;padding:0 3px;vertical-align:1px;white-space:nowrap">EU</span>' /* badge simplifié (était « EUROPE (DÉFAUT) », trop large) : explication complète au survol */
         : '';
       const same = _cls[idx].kind==='same';
       const qtyTxt = escapeHtml(r.qty) + ' × ' + (r._needsPru ? 'PRU ?' : fmt(r.pru,2) + ' €');
@@ -47514,7 +47432,7 @@ function kyfTkWatchCell(tk){
     return '<div class="kyf-tk-wait" role="status" aria-live="polite"><span class="kyf-tk-spin"></span><span>Récupération du cours...</span></div>';
   }
   const q = String(tk).replace(/'/g, "\\'");
-  return '<div class="kyf-tk-wait"><span title="Yahoo ne connaît pas encore ce ticker. Vérifiez-le ou réessayez dans quelques minutes.">Cours introuvable</span><button type="button" class="kyf-tk-retry" onclick="event.stopPropagation();kyfTkRetry(\'' + q + '\')">Réessayer</button></div>';
+  return '<div class="kyf-tk-wait"><span title="Ticker inconnu de Yahoo : vérifiez-le">Cours introuvable</span><button type="button" class="kyf-tk-retry" onclick="event.stopPropagation();kyfTkRetry(\'' + q + '\')">Réessayer</button></div>';
 }
 // ── Devise du PRU et cotation en euros ──────────────────────────────────────────────────────────────
 // Un titre peut coter en dollars (ou autre) alors que le PRU est en euros (achat sur une place européenne) : KYF convertit le cours
@@ -48379,7 +48297,7 @@ function kyfPeeTableRows(showCol, showLogo, subOn, collapsed){
       (showCol('investi') ? (l.inv ? '<td>' + fmt(l.inv, 2) + ' €</td>' : dash) : '') +
       (showCol('pru') ? dash : '') +
       (showCol('qte') ? (l.parts != null ? '<td>' + peeFmtN(l.parts, 4) + '</td>' : dash) : '') +
-      (showCol('eval') ? (l.val != null ? '<td>' + fmt(l.val, 2) + ' €</td>' : '<td style="color:var(--text2)" title="Parts ou valeur liquidative non renseignées : valeur non calculée">indisponible</td>') : '') +
+      (showCol('eval') ? (l.val != null ? '<td>' + fmt(l.val, 2) + ' €</td>' : '<td style="color:var(--text2)" title="Parts ou valeur liquidative manquantes">indisponible</td>') : '') +
       (showCol('cours') ? (l.vl != null ? '<td style="white-space:nowrap;text-align:center"><div style="font-weight:700;color:var(--text)">' + peeFmtN(l.vl, 4) + ' €</div>' + (dt ? '<div style="font-size:9px;color:var(--text3);margin-top:2px">saisie au ' + dt + '</div>' : '<div style="font-size:9px;color:var(--text3);margin-top:2px">saisie à la main</div>') + '</td>' : '<td style="white-space:nowrap;text-align:center;color:var(--text3)">-</td>') : '') +
       (showCol('varje') ? (l.varj != null ? '<td class="' + (l.varj >= 0 ? 'up' : 'dn') + '" style="font-weight:700" title="Variation depuis la valeur liquidative' + (l.varjDate ? ' du ' + peeDateFr(l.varjDate) : ' précédente') + '">' + (l.varj >= 0 ? '+' : '') + fmt(l.varj, 2) + ' €</td>' : dash) : '') +
       (showCol('tend') ? dash : '') +
@@ -48418,7 +48336,7 @@ function kyfPerecolTableRows(showCol, showLogo, subOn, collapsed){
       '<td style="font-size:9px;color:var(--text3);line-height:1.6;white-space:nowrap"><div style="color:var(--text2);font-weight:600">-</div><div style="font-size:8px;letter-spacing:.3px">' + escapeHtml(l.isin) + '</div></td>' +
       (showCol('investi') ? (l.inv ? '<td>' + fmt(l.inv, 2) + ' €</td>' : dash) : '') + (showCol('pru') ? dash : '') +
       (showCol('qte') ? '<td>' + peeFmtN(l.parts, 4) + '</td>' : '') +
-      (showCol('eval') ? (l.val != null ? '<td>' + fmt(l.val, 2) + ' €</td>' : '<td style="color:var(--text2)" title="Valeur liquidative pas encore reçue : valeur non calculée">indisponible</td>') : '') +
+      (showCol('eval') ? (l.val != null ? '<td>' + fmt(l.val, 2) + ' €</td>' : '<td style="color:var(--text2)" title="Valeur liquidative pas encore reçue">indisponible</td>') : '') +
       (showCol('cours') ? (l.vl != null ? '<td style="white-space:nowrap;text-align:center"><div style="font-weight:700;color:var(--text)">' + peeFmtN(l.vl, 4) + ' €</div>' + (dt ? '<div style="font-size:9px;color:var(--text3);margin-top:2px">AMF au ' + dt + '</div>' : '') + '</td>' : '<td style="text-align:center;color:var(--text3)">-</td>') : '') +
       (showCol('varje') ? dash : '') + (showCol('tend') ? perecolSparkCell(l.isin) : '') + (showCol('gpe') ? (l.gp != null ? '<td class="' + sc(l.gp) + '" style="font-weight:700">' + (l.gp >= 0 ? '+' : '') + fmt(l.gp, 2) + ' €</td>' : dash) : '') + (showCol('gpp') ? (l.gp != null ? '<td class="' + sc(l.gp) + '" style="font-weight:700">' + (l.gp >= 0 ? '+' : '') + (l.gp / l.inv * 100).toFixed(2) + ' %</td>' : dash) : '') + (showCol('repartition') ? dash : '') +
       '<td style="white-space:nowrap;padding:4px 6px"><button type="button" onclick="event.stopPropagation();showPage(\'assurance\');setAVFilter(\'perecol\')" title="Ouvrir PERECOL pour modifier mes parts" aria-label="Ouvrir PERECOL" class="kyf-icon-btn" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:4px 6px;display:inline-flex;align-items:center">' + KYF_ICONS.edit + '</button></td></tr>';
@@ -48857,7 +48775,7 @@ function kyfBourseRender(){
       + (kyfBourseOpt('bourseTx') && !perecolIsFund(t) ? lg('<svg width="10" height="10"><circle cx="5" cy="5" r="4.5" fill="var(--green)"/></svg>', 'Achat') + lg('<svg width="10" height="10"><circle cx="5" cy="5" r="4.5" fill="var(--red)"/></svg>', 'Vente') + (tx.some(x => x.w) ? lg('<svg width="10" height="10"><circle cx="5" cy="5" r="4.5" fill="var(--accent)"/></svg>', 'Swap') : '') : '')
       + (dv.length ? lg('<svg width="10" height="10"><path d="M5 0L10 5L5 10L0 5Z" fill="var(--blue)"/></svg>', 'Dividende') : '')
       + '<span>Pointillé gris : cours du début de période</span>' + (pru ? '<span style="color:var(--accent)">Pointillé orange : votre PRU</span>' : pru0 ? '<span style="color:var(--accent)">Votre PRU : ' + nf(pru0) + ' (hors du graphique)</span>' : '')
-      + (nOut ? '<span>' + nOut + ' opération' + (nOut > 1 ? 's' : '') + ' hors période</span>' : '') + (!H.full ? '<span>Historique partiel (100 jours)</span>' : '') + (H.full && H.pts.length > 1 ? '<span>Historique disponible depuis le ' + H.pts[0][0].slice(8, 10) + '/' + H.pts[0][0].slice(5, 7) + '/' + H.pts[0][0].slice(0, 4) + '</span>' : '') + (nSpk.length ? '<span title="Un cours isolé, au moins 3 fois plus haut ou plus bas que la veille et le lendemain, est écarté de la courbe et des chiffres">' + nSpk.length + ' cours aberrant' + (nSpk.length > 1 ? 's' : '') + ' ignoré' + (nSpk.length > 1 ? 's' : '') + ' : ' + nSpk.map(x => fr(x[0]) + ' (' + nf(x[1]) + ')').join(', ') + '</span>' : '') + '</div>';
+      + (nOut ? '<span>' + nOut + ' opération' + (nOut > 1 ? 's' : '') + ' hors période</span>' : '') + (!H.full ? '<span>Historique partiel (100 jours)</span>' : '') + (H.full && H.pts.length > 1 ? '<span>Historique disponible depuis le ' + H.pts[0][0].slice(8, 10) + '/' + H.pts[0][0].slice(5, 7) + '/' + H.pts[0][0].slice(0, 4) + '</span>' : '') + (nSpk.length ? '<span title="Cours isolé (3 fois la veille et le lendemain) : écarté">' + nSpk.length + ' cours aberrant' + (nSpk.length > 1 ? 's' : '') + ' ignoré' + (nSpk.length > 1 ? 's' : '') + ' : ' + nSpk.map(x => fr(x[0]) + ' (' + nf(x[1]) + ')').join(', ') + '</span>' : '') + '</div>';
   }
   if(perecolIsFund(t)){ body.innerHTML = h + perecolSourceHtml(t); return; }
   // Vos opérations sur ce titre
@@ -49201,7 +49119,7 @@ function renderETFTable(lp){
             ${showCol('qte')?`<td>${kyfQteTxt(gQty) || '-'}</td>`:''}
             ${showCol('eval')?`<td style="font-weight:700">${fmt(gEval,2)} €</td>`:''}
             ${showCol('cours')?`<td style="text-align:center">${gP&&gP.price!==undefined?`<div style="font-weight:700;color:var(--text)">${fmt(gP.price,3)} ${getCurrencySymbol(gP.currency||getTickerCurrency(e.ticker,gP))}</div>`:''}</td>`:''}
-            ${showCol('varje')?(gVjAny&&gOldAll?`<td style="font-weight:700;color:var(--text3)"><span class="kyf-vjold" title="Valeur du ${escapeHtml(gOld0.slice(-5))}&#10;Pas comptée aujourd'hui."><svg class="kyf-vjold-i" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${(gVj>=0?'+':'')+fmt(gVj,2)+' €'}</span></td>`:gVjAny&&gOldN>0?`<td class="${gc(gVj)}"><span class="kyf-vjold" title="${gOldN} ligne${gOldN>1?'s':''} sur ${_gm.length} : ${escapeHtml(gOld0)}, non comptée${gOldN>1?'s':''} dans la variation du jour"><svg class="kyf-vjold-i" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${(gVj>=0?'+':'')+fmt(gVj,2)+' €'}</span></td>`:`<td class="${gVjAny?gc(gVj):''}">${gVjAny?(gVj>=0?'+':'')+fmt(gVj,2)+' €':'-'}</td>`):''}
+            ${showCol('varje')?(gVjAny&&gOldAll?`<td style="font-weight:700;color:var(--text3)"><span class="kyf-vjold" title="Valeur du ${escapeHtml(gOld0.slice(-5))}&#10;Pas comptée aujourd'hui."><svg class="kyf-vjold-i" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${(gVj>=0?'+':'')+fmt(gVj,2)+' €'}</span></td>`:gVjAny&&gOldN>0?`<td class="${gc(gVj)}"><span class="kyf-vjold" title="${gOldN} ligne${gOldN>1?'s':''} sur ${_gm.length} : ${escapeHtml(gOld0)}, non comptée${gOldN>1?'s':''} aujourd'hui"><svg class="kyf-vjold-i" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${(gVj>=0?'+':'')+fmt(gVj,2)+' €'}</span></td>`:`<td class="${gVjAny?gc(gVj):''}">${gVjAny?(gVj>=0?'+':'')+fmt(gVj,2)+' €':'-'}</td>`):''}
             ${showCol('tend')?'<td></td>':''}
             ${showCol('gpe')?`<td class="${gc(gGp)}">${gGpInv>0?(gGp>=0?'+':'')+fmt(gGp,2)+' €':'-'}</td>`:''}
             ${showCol('gpp')?`<td class="${gc(gGp)}">${gGpInv>0?(gGp>=0?'+':'')+(gGp/gGpInv*100).toFixed(2)+' %':'-'}</td>`:''}
@@ -49241,7 +49159,7 @@ function renderETFTable(lp){
       ${showCol('investi')?`<td style="font-weight:500;letter-spacing:0.3px;cursor:pointer" onclick="etfInlineEdit(${ETF.indexOf(e)}, this, 'montant', ${kyfJsNum(invest)}, {type:'number', step:'0.01', min:0, width:'100px'})"><span>${fmt(invest,2)} €</span></td>`:''}
       ${showCol('pru')?`<td style="cursor:pointer" onclick="etfInlineEdit(${ETF.indexOf(e)}, this, 'pru', ${kyfJsNum(e.pru)}, {type:'number', step:'0.001', min:0, width:'90px'})"><span>${fmt(e.pru,3)}</span></td>`:''}
       ${showCol('qte')?`<td style="cursor:pointer" onclick="etfInlineEdit(${ETF.indexOf(e)}, this, 'qty', ${kyfJsNum(e.qty)}, {type:'number', step:'1', min:0, width:'80px'})"><span>${kyfQteTxt(e.qty) || '-'}</span></td>`:''}
-      ${showCol('eval')?(fxMiss?`<td style="color:var(--text2)" title="${kyfEscAttrStale(kyfFxNote(p.currency || getTickerCurrency(e.ticker, p)))}">indisponible</td>`:(noVal?`<td style="color:var(--text2)${(!hasLive&&!e.contratId)?';cursor:pointer':''}" title="${(!hasLive&&!e.contratId)?'Cours indisponible : cliquez pour saisir la valeur de la ligne':'Cours indisponible : valeur non calculée'}"${(!hasLive&&!e.contratId)?` onclick="etfInlineEdit(${ETF.indexOf(e)}, this, 'evalBase', 0, {type:'number', step:'0.01', min:0, width:'110px'})"`:''}><span>indisponible</span></td>`:((!hasLive&&!e.contratId&&kyfEtfBase(e)>0)?`<td style="cursor:pointer" title="Valeur saisie à la main : cliquez pour la modifier" onclick="etfInlineEdit(${ETF.indexOf(e)}, this, 'evalBase', ${kyfJsNum(kyfEtfBase(e))}, {type:'number', step:'0.01', min:0, width:'110px'})"><span>${fmt(evalV,2)} €</span></td>`:`<td>${fmt(evalV,2)} €</td>`))):''}
+      ${showCol('eval')?(fxMiss?`<td style="color:var(--text2)" title="${kyfEscAttrStale(kyfFxNote(p.currency || getTickerCurrency(e.ticker, p)))}">indisponible</td>`:(noVal?`<td style="color:var(--text2)${(!hasLive&&!e.contratId)?';cursor:pointer':''}" title="${(!hasLive&&!e.contratId)?'Cours indisponible : cliquez pour saisir':'Cours indisponible'}"${(!hasLive&&!e.contratId)?` onclick="etfInlineEdit(${ETF.indexOf(e)}, this, 'evalBase', 0, {type:'number', step:'0.01', min:0, width:'110px'})"`:''}><span>indisponible</span></td>`:((!hasLive&&!e.contratId&&kyfEtfBase(e)>0)?`<td style="cursor:pointer" title="Valeur saisie à la main : cliquez pour la modifier" onclick="etfInlineEdit(${ETF.indexOf(e)}, this, 'evalBase', ${kyfJsNum(kyfEtfBase(e))}, {type:'number', step:'0.01', min:0, width:'110px'})"><span>${fmt(evalV,2)} €</span></td>`:`<td>${fmt(evalV,2)} €</td>`))):''}
       ${showCol('cours')?`<td id="cours-${String(e.ticker||'').replace(/[^a-zA-Z0-9]/g,'_')}" style="white-space:nowrap;text-align:center">${hasLive?`
         <div style="font-weight:700;color:var(--text)"${kyfVolTitle(p)?` title="${kyfEscAttrStale(kyfVolTitle(p))}"`:''}>${fmt(p.price,3)} ${getCurrencySymbol(p.currency||getTickerCurrency(e.ticker,p))}</div>
         <div style="font-size:10px;margin-top:2px;display:flex;align-items:center;justify-content:center;${kyfMktStHtml(e.ticker,p)?'flex-wrap:wrap;':''}font-weight:${p.pct>=0?'700':'400'};${p.pct>=0?'color:var(--green)':'color:var(--red)'}">
@@ -51159,7 +51077,7 @@ function kyfMktStHtml(ticker, p){
     const ico = d => '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">' + d + '</svg>';
     // largeur plafonnée : la colonne COURS garde sa taille, le texte passe à la ligne (les autres colonnes ne bougent pas)
     const sty = 'display:inline-flex;align-items:flex-start;gap:4px;color:var(--text2);font-weight:600;width:max-content;min-width:64px;max-width:min(104px,100%);flex:none;white-space:normal;line-height:1.25;text-align:left;font-size:9.5px';
-    if(st.sh) return '<span class="kyf-mkst" data-at="'+st.at+'" title="Lendemain de Thanksgiving ou 24 décembre : la séance américaine se termine à 19 h (heure de Paris)" style="'+sty+'">'+ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')+'<span>Séance courte, ferme à <b style="white-space:nowrap">19\u00a0h</b></span></span>';
+    if(st.sh) return '<span class="kyf-mkst" data-at="'+st.at+'" title="Séance américaine close à 19 h (Paris)" style="'+sty+'">'+ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')+'<span>Séance courte, ferme à <b style="white-space:nowrap">19\u00a0h</b></span></span>';
     const at = ' data-at="'+st.at+'" data-add="'+st.add+'" data-dow="'+st.dow+'"'+(st.h ? ' data-h="'+st.h+'"' : '');
     if(st.hol){ const sc = sty.replace('text-align:left','text-align:center') + ';justify-content:center'; return '<span style="display:inline-flex;flex-direction:column;align-items:center;gap:2px;max-width:100%;flex:none;text-align:center"><span style="'+sc+';color:var(--accent)" title="Jour férié aux États-Unis : '+st.hol+' (bourse fermée)">'+ico('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/>')+'<span>Férié US</span></span><span class="kyf-mkst"'+at+' style="'+sc+'"><span>'+kyfMktNextTxt(st, now.getTime())+'</span></span></span>'; }
     const pr = Math.max(.04, Math.min(1, st.mins/1080));
@@ -55527,13 +55445,13 @@ function kyfFxNote(currency){
   const st = kyfFxState(currency);
   if(st === 'live' || st === 'eur') return '';
   const cur = kyfNormCcy(currency); const minor = kyfMinorCcy(cur); const base = minor ? minor[0] : cur;
-  if(cur === KYF_CCY_INCONNUE) return 'Devise de cotation inconnue (livres, pence ou dollars ?) : ligne non comptée (valeur en euros inconnue). Une mise à jour des cours la renseigne.';
+  if(cur === KYF_CCY_INCONNUE) return 'Devise inconnue : ligne non comptée';
   if(st === 'last'){
     const l = kyfFxLastLoad()[base]; let d = '';
     try{ d = new Date(l.ts).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',timeZone:'Europe/Paris'}); }catch(e){}
-    return 'Taux de change ' + base + '/EUR du jour non chargé : dernier taux connu utilisé (' + String(l.r.toFixed(4)).replace('.',',') + (d ? ', relevé le ' + d : '') + ').';
+    return 'Taux ' + base + '/EUR du jour absent : dernier taux utilisé (' + String(l.r.toFixed(4)).replace('.',',') + (d ? ', le ' + d : '') + ').';
   }
-  return 'Taux de change ' + base + '/EUR non disponible : ligne non comptée (valeur en euros inconnue) jusqu\'au chargement du taux.';
+  return 'Taux ' + base + '/EUR indisponible : ligne non comptée';
 }
 function toEUR(amount, currency) {
   const cur = kyfNormCcy(currency);
@@ -56576,7 +56494,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.4.02\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.4.04\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -63818,7 +63736,7 @@ document.addEventListener('DOMContentLoaded', function(){
     <div class="kpi-row" id="kpi-row-dividendes" data-kpi-row="dividendes" style="margin-bottom:28px">
       <div class="kpi g" draggable="true" data-kpi-id="div-an"><div class="kpi-lbl" id="divKpiAnLbl">ENCAISSÉ 2026</div><div class="kpi-val" id="divKpiAn">- €</div><div class="kpi-sub" id="divKpiAnSub">Dividendes réels</div></div>
       <div class="kpi" draggable="true" data-kpi-id="div-mois" style="--band:#06b6d4"><div class="kpi-lbl">CE MOIS</div><div class="kpi-val" id="divKpiMois">- €</div><div class="kpi-sub" id="divKpiMoisSub">-</div></div>
-      <div class="kpi" draggable="true" data-kpi-id="div-proj" style="--band:#9b6dff"><div class="kpi-lbl">PROJECTION AN</div><div class="kpi-val" id="divKpiProj">- €</div><div class="kpi-sub" title="Estimation faite à partir des dividendes réels saisis, qui sont des montants NETS : même base que ENCAISSÉ">Estimé auto · net</div></div>
+      <div class="kpi" draggable="true" data-kpi-id="div-proj" style="--band:#9b6dff"><div class="kpi-lbl">PROJECTION AN</div><div class="kpi-val" id="divKpiProj">- €</div><div class="kpi-sub" title="Estimée sur vos dividendes réels (nets)">Estimé auto · net</div></div>
       <div class="kpi" draggable="true" data-kpi-id="div-yoc" style="--band:#f0b429"><div class="kpi-lbl">YOC MOYEN</div><div class="kpi-val" id="divKpiYOC">- %</div><div class="kpi-sub" title="Dividendes nets de l'année en cours déjà reçus, rapportés au montant investi : non annualisé">Yield on Cost · non annualisé</div></div>
     </div>
 
@@ -67628,7 +67546,7 @@ function renderCryptoTable(){
       eval:       `<td>${evalV?fmt(evalV,2)+' '+getCryptoSymbol():'-'}</td>`,
       cours:      `<td id="cours-${p.ticker.replace(/[^a-zA-Z0-9]/g,'_')}" style="white-space:nowrap;text-align:center">${cours?'<div style="font-weight:700;color:var(--text-hi)">'+fmtCours(cours)+' '+getCryptoSymbol()+'</div><div title="'+v24Tip+'" style="font-size:10px;margin-top:2px;font-weight:'+(v24>=0?'700':'400')+';color:'+(v24>=0?'var(--green)':'var(--red)')+'\">'+(v24>=0?'▲':'▼')+' '+Math.abs(v24).toFixed(2)+'%</div>':'-'}</td>`,
       varj:       varJEur!==null ? `<td class="${vjcl}" style="white-space:nowrap"${_dayVar.est[p.ticker] ? ' title="Sur 24 h glissantes (courbe du jour indisponible)"' : ''}><span style="font-weight:700">${varJEur>=0?'+':''}${fmt(varJEur,2)} ${getCryptoSymbol()}</span></td>` : `<td style="color:var(--text3)" title="Cours indisponible : valeur non calculée">-</td>`,
-      gpe:        _allUnk ? `<td style="color:var(--text3)" title="Coût inconnu : entrée sans valeur. Renseignez la valeur de l'opération.">Coût inconnu</td>` : (cours>0 || !(investi>0)) ? `<td class="${gcl}"${_unkQ>0?' title="Hors '+fmtCryptoQty(_unkQ)+' à coût inconnu"':''}>${gain>=0?'+':''}${fmt(gain,2)} ${getCryptoSymbol()}</td>` : `<td style="color:var(--text3)" title="Cours indisponible : valeur non calculée">-</td>`,
+      gpe:        _allUnk ? `<td style="color:var(--text3)" title="Coût inconnu : renseignez la valeur">Coût inconnu</td>` : (cours>0 || !(investi>0)) ? `<td class="${gcl}"${_unkQ>0?' title="Hors '+fmtCryptoQty(_unkQ)+' à coût inconnu"':''}>${gain>=0?'+':''}${fmt(gain,2)} ${getCryptoSymbol()}</td>` : `<td style="color:var(--text3)" title="Cours indisponible : valeur non calculée">-</td>`,
       gpp:        _allUnk ? `<td style="color:var(--text3)" title="Coût inconnu : entrée sans valeur">-</td>` : (cours>0 || !(investi>0)) ? `<td class="${gcl}">${gainP>=0?'+':''}${gainP.toFixed(2)}%</td>` : `<td style="color:var(--text3)" title="Cours indisponible : valeur non calculée">-</td>`,
       repartition:`<td style="color:var(--text2);min-width:80px">${poids>0?`<div style="font-size:10px;margin-bottom:3px">${poids.toFixed(2)}%</div><div style="height:3px;background:rgba(255,255,255,0.1);border-radius:2px"><div style="height:100%;width:${Math.min(100,poids).toFixed(2)}%;background:#f0b429;border-radius:2px"></div></div>`:''}</td>`,
     };
@@ -68180,7 +68098,7 @@ function renderCryptoPertes(){
       <td>${v.investi>0?fmt(convertToDevise(v.investi),2)+' '+getCryptoSymbol():'-'}</td>
       <td>${fmt(convertToDevise(v.recupere),2)} ${getCryptoSymbol()}</td>
       ${v._aq
-        ? `<td style="color:var(--accent)" title="Coût investi ou produit inconnu : vente non comptée dans vos gains réalisés. Modifiez l'opération pour les renseigner.">À qualifier</td><td style="color:var(--text3)">-</td>`
+        ? `<td style="color:var(--accent)" title="Coût ou produit inconnu : vente non comptée dans les gains">À qualifier</td><td style="color:var(--text3)">-</td>`
         : `<td class="${cls}">${sign}${fmt(convertToDevise(v.resultat),2)} ${getCryptoSymbol()}</td>
       <td class="${cls}">${sign}${pct.toFixed(2)} %</td>`}
       <td>${v._op?`<button onclick="deleteOperation('${v.id}')" class="kyf-icon-btn" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px;padding:2px 4px;transition:color .15s" title="Supprimer" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text3)'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M8.5 6V4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2"/></svg></button>`:'<span style="font-size:9px;color:var(--text3)">CSV</span>'}</td>
@@ -73201,7 +73119,7 @@ const GUIDE_PAGES = [
     icon: '',
     body: `
       <div style="background:rgba(77,159,255,0.05);border:1px solid rgba(77,159,255,0.2);border-radius:10px;padding:14px 16px;margin-bottom:14px">
-        <div style="font-size:13px;color:var(--text2);line-height:1.8">Le bouton <strong style="color:var(--accent)">MODIFIER LA VUE</strong> ouvre quatre réglages : logos, tri, colonnes visibles et source de la clôture d'hier.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.8">Le bouton <strong style="color:var(--accent)">MODIFIER LA VUE</strong> ouvre une fenêtre en deux volets : un menu à gauche (Tableau, Colonnes, Fenêtre Bourse, Sous-totaux, Clôture d'hier) et les réglages à droite. Un petit point (i) donne les explications longues. Cliquer à côté ne ferme pas la fenêtre : utilisez la croix ou APPLIQUER.</div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
         <div style="padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px">
@@ -82822,8 +82740,11 @@ document.addEventListener('DOMContentLoaded', function(){
 // Pour annoncer une nouveauté : AJOUTER EN TÊTE de KYF_NOUVEAUTES.annonces une annonce { id, date (AAAA-MM-JJ), items }. Pas d'annonce = rien d'affiché, quel que soit le nombre de pushes.
 // Chaque utilisateur voit une seule fois les annonces qu'il n'a pas encore vues (les plus récentes d'abord, 5 au plus, 7 jours au plus). Un nouvel utilisateur (écran de bienvenue pas encore vu) ne voit rien : tout est nouveau pour lui.
 const KYF_NOUVEAUTES = {
-  badge: ['ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
+  badge: ['vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-09e', date: '2026-12-09', items: [
+      { titre: 'Modifier la vue : une fenêtre plus claire, en deux volets', version: '2.16.4.04', texte: 'Les réglages sont rangés dans un menu à gauche (Tableau, Colonnes, Fenêtre Bourse, Sous-totaux, Clôture d\u2019hier) et le détail s\u2019affiche à droite, sans défilement. Les longues explications passent dans un petit point (i). Où : Portefeuille, menu VUE, « Colonnes, sous-totaux… ».' }
+    ] },
     { id: 'a-2026-12-09d', date: '2026-12-09', items: [
       { titre: 'Vos points de restauration suivent aussi GitHub et votre dossier', version: '2.16.4.00', texte: 'Sans Google, le point quotidien et ceux pris avant une synchronisation ou une restauration sont copiés dans un fichier chiffré à côté de votre sauvegarde (GitHub ou dossier local). Depuis un autre ordinateur, vous les retrouvez et pouvez les restaurer. Où : Mon compte, Sauvegarde et restauration, onglet Restauration, rubrique « Sur votre compte GitHub » ou « Dans votre dossier de sauvegarde ».' }
     ] },
@@ -83295,7 +83216,7 @@ function kyfAvisPromoOn_(){
 // Une pastille NOUVEAU ne vit que 48 heures après la date de sortie de sa fonction (ou jusqu'à ce qu'on ouvre le bouton concerné).
 // Chaque clé de KYF_NOUVEAUTES.badge DOIT avoir sa date ici ; sans date, la pastille est éteinte (un utilisateur ne doit jamais voir un arc-en-ciel de NOUVEAU).
 const KYF_NEW_BADGE_HOURS = 48;
-const KYF_NEW_BADGE_DATES = { ptscompte:'2026-12-09', shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
+const KYF_NEW_BADGE_DATES = { vuedouble:'2026-12-09', ptscompte:'2026-12-09', shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
 function kyfNewBadgesExpire_(){
   try{
     const now = Date.now();
@@ -84223,7 +84144,7 @@ function kyfCashLinkedRender(){
     const libre = parseNum((document.getElementById('cashEdit' + p[1]) || {}).value) || 0;
     const tot = Math.round((libre + ctLivretsTotal(p[0])) * 100) / 100;
     box.innerHTML = '<div style="margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);font-size:11px;line-height:1.7">'
-      + '<div style="display:flex;align-items:center;gap:6px;font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:3px">LIVRETS LIÉS AU ' + p[0] + '<button type="button" class="kyf-cash-help" aria-label="Aide" title="Le solde des livrets se modifie dans la page Livrets : il est déjà compté dans le cash."><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button></div>'
+      + '<div style="display:flex;align-items:center;gap:6px;font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:3px">LIVRETS LIÉS AU ' + p[0] + '<button type="button" class="kyf-cash-help" aria-label="Aide" title="Solde modifiable dans la page Livrets"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button></div>'
       + l.map(x => '<div style="display:flex;justify-content:space-between;gap:8px;color:var(--text2)"><span>' + lib(x) + '</span><span style="font-weight:700;color:var(--text)">' + fmt(parseFloat(x.solde) || 0, 2) + ' €</span></div>').join('')
       + '<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--border);margin-top:4px;padding-top:4px;color:var(--text2)"><span>Total espèces ' + p[0] + '</span><span style="font-weight:700;color:var(--text)">' + fmt(tot, 2) + ' €</span></div>'
       + '</div>';
@@ -85876,6 +85797,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.4.04 &middot; 09/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; MODIFIER LA VUE (Portefeuille) : nouvelle fenêtre en deux volets (menu à gauche, réglages à droite), sans défilement sur un portable, explications longues dans un point (i). Un clic à côté ou un clic droit sur le fond ne la ferme plus. Mêmes réglages et même comportement qu\u2019avant.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.4.03 &middot; 09/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Infobulles des tableaux plus courtes (Portefeuille, Crypto, Assurance vie, SCPI, Immobilier, Crédits, versements programmés, taux de change) : une courte phrase au lieu de plusieurs lignes.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.4.02 &middot; 09/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; « Quoi de neuf » : « Réduire » et la croix ne font plus qu\u2019une seule animation (toute la fenêtre s\u2019efface d\u2019un seul mouvement vers la barre du haut quand les titres sont accrochés, la hauteur se referme sinon). Avant, le contenu disparaissait d\u2019un coup, puis la fenêtre se fondait, puis une capsule invisible repartait vers la cloche. L\u2019annonce rangée dans la barre du haut se referme avec le même fondu.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.4.01 &middot; 09/12/2026</div>
@@ -95980,7 +95905,7 @@ function livJournalCsvRenderPreview(skipped, note){
     return `<div id="livCsvRow${idx}" style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:10px">
       <span style="display:flex;align-items:center;gap:6px;min-width:0">
         <input type="checkbox" class="liv-csv-row-check" data-idx="${idx}" ${t.dejaKyf ? '' : 'checked'} onchange="livJournalRowCheckChanged(this)" style="cursor:pointer;flex-shrink:0">
-        <span style="color:var(--text2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(t.label)} <span style="color:var(--text3)">${escapeHtml(dateFr)}</span>${t.dejaKyf ? ' <span title="Keep Your Folio a déjà inscrit ce prélèvement (versement programmé). Cochez la ligne pour l\'ajouter quand même." style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(59,158,255,0.18);color:#3b9eff">DÉJÀ ENREGISTRÉ PAR Keep Your Folio</span>' : ''}</span>
+        <span style="color:var(--text2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(t.label)} <span style="color:var(--text3)">${escapeHtml(dateFr)}</span>${t.dejaKyf ? ' <span title="Déjà inscrit (versement programmé) : cochez pour l\'ajouter quand même" style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(59,158,255,0.18);color:#3b9eff">DÉJÀ ENREGISTRÉ PAR Keep Your Folio</span>' : ''}</span>
       </span>
       <span style="flex-shrink:0;color:${t.amount>=0?'var(--green)':'var(--text2)'}">${t.amount>=0?'+':''}${t.amount.toFixed(2)} €</span>
     </div>`;
@@ -101331,7 +101256,7 @@ function drawSCPIListe(data){
             :'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'}
         </span>
       </td>
-      <td style="padding:8px 10px;text-align:center;color:var(--text2);white-space:nowrap" title="Délai de jouissance : mois entre la souscription et le premier dividende">${(parseFloat(s.delai_jouissance_mois)||0)>0 ? escapeHtml(String(s.delai_jouissance_mois))+' mois' : '-'}</td>
+      <td style="padding:8px 10px;text-align:center;color:var(--text2);white-space:nowrap" title="Délai de jouissance : mois avant le 1er dividende">${(parseFloat(s.delai_jouissance_mois)||0)>0 ? escapeHtml(String(s.delai_jouissance_mois))+' mois' : '-'}</td>
       <td style="padding:8px 10px;text-align:center">
         <span class="compare-cb${inCmp?' compare-cb-selected':''}" data-slug="${escapeHtml(s.slug)}" onclick="toggleCompare('${escJsAttr(s.slug)}')"
           style="cursor:pointer;font-size:16px;color:${inCmp?'var(--accent)':'var(--text3)'};user-select:none">
@@ -103042,7 +102967,7 @@ function renderSCPI(){
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px">
         <div style="min-width:0">
           <div style="font-family:Inter,sans-serif;font-size:26px;font-weight:800;line-height:1.1;letter-spacing:-.4px;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap">${fmt(s.valActuel||0,0)} €</div>
-          <div style="font-family:Inter,sans-serif;font-size:13px;font-weight:700;margin-top:2px;color:${pvNr?'var(--text3)':(pv>=0?'var(--green)':'var(--red)')};white-space:nowrap" ${pvNr?'title="Prix de retrait non renseigné : valeur au prix de souscription, plus-value inconnue"':''}>${pvNr?'retrait non renseigné':((pv>=0?'+':'')+fmt(Math.round(pv),0)+' €')}</div>
+          <div style="font-family:Inter,sans-serif;font-size:13px;font-weight:700;margin-top:2px;color:${pvNr?'var(--text3)':(pv>=0?'var(--green)':'var(--red)')};white-space:nowrap" ${pvNr?'title="Prix de retrait absent : valeur au prix de souscription"':''}>${pvNr?'retrait non renseigné':((pv>=0?'+':'')+fmt(Math.round(pv),0)+' €')}</div>
         </div>
         <button type="button" class="kyf-mini-btn kyf-mini-accent" title="Historique des loyers" aria-label="Historique des loyers de ${escapeHtml(s.nom)}" onclick="event.stopPropagation();kyfScpiLoyersOpen('${escapeHtml(String(s.id))}','${groupKey}')" onkeydown="event.stopPropagation()" style="flex-shrink:0;height:28px;padding:0 11px;font-size:11px;gap:5px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="9"/></svg>Loyers</button>
       </div>
@@ -104699,9 +104624,9 @@ function renderRevenus(){
 
       <!-- Chiffres clés sur une ligne (toujours visibles, même carte réduite) - même design que la carte Crédit -->
       <div id="rev-kpi-${r.id}" style="display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;margin-bottom:14px;font-family:'Inter',sans-serif">
-        <div><div style="font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--text3);margin-bottom:4px" title="Loyers annuels pleins (12 mois) divisés par la valeur actuelle du bien, avant vacance et charges">REND. BRUT</div><div style="font-size:17px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums">${kyfPctTxt(r.rendBrut)?kyfPctTxt(r.rendBrut).replace('.',',') + ' %':'-'}</div></div>
+        <div><div style="font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--text3);margin-bottom:4px" title="Loyers annuels / valeur du bien, avant charges">REND. BRUT</div><div style="font-size:17px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums">${kyfPctTxt(r.rendBrut)?kyfPctTxt(r.rendBrut).replace('.',',') + ' %':'-'}</div></div>
         <div><div style="font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--text3);margin-bottom:4px">REND. NET</div><div style="font-size:17px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums">${kyfPctTxt(r.rendNet)?kyfPctTxt(r.rendNet).replace('.',',') + ' %':'-'}</div></div>
-        <div><div style="font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--text3);margin-bottom:4px">TRI</div><div class="kyf-purple-text" title="TRI des fonds propres (apport, loyers nets moins mensualités, valeur moins capital restant dû). Indisponible sans crédit daté avec apport, ou avant 6 mois." style="font-size:17px;font-weight:700;color:#9b6dff;font-variant-numeric:tabular-nums">${r.tri||r.tri===0?String(r.tri).replace('.',',')+' %':'-'}</div></div>
+        <div><div style="font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--text3);margin-bottom:4px">TRI</div><div class="kyf-purple-text" title="TRI des fonds propres (crédit daté avec apport, 6 mois minimum)" style="font-size:17px;font-weight:700;color:#9b6dff;font-variant-numeric:tabular-nums">${r.tri||r.tri===0?String(r.tri).replace('.',',')+' %':'-'}</div></div>
         <div><div style="font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--text3);margin-bottom:4px" title="${regime==='lmnp_reel'?'Avant impôt : estimation fiscale indisponible en LMNP réel':'Loyers nets de charges et de taxe foncière, moins mensualités de crédit, moins l\'impôt estimé selon le régime et la TMI'}">${regime==='lmnp_reel'?'CASH-FLOW AVANT IMPÔT':'CASH-FLOW NET'}</div><div style="font-size:17px;font-weight:700;color:${cfNetReel>=0?'var(--green)':'var(--red)'};font-variant-numeric:tabular-nums">${cfNetReel>=0?'+':''}${fmt(cfNetReel,0)} €/mois</div></div>
         ${cfNetReel<0?`<div title="pour constituer un patrimoine de ${fmt(valeur,0)} €"><div style="font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--text3);margin-bottom:4px">EFFORT D'ÉPARGNE</div><div style="font-size:17px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums">${fmt(Math.abs(cfNetReel),0)} €/mois</div></div>`:''}
       </div>
@@ -105383,7 +105308,7 @@ function renderCredits(){
       <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;cursor:pointer" onclick="toggleCreditCard('${c.id}')" title="${isCollapsed?'Cliquer pour développer':'Cliquer pour réduire'}">
         <div>
           <div style="font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px;cursor:pointer" onclick="event.stopPropagation();creditInlineTitre('${c.id}', this, '${kyfJsStr(c.titre||(bien?bien.nom:'Crédit immobilier'))}')" title="Cliquer pour personnaliser le titre"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> <span id="credit-titre-${c.id}">${escapeHtml(c.titre||(bien?bien.nom:'Crédit immobilier'))}</span></div>
-          <div style="margin-top:4px">${bankBadge}${trackedBadge}${_sg?`<span style="display:inline-flex;align-items:center;font-size:9px;font-weight:700;letter-spacing:.4px;color:var(--accent);margin-left:6px" title="Ce prêt a été renégocié : taux, durée et mensualité sont ceux de la période en cours">RENÉGOCIÉ</span>`:''}</div>
+          <div style="margin-top:4px">${bankBadge}${trackedBadge}${_sg?`<span style="display:inline-flex;align-items:center;font-size:9px;font-weight:700;letter-spacing:.4px;color:var(--accent);margin-left:6px" title="Prêt renégocié : conditions de la période en cours">RENÉGOCIÉ</span>`:''}</div>
         </div>
         <div style="display:flex;align-items:center;gap:4px">
           <button onclick="event.stopPropagation();toggleCreditCard('${c.id}')" title="${isCollapsed?'Développer':'Réduire'}" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:none;background:none;color:var(--text3);cursor:pointer;transition:background .15s" onmouseover="this.style.background=kyfChevronHoverBg();this.querySelector('svg').style.color='var(--accent)'" onmouseout="this.style.background='transparent';this.querySelector('svg').style.color='var(--text3)'">
@@ -106666,7 +106591,7 @@ function immoCard(d){
       </div>
       <span style="font-family:'Inter',sans-serif;font-size:13px;color:var(--text2)">Valeur actuelle <strong style="color:var(--accent);font-weight:800;font-size:16px">${d.valeur?fmt(parseFloat(d.valeur),0)+' €':'-'}</strong></span>
       <span style="font-family:'Inter',sans-serif;font-size:13px;color:var(--text2)">${d.type==='terrain'?'Revenus/an':'Loyer perçu'} <strong style="color:var(--text);font-weight:700">${d.type==='terrain'?(d.revenuAnnuel?fmt(parseFloat(d.revenuAnnuel),0)+' €':'-'):(d.loyerMensuel?fmt(parseFloat(d.loyerMensuel),0)+' €':'-')}</strong></span>
-      <span style="font-family:'Inter',sans-serif;font-size:13px;color:var(--text2)" title="Loyers annuels pleins divisés par la valeur actuelle, avant vacance et charges">Rendement brut <strong style="color:${d.rendBrut?'var(--green)':'var(--text)'};font-weight:700">${kyfPctTxt(d.rendBrut)?kyfPctTxt(d.rendBrut)+'%':'-'}</strong></span>
+      <span style="font-family:'Inter',sans-serif;font-size:13px;color:var(--text2)" title="Loyers annuels / valeur du bien, avant charges">Rendement brut <strong style="color:${d.rendBrut?'var(--green)':'var(--text)'};font-weight:700">${kyfPctTxt(d.rendBrut)?kyfPctTxt(d.rendBrut)+'%':'-'}</strong></span>
       ${d.type!=='terrain'?`<span style="font-family:'Inter',sans-serif;font-size:13px;color:var(--text2)" title="${RN_TIP}">Rendement net <strong style="color:${rendNetTxt?'var(--green)':'var(--text)'};font-weight:700">${rendNetTxt?rendNetTxt+'%':'-'}</strong></span>`:''}
       <span style="font-family:'Inter',sans-serif;font-size:13px;color:var(--text2)">Acquisition <strong style="color:var(--text);font-weight:700">${d.dateAchat?new Date(d.dateAchat).toLocaleDateString('fr-FR',{month:'short',year:'numeric'}):'-'}</strong></span>
       <div style="display:flex;gap:2px;flex-shrink:0" onclick="event.stopPropagation()">
@@ -110400,7 +110325,7 @@ function renderPee(){
       (x.dateDispo ? chip(escapeHtml((x.dateDispo <= today ? 'Disponible depuis le ' : 'Disponible à partir du ') + peeDateFr(x.dateDispo))) : '');
     const perfCls = pvOk ? (pvv >= 0 ? 'up' : 'dn') : '';
     const perf = pvOk ? '<div class="kyf-hd-perf ' + perfCls + '" title="Performance depuis l\'origine (gain ou perte sur le total versé)">' + (pvPct >= 0 ? '+' : '') + pvPct.toFixed(1) + '% · ' + (pvv >= 0 ? '+' : '-') + fmt(Math.abs(pvv), 0) + ' €</div>'
-      : (aRep ? '<div class="kyf-hd-perf" style="color:#d97706" title="Un retrait a été noté mais les parts des fonds ne sont pas mises à jour : la plus-value serait fausse">Plus-value : à vérifier</div>' : '<div class="kyf-hd-perf" title="Il faut la valeur et le total versé pour calculer la plus-value">Plus-value : Indisponible</div>');
+      : (aRep ? '<div class="kyf-hd-perf" style="color:#d97706" title="Retrait noté, parts non mises à jour : plus-value faussée">Plus-value : à vérifier</div>' : '<div class="kyf-hd-perf" title="Valeur et total versé requis">Plus-value : Indisponible</div>');
     const mi = (ic, lbl, fn, extra) => (extra ? '<div class="kyf-menu-sep" role="separator"></div>' : '') + '<div onclick="avCloseActionsMenu(\'' + id + '\');' + fn + '" style="padding:8px 12px;font-family:\'Inter\',sans-serif;font-size:10px;color:' + (extra || 'var(--text)') + ';cursor:pointer;display:flex;align-items:center;gap:6px' + '' + '" onmouseover="this.style.background=\'var(--hov-bg-soft)\'" onmouseout="this.style.background=\'\'">' + ic + ' ' + lbl + '</div>';
     const cell = (lbl, html) => '<div style="flex:1;min-width:130px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,0.03)"><div style="font-size:9px;color:var(--text3);letter-spacing:.4px;margin-bottom:3px">' + lbl + '</div>' + html + '</div>';
     const abo = (x.abondement != null && isFinite(parseFloat(x.abondement))) ? parseFloat(x.abondement) : null;
@@ -110449,7 +110374,7 @@ function kyfPeeExtraHtml(d){
     if(abo != null) cells.push(cell("DONT ABONDEMENT DE L'ENTREPRISE", '<div style="font-size:14px;font-weight:700;color:var(--text)">' + fmt(abo, 2) + ' €</div>' + (vs > 0 ? '<div style="font-size:9px;color:var(--text3);margin-top:2px">' + fmt(abo / vs * 100, 0) + ' % du total versé</div>' : '')));
     if(abo != null) cells.push(cell('GAIN POUR VOUS (ABONDEMENT INCLUS)', pvvVous != null ? '<div class="' + (pvvVous >= 0 ? 'up' : 'dn') + '" style="font-size:14px;font-weight:700">' + (pvvVous >= 0 ? '+' : '-') + fmt(Math.abs(pvvVous), 2) + ' €</div>' : '<div style="font-size:10px;color:var(--text3)">Indisponible</div>'));
     if(rt > 0) cells.push(cell('TOTAL RETIRÉ (DÉBLOCAGES)', '<div style="font-size:14px;font-weight:700;color:var(--text)">' + fmt(rt, 2) + ' €</div>'));
-    const alerteRep = aRep ? '<div style="margin:12px 14px 0;padding:8px 12px;border-radius:8px;border:1px solid rgba(217,119,6,.45);background:rgba(217,119,6,.08);font-size:10px;line-height:1.6;color:var(--text2)"><strong style="color:#d97706">À vérifier.</strong> Un retrait a été noté mais les parts des fonds ne sont pas mises à jour : la plus-value serait fausse. Mettez à jour les parts (Modifier le PEE), puis confirmez.</div>' : '';
+    const alerteRep = aRep ? '<div style="margin:12px 14px 0;padding:8px 12px;border-radius:8px;border:1px solid rgba(217,119,6,.45);background:rgba(217,119,6,.08);font-size:10px;line-height:1.6;color:var(--text2)"><strong style="color:#d97706">À vérifier.</strong> Retrait noté, parts non mises à jour : plus-value faussée. Mettez à jour les parts (Modifier le PEE), puis confirmez.</div>' : '';
     const alerteLim = peeAlertesHtml(peeAlertes({ vers: vs > 0 ? vs : null, abo, taux: x.tauxAbo != null ? parseFloat(x.tauxAbo) : null, plafEnt: x.plafondEnt != null ? parseFloat(x.plafondEnt) : null }), 'margin:12px 14px 0;');
     const infos = [];
     if(x.dateDispo) infos.push((x.dateDispo <= new Date().toISOString().slice(0, 10) ? 'Disponible depuis le ' : 'Disponible à partir du ') + peeDateFr(x.dateDispo));
@@ -114513,7 +114438,7 @@ function renderAV(){
           <span style="font-size:15px;font-weight:700;flex-shrink:0;min-width:70px;text-align:right"${_valTitle ? ' title="' + escapeHtml(_valTitle) + '"' : ''}>${_val>0?fmt(_val,0)+' €':'-'}</span>
           <span style="font-size:13px;flex-shrink:0;min-width:64px;text-align:right">${rendStr}</span>
           ${kyfFondsTrack(p) ? `<button id="avPosRefreshBtn-${p.id}" onclick="event.stopPropagation();avPosRefreshFondsPrice('${d.id}','${p.id}')" title="Actualiser le cours" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:2px 4px;display:inline-flex;align-items:center;flex-shrink:0"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>` : '<span aria-hidden="true" style="flex-shrink:0;width:21px"></span>'}
-          ${(kyfFondsTrack(p) && kyfIsinFormatOk(p.ticker)) ? `<button id="avPosGecoBtn-${p.id}" onclick="event.stopPropagation();kyfGecoApplyLine('${d.id}','${p.id}')" title="Valeur officielle AMF (GECO) : applique la dernière valeur liquidative publiée par l'AMF" aria-label="Valeur AMF" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:2px 4px;display:inline-flex;align-items:center;flex-shrink:0;transition:color .15s" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text3)'"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></button>` : '<span aria-hidden="true" style="flex-shrink:0;width:21px"></span>'}
+          ${(kyfFondsTrack(p) && kyfIsinFormatOk(p.ticker)) ? `<button id="avPosGecoBtn-${p.id}" onclick="event.stopPropagation();kyfGecoApplyLine('${d.id}','${p.id}')" title="Valeur officielle AMF (GECO)" aria-label="Valeur AMF" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:2px 4px;display:inline-flex;align-items:center;flex-shrink:0;transition:color .15s" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text3)'"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></button>` : '<span aria-hidden="true" style="flex-shrink:0;width:21px"></span>'}
           ${kyfGecoLineSrc_(p) ? `<button onclick="event.stopPropagation();kyfGecoMentionOpen('${d.id}','${p.id}')" title="Source de la valeur : AMF, GECO" aria-label="Source de la valeur" style="background:none;border:none;color:var(--accent);cursor:pointer;padding:2px 4px;display:inline-flex;align-items:center;flex-shrink:0"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v5h1"/></svg></button>` : '<span aria-hidden="true" style="flex-shrink:0;width:21px"></span>'}
           <span style="position:relative;flex-shrink:0">
             <button onclick="event.stopPropagation();avToggleActionsMenu('pos-${p.id}')" title="Actions" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:2px 6px;display:inline-flex;align-items:center;font-size:16px;letter-spacing:1px">⋯</button>${(['etf','action','fonds','obl','pe','dp'].includes(p.type) && (()=>{ let vu = false; try{ vu = localStorage.getItem('kyf-nouveau-badge-avsuivi') === '1'; }catch(e){} return !vu && [].concat(KYF_NOUVEAUTES.badge || []).indexOf('avsuivi') >= 0 && (window._avDotN = (window._avDotN || 0) + 1) === 1; })()) ? '<span class="kyf-new-badge" data-new="avsuivi" title="Nouveau : suivi du rendement de ce fonds" style="display:inline-block;position:absolute;top:-2px;right:0;width:8px;height:8px;font-size:0;padding:0;border-radius:50%;background:#f0b429;pointer-events:none;box-shadow:0 0 0 2px var(--bg2)"></span>' : ''}
@@ -114581,10 +114506,10 @@ function renderAV(){
           <div class="kyf-hd-chips"><span class="kyf-hd-chip" data-kyf-chip="${d.type}" style="color:${d.type==='av'?'color-mix(in srgb,'+accentCol+' 40%,var(--text))':accentCol};background:color-mix(in srgb,${accentCol} ${d.type==='av'?30:16}%,transparent)">${TYPE_LBL[d.type]||escapeHtml(d.type)}</span><span class="kyf-hd-chip"${kyfChipOn('fg')&&kyfPctTxt(d.fraisGestion)?' data-chip-id="fg" data-chip-lbl="Frais de gestion"':''}>${escapeHtml(d.assureur||'-')}${kyfChipOn('fg')&&kyfPctTxt(d.fraisGestion)?' · FG '+kyfPctTxt(d.fraisGestion)+'%':''}</span>${d.modeGestion&&d.modeGestion!=='libre'&&kyfChipOn('mode')?'<span class="kyf-hd-chip" data-chip-id="mode" data-chip-lbl="Mode de gestion">'+(d.modeGestion==='mandat'?'Sous mandat':'Pilotée')+(kyfPctTxt(d.fraisPilotage)?' +'+kyfPctTxt(d.fraisPilotage)+'%':'')+'</span>':''}${d.versements>0?(kyfChipOn('vers')?'<span class="kyf-hd-chip" data-chip-id="vers" data-chip-lbl="Total versé">Versé '+fmt(d.versements,0)+' €</span>':''):`<span class="kyf-hd-chip"><span onclick="editAV('${d.id}');setTimeout(()=>{const i=document.getElementById('avVersements');if(i){i.scrollIntoView({block:'center'});i.focus();}},350)" title="Sans le total investi, pas de plus-value. À retrouver dans l'espace client (Mes versements) ou le relevé annuel." style="color:#f59e0b;font-weight:700;cursor:pointer;text-decoration:underline;transition:color .15s" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='#f59e0b'">Total investi à renseigner</span></span>`}${rach>0&&kyfChipOn('rach')?'<span class="kyf-hd-chip" data-chip-id="rach" data-chip-lbl="Total racheté">Racheté '+fmt(rach,0)+' €</span>':''}${kyfChipOn('cagr')?`<span class="kyf-hd-chip" data-chip-id="cagr" data-chip-lbl="Rendement annuel moyen" title="Rendement annuel moyen depuis l'origine">Rend./an : <span style="font-weight:800;color:${cagr===null?'var(--text3)':cagr>=0?'var(--green)':'var(--red)'}">${cagr!==null?(cagr>=0?'+':'')+cagr.toFixed(1)+'%':'-'}</span></span>`:''}${kyfAvChipRend(d)}</div>
         </div>
         <div style="text-align:right;min-width:110px">
-          <div onclick="event.stopPropagation();avRepOpen('${d.id}')" title="Cliquez : répartition de ce contrat" class="kyf-rep-val" style="font-weight:700;color:var(--text);font-size:24px;line-height:1.1;cursor:pointer">${val>0?fmt(val,0)+' €':'-'}</div><div class="kyf-hd-perf ${pvPct===null&&pv===null?'':(pvPct!==null?pvPct>=0:pv>=0)?'up':'dn'}" title="Performance depuis l'origine (gain ou perte sur le total investi)">${pvPct!==null?(pvPct>=0?'+':'')+pvPct.toFixed(1)+'%':''}${pvPct!==null&&pv!==null?' · ':''}${pv!==null?(pv>=0?'+':'-')+fmt(Math.abs(pv),0)+' €':''}${pvPct===null&&pv===null?'-':''}</div>${kyfAvEcartAVerifier(d)?'<div style="font-size:9px;font-weight:700;color:#f0b429;margin-top:2px" title="La valeur actuelle saisie diffère de plus de 10 % de la somme fonds euros + unités de compte. Keep Your Folio retient la valeur saisie. Pour corriger : ⋯ puis Modifier, corrigez la valeur actuelle ou videz-la (Keep Your Folio utilisera fonds euros + unités de compte). Détail dans le Guide, Mes Contrats.">Écart à vérifier</div>':''}${kyfAvVersNA(d)>0?'<div style="font-size:9px;font-weight:700;color:var(--text3);margin-top:2px" title="Des versements programmés ne sont affectés à aucun support (règle « total investi seul »). Ils sont comptés dans la valeur du contrat au montant versé, sans gain ni perte, jusqu\'au prochain relevé importé ou à la ressaisie de la valeur.">dont '+fmt(kyfAvVersNA(d),0)+' € non affectés</div>':''}
+          <div onclick="event.stopPropagation();avRepOpen('${d.id}')" title="Cliquez : répartition de ce contrat" class="kyf-rep-val" style="font-weight:700;color:var(--text);font-size:24px;line-height:1.1;cursor:pointer">${val>0?fmt(val,0)+' €':'-'}</div><div class="kyf-hd-perf ${pvPct===null&&pv===null?'':(pvPct!==null?pvPct>=0:pv>=0)?'up':'dn'}" title="Performance depuis l'origine">${pvPct!==null?(pvPct>=0?'+':'')+pvPct.toFixed(1)+'%':''}${pvPct!==null&&pv!==null?' · ':''}${pv!==null?(pv>=0?'+':'-')+fmt(Math.abs(pv),0)+' €':''}${pvPct===null&&pv===null?'-':''}</div>${kyfAvEcartAVerifier(d)?'<div style="font-size:9px;font-weight:700;color:#f0b429;margin-top:2px" title="Valeur saisie à plus de 10 % de fonds euros + UC : corrigez-la ou videz-la (⋯, Modifier)">Écart à vérifier</div>':''}${kyfAvVersNA(d)>0?'<div style="font-size:9px;font-weight:700;color:var(--text3);margin-top:2px" title="Versements programmés sans support : comptés au montant versé, sans gain ni perte, jusqu\'au prochain relevé">dont '+fmt(kyfAvVersNA(d),0)+' € non affectés</div>':''}
           ${(()=>{ const rv = d.releve; if(!rv || !(rv.total>0) || avContratMode(d)!=='import' || val<=0) return ''; const dl = val - rv.total; if(Math.abs(dl) < 1) return '';
             const dt = rv.date ? new Date(rv.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}) : (d.lastImportAt ? new Date(d.lastImportAt).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}) : '');
-            return '<div title="Valeur du contrat au cours du relevé importé, comparée à la valeur actuelle (cours en direct)" style="font-size:9px;color:var(--text3);margin-top:3px;white-space:nowrap">Relevé' + (dt ? ' du ' + dt : '') + ' : ' + fmt(rv.total,2) + ' € · <span class="' + (dl>=0?'up':'dn') + '" style="font-weight:700">' + (dl>=0?'+':'-') + fmt(Math.abs(dl),0) + ' € en direct</span></div>'; })()}
+            return '<div title="Valeur au relevé importé, comparée à la valeur actuelle" style="font-size:9px;color:var(--text3);margin-top:3px;white-space:nowrap">Relevé' + (dt ? ' du ' + dt : '') + ' : ' + fmt(rv.total,2) + ' € · <span class="' + (dl>=0?'up':'dn') + '" style="font-weight:700">' + (dl>=0?'+':'-') + fmt(Math.abs(dl),0) + ' € en direct</span></div>'; })()}
         </div>
         <div class="kyf-hd-actions"><div onclick="event.stopPropagation()" style="white-space:nowrap;position:relative;display:flex;align-items:center;gap:6px">
           <div style="position:relative">
