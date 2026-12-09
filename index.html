@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.4.08
+  @version     : Beta 2.16.4.09
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5711,7 +5711,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.4.08</div>
+  <div class="kl-ver">Beta 2.16.4.09</div>
 </div>
 <script>
 (function(){
@@ -8574,7 +8574,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.4.08</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.4.09</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -43107,7 +43107,10 @@ function kyfDialog(o){
   const kind = (o.kind === 'danger' || o.kind === 'info' || o.kind === 'input' || o.kind === 'copy') ? o.kind : 'confirm';
   const hasInput = kind === 'input' || kind === 'copy';
   return new Promise(function(resolve){
-    const old = document.getElementById('kyfDlgOv'); if(old && old._kyfDone) old._kyfDone(false);
+    const old = document.getElementById('kyfDlgOv');
+    // 2.16.4.09 : une fenêtre « tenace » (alerte) n'est jamais remplacée par une autre : la suivante attend qu'on l'ait fermée
+    if(old && old._kyfSticky && !o.sticky){ setTimeout(function(){ kyfDialog(o).then(resolve); }, 250); return; }
+    if(old && old._kyfDone) old._kyfDone(false);
     const tone = kind === 'danger' ? 'var(--red)' : (kind === 'info' ? 'var(--blue)' : 'var(--accent)');
     const ICO = {
       input:   '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
@@ -43140,7 +43143,7 @@ function kyfDialog(o){
     const prevOverflow = document.body.style.overflow, prevFocus = document.activeElement;
     let finished = false;
     function onKey(e){
-      if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); done(kind === 'info'); }
+      if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); if(o.sticky) return; done(kind === 'info'); }
       else if(e.key === 'Enter' && hasInput && document.activeElement === ov.querySelector('.kyf-dlg-in')){ e.preventDefault(); e.stopPropagation(); accept(); }
       else if(e.key === 'Tab'){
         const b = Array.prototype.slice.call(ov.querySelectorAll('button')); if(!b.length) return;
@@ -43163,9 +43166,10 @@ function kyfDialog(o){
       if(kind === 'copy'){ try{ kyfCopyText(inVal); }catch(e){} }
       done(true);
     }
-    ov._kyfDone = done;
+    ov._kyfDone = done; ov._kyfSticky = !!o.sticky;
+    if(o.sticky) ov.addEventListener('contextmenu', function(e){ e.preventDefault(); });
     ov.addEventListener('click', function(e){
-      if(e.target === ov){ done(kind === 'info'); return; }
+      if(e.target === ov){ if(o.sticky) return; done(kind === 'info'); return; }
       const b = e.target.closest ? e.target.closest('[data-kyf-dlg]') : null;
       if(!b) return;
       const w = b.getAttribute('data-kyf-dlg');
@@ -43222,7 +43226,7 @@ function kyfAsk(msg, o){
   return new Promise(function(res){
     (function wait(){
       if(document.getElementById('kyfDlgOv')){ setTimeout(wait, 150); return; }
-      kyfDialog({ kind: danger ? 'danger' : 'confirm', q: q, d: d, ok: ok, cancel: o.cancel || 'Annuler', other: o.other }).then(res);
+      kyfDialog({ kind: danger ? 'danger' : 'confirm', q: q, d: d, ok: ok, cancel: o.cancel || 'Annuler', other: o.other, sticky: o.sticky }).then(res);
     })();
   });
 }
@@ -56500,7 +56504,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.4.08\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.4.09\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -59058,11 +59062,13 @@ async function kyfObjPopup(){
   if(!hit.length) return;
   window._kyfObjPopBusy = true;
   const all = (function(){ try{ const a = JSON.parse(localStorage.getItem('kyf-alerts-cibles') || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } })();
-  hit.forEach(h => { const c = all.find(x => x && x.id === h.id); if(c) c.pop = 1; }); kyfObjSave(all);
   const lines = hit.map(c => { const px = kyfObjPrice(c); return '• ' + (c.n || c.t) + ' : ' + (c.s === 'up' ? 'au-dessus de ' : 'sous ') + fmt(parseFloat(c.p), parseFloat(c.p) < 1000 ? 2 : 0) + ' €' + (px > 0 ? ' (cours ' + fmt(px, px < 1000 ? 2 : 0) + ' €)' : ''); }).join('\n');
   let go = false;
-  try{ go = await kyfAsk((hit.length > 1 ? hit.length + ' objectifs de prix atteints' : 'Objectif de prix atteint') + '\n' + lines, { kind:'info', ok:'Voir les alertes', cancel:'Fermer' }); }catch(e){}
+  try{ go = await kyfAsk((hit.length > 1 ? hit.length + ' objectifs de prix atteints' : 'Objectif de prix atteint') + '\n' + lines, { kind:'info', ok:'Voir les alertes', cancel:'Fermer', sticky:true }); }catch(e){}
+  // 2.16.4.09 : l'objectif n'est marqué « montré » qu'une fois la fenêtre fermée (rechargement avant = elle revient)
+  try{ const all2 = JSON.parse(localStorage.getItem('kyf-alerts-cibles') || '[]'); if(Array.isArray(all2)){ hit.forEach(h => { const c = all2.find(x => x && x.id === h.id); if(c) c.pop = 1; }); kyfObjSave(all2); } }catch(e){}
   window._kyfObjPopBusy = false;
+  setTimeout(function(){ try{ kyfObjPopup(); }catch(e){} }, 400);   // objectifs arrivés pendant que la fenêtre était ouverte
   try{ kyfObjRender(); }catch(e){}
   if(go){ try{ showPage('alertes', null); }catch(e){} }
 }
@@ -85803,6 +85809,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.4.09 &middot; 09/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; ALERTES : la fenêtre « Objectif de prix atteint » reste affichée, quelle que soit la page, tant que vous ne la fermez pas (bouton FERMER ou VOIR LES ALERTES). Un clic à côté, un clic droit ou la touche Échap ne la ferment plus, et aucune autre fenêtre ne la remplace. Si vous rechargez la page avant de l'avoir fermée, elle revient.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.4.08 &middot; 09/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; PORTEFEUILLE : l\u2019infobulle de liquidité sur le prix est plus courte (« Liquidité : environ X € échangés par jour. »).</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.4.07 &middot; 09/12/2026</div>
