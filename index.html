@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.3.55
+  @version     : Beta 2.16.3.57
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5695,7 +5695,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.3.55</div>
+  <div class="kl-ver">Beta 2.16.3.57</div>
 </div>
 <script>
 (function(){
@@ -8651,7 +8651,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.3.55</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.3.57</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -34792,7 +34792,8 @@ function kyfPullApplyDeferred(){
   }
   kyfPullApplyDeferredDo();
 }
-function kyfPullApplyDeferredDo(){
+async function kyfPullApplyDeferredDo(){
+  try{ await Promise.race([kyfRpTake('avant-synchro'), new Promise(res => setTimeout(res, 4000))]); }catch(e){}   // 2.16.3.56 : point de restauration avant de remplacer
   const d = window._kyfPullDeferred || {}, ts = kyfTsLoad(), keys = [];
   Object.keys(d).forEach(k => {
     // Modifiée ici depuis : la version de cet appareil est plus récente, on n'y touche pas (le contrôle d'envoi demandera)
@@ -36480,6 +36481,12 @@ async function kyfPullOnStartup(){
     let _deferredAny = false;
 
     const _st = window._kyfPullStat = { lues: rows.length, valides: 0, appliquees: 0, identiques: 0, ignorees: 0, attente: 0, motifs: [] };   // 2.16.2.33 : compte-rendu lisible de la restauration
+    // 2.16.3.56 : si Google va remplacer des données de cet appareil, un point de restauration est pris AVANT (et attendu : la page
+    // se recharge juste après, l'écriture ne doit pas être coupée). Sans changement réel, aucun point n'est créé (empreinte identique).
+    try{
+      const _vaChanger = rows.some(r => { const k = r && r[0]; if(!k || !r[1] || !kyfSyncKeyOk(k) || _passive(k)) return false; const t = r[2] ? new Date(r[2]).getTime() : 0; return t > (_force ? 0 : (ts[k] || 0)) && localStorage.getItem(k) !== null; });
+      if(_vaChanger) await Promise.race([kyfRpTake('avant-synchro'), new Promise(res => setTimeout(res, 4000))]);
+    }catch(e){}
     rows.forEach(row=>{
       const [key, rawData, timestamp] = row;
       if(!key || !rawData || !kyfSyncKeyOk(key)) return;
@@ -56390,7 +56397,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.55\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.57\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -62733,7 +62740,7 @@ async function resetAll(){
 // « Tout effacer » les supprime aussi. Ils protègent d'une panne, d'une erreur ou d'un fichier abîmé, pas d'un
 // nettoyage des « cookies et données de sites » du navigateur (IndexedDB part avec).
 const KYF_RP_DB = 'kyf-restore-points', KYF_RP_STORE = 'points', KYF_RP_AUTO_MAX = 7, KYF_RP_OTHER_MAX = 5, KYF_RP_FREQ_MAX = 24, KYF_RP_FREQ_MIN_MS = 30 * 60 * 1000;
-const KYF_RP_MOTIFS = { 'frequent':'Automatique (toutes les 30 min)', 'auto':'Automatique (quotidien)', 'avant-restauration':'Avant une restauration', 'avant-reinit':'Avant une réinitialisation', 'avant-point':'Avant un retour à un point' };
+const KYF_RP_MOTIFS = { 'frequent':'Automatique (toutes les 30 min)', 'auto':'Automatique (quotidien)', 'avant-restauration':'Avant une restauration', 'avant-reinit':'Avant une réinitialisation', 'avant-point':'Avant un retour à un point', 'avant-synchro':'Avant une synchronisation Google', 'avant-restauration-sheet':'Avant une restauration Google', 'avant-suppression-jour':'Avant la suppression d\'une journée' };
 function kyfRpOpen(){
   return new Promise((res, rej) => {
     try{
@@ -62819,10 +62826,11 @@ async function kyfRpRender(){
     : list.map(r => '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px"><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;color:var(--text)">' + rel(r.ts) + ' <span style="font-weight:400;color:var(--text3);font-size:10px">· ' + fmtD(r.ts) + '</span></div><div style="font-size:10px;color:var(--text3)">' + escapeHtml(KYF_RP_MOTIFS[r.motif] || r.motif) + ' · ' + r.n + ' données · ' + ko(r.size) + '</div></div>' +
         '<button class="avs-btn" onclick="kyfRpRestore(\'' + escJsAttr(r.id) + '\')">Restaurer</button></div>').join('');
   const dern = list.length ? 'Dernier point : ' + rel(list[0].ts) + ' · ' + list.length + ' conservé' + (list.length > 1 ? 's' : '') : 'Aucun point pour l\'instant';
-  const txtInfo = 'Revenez à une copie de vos données d\'il y a quelques minutes, quelques heures ou quelques jours : un point est pris automatiquement toutes les 30 minutes si vos données ont changé (pendant 12 heures), puis un par jour pendant 7 jours. Ils sont gardés uniquement sur cet appareil. Restaurer un point remplace vos données actuelles ; l\'état actuel est d\'abord gardé dans un point « Avant un retour à un point ». Ces points disparaissent si vous effacez les données du site dans votre navigateur ou avec « Tout effacer » : pour une copie durable, utilisez aussi une sauvegarde en fichier ou dans le cloud.';
+  const txtInfo = 'Revenez à une copie de vos données d\'il y a quelques minutes, quelques heures ou quelques jours : un point est pris automatiquement toutes les 30 minutes si vos données ont changé (pendant 12 heures), puis un par jour pendant 7 jours. Ils sont gardés sur cet appareil ; le point quotidien et ceux pris avant une synchronisation ou une restauration sont aussi copiés sur votre compte Google (rubrique « Sur votre compte Google » plus bas), pour les retrouver depuis un autre ordinateur. Restaurer un point remplace vos données actuelles ; l\'état actuel est d\'abord gardé dans un point « Avant un retour à un point ». Les points de cet appareil disparaissent si vous effacez les données du site dans votre navigateur ou avec « Tout effacer » ; ceux de Google restent sur votre compte.';
   const txtSheet = 'Besoin de remonter plus loin ? Google garde aussi l\'historique de votre Sheet : <a href="https://docs.google.com/spreadsheets/d/' + _sid + '/edit" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700">ouvrir mon Google Sheet</a>, puis Fichier, Historique des versions. Après avoir restauré une version dans le Sheet, utilisez « Restaurer depuis Google Sheets » dans Keep Your Folio.<br><br>Après avoir restauré un point ici, votre Google Sheet peut contenir des données plus récentes : la sauvegarde automatique ne l\'écrase alors jamais en silence, elle se met en pause et vous propose de choisir entre « Garder cet appareil » (le point que vous venez de restaurer) et « Garder le Sheet ».';
   box.innerHTML = '<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);padding:4px 12px 4px 6px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);margin-bottom:10px">' + kyfInfoPtBtn('rpInfo') + '<span style="flex:1;min-width:0">' + dern + '</span></div>' + kyfInfoPtNote('rpInfo', txtInfo, ';margin-top:0') +
-    body + (_sid ? '<div style="display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text3);margin-top:10px;padding-top:8px;border-top:1px solid var(--border)">' + kyfInfoPtBtn('rpSheet') + '<span style="min-width:0;font-size:11px;font-weight:700;color:var(--text);background:rgba(240,180,41,0.28);padding:2px 8px;border-radius:5px">Remonter plus loin avec Google Sheets</span></div>' + kyfInfoPtNote('rpSheet', txtSheet, ';margin-top:4px') : '');
+    body + (_sid ? '<div style="display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text3);margin-top:10px;padding-top:8px;border-top:1px solid var(--border)">' + kyfInfoPtBtn('rpSheet') + '<span style="min-width:0;font-size:11px;font-weight:700;color:var(--text);background:rgba(240,180,41,0.28);padding:2px 8px;border-radius:5px">Remonter plus loin avec Google Sheets</span></div>' + kyfInfoPtNote('rpSheet', txtSheet, ';margin-top:4px') : '') + '<div id="kyfRpCloudBox"></div>';
+  try{ kyfRpCloudSection_(); }catch(e){}
 }
 function kyfRpClose(){}
 async function kyfRpRestore(id){
@@ -62846,6 +62854,103 @@ async function kyfRpRestore(id){
 }
 setTimeout(() => { try{ kyfRpTake('auto'); }catch(e){} }, 15000);
 setInterval(() => { try{ if(!document.hidden) kyfRpTake('frequent'); }catch(e){} }, 5 * 60 * 1000);   // 2.15.0.00 : un point toutes les 30 minutes si les données ont changé
+
+// ── 2.16.3.57 : points de restauration qui suivent le compte Google (onglet KYF_Points du Sheet) ──────────────────────────────
+// Les points restent d'abord sur l'appareil (IndexedDB). Les plus utiles (le point quotidien et tous les points « Avant... ») sont aussi
+// copiés dans l'onglet KYF_Points du Google Sheet, avec le nom de l'appareil : un autre PC les retrouve et peut les restaurer.
+// Copie = seulement ce que le Sheet contient déjà (clés synchronisées), jamais les clés propres à l'appareil. 8 points au plus, tous appareils confondus.
+const KYF_RP_CLOUD_TAB = 'KYF_Points', KYF_RP_CLOUD_MAX = 8, KYF_RP_CLOUD_CELL = 49000, KYF_RP_CLOUD_TOTMAX = 20;
+function kyfRpCloudOk_(){ try{ return !!(window._kyfOAuthCache && (window._kyfOAuthCache.token || window._kyfOAuthCache.refresh) && localStorage.getItem('kyf-oauth-sheetid') && typeof kyfFetchAuth === 'function'); }catch(e){ return false; } }
+function kyfRpCloudUrl_(p){ return 'https://sheets.googleapis.com/v4/spreadsheets/' + kyfSafeSheetId_(localStorage.getItem('kyf-oauth-sheetid')) + p; }
+async function kyfRpCloudRead_(){
+  let d;
+  try{ const r = await kyfFetchAuth(kyfRpCloudUrl_('/values/' + KYF_RP_CLOUD_TAB + '!A:H'), {}, { timeoutMs: 20000 }); d = await r.json(); }
+  catch(e){ if(e && e.httpStatus === 400) return { absent: true, pts: {} }; throw e; }
+  const pts = {};
+  ((d && d.values) || []).forEach(r => {
+    if(!r || !/^\d{13}-[a-z-]{2,40}$/.test(String(r[0] || ''))) return;
+    const id = String(r[0]), ix = parseInt(r[1], 10), tot = parseInt(r[2], 10), c = String(r[7] || '');
+    if(!(ix >= 1 && ix <= KYF_RP_CLOUD_TOTMAX && tot >= 1 && tot <= KYF_RP_CLOUD_TOTMAX) || c.length > KYF_RP_CLOUD_CELL + 1000) return;
+    const p = pts[id] || (pts[id] = { id, ts: parseInt(r[3], 10) || 0, motif: String(r[4] || '').slice(0, 40), n: parseInt(r[5], 10) || 0, dev: String(r[6] || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 40), tot, chunks: {} });
+    if(p.tot === tot) p.chunks[ix] = c;
+  });
+  Object.keys(pts).forEach(id => { const p = pts[id]; let ok = true, len = 0; for(let i = 1; i <= p.tot; i++){ if(p.chunks[i] == null){ ok = false; break; } len += p.chunks[i].length; } p.ok = ok; p.len = len; });
+  return { pts };
+}
+async function kyfRpCloudPush(force){
+  if(!kyfRpCloudOk_() || window._kyfRpCloudBusy) return false;
+  let last = 0; try{ last = parseInt(localStorage.getItem('kyf-rp-cloud-last') || '0', 10) || 0; }catch(e){}
+  if(!force && Date.now() - last < 20 * 60000) return false;
+  window._kyfRpCloudBusy = true;
+  try{
+    const loc = (await kyfRpList()).filter(r => r.motif !== 'frequent').slice(0, 4);
+    if(!loc.length) return false;
+    const rem = await kyfRpCloudRead_();
+    try{ localStorage.setItem('kyf-rp-cloud-last', String(Date.now())); }catch(e){}
+    const nouveaux = loc.filter(r => !(rem.pts[r.id] && rem.pts[r.id].ok));
+    if(!nouveaux.length) return false;
+    if(rem.absent){
+      await kyfFetchAuth(kyfRpCloudUrl_(':batchUpdate'), { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ requests:[{ addSheet:{ properties:{ title: KYF_RP_CLOUD_TAB } } }] }) }, { timeoutMs: 20000 });
+    }
+    const dev = kyfDeviceName();
+    nouveaux.forEach(r => { try{
+      const o = JSON.parse(kyfRpUnpack(r)), data = {};
+      Object.keys(o.data || {}).forEach(k => { if(kyfSyncKeyOk(k) && !KYF_SYNC_DEVICE_ONLY.has(k)) data[k] = o.data[k]; });
+      const z = LZString.compressToBase64(JSON.stringify({ meta: o.meta, data })), tot = Math.ceil(z.length / KYF_RP_CLOUD_CELL);
+      if(tot < 1 || tot > KYF_RP_CLOUD_TOTMAX) return;
+      const chunks = {}; for(let i = 0; i < tot; i++) chunks[i + 1] = z.slice(i * KYF_RP_CLOUD_CELL, (i + 1) * KYF_RP_CLOUD_CELL);
+      rem.pts[r.id] = { id: r.id, ts: r.ts, motif: r.motif, n: r.n, dev, tot, chunks, ok: true };
+    }catch(e){} });
+    const tous = Object.keys(rem.pts).map(id => rem.pts[id]).filter(p => p.ok).sort((a, b) => b.ts - a.ts).slice(0, KYF_RP_CLOUD_MAX);
+    const values = [['id', 'index', 'total', 'ts', 'motif', 'n', 'appareil', 'morceau']];
+    tous.forEach(p => { for(let i = 1; i <= p.tot; i++) values.push([p.id, i, p.tot, p.ts, p.motif, p.n, p.dev, p.chunks[i]]); });
+    await kyfFetchAuth(kyfRpCloudUrl_('/values/' + KYF_RP_CLOUD_TAB + '!A:H:clear'), { method:'POST', headers:{ 'Content-Type':'application/json' }, body:'{}' }, { timeoutMs: 20000 });
+    await kyfFetchAuth(kyfRpCloudUrl_('/values/' + KYF_RP_CLOUD_TAB + '!A1?valueInputOption=RAW'), { method:'PUT', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ values }) }, { timeoutMs: 30000 });
+    return true;
+  }catch(e){ console.warn('[KYF] points de restauration vers Google :', e && e.message); return false; }
+  finally{ window._kyfRpCloudBusy = false; }
+}
+setTimeout(() => { try{ kyfRpCloudPush(); }catch(e){} }, 60000);
+setInterval(() => { try{ if(!document.hidden) kyfRpCloudPush(); }catch(e){} }, 30 * 60000);
+// Liste sous les points de cet appareil : ceux qui viennent de Google (autres appareils, ou points effacés ici)
+async function kyfRpCloudSection_(){
+  const box = document.getElementById('kyfRpCloudBox'); if(!box) return;
+  if(!kyfRpCloudOk_()){ box.innerHTML = ''; return; }
+  box.innerHTML = '<div style="font-size:10px;color:var(--text3);padding:8px 2px">Recherche des points sur Google...</div>';
+  let L = [];
+  try{
+    const rem = await kyfRpCloudRead_(), loc = new Set((await kyfRpList()).map(r => r.id));
+    L = Object.keys(rem.pts).map(id => rem.pts[id]).filter(p => p.ok && !loc.has(p.id)).sort((a, b) => b.ts - a.ts);
+  }catch(e){ box.innerHTML = '<div style="font-size:10px;color:var(--text3);padding:8px 2px">Points Google indisponibles pour le moment.</div>'; return; }
+  const fmtD = ts => new Date(ts).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  const ko = n => Math.max(1, Math.round(n * 0.75 / 1024)) + ' Ko';
+  box.innerHTML = '<div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text);margin:14px 0 8px;padding-top:10px;border-top:1px solid var(--border)">Sur votre compte Google<span class="kyf-new-badge" data-new="ptsgoogle" style="display:none;margin-left:6px;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none">NOUVEAU</span></div>'
+    + (L.length ? L.map(p => '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px"><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;color:var(--text)">' + fmtD(p.ts) + '</div><div style="font-size:10px;color:var(--text3)">' + escapeHtml(KYF_RP_MOTIFS[p.motif] || p.motif) + ' · ' + escapeHtml(p.dev || 'autre appareil') + ' · ' + p.n + ' données · ' + ko(p.len) + '</div></div><button class="avs-btn" onclick="kyfRpCloudRestore(\'' + escJsAttr(p.id) + '\')">Restaurer</button></div>').join('')
+      : '<div style="font-size:10px;color:var(--text3);line-height:1.6;padding:2px 2px 4px">Aucun autre point sur Google pour l\'instant. Le point quotidien et ceux pris avant une synchronisation ou une restauration y sont copiés automatiquement.</div>');
+  try{ kyfNewBadgesRefresh(); }catch(e){}
+}
+async function kyfRpCloudRestore(id){
+  let p; try{ p = (await kyfRpCloudRead_()).pts[id]; }catch(e){}
+  if(!p || !p.ok){ kyfAlert('Ce point n\'est plus disponible sur Google.'); return; }
+  const when = new Date(p.ts).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  if(!(await kyfAsk('Restaurer le point Google du ' + when + ' (' + (p.dev || 'autre appareil') + ') ?\n\nVos données actuelles seront remplacées par celles de ce point. Leur état actuel est gardé dans un point « Avant un retour à un point ».'))) return;
+  let payload;
+  try{
+    let z = ''; for(let i = 1; i <= p.tot; i++) z += p.chunks[i];
+    payload = JSON.parse(LZString.decompressFromBase64(z));
+    if(!payload || !payload.data || typeof payload.data !== 'object') throw new Error('vide');
+  }catch(e){ kyfAlert('Ce point est illisible : rien n\'a été modifié.'); return; }
+  // ce qui est propre à cet appareil (et absent de la copie Google) est gardé tel quel
+  try{ const loc = window.KYF.storage.collect().data; Object.keys(loc).forEach(k => { if(!(k in payload.data) && (!kyfSyncKeyOk(k) || KYF_SYNC_DEVICE_ONLY.has(k))) payload.data[k] = loc[k]; }); }catch(e){}
+  await kyfRpTake('avant-point');
+  window._kyfRpSkipHook = true;
+  try{ window.KYF.storage.restore(payload, { replace: true }); }
+  catch(err){ window._kyfRpSkipHook = false; kyfAlert(kyfRestoreFailMsg(err)); return; }
+  window._kyfRpSkipHook = false;
+  try{ const ap = document.getElementById('aboutPanel'); if(ap){ ap.style.display = 'none'; const ov = document.getElementById('aboutOverlay'); if(ov) ov.style.display = 'none'; } document.body.style.overflow = ''; }catch(e){}
+  try{ showToast('Données restaurées. Rechargement...'); }catch(e){}
+  setTimeout(function(){ location.reload(); }, 900);
+}
 
 // ── Brouillons des formulaires (2.8.12.52) ──────────────────────────────────
 // Ce que vous saisissez dans une fenêtre de saisie est gardé au fil de la frappe (sur cet appareil seulement, clé
@@ -82353,8 +82458,11 @@ document.addEventListener('DOMContentLoaded', function(){
 // Pour annoncer une nouveauté : AJOUTER EN TÊTE de KYF_NOUVEAUTES.annonces une annonce { id, date (AAAA-MM-JJ), items }. Pas d'annonce = rien d'affiché, quel que soit le nombre de pushes.
 // Chaque utilisateur voit une seule fois les annonces qu'il n'a pas encore vues (les plus récentes d'abord, 5 au plus, 7 jours au plus). Un nouvel utilisateur (écran de bienvenue pas encore vu) ne voit rien : tout est nouveau pour lui.
 const KYF_NOUVEAUTES = {
-  badge: ['recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
+  badge: ['ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-09a', date: '2026-12-09', items: [
+      { titre: 'Vos points de restauration suivent votre compte Google', version: '2.16.3.57', texte: 'Le point quotidien et ceux pris avant une synchronisation ou une restauration sont copiés sur votre Google Sheet. Depuis un autre ordinateur, vous les retrouvez et pouvez les restaurer. Où : Mon compte, Sauvegarde et restauration, onglet Restauration, rubrique « Sur votre compte Google ».' }
+    ] },
     { id: 'a-2026-12-08k', date: '2026-12-08', items: [
       { titre: 'Recalcul des séances : vérifiez avant de corriger', version: '2.16.3.50', texte: 'Cliquez sur une séance pour voir le détail ligne par ligne : cours enregistré, clôture et écart. Les lignes sans clôture sont nommées. Où : fenêtre Informations, Données locales, « Recalculer mes dernières séances ».' }
     ] },
@@ -85380,6 +85488,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.57 &middot; 09/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Points de restauration : le point quotidien et ceux pris avant une synchronisation ou une restauration sont copiés dans l’onglet KYF_Points de votre Google Sheet (avec le nom de l’appareil) et proposés à la restauration depuis un autre ordinateur.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.56 &middot; 09/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Points de restauration : un point « Avant une synchronisation Google » est pris automatiquement juste avant que Google remplace des données de cet appareil (au démarrage ou avec le bouton Actualiser).</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.55 &middot; 09/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Dividendes : quand la page est vide, les mots SAISIR UN DIVIDENDE sont cliquables et ouvrent la saisie.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.54 &middot; 08/12/2026</div>
