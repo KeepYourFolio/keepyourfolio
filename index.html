@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.3.61
+  @version     : Beta 2.16.3.66
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -20,10 +20,11 @@
 /* 2.16.3.40 : page courte (Portefeuille, Crypto, Or) sans vide forcé en bas : il faisait défiler pour rien et cachait le haut sous le bandeau */
 body:has(#page-portfolio.active,#page-crypto.active,#page-or.active) #appShell{min-height:0!important}
 :is(.etf-tbl,.kyf-thx) thead th.kyf-th-fixe{position:sticky;top:var(--kyf-th-top,0px);z-index:150}
-#idxBandWrap{transition:opacity .22s ease,visibility .22s}
+#idxBandWrap{transition:opacity .35s ease,visibility .35s}   /* 2.16.3.55 : .22s -> .35s, fondu plus doux quand l'annonce passe dans la barre du haut */
 /* 2.16.3.42 : la pilule des indices (elle seule, pas les annonces) n'est visible que tout en haut de la page */
-body.kyf-idx-defile #idxBand{opacity:0!important;visibility:hidden!important}
-body.kyf-idx-defile #idxBand *{pointer-events:none!important;visibility:hidden!important}
+/* 2.16.3.55 : fondu doux au défilement : la pastille s'efface (opacité + léger glissement) puis seulement ensuite passe en visibility:hidden ; au retour elle réapparaît tout de suite et se fond en entrée. Les enfants héritent de la visibilité (plus de visibility forcée qui coupait le fondu net) */
+body.kyf-idx-defile #idxBand{opacity:0!important;transform:translateY(-4px) scale(.97)!important;visibility:hidden!important;transition:opacity .3s ease,transform .3s ease,visibility 0s linear .3s!important}
+body.kyf-idx-defile #idxBand *{pointer-events:none!important}
 .hj-ib{position:relative;display:flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border-radius:8px;border:1px solid rgba(77,159,255,0.3);background:rgba(77,159,255,0.06);color:var(--text2);cursor:pointer;transition:background .15s,box-shadow .15s}
 .hj-ib:hover{background:rgba(77,159,255,0.14);box-shadow:0 2px 6px rgba(77,159,255,0.18)}
 .hj-dot{position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--bg2)}
@@ -56,11 +57,21 @@ body.kyf-th-dock .kyf-tb-coin{display:block}
 [data-theme="dark"] .kyf-dock-p:hover{border-color:#fb923c;box-shadow:0 2px 8px rgba(251,146,60,.35)}
 body.kyf-th-dock #idxBandWrap{opacity:0;visibility:hidden}
 body.kyf-th-dock #idxBandWrap *{pointer-events:none!important}
-body.kyf-th-dock #kyfNewCap:not(.kn-open){visibility:hidden;pointer-events:none}
+/* 2.16.3.55 : « Quoi de neuf » et l'annonce glissent doucement vers la barre du haut (fondu), et reviennent à leur place de la même façon quand on remonte */
+#kyfNewCap{transition:opacity .35s ease,transform .35s ease,visibility 0s}
+body.kyf-th-dock #kyfNewCap:not(.kn-open){visibility:hidden;pointer-events:none;transition:opacity .35s ease,transform .35s ease,visibility 0s linear .35s}
+body.kyf-th-dock #kyfNewCap:not(.kn-open):not(.kn-out){opacity:0!important;transform:translate(-50%,-14px) scale(.96)!important}
+body.kyf-th-dock:not(.kyf-ann-ouvert) #kyfAnnonceBand{transform:translateY(-10px) scale(.96)!important}
 body.kyf-th-dock.kyf-ann-ouvert #idxBandWrap{opacity:1!important;visibility:visible!important}
 body.kyf-th-dock.kyf-ann-ouvert #idxBandWrap#idxBandWrap #idxBand{visibility:hidden!important}
 body.kyf-th-dock.kyf-ann-ouvert #idxBandWrap#idxBandWrap #kyfAnnonceBand,body.kyf-th-dock.kyf-ann-ouvert #idxBandWrap#idxBandWrap #kyfAnnonceBand *{pointer-events:auto!important}
 body.kyf-th-dock.kyf-ann-ouvert #kyfAnnonceBand{background:var(--bg2)!important;opacity:1!important;box-shadow:0 14px 30px rgba(10,20,50,.28)}
+/* 2.16.3.55 : les pastilles de la barre du haut arrivent (et repartent) en fondu avec un léger glissement vertical */
+.kyf-dock-p{animation:kyfDockIn .4s cubic-bezier(.2,.9,.3,1) both}
+.kyf-dock-p.kyf-dock-out{animation:kyfDockOut .26s ease-in both;pointer-events:none}
+@keyframes kyfDockIn{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes kyfDockOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(12px) scale(.92)}}
+@media (prefers-reduced-motion:reduce){.kyf-dock-p,.kyf-dock-p.kyf-dock-out{animation:none!important}#idxBandWrap,#kyfNewCap,body.kyf-th-dock #kyfNewCap:not(.kn-open){transition:none!important}}
 </style>
 <script>(function(){try{var ua=navigator.userAgent||'';var m=/Android.+Mobile|iPhone|iPod|Windows Phone/i.test(ua)||(/Mobi/i.test(ua)&&!/iPad|Tablet/i.test(ua))||(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<=600);if(m&&sessionStorage.getItem('kyf-mobwarn')!=='1')document.documentElement.classList.add('kyf-mobwarn');}catch(e){}})();</script>
 
@@ -718,6 +729,7 @@ body.kyf-kpop-open .kpi{pointer-events:none}
 .kyf-ia-pri:hover{opacity:.85}
 .kyf-ia-sec{background:none;color:var(--text3);border:1px solid var(--border2);transition:background .15s}
 .kyf-ia-sec:hover{background:var(--hov-bg)}
+.kyf-ia-pri.kyf-sh-s,.kyf-ia-sec.kyf-sh-s{font-size:9px;padding:8px 16px;border-radius:7px}   /* 2.16.3.64 : boutons des fenêtres de choix du fichier Google, même taille que les autres fenêtres */
 .kyf-obj-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;border:1px solid transparent;background:none;color:var(--text3);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
 .kyf-obj-x:hover{background:var(--hov-bg);color:var(--red);border-color:var(--border2)}
 .kyf-obj-x.kyf-obj-e:hover{color:var(--accent)}
@@ -5695,7 +5707,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.3.61</div>
+  <div class="kl-ver">Beta 2.16.3.66</div>
 </div>
 <script>
 (function(){
@@ -8371,7 +8383,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
       <span id="sheetsRing" class="sync-ring" data-state=""></span>
     </button>
     <button class="icon-btn kyf-dev" id="mobileBtn" onclick="KYFMobile.pop()" title="Mobile : en cours de développement" aria-label="Mobile : en cours de développement (indisponible pour le moment)" aria-disabled="true" style="position:relative">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="6" x2="13" y2="6"/></svg>
       <span id="kyfMobBadge" style="display:none;position:absolute;top:-5px;right:-5px;background:#f0b429;color:#000;font-family:'Inter',sans-serif;font-size:9px;font-weight:700;min-width:14px;height:14px;border-radius:7px;line-height:14px;text-align:center;padding:0 3px;border:1.5px solid var(--topbar-bg);box-shadow:0 1px 4px rgba(0,0,0,0.4)"></span>
     </button>
     </div>
@@ -8651,7 +8663,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.3.61</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.3.66</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -14251,6 +14263,16 @@ function kyfDivPrefill_(tk, env, montant, qty, parPart, sym){
 document.addEventListener('keydown', ev => { if(ev.key === 'Escape') kyfDivInfoClose_(); });
 window.addEventListener('scroll', kyfDivInfoClose_, true);
 
+// 2.16.3.65 : dividende détaché aujourd'hui, en euros, pour les parts détenues. Mêmes conditions que le point d'info (kyfDivDot_) : cours frais, coté aujourd'hui.
+// Le cours baisse du dividende le jour du détachement : on le remet dans la variation pour que cette baisse ne compte pas comme une perte.
+function kyfDivDetEur_(e, p){
+  try{
+    if(!p || !(p.div > 0) || !(p.price > 0) || p.div > p.price * 0.5 || p._stale || p.source === 'cache' || kyfLtPasAujourdhui_(p)) return 0;
+    const q = kyfEtfHeldQty(e); if(!(q > 0)) return 0;
+    const v = toEUR(p.div * q, p.currency || getTickerCurrency(e.ticker, p));
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  }catch(err){ return 0; }
+}
 function kyfVarJLine(e, lp){
   const p = lp && lp[e.ticker];
   let why = '';
@@ -14263,8 +14285,9 @@ function kyfVarJLine(e, lp){
   else if(!(p.change !== undefined && isFinite(p.change))) why = 'pas de clôture de la veille';
   if(why) return { ok:false, d:0, b:0, why };
   const cur = p.currency || getTickerCurrency(e.ticker, p), q = kyfEtfHeldQty(e);
-  const d = toEUR(p.change * q, cur), b = toEUR((p.price - p.change) * q, cur);
-  if(!Number.isFinite(d)) return { ok:false, d:0, b:0, why:'change indisponible' };
+  const d0 = toEUR(p.change * q, cur), b = toEUR((p.price - p.change) * q, cur);
+  if(!Number.isFinite(d0)) return { ok:false, d:0, b:0, why:'change indisponible' };
+  const d = d0 + kyfDivDetEur_(e, p);   // 2.16.3.65 : dividende détaché remis dans la variation
   return { ok:true, d, b:(Number.isFinite(b) ? b : 0), why:'' };
 }
 // 2.16.0.98 : détail de la variation du jour dans une fenêtre (point d'information ⓘ de la carte VAR. JOURNALIÈRE) : à gauche les lignes comptées, à droite les lignes écartées avec la raison.
@@ -18218,19 +18241,30 @@ function kyfSheetChoose_(info, bestId, curId){
   return new Promise(resolve => {
     const old = document.getElementById('kyfSheetChooseOv'); if(old) old.remove();
     const fd = t => { try{ return t ? new Date(t).toLocaleString('fr-FR', { day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' }) : 'inconnue'; }catch(e){ return 'inconnue'; } };
-    let sel = bestId, del = -1, busy = false, errTxt = '';
+    let sel = bestId, del = -1, busy = false, errTxt = '', done = false, nDel = 0;
     const ov = document.createElement('div'); ov.id = 'kyfSheetChooseOv'; ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:2147483100'; ov.oncontextmenu = e => { e.preventDefault(); return false; };
     const md = document.createElement('div'); md.setAttribute('role', 'dialog'); md.setAttribute('aria-modal', 'true'); md.oncontextmenu = e => { e.preventDefault(); return false; };
     md.style.cssText = "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(520px,94vw);max-height:92vh;overflow-y:auto;z-index:2147483101;background:var(--bg2);border:1px solid var(--border2);border-radius:16px;font-family:'Inter',sans-serif;padding:24px 26px;box-sizing:border-box";
     const close = v => { ov.remove(); md.remove(); resolve(v); };
     const paint = () => {
+      if(done){   // 2.16.3.66 : suppression effectuée, il reste un fichier : on informe et on laisse choisir
+        const x = info[0];
+        md.innerHTML = '<div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;color:var(--green)"><polyline points="20 6 9 17 4 12"/></svg>SUPPRESSION EFFECTUÉE<span class="kyf-new-badge" data-new="shfait" style="display:none;margin-left:2px;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none">NOUVEAU</span>' + kyfInfoPtBtn('shFait') + '</div>'
+          + kyfInfoPtNote('shFait', '<b>Utiliser ce fichier</b> : cet appareil se synchronise avec lui, ses données remplacent celles de cet appareil si elles sont plus récentes.<br><br><b>Garder tel quel</b> : rien ne change maintenant, la fenêtre se ferme et vous restez sur votre fichier actuel.<br><br>Le fichier supprimé est dans la corbeille de Google Drive pendant 30 jours.')
+          + '<div style="font-size:11px;color:var(--text2);line-height:1.8;margin:14px 0 12px">' + nDel + ' fichier' + (nDel > 1 ? 's' : '') + ' mis à la corbeille. <b>Il reste 1 fichier de sauvegarde.</b> Que voulez-vous en faire ?</div>'
+          + '<div style="font-size:11px;color:var(--text);line-height:1.8;padding:12px 14px;background:var(--btn-secondary-bg);border:1px solid var(--border2);border-radius:10px">' + x.n + ' ligne' + (x.n > 1 ? 's' : '') + ' de données<br><span style="color:var(--text3)">Créé le ' + escapeHtml(fd(x.created)) + '<br>Modifié le ' + escapeHtml(fd(x.modified)) + '</span></div>'
+          + '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px"><button type="button" class="kyf-ia-sec kyf-sh-s" id="kyfShKeep">GARDER TEL QUEL</button><button type="button" class="kyf-ia-pri kyf-sh-s" id="kyfShOk">UTILISER CE FICHIER</button></div>';
+        md.querySelector('#kyfShKeep').onclick = () => close(null);
+        md.querySelector('#kyfShOk').onclick = () => close(x.id);
+        return;
+      }
       if(del >= 0){   // confirmation de suppression (dans la même fenêtre)
         const x = info[del];
         md.innerHTML = '<div style="font-size:13px;font-weight:700;color:var(--red);display:flex;align-items:center;gap:8px">' + KYF_ICONS.trash + 'SUPPRIMER CE FICHIER ?</div>'
           + '<div style="font-size:11px;color:var(--text2);line-height:1.8;margin:12px 0 6px"><b>Fichier ' + (del + 1) + '</b> : ' + x.n + ' ligne' + (x.n > 1 ? 's' : '') + ' de données, créé le ' + escapeHtml(fd(x.created)) + ', modifié le ' + escapeHtml(fd(x.modified)) + '.</div>'
           + '<div style="font-size:11px;color:var(--text2);line-height:1.8;margin:10px 0 0;padding:12px 14px;border:1px solid var(--red);border-radius:10px">Cette action est <b>irréversible depuis Keep Your Folio</b> : l’application ne pourra plus jamais utiliser ce fichier. Il est placé dans la corbeille de Google Drive, où vous pouvez encore le récupérer vous-même pendant environ 30 jours.</div>'
           + (errTxt ? '<div style="font-size:11px;color:var(--red);margin-top:12px">' + escapeHtml(errTxt) + '</div>' : '')
-          + '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px"><button type="button" class="kyf-ia-sec" id="kyfShNo">ANNULER</button><button type="button" id="kyfShDel" style="font-family:\'Inter\',sans-serif;font-size:11px;font-weight:700;padding:10px 16px;border-radius:8px;border:1px solid var(--red);background:var(--red);color:#fff;cursor:pointer;transition:opacity .15s" onmouseover="this.style.opacity=\'.85\'" onmouseout="this.style.opacity=\'1\'">' + (busy ? 'SUPPRESSION…' : 'SUPPRIMER') + '</button></div>';
+          + '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px"><button type="button" class="kyf-ia-sec kyf-sh-s" id="kyfShNo">ANNULER</button><button type="button" id="kyfShDel" style="font-family:\'Inter\',sans-serif;font-size:9px;font-weight:700;padding:8px 16px;border-radius:7px;border:1px solid var(--red);background:var(--red);color:#fff;cursor:pointer;transition:opacity .15s" onmouseover="this.style.opacity=\'.85\'" onmouseout="this.style.opacity=\'1\'">' + (busy ? 'SUPPRESSION…' : 'SUPPRIMER') + '</button></div>';
         md.querySelector('#kyfShNo').onclick = () => { if(busy) return; del = -1; errTxt = ''; paint(); };
         md.querySelector('#kyfShDel').onclick = async () => {
           if(busy) return; busy = true; errTxt = ''; paint();
@@ -18239,7 +18273,9 @@ function kyfSheetChoose_(info, bestId, curId){
             if(!r.ok) throw new Error('refusé par Google (' + r.status + ')');
             info.splice(del, 1); del = -1; busy = false;
             try{ addLog('infos', 'Fichier de sauvegarde Google mis à la corbeille', 'io', 'ok'); }catch(e){}
-            if(info.length <= 1){ close(info.length ? info[0].id : null); return; }
+            nDel++;
+            if(info.length === 0){ close(null); return; }
+            if(info.length === 1){ done = true; sel = info[0].id; paint(); return; }   // 2.16.3.66 : un seul fichier reste : on le dit, et on laisse choisir
             if(!info.some(i => i.id === sel)) sel = info.reduce((a, c) => c.n > a.n ? c : a, info[0]).id;
             paint();
           }catch(e){ busy = false; errTxt = 'Suppression impossible : ' + (e && e.message || e); paint(); }
@@ -18255,7 +18291,7 @@ function kyfSheetChoose_(info, bestId, curId){
           + '<br>' + x.n + ' ligne' + (x.n > 1 ? 's' : '') + ' de données<br>Créé le ' + escapeHtml(fd(x.created)) + '<br>Modifié le ' + escapeHtml(fd(x.modified)) + '</button>'
           + '<a href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(kyfSafeSheetId_(x.id)) + '/edit" target="_blank" rel="noopener noreferrer" style="position:absolute;bottom:12px;right:14px;font-size:10px;font-weight:700;color:var(--text3);text-decoration:underline;transition:color .15s" onmouseover="this.style.color=\'var(--accent)\'" onmouseout="this.style.color=\'var(--text3)\'">Ouvrir dans Google</a>'
           + '<button type="button" data-d="' + i + '" title="Supprimer ce fichier" aria-label="Supprimer ce fichier" style="position:absolute;top:10px;right:10px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;background:none;border:none;border-radius:8px;color:var(--text3);cursor:pointer;transition:color .15s,background .15s" onmouseover="this.style.color=\'var(--red)\';this.style.background=\'rgba(255,69,96,.1)\'" onmouseout="this.style.color=\'var(--text3)\';this.style.background=\'none\'">' + KYF_ICONS.trash + '</button></div>').join('')
-        + '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px"><button type="button" class="kyf-ia-sec" id="kyfShCancel">ANNULER</button><button type="button" class="kyf-ia-pri" id="kyfShOk">UTILISER CE FICHIER</button></div>';
+        + '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px"><button type="button" class="kyf-ia-sec kyf-sh-s" id="kyfShCancel">ANNULER</button><button type="button" class="kyf-ia-pri kyf-sh-s" id="kyfShOk">UTILISER CE FICHIER</button></div>';
       md.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { sel = info[+b.dataset.i].id; paint(); });
       md.querySelectorAll('button[data-d]').forEach(b => b.onclick = () => { del = +b.dataset.d; errTxt = ''; paint(); });
       md.querySelector('#kyfShCancel').onclick = () => close(null);
@@ -21576,7 +21612,7 @@ function kyfChargerSnapshotsETF_(){
     try {
       const snap = JSON.parse(localStorage.getItem('kyf-snapshot-' + date) || 'null');
       if (snap && typeof snap.valorisation === 'number' && snap.valorisation > 0) {
-        snapshots.push({ date, valorisation: snap.valorisation });
+        snapshots.push({ date, valorisation: snap.valorisation, div: snap.divDet > 0 ? snap.divDet : 0 });
       }
     } catch(e){}
   });
@@ -21599,7 +21635,7 @@ function kyfTwrMoteur_(snapshots, flows, raisonVide){
     if (!(vPrev > 0)) continue;   // enveloppe vide au départ de ce segment, ignoré (division par zéro)
     const base = vPrev + (flowsSeance[snapshots[i].date] || 0);
     if (base <= 0) continue;
-    twr *= snapshots[i].valorisation / base;
+    twr *= (snapshots[i].valorisation + (snapshots[i].div || 0)) / base;   // 2.16.3.65 : dividende détaché remis dans la valeur du jour
     n++;
   }
   if (!n) return { suffisant: false, raison: raisonVide || 'Aucun segment exploitable.' };
@@ -21644,7 +21680,7 @@ function kyfCalculerTWR_Global(){
       const snap = JSON.parse(localStorage.getItem('kyf-snapshot-' + date) || 'null');
       if (!snap) return;
       const v = (typeof snap.valorisation === 'number' ? snap.valorisation : 0) + (typeof snap.crypto === 'number' ? snap.crypto : 0);
-      if (v > 0) snapshots.push({ date, valorisation: v });
+      if (v > 0) snapshots.push({ date, valorisation: v, div: snap.divDet > 0 ? snap.divDet : 0 });
     } catch(e){}
   });
   snapshots.sort((a, b) => a.date.localeCompare(b.date));
@@ -23246,7 +23282,13 @@ function kyfApplySidebarVisibility(){
   // retour d'un fetch en arrière-plan) tant que l'utilisateur l'a masquée.
   if(kyfIsIndicesBarHidden()){
     const band = document.getElementById('idxBand');
-    if(band) band.style.display = 'none';
+    if(band){ band.style.display = 'none'; band.style.opacity = '0'; band.style.transform = 'translateY(-4px) scale(.97)'; }
+  } else {
+    // 2.16.3.55 : case recochée = la barre revient tout de suite (avant, il fallait recharger la page), sauf si une annonce occupe le bandeau
+    try{
+      const band = document.getElementById('idxBand');
+      if(band && band.style.display === 'none' && _idxBandData && !kyfAnnonceAffichee()) renderIdxBand(_idxBandData);
+    }catch(e){}
   }
 }
 // Masquage d'un menu (ou sous-menu) de la sidebar par clic droit - même
@@ -30252,10 +30294,10 @@ const RECURRENT_GENERIC_ICONS = [
   ['prélèvement', '#9b6dff', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'],
   ['internet', '#00a884', '<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>'],
   ['box', '#00a884', '<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>'],
-  ['mobile', '#00a884', '<rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>'],
-  ['telephone', '#00a884', '<rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>'],
-  ['téléphone', '#00a884', '<rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>'],
-  ['forfait', '#00a884', '<rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>'],
+  ['mobile', '#00a884', '<rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="6" x2="13" y2="6"/>'],
+  ['telephone', '#00a884', '<rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="6" x2="13" y2="6"/>'],
+  ['téléphone', '#00a884', '<rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="6" x2="13" y2="6"/>'],
+  ['forfait', '#00a884', '<rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="6" x2="13" y2="6"/>'],
   ['dca', '#f0b429', '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>'],
   ['versement', '#f0b429', '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>'],
   ['dividende', '#00a884', '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>'],
@@ -35088,6 +35130,7 @@ function kyfDgDownload(){
 // Dernière séance sans clôture : la « clôture de la veille » du cours en direct la remplace, et le détail le dit. Rien n'est modifié sans validation ; copie gardée.
 let _kyfRc = null;
 const KYF_RC_KEY = 'kyf-recalc-sauve';
+const KYF_RC_MAX = 10;   // une copie par correction : on garde les 10 dernières (l'ancien format, une seule copie, est relu tel quel)
 const kyfRcJj_ = d => d.slice(8, 10) + '/' + d.slice(5, 7);
 const kyfRcEur_ = v => fmt(v, 0) + ' €';
 async function kyfRecalcCalculer_(){
@@ -35156,6 +35199,21 @@ function kyfRcEcrire_(sn){
   localStorage.setItem('kyf-snapshot-' + sn.date, JSON.stringify(sn));
   try{ kyfPushSnapshotOAuth(sn).catch(() => {}); }catch(e){}
 }
+// Historique des copies : de la plus ancienne à la plus récente, une entrée { t, s } par correction
+function kyfRcCopies_(){
+  let c = null; try{ c = JSON.parse(localStorage.getItem(KYF_RC_KEY) || 'null'); }catch(e){}
+  if(c && !Array.isArray(c)) c = [c];   // ancien format : une seule copie
+  return (c || []).filter(x => x && x.t && x.s && x.s.length);
+}
+function kyfRcSauverCopie_(copie){
+  const L = kyfRcCopies_(); L.push({ t: Date.now(), s: copie });
+  while(L.length > KYF_RC_MAX) L.shift();
+  for(;;){
+    try{ localStorage.setItem(KYF_RC_KEY, JSON.stringify(L)); return; }
+    catch(e){ if(L.length <= 1) throw e; L.shift(); }   // plus de place : on abandonne la copie la plus ancienne
+  }
+}
+function kyfRcQuand_(t){ const p = kyfParisNow(new Date(t)); return kyfRcJj_(p.date) + ' à ' + p.h + 'h' + String(p.m).padStart(2, '0'); }
 function kyfRcAppliquerUne_(sn, x, today){
   sn.valorisation = x.apres;
   sn.total = parseFloat(((sn.total || 0) + x.diff).toFixed(2));
@@ -35174,7 +35232,7 @@ function kyfRecalcAppliquer(){
   if(!_kyfRc || !_kyfRc.res) return;
   const choix = [...document.querySelectorAll('#kyfRcBox input[data-d]:checked')].map(i => i.getAttribute('data-d'));
   if(!choix.length) return;
-  const today = kyfParisNow().date, { lignes, passees, cloture } = _kyfRc.res, copie = [];
+  const today = kyfParisNow().date, { lignes, passees, cloture } = _kyfRc.res, copie = [], plan = [];
   try{
     choix.forEach(d => {
       const x = lignes.find(l => l.date === d), sn = kyfSnapStored(d); if(!x || !sn) return;
@@ -35182,7 +35240,10 @@ function kyfRecalcAppliquer(){
       const suite = [];
       for(const j of passees.filter(j => j > d)){ if(!kyfMarketsClosedOn(j)) break; const s2 = kyfSnapStored(j); if(s2 && s2._etfp) suite.push(s2); }
       [sn, ...suite].forEach(s => copie.push(JSON.parse(JSON.stringify(s))));
-      localStorage.setItem(KYF_RC_KEY, JSON.stringify({ t: Date.now(), s: copie }));   // la copie est écrite AVANT la modification
+      plan.push({ d, x, sn, suite });
+    });
+    if(copie.length) kyfRcSauverCopie_(copie);   // la copie de cette correction est écrite AVANT la modification, sans effacer celles des corrections précédentes
+    plan.forEach(({ d, x, sn, suite }) => {
       kyfRcAppliquerUne_(sn, x, today);
       suite.forEach(s => kyfRcAppliquerUne_(s, kyfRcUne_(s, d, cloture), today));
     });
@@ -35193,10 +35254,14 @@ function kyfRecalcAppliquer(){
   try{ showToast(choix.length + (choix.length > 1 ? ' séances corrigées.' : ' séance corrigée.')); }catch(e){}
   try{ kyfDiagHistUiRender(); }catch(e){}
 }
-function kyfRecalcRevenir(){
-  let c = null; try{ c = JSON.parse(localStorage.getItem(KYF_RC_KEY) || 'null'); }catch(e){}
-  if(!c || !c.s || !c.s.length) return;
-  try{ c.s.forEach(kyfRcEcrire_); localStorage.removeItem(KYF_RC_KEY); }catch(e){ return; }
+function kyfRecalcRevenir(t){
+  const L = kyfRcCopies_(), c = t ? L.find(x => x.t === t) : L[L.length - 1];   // sans argument : la plus récente
+  if(!c) return;
+  try{
+    c.s.forEach(kyfRcEcrire_);
+    const R = L.filter(x => x !== c);
+    if(R.length) localStorage.setItem(KYF_RC_KEY, JSON.stringify(R)); else localStorage.removeItem(KYF_RC_KEY);
+  }catch(e){ return; }
   kyfRecalcClose();
   kyfRcAffichages_();
   kyfBackToInfo('recalc');
@@ -35205,6 +35270,7 @@ function kyfRecalcRevenir(){
 }
 function kyfRecalcClose(){
   const o = document.getElementById('kyfRcOv'); if(!o) return;
+  kyfRcMenuClose();
   o.remove(); _kyfRc = null; kyfScrollUnlock();
 }
 function kyfRcCompte(){
@@ -35218,19 +35284,99 @@ function kyfRcDessiner_(corps, avecOk){
   const B = 'font-family:\'Inter\',sans-serif;font-size:9px;text-transform:uppercase;padding:8px 16px;border-radius:7px;cursor:pointer;transition:background .15s,opacity .15s;';
   const SEC = B + 'background:none;border:1px solid var(--border2);color:var(--text3)', H = ' onmouseover="this.style.background=\'var(--hov-bg)\'" onmouseout="this.style.background=\'none\'"';
   const jaune = document.documentElement.getAttribute('data-theme') === 'light' ? '#f0b429' : '#e8890c';
-  let copie = false; try{ copie = !!localStorage.getItem(KYF_RC_KEY); }catch(e){}
+  kyfRcMenuClose();
+  let copies = []; try{ copies = kyfRcCopies_(); }catch(e){}
+  const copie = copies.length > 0;
   // 2.16.3.54 : le bouton dit ce qu'il défait et de quand (« Revenir en arrière » se confondait avec le retour vers Informations)
-  let quand = ''; try{ const t = JSON.parse(localStorage.getItem(KYF_RC_KEY) || 'null').t; if(t) quand = ' du ' + kyfRcJj_(kyfParisNow(new Date(t)).date); }catch(e){}
+  // Une seule copie : le bouton direct. Plusieurs corrections gardées : un menu déroulant pour choisir laquelle défaire.
+  let quand = ''; try{ if(copies.length === 1) quand = ' du ' + kyfRcJj_(kyfParisNow(new Date(copies[0].t)).date); }catch(e){}
+  const chevM = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;transition:transform .15s"><polyline points="6 9 12 15 18 9"/></svg>';
   box.innerHTML = '<div style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;margin-bottom:14px">Choisissez les séances à corriger' + kyfInfoPtBtn('rcAide')
     + '<button type="button" onclick="kyfBackToInfo(\'recalc\')" class="kyf-back-info" aria-label="Revenir à la fenêtre Informations" style="margin-left:auto;flex-shrink:0"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>INFORMATIONS</button>'
     + '<button type="button" onclick="kyfRecalcClose()" class="kyf-modal-close" aria-label="Fermer" style="flex-shrink:0;margin-left:2px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>'
-    + kyfInfoPtNote('rcAide', 'Keep Your Folio refait chaque séance : vos quantités de ce jour-là, aux cours de clôture. Un clic sur une séance montre le détail ligne par ligne. Seule la partie bourse change. Une copie est gardée pour revenir en arrière.')
+    + kyfInfoPtNote('rcAide', 'Keep Your Folio refait chaque séance : vos quantités de ce jour-là, aux cours de clôture. Un clic sur une séance montre le détail ligne par ligne. Seule la partie bourse change. Chaque correction garde sa copie (les 10 dernières) pour revenir en arrière.')
     + corps
     + (copie || avecOk ? '<div style="display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:10px;margin-top:24px">' : '<div style="display:none">')
-    + (copie ? '<button type="button" onclick="kyfRecalcRevenir()" style="' + SEC + ';margin-right:auto"' + H + '>Défaire ma correction' + quand + '</button>' : '')
+    + (copies.length === 1 ? '<button type="button" onclick="kyfRecalcRevenir(' + copies[0].t + ')" style="' + SEC + ';margin-right:auto"' + H + '>Défaire ma correction' + quand + '</button>' : '')
+    + (copies.length > 1 ? '<div style="margin-right:auto;max-width:100%"><button type="button" id="kyfRcUndoBtn" aria-haspopup="listbox" aria-expanded="false" onclick="kyfRcMenuToggle()" onkeydown="kyfRcBtnKey_(event)" style="' + SEC + ';display:inline-flex;align-items:center;gap:8px;max-width:100%"' + H + '>Défaire une correction (' + copies.length + ')' + chevM + '</button></div>' : '')
     + (avecOk ? '<button type="button" onclick="kyfRecalcClose()" style="' + SEC + '"' + H + '>Annuler</button>' : '')
     + (avecOk ? '<button type="button" id="kyfRcOk" onclick="kyfRecalcAppliquer()" onmouseover="if(!this.disabled)this.style.opacity=\'.85\'" onmouseout="if(!this.disabled)this.style.opacity=\'1\'" style="' + B + 'font-weight:700;background:' + jaune + ';border:1px solid ' + jaune + ';color:#000">Corriger</button>' : '') + '</div>';
   if(avecOk) kyfRcCompte();
+}
+// Menu des corrections à défaire : détaché de la fenêtre (position fixe) pour ne pas être coupé par son défilement ;
+// flèches haut/bas, Début/Fin, Entrée, Échap ; survol et sélection au clavier : les mêmes gris que les autres listes (.gs-result / .gs-active)
+function kyfRcMenuClose(rendre){
+  const m = document.getElementById('kyfRcMenu'); if(m) m.remove();
+  document.removeEventListener('keydown', kyfRcMenuKey_, true);
+  document.removeEventListener('mousedown', kyfRcMenuOut_, true);
+  document.removeEventListener('scroll', kyfRcMenuOut_, true);
+  window.removeEventListener('resize', kyfRcMenuResize_);
+  window._kyfRcMenuI = -1;
+  const b = document.getElementById('kyfRcUndoBtn');
+  if(b){ b.setAttribute('aria-expanded', 'false'); b.removeAttribute('aria-activedescendant'); const c = b.querySelector('svg'); if(c) c.style.transform = ''; if(rendre === true) b.focus(); }
+}
+function kyfRcMenuResize_(){ kyfRcMenuClose(); }
+function kyfRcMenuOut_(e){
+  const m = document.getElementById('kyfRcMenu'), b = document.getElementById('kyfRcUndoBtn');
+  if(!m || (e.target && e.target.nodeType && (m.contains(e.target) || (e.type === 'mousedown' && b && b.contains(e.target))))) return;
+  kyfRcMenuClose();
+}
+function kyfRcMenuHi_(i){
+  const m = document.getElementById('kyfRcMenu'); if(!m) return;
+  const it = [...m.querySelectorAll('.gs-result')]; window._kyfRcMenuI = i;
+  it.forEach((x, j) => x.classList.toggle('gs-active', j === i));
+  const b = document.getElementById('kyfRcUndoBtn');
+  if(it[i]){ it[i].scrollIntoView({ block: 'nearest' }); if(b) b.setAttribute('aria-activedescendant', it[i].id); }
+}
+function kyfRcMenuKey_(e){
+  const m = document.getElementById('kyfRcMenu'); if(!m) return;
+  const n = m.querySelectorAll('.gs-result').length, k = e.key; let i = window._kyfRcMenuI; if(i === undefined) i = -1;
+  if(k === 'ArrowDown') i = (i + 1) % n;
+  else if(k === 'ArrowUp') i = i <= 0 ? n - 1 : i - 1;
+  else if(k === 'Home') i = 0;
+  else if(k === 'End') i = n - 1;
+  else if(k === 'Enter' || k === ' '){ const it = m.querySelectorAll('.gs-result')[i]; if(it){ e.preventDefault(); e.stopImmediatePropagation(); it.click(); } return; }
+  else if(k === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); kyfRcMenuClose(true); return; }
+  else if(k === 'Tab'){ kyfRcMenuClose(); return; }
+  else return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  kyfRcMenuHi_(i);
+}
+function kyfRcBtnKey_(e){
+  if((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !document.getElementById('kyfRcMenu')){
+    e.preventDefault(); kyfRcMenuToggle();
+    const n = document.querySelectorAll('#kyfRcMenu .gs-result').length; if(n) kyfRcMenuHi_(e.key === 'ArrowUp' ? n - 1 : 0);
+  }
+}
+function kyfRcMenuPlace_(){
+  const m = document.getElementById('kyfRcMenu'), b = document.getElementById('kyfRcUndoBtn'); if(!m || !b) return;
+  const r = b.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, mg = 8;
+  const w = Math.min(Math.max(r.width, 340), W - 2 * mg), left = Math.min(Math.max(r.left, mg), W - w - mg);
+  m.style.width = w + 'px'; m.style.left = left + 'px'; m.style.maxHeight = '';
+  const need = Math.min(m.scrollHeight, 300), bas = H - r.bottom - mg - 4, haut = r.top - mg - 4, dessus = bas < need && haut > bas;
+  m.style.maxHeight = Math.max(80, Math.min(need, dessus ? haut : bas)) + 'px';
+  if(dessus){ m.style.top = ''; m.style.bottom = (H - r.top + 4) + 'px'; } else { m.style.bottom = ''; m.style.top = (r.bottom + 4) + 'px'; }
+}
+function kyfRcMenuToggle(){
+  if(document.getElementById('kyfRcMenu')){ kyfRcMenuClose(); return; }
+  const b = document.getElementById('kyfRcUndoBtn'), o = document.getElementById('kyfRcOv'); if(!b || !o) return;
+  const L = kyfRcCopies_().reverse(); if(!L.length) return;   // de la plus récente à la plus ancienne
+  const m = document.createElement('div'); m.id = 'kyfRcMenu'; m.setAttribute('role', 'listbox'); m.setAttribute('aria-label', 'Corrections à défaire');
+  m.style.cssText = 'position:fixed;z-index:3;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;box-shadow:0 12px 32px rgba(10,20,50,.35);font-family:\'Inter\',sans-serif';
+  m.innerHTML = L.map((c, i) => {
+    const ds = c.s.map(x => x.date).sort(), ouv = ds.filter(d => !kyfMarketsClosedOn(d)), liste = ouv.length ? ouv : ds, fer = ds.length - ouv.length;
+    return '<div class="gs-result" role="option" id="kyfRcMi' + i + '" onclick="kyfRecalcRevenir(' + c.t + ')" style="padding:9px 12px;cursor:pointer;' + (i < L.length - 1 ? 'border-bottom:1px solid var(--border)' : '') + '">'
+      + '<div style="font-size:12px;font-weight:600;color:var(--text)">Correction du ' + kyfRcQuand_(c.t) + (i === 0 ? '<span style="font-weight:400;color:var(--text3)"> · la plus récente</span>' : '') + '</div>'
+      + '<div style="font-size:10px;color:var(--text3);margin-top:2px;line-height:1.5">' + liste.length + (liste.length > 1 ? ' séances : ' : ' séance : ') + liste.slice(0, 6).map(kyfRcJj_).join(', ') + (liste.length > 6 ? '…' : '')
+      + (fer ? ' + ' + fer + (fer > 1 ? ' jours fermés' : ' jour fermé') : '') + '</div></div>';
+  }).join('');
+  o.appendChild(m); kyfRcMenuPlace_();
+  b.setAttribute('aria-expanded', 'true'); const c = b.querySelector('svg'); if(c) c.style.transform = 'rotate(180deg)';
+  window._kyfRcMenuI = -1;
+  document.addEventListener('keydown', kyfRcMenuKey_, true);
+  document.addEventListener('mousedown', kyfRcMenuOut_, true);
+  document.addEventListener('scroll', kyfRcMenuOut_, true);
+  window.addEventListener('resize', kyfRcMenuResize_);
 }
 // 2.16.3.50 : détail d'une séance, ligne par ligne (cours enregistré, clôture, écart), pour vérifier avant de corriger
 function kyfRcNom_(t){ const e = ETF.find(e => e.ticker === t); return escapeHtml(e && e.name && e.name !== t ? e.name + ' (' + t + ')' : t); }
@@ -37951,7 +38097,7 @@ function kyfCloseAnnonce(){
     bandEl.style.transform = 'translateY(-4px) scale(.97)';
     setTimeout(()=>{ bandEl.style.display='none'; }, 350);
   }
-  if(idxEl && idxEl.style.display !== 'flex'){
+  if(idxEl && idxEl.style.display !== 'flex' && !(typeof kyfIsIndicesBarHidden === 'function' && kyfIsIndicesBarHidden())){   // 2.16.3.55 : pas de réaffichage si la barre est masquée dans les Paramètres
     // Les valeurs sont déjà en mémoire dès que renderIdxBand a tourné une
     // première fois (juste masqué tant que l'annonce était active) - pas
     // besoin de recharger, juste de réafficher avec la même transition.
@@ -48092,7 +48238,7 @@ function kyfAcctApply(){ document.body.classList.toggle('kyf-no-acct', !kyfAcctO
 function kyfAcctToggle(on){ try{ localStorage.setItem('kyf-acct-pastilles', on ? '1' : '0'); }catch(e){} kyfAcctApply(); try{ kyfNewBadgeSeen('acctpast'); }catch(e){} }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kyfAcctApply); else kyfAcctApply();
 // 2.16.3.21 : en-tête figé du Portefeuille, activé par défaut, désactivable dans le menu Vue (œil) ; un seul réglage pour les deux tableaux
-(function(){ const f = () => { if(document.body) document.body.classList.toggle('kyf-idx-defile', window.scrollY > 4); };
+(function(){ const f = () => { if(!document.body) return; const on = document.body.classList.contains('kyf-idx-defile'), y = window.scrollY; if(on ? y <= 2 : y > 6) document.body.classList.toggle('kyf-idx-defile', !on); };   // 2.16.3.55 : seuils 6 px (masque) / 2 px (réaffiche), pour ne pas clignoter autour du seuil
   window.addEventListener('scroll', f, { passive:true }); document.addEventListener('DOMContentLoaded', f); })();
 // 2.16.3.43 : resserre les tableaux Portefeuille et Crypto tant qu'ils dépassent de leur carte (jamais sur les petites fenêtres, qui gardent leurs règles)
 (function(){
@@ -51101,7 +51247,14 @@ setInterval(function(){
     return e;
   }
   const mega = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';
+  // 2.16.3.55 : une pastille qui doit disparaître se fond d'abord (kyf-dock-out), puis seulement ensuite passe en display:none
+  function ranger(b){
+    if(!b || !b.style.display || b.style.display === 'none' || b.classList.contains('kyf-dock-out')) return;
+    b.classList.add('kyf-dock-out');
+    b._kt = setTimeout(() => { b.style.display = 'none'; b.classList.remove('kyf-dock-out'); }, 280);
+  }
   function poser(b, apres, avant, html){
+    clearTimeout(b._kt); b.classList.remove('kyf-dock-out');
     if(b.dataset.h !== html){ b.innerHTML = html; b.dataset.h = html; }
     const g = Math.round(apres + 12), place = Math.floor(avant - g - 10);
     const texte = b.querySelector('span'); if(texte) texte.style.display = place < 96 ? 'none' : '';
@@ -51132,7 +51285,7 @@ setInterval(function(){
         poser(pa, logo.right - x0, live.left - x0, mega + '<span>' + escapeHtml(titre) + '</span>');
         if(!pa.title) pa.title = 'Lire l\'annonce';
         pa.onclick = e => { e.stopPropagation(); document.body.classList.toggle('kyf-ann-ouvert'); };
-      } else { pa.style.display = 'none'; document.body.classList.remove('kyf-ann-ouvert'); }
+      } else { ranger(pa); document.body.classList.remove('kyf-ann-ouvert'); }
     }
     if(pn){
       if(on && cap && !cap.classList.contains('kn-out')){
@@ -51141,7 +51294,7 @@ setInterval(function(){
         poser(pn, maj_.right - x0, droite.left - x0, '<i>' + nb + '</i><span>' + (nb > 1 ? 'nouveautés' : 'nouveauté') + '</span>');
         if(!pn.title) pn.title = 'Lire les nouveautés';
         pn.onclick = e => { e.stopPropagation(); document.body.classList.remove('kyf-ann-ouvert'); kyfNewCapAct('read'); setTimeout(demander, 30); };
-      } else pn.style.display = 'none';
+      } else ranger(pn);
     }
   }
   document.addEventListener('mousedown', e => { if(document.body.classList.contains('kyf-ann-ouvert') && !e.target.closest('#kyfAnnonceBand,#kyfDockAnn')) document.body.classList.remove('kyf-ann-ouvert'); }, true);
@@ -56418,7 +56571,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.61\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.3.66\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -56774,7 +56927,9 @@ function kyfSnapDelta(prev, cur, mode){
       });
     }catch(e){}
   }
-  return { val: b.val, base: a.val, varEur: parseFloat((b.val - a.val - flows).toFixed(2)) };
+  // 2.16.3.65 : dividende détaché ce jour-là (stocké dans la séance) : le cours a baissé du dividende, ce n'est pas une perte. Vue « patrimoine » inchangée.
+  const _dd = ((mode === 'etf' || mode === 'total') && cur.divDet > 0) ? cur.divDet : 0;
+  return { val: b.val, base: a.val, varEur: parseFloat((b.val - a.val - flows + _dd).toFixed(2)), divDet: _dd };
 }
 
 // ── Séances : provisoire pendant la journée, bourse figée à 22 h, crypto figée à 23 h 55 (heure de Paris) ──
@@ -57139,6 +57294,12 @@ function tryDailySnapshot(){
       ...ex,
       _prov: true, _etfFinal: etfFinal, _cryFinal: cryFinal
     };
+    // 2.16.3.65 : dividende détaché ce jour (en €), pour que la baisse du cours ne soit pas comptée comme une perte (journal, calendrier, TWR)
+    try{
+      let _dd = frozenEtf ? (old && old.divDet > 0 ? old.divDet : 0) : ETF.reduce((a, e) => a + kyfDivDetEur_(e, lp[e.ticker]), 0);
+      if(!frozenEtf && !(_dd > 0) && old && old.date === today && old.divDet > 0) _dd = old.divDet;
+      if(_dd > 0) snap.divDet = parseFloat(_dd.toFixed(2));
+    }catch(e){}
     // Cours utilisé et valeur en € de chaque titre : permet de recaler la séance sur le vrai cours de clôture plus tard
     if(frozenEtf){ if(old && old._etfp) snap._etfp = old._etfp; }
     else {
@@ -57181,7 +57342,7 @@ function tryDailySnapshot(){
     if(((snap.total||0) + (snap.autres||0)) <= 0) return;
 
     // Rien n'a changé : pas d'écriture
-    const _sig = x => JSON.stringify([x.valorisation, x.crypto, x.av, x.immo, x.autres, x.cash, x.invAll, !!x._etfFinal, !!x._cryFinal]);
+    const _sig = x => JSON.stringify([x.valorisation, x.crypto, x.av, x.immo, x.autres, x.cash, x.invAll, !!x._etfFinal, !!x._cryFinal, x.divDet || 0]);
     if(old && _sig(old) === _sig(snap)) return;
     const flagsChanged = !old || !!old._etfFinal !== etfFinal || !!old._cryFinal !== cryFinal;
 
@@ -59550,6 +59711,7 @@ function kyfHmDay(ds){
       });
     }
     const noDet = !(A && B) ? '<div style="margin:10px 0 0;padding:9px 12px;border-radius:8px;background:rgba(240,180,41,.10);border:1px solid rgba(240,180,41,.35);font-size:11px;color:var(--text2);line-height:1.6">Le détail par ligne n’est pas enregistré pour ' + (!A && !B ? 'ces deux séances' : (!A ? 'la séance de la veille' : 'cette séance')) + ' (séance reconstituée par une ancienne version). Le bouton RECONSTITUER sous le calendrier la recalcule avec le détail.</div>' : '';
+    const divNote = (cur.divDet > 0) ? '<div style="margin-top:8px;font-size:11px;color:var(--text2);line-height:1.6">Dividende détaché ce jour : <b style="color:var(--text)">+' + fe(cur.divDet) + '</b> remis dans la variation. Le cours baisse du dividende, ce n\u2019est pas une perte.<span class="kyf-new-badge" data-new="divdet" style="display:none;margin-left:6px;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none">NOUVEAU</span></div>' : '';
     const cryLine = mode === 'total' ? '<div style="margin-top:8px;font-size:11px;color:var(--text2)">Crypto : ' + fe(prev.crypto) + ' → ' + fe(cur.crypto) + ' (' + fp((prev.crypto > 0) ? ((cur.crypto || 0) / prev.crypto - 1) * 100 : null) + ')</div>' : '';
     const old = document.getElementById('hmDayOv'); if(old) old.remove();
     const ov = document.createElement('div'); ov.id = 'hmDayOv';
@@ -59562,7 +59724,7 @@ function kyfHmDay(ds){
       + '<div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:11px;color:var(--text2);margin:2px 0 8px"><span>Veille : <b style="color:var(--text)">' + fx(prev.date).slice(0, 12) + '</b> (' + kind(prev) + ')</span><span>Jour : <b style="color:var(--text)">séance ' + kind(cur) + '</b></span></div>'
       + '<div style="display:flex;flex-wrap:wrap;gap:6px 24px;padding:10px 12px;border-radius:10px;background:var(--btn-secondary-bg);font-size:11px;color:var(--text2)"><span>Valeur veille <b style="color:var(--text)">' + fe(dl.base) + '</b></span><span>Valeur jour <b style="color:var(--text)">' + fe(dl.val) + '</b></span><span>Variation hors apports <b style="color:' + (dl.varEur >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (dl.varEur >= 0 ? '+' : '') + fe(dl.varEur) + ' (' + fp(pct) + ')</b></span></div>'
       + (rows ? '<table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:10px"><thead><tr style="color:var(--text3);font-size:9px;letter-spacing:.5px"><th style="text-align:left;padding:4px 8px">LIGNE</th><th style="text-align:right;padding:4px 8px">COURS VEILLE</th><th style="text-align:right;padding:4px 8px">COURS JOUR</th><th style="text-align:right;padding:4px 8px">VARIATION</th><th style="text-align:right;padding:4px 8px">VALEUR JOUR</th></tr></thead><tbody>' + rows + '</tbody></table>' : '')
-      + noDet + cryLine
+      + noDet + divNote + cryLine
       + '<div style="margin-top:10px;font-size:10px;color:var(--text3);line-height:1.6">Le pourcentage du calendrier est la variation de valeur entre les deux séances, hors versements et achats. Les cours sont ceux enregistrés à chaque séance, dans la devise de cotation.</div>'
       + '</div></div>';
     document.body.appendChild(ov);
@@ -62848,7 +63010,7 @@ async function kyfRpRender(){
         '<button class="avs-btn" onclick="kyfRpRestore(\'' + escJsAttr(r.id) + '\')">Restaurer</button></div>').join('');
   const dern = list.length ? 'Dernier point : ' + rel(list[0].ts) + ' · ' + list.length + ' conservé' + (list.length > 1 ? 's' : '') : 'Aucun point pour l\'instant';
   const txtInfo = 'Revenez à une copie de vos données d\'il y a quelques minutes, quelques heures ou quelques jours : un point est pris automatiquement toutes les 30 minutes si vos données ont changé (pendant 12 heures), puis un par jour pendant 7 jours. Ils sont gardés sur cet appareil ; le point quotidien et ceux pris avant une synchronisation ou une restauration sont aussi copiés sur votre compte Google (rubrique « Sur votre compte Google » plus bas), pour les retrouver depuis un autre ordinateur. Restaurer un point remplace vos données actuelles ; l\'état actuel est d\'abord gardé dans un point « Avant un retour à un point ». Les points de cet appareil disparaissent si vous effacez les données du site dans votre navigateur ou avec « Tout effacer » ; ceux de Google restent sur votre compte.';
-  const txtSheet = 'Besoin de revenir plus en arrière ? Google conserve l\'historique des versions de votre Sheet : <a href="https://docs.google.com/spreadsheets/d/' + _sid + '/edit" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700">ouvrir mon Google Sheet</a>, puis Fichier, Historique des versions, et choisissez une version d\'avant le problème. Revenez ensuite dans Keep Your Folio et utilisez « Restaurer depuis Google Sheets ».<br><br>Après avoir restauré un point ici, votre Google Sheet peut contenir des données plus récentes : la sauvegarde automatique ne l\'écrase alors jamais en silence, elle se met en pause et vous propose de choisir entre « Garder cet appareil » (le point que vous venez de restaurer) et « Garder le Sheet ».';
+  const txtSheet = 'Besoin de revenir plus en arrière ? Google conserve l\'historique des versions de votre Sheet : <a href="https://docs.google.com/spreadsheets/d/' + _sid + '/edit" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700">ouvrir mon Google Sheet</a>, puis Fichier, Historique des versions, et choisissez une version d\'avant le problème. Revenez ensuite dans Keep Your Folio et utilisez « Restaurer depuis Google Sheets », sur la <a href="javascript:void(0)" onclick="openEditorToApi()" style="color:var(--accent);font-weight:700">page de connexion Google</a>.<br><br>Après avoir restauré un point ici, votre Google Sheet peut contenir des données plus récentes : la sauvegarde automatique ne l\'écrase alors jamais en silence, elle se met en pause et vous propose de choisir entre « Garder cet appareil » (le point que vous venez de restaurer) et « Garder le Sheet ».';
   box.innerHTML = '<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);padding:4px 12px 4px 6px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);margin-bottom:10px">' + kyfInfoPtBtn('rpInfo') + '<span style="flex:1;min-width:0">' + dern + '</span></div>' + kyfInfoPtNote('rpInfo', txtInfo, ';margin-top:0') +
     body + (_sid ? '<div style="display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text3);margin-top:10px;padding-top:8px;border-top:1px solid var(--border)">' + kyfInfoPtBtn('rpSheet') + '<span style="min-width:0;font-size:11px;font-weight:700;color:var(--text);background:rgba(240,180,41,0.28);padding:2px 8px;border-radius:5px">Remonter plus loin avec Google Sheets</span></div>' + kyfInfoPtNote('rpSheet', txtSheet, ';margin-top:4px') : '') + '<div id="kyfRpCloudBox"></div>';
   try{ kyfRpCloudSection_(); }catch(e){}
@@ -74535,7 +74697,7 @@ const GUIDE_PAGES = [
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Recalculer mes dernières séances</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9">Dans <strong style="color:var(--text)">INFORMATIONS → Données locales → Recalculer mes dernières séances → Ouvrir</strong>, Keep Your Folio compare vos 10 dernières séances de bourse aux cours de clôture (partie ETF et actions). Il fonctionne même sans verrouillage actif. Un tableau montre, de la séance la plus récente à la plus ancienne, le montant actuel, le montant recalculé et l'écart : les séances qui diffèrent sont cochées, un clic sur une séance montre le détail ligne par ligne (cours enregistré, clôture, écart), les lignes sans clôture sont nommées, et rien n'est modifié tant que vous ne cliquez pas sur <strong style="color:var(--text)">Corriger</strong>. Les week-ends et jours fériés qui suivent une séance corrigée suivent le même montant. Après une correction, ou après l'avoir défaite, vous revenez dans Informations, et le calendrier, les courbes et le journal se mettent à jour ; le bouton <strong style="color:var(--text)">Informations</strong> en haut de la fenêtre permet aussi d'y revenir.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">Avant de corriger, ouvrez les séances qui ont un gros écart et comparez les clôtures avec Yahoo Finance. Une étoile signale une séance où au moins une ligne n'a pas de clôture exploitable : sa valeur actuelle est gardée. Si seule la clôture de la dernière séance manque, Keep Your Folio peut la reprendre du cours en direct, et le détail l'indique.</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">Les séances corrigées sont enregistrées sur cet ordinateur, dans vos fichiers de sauvegarde exportés ensuite et, si elle est active, dans votre sauvegarde Google. Le bouton <strong style="color:var(--text)">Défaire ma correction</strong> remet les montants d'avant la dernière correction ; il n'est disponible que sur l'ordinateur où la correction a été faite. Un même titre détenu sur plusieurs lignes est additionné.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">Les séances corrigées sont enregistrées sur cet ordinateur, dans vos fichiers de sauvegarde exportés ensuite et, si elle est active, dans votre sauvegarde Google. Chaque correction garde sa propre copie : les 10 dernières sont conservées, même si vous corrigez tous les jours. Avec une seule copie, le bouton <strong style="color:var(--text)">Défaire ma correction</strong> remet les montants d'avant cette correction. Avec plusieurs, le bouton <strong style="color:var(--text)">Défaire une correction</strong> ouvre une liste (date, heure et séances de chaque correction) où vous choisissez laquelle défaire, à la souris ou au clavier (flèches, Entrée, Échap) ; une correction défaite sort de la liste. Ces copies ne sont disponibles que sur l'ordinateur où les corrections ont été faites. Un même titre détenu sur plusieurs lignes est additionné.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">À savoir : le jour où un titre détache un dividende, son cours baisse. La variation du jour en tient compte sur la ligne, mais l'historique des séances affiche encore cette baisse.</div>
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px">
@@ -82479,8 +82641,14 @@ document.addEventListener('DOMContentLoaded', function(){
 // Pour annoncer une nouveauté : AJOUTER EN TÊTE de KYF_NOUVEAUTES.annonces une annonce { id, date (AAAA-MM-JJ), items }. Pas d'annonce = rien d'affiché, quel que soit le nombre de pushes.
 // Chaque utilisateur voit une seule fois les annonces qu'il n'a pas encore vues (les plus récentes d'abord, 5 au plus, 7 jours au plus). Un nouvel utilisateur (écran de bienvenue pas encore vu) ne voit rien : tout est nouveau pour lui.
 const KYF_NOUVEAUTES = {
-  badge: ['ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
+  badge: ['shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-09c', date: '2026-12-09', items: [
+      { titre: 'Après un nettoyage de vos sauvegardes Google', version: '2.16.3.66', texte: 'Quand vous supprimez les doublons et qu\u2019il ne reste qu\u2019un fichier, Keep Your Folio le confirme et vous laisse choisir : l\u2019utiliser ou garder les choses telles quelles. Où : fenêtre « Plusieurs sauvegardes trouvées ».' }
+    ] },
+    { id: 'a-2026-12-09b', date: '2026-12-09', items: [
+      { titre: 'Dividende détaché : la baisse du cours n\u2019est plus une perte', version: '2.16.3.65', texte: 'Le jour où un ETF détache son dividende, son cours baisse du même montant. Cette baisse n\u2019est plus comptée comme une perte : ni dans la variation du jour, ni dans le Journal des séances, le calendrier ou la performance. Où : Journal des séances, détail d\u2019un jour.' }
+    ] },
     { id: 'a-2026-12-09a', date: '2026-12-09', items: [
       { titre: 'Vos points de restauration suivent votre compte Google', version: '2.16.3.57', texte: 'Le point quotidien et ceux pris avant une synchronisation ou une restauration sont copiés sur votre Google Sheet. Depuis un autre ordinateur, vous les retrouvez et pouvez les restaurer. Où : Mon compte, Sauvegarde et restauration, onglet Restauration, rubrique « Sur votre compte Google ».' }
     ] },
@@ -82943,7 +83111,7 @@ function kyfAvisPromoOn_(){
 // Une pastille NOUVEAU ne vit que 48 heures après la date de sortie de sa fonction (ou jusqu'à ce qu'on ouvre le bouton concerné).
 // Chaque clé de KYF_NOUVEAUTES.badge DOIT avoir sa date ici ; sans date, la pastille est éteinte (un utilisateur ne doit jamais voir un arc-en-ciel de NOUVEAU).
 const KYF_NEW_BADGE_HOURS = 48;
-const KYF_NEW_BADGE_DATES = { recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
+const KYF_NEW_BADGE_DATES = { shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
 function kyfNewBadgesExpire_(){
   try{
     const now = Date.now();
@@ -84942,14 +85110,6 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
 
     <!-- ── ONGLET VERSION ── -->
     <div id="edTab-api" class="ed-tab-content" style="display:none">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
-        <label class="kyf-toggle" title="Masquer le bouton Mobile de la barre du haut" style="margin-bottom:0;flex-shrink:0">
-          <input type="checkbox" id="kyfMobHideToggle" onchange="kyfMobBtnSet(this.checked)">
-          <span class="kyf-toggle-track"></span>
-          <span class="kyf-toggle-thumb"></span>
-        </label>
-        <span style="font-family:'Inter',sans-serif;font-size:11px;color:var(--text2)">Je n'utilise pas le mobile : masquer son bouton (il revient si un téléphone se connecte)</span>
-      </div>
       <div class="ed-api-grid"><div class="ed-api-left">
       <div class="ed-section" style="display:flex;align-items:center;justify-content:space-between">
         <span style="display:flex;align-items:center;gap:8px">
@@ -85509,6 +85669,16 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.66 &middot; 09/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fenêtre « Plusieurs sauvegardes trouvées » : après une suppression, s\u2019il reste un seul fichier, une fenêtre le confirme et laisse choisir entre l\u2019utiliser et garder les choses telles quelles.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.65 &middot; 09/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Dividende détaché : le jour du détachement, la baisse du cours est remise dans la variation du jour, le Journal des séances, le calendrier et la performance (elle n\u2019est plus comptée comme une perte).</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.64 &middot; 09/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fenêtre « Plusieurs sauvegardes trouvées » : boutons Annuler, Utiliser ce fichier et Supprimer à la taille standard des autres fenêtres.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.63 &middot; 09/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Restauration : « Remonter plus loin avec Google Sheets » contient un lien vers la page de connexion Google, où se trouve « Restaurer depuis Google Sheets ».</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.62 &middot; 09/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fusion des modifications de la page de test (fondu des pastilles de la barre du haut, barre des indices qui revient en recochant, copies multiples du recalcul des séances) avec les points de restauration Google et les fenêtres de restauration.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.61 &middot; 09/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; « Plusieurs sauvegardes trouvées » : icône sur le titre et point d’information (i) pour les explications, texte d’introduction réduit.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.3.60 &middot; 09/12/2026</div>
@@ -228837,6 +229007,17 @@ function voletAppareil(){
   }
   if(lie){ var b3 = btn(_sh.busy ? 'VÉRIFICATION…' : 'ACTUALISER', 'kyf-ia-sec', function(){ shVerif(false); }); b3.style.cssText = 'width:100%;padding-top:10px;padding-bottom:10px'; bs.appendChild(b3); }
   var bb = btn('SIGNALER UN BUG', 'kyf-ia-sec', function(){ bugEnvoyer(); }); bb.style.cssText = 'width:100%;padding-top:10px;padding-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px'; bb.insertAdjacentHTML('afterbegin', SVG('<path d="M8 2l1.5 2M16 2l-1.5 2M9 8h6a3 3 0 0 1 3 3v3a6 6 0 0 1-12 0v-3a3 3 0 0 1 3-3zM3 13h3M18 13h3M4 7l3 2M20 7l-3 2M4 20l3-2M20 20l-3-2"/>', 14)); bs.appendChild(bb);
+  // 2.16.3.55 : « masquer le bouton Mobile » vit ici, en bas du volet de gauche de la fenêtre Mobile (le bouton revient tout seul si un téléphone se connecte)
+  // (téléphone relié : le bouton doit rester affiché, l'option n'a donc pas lieu d'être)
+  var telRelie = true; try{ telRelie = etatConn().s !== 'off'; }catch(x){}
+  if(!telRelie){
+  var mh = el('label', 'display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:2px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;line-height:1.4;color:var(--text2)'); mh.title = 'Le bouton revient tout seul si un téléphone se connecte.';
+  mh.innerHTML = '<span class="kyf-toggle" style="margin:0;flex-shrink:0"><input type="checkbox" id="kyfMobHideToggle"><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></span>';
+  mh.appendChild(el('span', '', 'Masquer le bouton Mobile'));
+  var mhc = mh.querySelector('input'); try{ mhc.checked = localStorage.getItem('kyfMobBtnHide') === '1'; }catch(x){}
+  mhc.onchange = function(){ kyfMobBtnSet(mhc.checked); };
+  bs.appendChild(mh);
+  }
   v.appendChild(bs);
   return v;
 }
@@ -231383,7 +231564,7 @@ document.addEventListener('visibilitychange', function(){ try{ if(!document.hidd
         '<div style="width:68px;height:68px;border-radius:19px;background:#f0b429;display:flex;align-items:center;justify-content:center;align-self:center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>' +
         '<h2 id="kyfMobT" style="margin:0;font-size:26px;line-height:1.2;font-weight:800;text-align:center">Pas compatible avec smartphone</h2>' +
         '<p style="margin:0;font-size:16px;line-height:1.65;color:#3a3a3a;text-align:center">Keep Your Folio est conçu pour <b>ordinateur</b>. Ouvrez-le sur un écran large pour tout voir correctement.</p>' +
-        '<div style="display:flex;gap:10px;align-items:flex-start;padding:16px 18px;border-radius:12px;background:#fdf3d6;color:#3d2e00;font-size:13px;line-height:1.6"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span><b>Application Android en préparation.</b> Une bêta est prévue d’ici la fin de l’année.</span></div>' +
+        '<div style="display:flex;gap:10px;align-items:flex-start;padding:16px 18px;border-radius:12px;background:#fdf3d6;color:#3d2e00;font-size:13px;line-height:1.6"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 6h2"/></svg><span><b>Application Android en préparation.</b> Une bêta est prévue d’ici la fin de l’année.</span></div>' +
         '<button id="kyfMobCopy" type="button" style="min-height:48px;border:0;border-radius:10px;background:#f0b429;color:#1a1a1a;font:700 15px Inter,system-ui,sans-serif;cursor:pointer">Copier le lien pour l’ouvrir sur ordinateur</button>' +
         '<button id="kyfMobGo" type="button" style="min-height:48px;border-radius:10px;border:1.5px solid #1a1a1a;background:transparent;color:#1a1a1a;font:600 15px Inter,system-ui,sans-serif;cursor:pointer">Continuer quand même</button>' +
       '</div>';
