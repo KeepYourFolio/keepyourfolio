@@ -35083,6 +35083,7 @@ function kyfDgDownload(){
 // Dernière séance sans clôture : la « clôture de la veille » du cours en direct la remplace, et le détail le dit. Rien n'est modifié sans validation ; copie gardée.
 let _kyfRc = null;
 const KYF_RC_KEY = 'kyf-recalc-sauve';
+const KYF_RC_MAX = 10;   // une copie par correction : on garde les 10 dernières (l'ancien format, une seule copie, est relu tel quel)
 const kyfRcJj_ = d => d.slice(8, 10) + '/' + d.slice(5, 7);
 const kyfRcEur_ = v => fmt(v, 0) + ' €';
 async function kyfRecalcCalculer_(){
@@ -35151,6 +35152,21 @@ function kyfRcEcrire_(sn){
   localStorage.setItem('kyf-snapshot-' + sn.date, JSON.stringify(sn));
   try{ kyfPushSnapshotOAuth(sn).catch(() => {}); }catch(e){}
 }
+// Historique des copies : de la plus ancienne à la plus récente, une entrée { t, s } par correction
+function kyfRcCopies_(){
+  let c = null; try{ c = JSON.parse(localStorage.getItem(KYF_RC_KEY) || 'null'); }catch(e){}
+  if(c && !Array.isArray(c)) c = [c];   // ancien format : une seule copie
+  return (c || []).filter(x => x && x.t && x.s && x.s.length);
+}
+function kyfRcSauverCopie_(copie){
+  const L = kyfRcCopies_(); L.push({ t: Date.now(), s: copie });
+  while(L.length > KYF_RC_MAX) L.shift();
+  for(;;){
+    try{ localStorage.setItem(KYF_RC_KEY, JSON.stringify(L)); return; }
+    catch(e){ if(L.length <= 1) throw e; L.shift(); }   // plus de place : on abandonne la copie la plus ancienne
+  }
+}
+function kyfRcQuand_(t){ const p = kyfParisNow(new Date(t)); return kyfRcJj_(p.date) + ' à ' + p.h + 'h' + String(p.m).padStart(2, '0'); }
 function kyfRcAppliquerUne_(sn, x, today){
   sn.valorisation = x.apres;
   sn.total = parseFloat(((sn.total || 0) + x.diff).toFixed(2));
@@ -35169,7 +35185,7 @@ function kyfRecalcAppliquer(){
   if(!_kyfRc || !_kyfRc.res) return;
   const choix = [...document.querySelectorAll('#kyfRcBox input[data-d]:checked')].map(i => i.getAttribute('data-d'));
   if(!choix.length) return;
-  const today = kyfParisNow().date, { lignes, passees, cloture } = _kyfRc.res, copie = [];
+  const today = kyfParisNow().date, { lignes, passees, cloture } = _kyfRc.res, copie = [], plan = [];
   try{
     choix.forEach(d => {
       const x = lignes.find(l => l.date === d), sn = kyfSnapStored(d); if(!x || !sn) return;
@@ -35177,7 +35193,10 @@ function kyfRecalcAppliquer(){
       const suite = [];
       for(const j of passees.filter(j => j > d)){ if(!kyfMarketsClosedOn(j)) break; const s2 = kyfSnapStored(j); if(s2 && s2._etfp) suite.push(s2); }
       [sn, ...suite].forEach(s => copie.push(JSON.parse(JSON.stringify(s))));
-      localStorage.setItem(KYF_RC_KEY, JSON.stringify({ t: Date.now(), s: copie }));   // la copie est écrite AVANT la modification
+      plan.push({ d, x, sn, suite });
+    });
+    if(copie.length) kyfRcSauverCopie_(copie);   // la copie de cette correction est écrite AVANT la modification, sans effacer celles des corrections précédentes
+    plan.forEach(({ d, x, sn, suite }) => {
       kyfRcAppliquerUne_(sn, x, today);
       suite.forEach(s => kyfRcAppliquerUne_(s, kyfRcUne_(s, d, cloture), today));
     });
@@ -35188,10 +35207,14 @@ function kyfRecalcAppliquer(){
   try{ showToast(choix.length + (choix.length > 1 ? ' séances corrigées.' : ' séance corrigée.')); }catch(e){}
   try{ kyfDiagHistUiRender(); }catch(e){}
 }
-function kyfRecalcRevenir(){
-  let c = null; try{ c = JSON.parse(localStorage.getItem(KYF_RC_KEY) || 'null'); }catch(e){}
-  if(!c || !c.s || !c.s.length) return;
-  try{ c.s.forEach(kyfRcEcrire_); localStorage.removeItem(KYF_RC_KEY); }catch(e){ return; }
+function kyfRecalcRevenir(t){
+  const L = kyfRcCopies_(), c = t ? L.find(x => x.t === t) : L[L.length - 1];   // sans argument : la plus récente
+  if(!c) return;
+  try{
+    c.s.forEach(kyfRcEcrire_);
+    const R = L.filter(x => x !== c);
+    if(R.length) localStorage.setItem(KYF_RC_KEY, JSON.stringify(R)); else localStorage.removeItem(KYF_RC_KEY);
+  }catch(e){ return; }
   kyfRecalcClose();
   kyfRcAffichages_();
   kyfBackToInfo('recalc');
@@ -35200,6 +35223,7 @@ function kyfRecalcRevenir(){
 }
 function kyfRecalcClose(){
   const o = document.getElementById('kyfRcOv'); if(!o) return;
+  kyfRcMenuClose();
   o.remove(); _kyfRc = null; kyfScrollUnlock();
 }
 function kyfRcCompte(){
@@ -35213,19 +35237,99 @@ function kyfRcDessiner_(corps, avecOk){
   const B = 'font-family:\'Inter\',sans-serif;font-size:9px;text-transform:uppercase;padding:8px 16px;border-radius:7px;cursor:pointer;transition:background .15s,opacity .15s;';
   const SEC = B + 'background:none;border:1px solid var(--border2);color:var(--text3)', H = ' onmouseover="this.style.background=\'var(--hov-bg)\'" onmouseout="this.style.background=\'none\'"';
   const jaune = document.documentElement.getAttribute('data-theme') === 'light' ? '#f0b429' : '#e8890c';
-  let copie = false; try{ copie = !!localStorage.getItem(KYF_RC_KEY); }catch(e){}
+  kyfRcMenuClose();
+  let copies = []; try{ copies = kyfRcCopies_(); }catch(e){}
+  const copie = copies.length > 0;
   // 2.16.3.54 : le bouton dit ce qu'il défait et de quand (« Revenir en arrière » se confondait avec le retour vers Informations)
-  let quand = ''; try{ const t = JSON.parse(localStorage.getItem(KYF_RC_KEY) || 'null').t; if(t) quand = ' du ' + kyfRcJj_(kyfParisNow(new Date(t)).date); }catch(e){}
+  // Une seule copie : le bouton direct. Plusieurs corrections gardées : un menu déroulant pour choisir laquelle défaire.
+  let quand = ''; try{ if(copies.length === 1) quand = ' du ' + kyfRcJj_(kyfParisNow(new Date(copies[0].t)).date); }catch(e){}
+  const chevM = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;transition:transform .15s"><polyline points="6 9 12 15 18 9"/></svg>';
   box.innerHTML = '<div style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;margin-bottom:14px">Choisissez les séances à corriger' + kyfInfoPtBtn('rcAide')
     + '<button type="button" onclick="kyfBackToInfo(\'recalc\')" class="kyf-back-info" aria-label="Revenir à la fenêtre Informations" style="margin-left:auto;flex-shrink:0"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>INFORMATIONS</button>'
     + '<button type="button" onclick="kyfRecalcClose()" class="kyf-modal-close" aria-label="Fermer" style="flex-shrink:0;margin-left:2px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>'
-    + kyfInfoPtNote('rcAide', 'Keep Your Folio refait chaque séance : vos quantités de ce jour-là, aux cours de clôture. Un clic sur une séance montre le détail ligne par ligne. Seule la partie bourse change. Une copie est gardée pour revenir en arrière.')
+    + kyfInfoPtNote('rcAide', 'Keep Your Folio refait chaque séance : vos quantités de ce jour-là, aux cours de clôture. Un clic sur une séance montre le détail ligne par ligne. Seule la partie bourse change. Chaque correction garde sa copie (les 10 dernières) pour revenir en arrière.')
     + corps
     + (copie || avecOk ? '<div style="display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:10px;margin-top:24px">' : '<div style="display:none">')
-    + (copie ? '<button type="button" onclick="kyfRecalcRevenir()" style="' + SEC + ';margin-right:auto"' + H + '>Défaire ma correction' + quand + '</button>' : '')
+    + (copies.length === 1 ? '<button type="button" onclick="kyfRecalcRevenir(' + copies[0].t + ')" style="' + SEC + ';margin-right:auto"' + H + '>Défaire ma correction' + quand + '</button>' : '')
+    + (copies.length > 1 ? '<div style="margin-right:auto;max-width:100%"><button type="button" id="kyfRcUndoBtn" aria-haspopup="listbox" aria-expanded="false" onclick="kyfRcMenuToggle()" onkeydown="kyfRcBtnKey_(event)" style="' + SEC + ';display:inline-flex;align-items:center;gap:8px;max-width:100%"' + H + '>Défaire une correction (' + copies.length + ')' + chevM + '</button></div>' : '')
     + (avecOk ? '<button type="button" onclick="kyfRecalcClose()" style="' + SEC + '"' + H + '>Annuler</button>' : '')
     + (avecOk ? '<button type="button" id="kyfRcOk" onclick="kyfRecalcAppliquer()" onmouseover="if(!this.disabled)this.style.opacity=\'.85\'" onmouseout="if(!this.disabled)this.style.opacity=\'1\'" style="' + B + 'font-weight:700;background:' + jaune + ';border:1px solid ' + jaune + ';color:#000">Corriger</button>' : '') + '</div>';
   if(avecOk) kyfRcCompte();
+}
+// Menu des corrections à défaire : détaché de la fenêtre (position fixe) pour ne pas être coupé par son défilement ;
+// flèches haut/bas, Début/Fin, Entrée, Échap ; survol et sélection au clavier : les mêmes gris que les autres listes (.gs-result / .gs-active)
+function kyfRcMenuClose(rendre){
+  const m = document.getElementById('kyfRcMenu'); if(m) m.remove();
+  document.removeEventListener('keydown', kyfRcMenuKey_, true);
+  document.removeEventListener('mousedown', kyfRcMenuOut_, true);
+  document.removeEventListener('scroll', kyfRcMenuOut_, true);
+  window.removeEventListener('resize', kyfRcMenuResize_);
+  window._kyfRcMenuI = -1;
+  const b = document.getElementById('kyfRcUndoBtn');
+  if(b){ b.setAttribute('aria-expanded', 'false'); b.removeAttribute('aria-activedescendant'); const c = b.querySelector('svg'); if(c) c.style.transform = ''; if(rendre === true) b.focus(); }
+}
+function kyfRcMenuResize_(){ kyfRcMenuClose(); }
+function kyfRcMenuOut_(e){
+  const m = document.getElementById('kyfRcMenu'), b = document.getElementById('kyfRcUndoBtn');
+  if(!m || (e.target && e.target.nodeType && (m.contains(e.target) || (e.type === 'mousedown' && b && b.contains(e.target))))) return;
+  kyfRcMenuClose();
+}
+function kyfRcMenuHi_(i){
+  const m = document.getElementById('kyfRcMenu'); if(!m) return;
+  const it = [...m.querySelectorAll('.gs-result')]; window._kyfRcMenuI = i;
+  it.forEach((x, j) => x.classList.toggle('gs-active', j === i));
+  const b = document.getElementById('kyfRcUndoBtn');
+  if(it[i]){ it[i].scrollIntoView({ block: 'nearest' }); if(b) b.setAttribute('aria-activedescendant', it[i].id); }
+}
+function kyfRcMenuKey_(e){
+  const m = document.getElementById('kyfRcMenu'); if(!m) return;
+  const n = m.querySelectorAll('.gs-result').length, k = e.key; let i = window._kyfRcMenuI; if(i === undefined) i = -1;
+  if(k === 'ArrowDown') i = (i + 1) % n;
+  else if(k === 'ArrowUp') i = i <= 0 ? n - 1 : i - 1;
+  else if(k === 'Home') i = 0;
+  else if(k === 'End') i = n - 1;
+  else if(k === 'Enter' || k === ' '){ const it = m.querySelectorAll('.gs-result')[i]; if(it){ e.preventDefault(); e.stopImmediatePropagation(); it.click(); } return; }
+  else if(k === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); kyfRcMenuClose(true); return; }
+  else if(k === 'Tab'){ kyfRcMenuClose(); return; }
+  else return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  kyfRcMenuHi_(i);
+}
+function kyfRcBtnKey_(e){
+  if((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !document.getElementById('kyfRcMenu')){
+    e.preventDefault(); kyfRcMenuToggle();
+    const n = document.querySelectorAll('#kyfRcMenu .gs-result').length; if(n) kyfRcMenuHi_(e.key === 'ArrowUp' ? n - 1 : 0);
+  }
+}
+function kyfRcMenuPlace_(){
+  const m = document.getElementById('kyfRcMenu'), b = document.getElementById('kyfRcUndoBtn'); if(!m || !b) return;
+  const r = b.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, mg = 8;
+  const w = Math.min(Math.max(r.width, 340), W - 2 * mg), left = Math.min(Math.max(r.left, mg), W - w - mg);
+  m.style.width = w + 'px'; m.style.left = left + 'px'; m.style.maxHeight = '';
+  const need = Math.min(m.scrollHeight, 300), bas = H - r.bottom - mg - 4, haut = r.top - mg - 4, dessus = bas < need && haut > bas;
+  m.style.maxHeight = Math.max(80, Math.min(need, dessus ? haut : bas)) + 'px';
+  if(dessus){ m.style.top = ''; m.style.bottom = (H - r.top + 4) + 'px'; } else { m.style.bottom = ''; m.style.top = (r.bottom + 4) + 'px'; }
+}
+function kyfRcMenuToggle(){
+  if(document.getElementById('kyfRcMenu')){ kyfRcMenuClose(); return; }
+  const b = document.getElementById('kyfRcUndoBtn'), o = document.getElementById('kyfRcOv'); if(!b || !o) return;
+  const L = kyfRcCopies_().reverse(); if(!L.length) return;   // de la plus récente à la plus ancienne
+  const m = document.createElement('div'); m.id = 'kyfRcMenu'; m.setAttribute('role', 'listbox'); m.setAttribute('aria-label', 'Corrections à défaire');
+  m.style.cssText = 'position:fixed;z-index:3;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;box-shadow:0 12px 32px rgba(10,20,50,.35);font-family:\'Inter\',sans-serif';
+  m.innerHTML = L.map((c, i) => {
+    const ds = c.s.map(x => x.date).sort(), ouv = ds.filter(d => !kyfMarketsClosedOn(d)), liste = ouv.length ? ouv : ds, fer = ds.length - ouv.length;
+    return '<div class="gs-result" role="option" id="kyfRcMi' + i + '" onclick="kyfRecalcRevenir(' + c.t + ')" style="padding:9px 12px;cursor:pointer;' + (i < L.length - 1 ? 'border-bottom:1px solid var(--border)' : '') + '">'
+      + '<div style="font-size:12px;font-weight:600;color:var(--text)">Correction du ' + kyfRcQuand_(c.t) + (i === 0 ? '<span style="font-weight:400;color:var(--text3)"> · la plus récente</span>' : '') + '</div>'
+      + '<div style="font-size:10px;color:var(--text3);margin-top:2px;line-height:1.5">' + liste.length + (liste.length > 1 ? ' séances : ' : ' séance : ') + liste.slice(0, 6).map(kyfRcJj_).join(', ') + (liste.length > 6 ? '…' : '')
+      + (fer ? ' + ' + fer + (fer > 1 ? ' jours fermés' : ' jour fermé') : '') + '</div></div>';
+  }).join('');
+  o.appendChild(m); kyfRcMenuPlace_();
+  b.setAttribute('aria-expanded', 'true'); const c = b.querySelector('svg'); if(c) c.style.transform = 'rotate(180deg)';
+  window._kyfRcMenuI = -1;
+  document.addEventListener('keydown', kyfRcMenuKey_, true);
+  document.addEventListener('mousedown', kyfRcMenuOut_, true);
+  document.addEventListener('scroll', kyfRcMenuOut_, true);
+  window.addEventListener('resize', kyfRcMenuResize_);
 }
 // 2.16.3.50 : détail d'une séance, ligne par ligne (cours enregistré, clôture, écart), pour vérifier avant de corriger
 function kyfRcNom_(t){ const e = ETF.find(e => e.ticker === t); return escapeHtml(e && e.name && e.name !== t ? e.name + ' (' + t + ')' : t); }
@@ -74433,7 +74537,7 @@ const GUIDE_PAGES = [
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Recalculer mes dernières séances</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9">Dans <strong style="color:var(--text)">INFORMATIONS → Données locales → Recalculer mes dernières séances → Ouvrir</strong>, Keep Your Folio compare vos 10 dernières séances de bourse aux cours de clôture (partie ETF et actions). Il fonctionne même sans verrouillage actif. Un tableau montre, de la séance la plus récente à la plus ancienne, le montant actuel, le montant recalculé et l'écart : les séances qui diffèrent sont cochées, un clic sur une séance montre le détail ligne par ligne (cours enregistré, clôture, écart), les lignes sans clôture sont nommées, et rien n'est modifié tant que vous ne cliquez pas sur <strong style="color:var(--text)">Corriger</strong>. Les week-ends et jours fériés qui suivent une séance corrigée suivent le même montant. Après une correction, ou après l'avoir défaite, vous revenez dans Informations, et le calendrier, les courbes et le journal se mettent à jour ; le bouton <strong style="color:var(--text)">Informations</strong> en haut de la fenêtre permet aussi d'y revenir.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">Avant de corriger, ouvrez les séances qui ont un gros écart et comparez les clôtures avec Yahoo Finance. Une étoile signale une séance où au moins une ligne n'a pas de clôture exploitable : sa valeur actuelle est gardée. Si seule la clôture de la dernière séance manque, Keep Your Folio peut la reprendre du cours en direct, et le détail l'indique.</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">Les séances corrigées sont enregistrées sur cet ordinateur, dans vos fichiers de sauvegarde exportés ensuite et, si elle est active, dans votre sauvegarde Google. Le bouton <strong style="color:var(--text)">Défaire ma correction</strong> remet les montants d'avant la dernière correction ; il n'est disponible que sur l'ordinateur où la correction a été faite. Un même titre détenu sur plusieurs lignes est additionné.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">Les séances corrigées sont enregistrées sur cet ordinateur, dans vos fichiers de sauvegarde exportés ensuite et, si elle est active, dans votre sauvegarde Google. Chaque correction garde sa propre copie : les 10 dernières sont conservées, même si vous corrigez tous les jours. Avec une seule copie, le bouton <strong style="color:var(--text)">Défaire ma correction</strong> remet les montants d'avant cette correction. Avec plusieurs, le bouton <strong style="color:var(--text)">Défaire une correction</strong> ouvre une liste (date, heure et séances de chaque correction) où vous choisissez laquelle défaire, à la souris ou au clavier (flèches, Entrée, Échap) ; une correction défaite sort de la liste. Ces copies ne sont disponibles que sur l'ordinateur où les corrections ont été faites. Un même titre détenu sur plusieurs lignes est additionné.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">À savoir : le jour où un titre détache un dividende, son cours baisse. La variation du jour en tient compte sur la ligne, mais l'historique des séances affiche encore cette baisse.</div>
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px">
