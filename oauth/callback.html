@@ -24,7 +24,11 @@
     const state = urlParams.get('state');
     const error = urlParams.get('error');
 
-    if(code){
+    // Appli mobile installée : pas de fenêtre d'origine, on renvoie vers l'appli (state « kyfm. » seulement, le PC n'est pas concerné)
+    const versMobile = !window.opener && state && state.indexOf('kyfm.') === 0;
+    if(versMobile){
+      location.replace('/mobile/?gcb=1' + (code ? '&code=' + encodeURIComponent(code) : '') + '&state=' + encodeURIComponent(state) + (error ? '&error=' + encodeURIComponent(error) : ''));
+    } else if(code){
       if(window.opener){
         window.opener.postMessage({ type:'kyf-oauth-callback', code, state }, '*');
       }
