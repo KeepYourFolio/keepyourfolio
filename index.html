@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.5.01
+  @version     : Beta 2.16.5.02
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5711,7 +5711,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.5.01</div>
+  <div class="kl-ver">Beta 2.16.5.02</div>
 </div>
 <script>
 (function(){
@@ -8574,7 +8574,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.5.01</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.5.02</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -49057,10 +49057,11 @@ function renderETFTable(lp){
       else { const d = ctDomaineDe(et); if(d){ const src = Object.prototype.hasOwnProperty.call(KYF_CT_LOGOS_LOCAL, d) ? KYF_CT_LOGOS_LOCAL[d] : 'https://www.google.com/s2/favicons?domain=' + d + '&sz=64'; inner = `<img src="${src}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain;display:block" onerror="this.outerHTML='${sp}'">`; } } }
     const tag = ({'PEA-PME':'PME'})[ev] || ev;
     return `<span style="position:relative;z-index:${z};display:inline-flex;width:${sz}px;height:${sz}px;${over ? 'margin-left:-4px;' : ''}flex-shrink:0"><span style="display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 1.5px var(--bg2)">${inner}</span>${over ? '' : `<span style="position:absolute;right:-5px;bottom:-4px;font-size:6px;font-weight:800;letter-spacing:.2px;line-height:1;padding:1.5px 2.5px;border-radius:4px;background:var(--bg3);color:var(--text2);box-shadow:0 0 0 1px var(--bg2)">${tag}</span>`}</span>`; };
-  const _acctStack = x => { const k = String(x.isin || x.ticker || '').toUpperCase(), l = _multiCompte[k] || [x];
-    const ord = [x].concat(l.filter(y => y !== x)), shown = ord.slice(0, 3), more = ord.length - shown.length;
+  const _acctStack = (x, grp) => { const k = String(x.isin || x.ticker || '').toUpperCase(), l = _multiCompte[k] || [x];
+    // 2.16.5.02 : sur une ligne (pas sur la ligne de regroupement), seul le logo de SON contrat est montré ; les autres contrats ne sont cités qu'à la suite, dans l'infobulle
+    const ord = grp ? [x].concat(l.filter(y => y !== x)) : [x], shown = ord.slice(0, 3), more = ord.length - shown.length;
     const q = v => (Math.round((parseFloat(v)||0) * 1e4) / 1e4).toString().replace('.', ',');
-    const tip = l.length > 1 ? 'Même titre sur ' + l.length + ' comptes : ' + l.map(y => _acctLab(y) + ' ' + q(y.qty)).join(' · ') + ' (total ' + q(l.reduce((a, y) => a + (parseFloat(y.qty)||0), 0)) + ')' : _acctLab(x);
+    const tip = (l.length > 1 && !grp) ? 'Cette ligne : ' + _acctLab(x) + ' ' + q(x.qty) + ' · Même titre aussi sur : ' + l.filter(y => y !== x).map(y => _acctLab(y) + ' ' + q(y.qty)).join(' · ') : l.length > 1 ? 'Même titre sur ' + l.length + ' comptes : ' + l.map(y => _acctLab(y) + ' ' + q(y.qty)).join(' · ') + ' (total ' + q(l.reduce((a, y) => a + (parseFloat(y.qty)||0), 0)) + ')' : _acctLab(x);
     return `<span class="kyf-acctp" title="${escapeHtml(tip)}" style="display:inline-flex;align-items:center;margin-left:auto;padding-left:6px;margin-right:8px;vertical-align:middle;flex-shrink:0">${shown.map((y, i) => _acctBadge(y, 10 - i, i > 0)).join('')}${more > 0 ? `<span style="margin-left:3px;font-size:9px;font-weight:700;color:var(--text3)">+${more}</span>` : ''}</span>`; };
   const _acctShow = x => { const k = String(x.isin || x.ticker || '').toUpperCase(), _ev = x.enveloppe || 'PEA'; return (_grouped || _solo) && !_multiCompte[k] && !(_grouped && !_solo && (_ev === 'AV' || _ev === 'PER')) ? '' : _acctStack(x); };   // nom du contrat AV / PER, rappelé sur ses lignes en vue mélangée
   let rows = '';
@@ -49140,7 +49141,7 @@ function renderETFTable(lp){
             <td style="font-weight:600"><div style="display:flex;align-items:center;gap:7px">
               <button type="button" class="kyf-icon-btn kyf-env-fold kyf-grp-chev" onclick="event.stopPropagation();kyfEtfGrpToggle('${escJsAttr(_gk)}')" title="${_open?'Replier':'Déplier'} le détail" aria-label="${_open?'Replier':'Déplier'} le détail" aria-expanded="${_open?'true':'false'}" style="background:none;border:none;padding:2px;cursor:pointer;display:inline-flex;align-items:center;border-radius:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" style="transition:transform .25s ease,stroke .15s;transform:rotate(${_open?'0deg':'-90deg'})"><polyline points="6 9 12 15 18 9"/></svg></button>
               ${showLogo?renderAssetLogo(e.ticker,e.name,20):''}
-              <span class="kyf-actif-nom" style="min-width:0">${escapeHtml(e.name)}</span><span class="kyf-env-chip" title="Même titre en ${_gm.length} lignes : total regroupé">×${_gm.length}</span>${_acctStack(e)}
+              <span class="kyf-actif-nom" style="min-width:0">${escapeHtml(e.name)}</span><span class="kyf-env-chip" title="Même titre en ${_gm.length} lignes : total regroupé">×${_gm.length}</span>${_acctStack(e, true)}
             </div></td>
             <td style="font-size:9px;color:var(--text3);line-height:1.6;white-space:nowrap"><div style="color:var(--text2);font-weight:600">${escapeHtml(e.ticker||'-')}</div>${gIsin?`<div style="font-size:8px;letter-spacing:.3px">${escapeHtml(gIsin)}</div>`:''}</td>
             ${showCol('investi')?`<td style="font-weight:700">${fmt(gInv,2)} €</td>`:''}
@@ -56523,7 +56524,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.5.01\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.5.02\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -85866,6 +85867,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.5.02 &middot; 11/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; PORTEFEUILLE : un fonds présent dans plusieurs contrats (AV, PER) montre sur chaque ligne le logo de son propre contrat, plus ceux des autres. Au survol, la ligne indique sa quantité puis celles des autres contrats.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.5.01 &middot; 11/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; PORTEFEUILLE : un fonds présent dans plusieurs contrats (ligne regroupée « +2 », « +3 »…) affiche maintenant sa mini-courbe dans la colonne Tendance, comme les autres lignes.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.5.00 &middot; 11/12/2026</div>
