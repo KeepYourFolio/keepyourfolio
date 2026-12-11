@@ -6,7 +6,7 @@
   @description : Lit les relevés de courtier PDF entièrement dans le
                  navigateur (aucun envoi) et produit le fichier que le
                  Dashboard KYF importe.
-  @version     : v2.515
+  @version     : v2.516
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -1490,7 +1490,7 @@
   <div class="hero">
     <div class="hero-title">
     <h1>Convertisseur PDF <span>→ CSV</span> <span style="display:inline-block;background:#c99a06;color:#000;font-size:12px;font-weight:800;letter-spacing:.5px;padding:2px 8px;border-radius:6px;vertical-align:middle;">Bêta</span></h1>
-    <p>Détection automatique · v2.515 · Avis général sur le convertisseur</p>
+    <p>Détection automatique · v2.516 · Avis général sur le convertisseur</p>
     </div>
   </div>
 
@@ -2590,7 +2590,7 @@
 <script>
   /**
    * @file        KYF PDF to CSV - Convertisseur PDF intelligent
-   * @version     v2.515
+   * @version     v2.516
    * @description Convertisseur PDF → CSV pour KYF Dashboard.
    *              Détection automatique multi-courtiers, biffage pour les
    *              documents non reconnus (voir kyf_biffer_backend.gs).
@@ -2598,7 +2598,7 @@
    * @copyright   © 2026 Keep Your Folio (KYF) - keepyourfolio.fr
    * @license     AGPL-3.0-or-later
    */
-  console.log('%c Keep Your Folio %c PDF → CSV v2.515 %c keepyourfolio.fr ',
+  console.log('%c Keep Your Folio %c PDF → CSV v2.516 %c keepyourfolio.fr ',
     'background:#1a1f2e;color:#f0b429;font-weight:700;padding:4px 8px;border-radius:4px 0 0 4px',
     'background:#2563eb;color:#fff;font-weight:700;padding:4px 8px',
     'background:#1a1f2e;color:#aaa;padding:4px 8px;border-radius:0 4px 4px 0'
@@ -3413,7 +3413,7 @@
       id: 'spirica',
       label: 'Spirica / Linxea',
       mode: 'av_per',
-      detail: 'relevé de situation ("SITUATION AU [mois] [année]")',
+      detail: 'relevé de situation ("SITUATION AU [mois] [année]"), y compris les contrats investis seulement en fonds en euros',
       criteria: [
         { pattern: /spirica/i, score: 50 },
         { pattern: /linxea/i, score: 30 },
@@ -4571,6 +4571,40 @@
           if (!v.val) continue;
           rows.push({ nom: normalizeNom(nom), isin: '', qty: v.val, pru: '1', valeur: v.val, type: 'titre', devise: docDevise });
         }
+      }
+    }
+    return rows;
+  }
+
+  // v2.516 - Spirica / Linxea, « Relevé de Situation » : une ligne de fonds en euros n'a ni nombre de parts ni valeur de
+  // part, seulement la « Valeur atteinte » (+ la date et le %). Le moteur générique rangeait les chiffres dans l'ordre
+  // des colonnes : le montant tombait dans « Valeur de la part » et le « 100 % » dans « Nombre de parts », la ligne
+  // était rejetée et le tableau restait vide. Ici le montant est pris dans la colonne « Valeur atteinte » (celle dont
+  // l'en-tête est au-dessus de la ligne), jamais ailleurs. Fonds en euros : quantité = valeur, PRU = 1, comme Bourso Vie.
+  // Seules les pages qui ont cet en-tête sont lues (la page « Détail des opérations » n'en a pas : elle n'est pas lue).
+  function extractSpiricaFondsEuro(elements, docDevise = 'EUR') {
+    const AMT_RE = /^\d[\d\s\u00a0.]*(?:,\d+)?\s*(?:€|EUR)?$/;
+    const NAME_RE = /^fonds?\s*euros?\b/i;
+    const cx = e => e.x + (e.width || 0) / 2;
+    const rows = [], seen = new Set();
+    const pages = [...new Set(elements.map(e => e.page))].sort((a, b) => a - b);
+    for (const pg of pages) {
+      const els = elements.filter(e => e.page === pg);
+      const hdrs = els.filter(e => /^valeur atteinte/i.test(String(e.text).trim()));
+      if (!hdrs.length) continue;
+      for (const nm of els.filter(e => NAME_RE.test(String(e.text).trim()))) {
+        const above = hdrs.filter(h => h.yTop < nm.yTop).sort((a, b) => b.yTop - a.yTop)[0];
+        if (!above) continue;
+        const line = els.filter(e => e !== nm && Math.abs(e.yTop - nm.yTop) <= 5 && AMT_RE.test(String(e.text).trim()) && !/^\d{2}\/\d{2}\/\d{4}$/.test(String(e.text).trim()));
+        let best = null;
+        for (const e of line) { const d = Math.abs(cx(e) - cx(above)); if (d <= 90 && (!best || d < best.d)) best = { e, d }; }
+        if (!best) continue;
+        const val = String(best.e.text).replace(/\s*(€|EUR)\s*$/i, '').replace(/[\s\u00a0]/g, '');
+        const nom = String(nm.text).trim().replace(/\s+/g, ' ');
+        const key = nom + '|' + val;
+        if (!(parseFloat(val.replace(',', '.')) > 0) || seen.has(key)) continue;
+        seen.add(key);
+        rows.push({ nom, isin: '', qty: val, pru: '1', valeur: val, type: 'titre', devise: docDevise });
       }
     }
     return rows;
@@ -6753,6 +6787,13 @@
     } else {
       if (courtier.id === 'bourso_vie' && layoutResult) layoutResult.boursoVieCentre = true;
       rows = extractTableData(elements, layoutResult);
+      // v2.516 : Spirica, lignes de fonds en euros (sans parts) : lues à part, elles remplacent celles que le moteur générique aurait mal rangées
+      if (courtier.id === 'spirica') {
+        try {
+          const _fe = extractSpiricaFondsEuro(elements, docDevise);
+          if (_fe.length) rows = rows.filter(r => !/^fonds?\s*euros?\b/i.test(String(r.nom || '').trim())).concat(_fe);
+        } catch (e) { console.warn('[Spirica fonds euro]', e); }
+      }
 
       // Repli de secours : un courtier a été reconnu (même à tort - ex: "PEA" dans un numéro
       // de compte qui déclenche un faux positif Boursobank) mais son mode dédié n'a rien
