@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.17.1.01
+  @version     : Beta 2.17.1.02
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5718,7 +5718,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.17.1.01</div>
+  <div class="kl-ver">Beta 2.17.1.02</div>
 </div>
 <script>
 (function(){
@@ -8582,7 +8582,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.17.1.01</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.17.1.02</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -12068,12 +12068,14 @@ function divEnvSync(keepHint){
       set('divCashCreditLbl', lvT ? 'Créditer le livret ' + lvT.banque : 'Créditer le cash du ' + (ev === 'cto' ? 'CTO' : 'PEA'));
       set('divCashHint', lvT ? 'Le montant s\'ajoute au solde du livret rattaché au ' + (ev === 'cto' ? 'CTO' : 'PEA') + '. Décochez si vous l\'avez déjà ajouté à la main.' : 'Le montant s\'ajoute aux espèces de l\'enveloppe. Décochez si vous l\'avez déjà ajouté à la main.'); } }
   const t = document.getElementById('divTicker'); if(t) t.placeholder = sc ? 'ex: Corum Origin' : 'ex: TTE.PA, AAPL, CW8.PA...';
-  { const ab = document.getElementById('divAssetBox'), ac = document.getElementById('divAssetChips'), l = sc ? [] : kyfDivAssets(env ? env.value : '');
-    if(ab && ac){ ab.style.display = l.length ? 'block' : 'none';
-      const N = 8, all = !!window._divAstAll, more = l.length - N;
-      ac.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px' + (all && more > 0 ? ';max-height:132px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border2) transparent' : '');
-      ac.innerHTML = l.map((a, i) => (all || i < N) ? '<button type="button" class="ed-choice" title="' + escapeHtml(a.ticker) + ' · ' + escapeHtml(String(parseFloat(a.qty.toFixed(6))).replace('.', ',')) + ' titres" onclick="kyfDivAssetPick(' + i + ')">' + escapeHtml(a.name) + '</button>' : '').join('') +
-        (more > 0 ? '<button type="button" class="ed-choice" onclick="window._divAstAll=!window._divAstAll;divEnvSync(true)">' + (all ? 'Réduire' : '+ ' + more + ' autres') + '</button>' : ''); } }
+  { const ab = document.getElementById('divAssetBox'), sl = document.getElementById('divAssetSel'), l = sc ? [] : kyfDivAssets(env ? env.value : '');
+    if(ab && sl){ ab.style.display = l.length ? 'block' : 'none';
+      sl.innerHTML = '<option value="">Choisir un actif…</option>' + l.map((a, i) => '<option value="' + i + '">' + escapeHtml(a.name) + '</option>').join('');
+      if(typeof kyfPgInit === 'function'){
+        kyfPgInit(sl);
+        if(!sl.dataset.kyfAstSync){ sl.dataset.kyfAstSync = '1'; sl.addEventListener('change', () => { if(sl.value !== ''){ kyfDivAssetPick(Number(sl.value)); sl.selectedIndex = 0; if(typeof kyfPgLabel === 'function') kyfPgLabel(sl); } }); }
+      }
+      sl.selectedIndex = 0; if(typeof kyfPgLabel === 'function') kyfPgLabel(sl); } }
   { const ub = document.getElementById('divUpBox'), ul = document.getElementById('divUpList'), ed = !!(document.getElementById('divEditId') || {}).value;
     let l = []; try{ l = (!sc && !ed) ? divUpList() : []; }catch(e){}
     window._divUp = l;
@@ -12087,7 +12089,6 @@ function divEnvSync(keepHint){
   }
 }
 function openAddDividende(){
-  window._divAstAll = false;
   document.getElementById('divEditId').value = '';
   const tt = document.getElementById('divDlgTitreTxt'); if(tt) tt.textContent = 'SAISIR UN DIVIDENDE';
   ['divTicker','divMontant','divQty','divNote'].forEach(id=>{
@@ -56727,7 +56728,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.17.1.01\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.17.1.02\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -70677,7 +70678,7 @@ function contactDownloadCopy(){
       <div id="divUpBox" style="display:none"><div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:7px">À RECEVOIR : UN CLIC REMPLIT LE FORMULAIRE</div><div id="divUpList" style="display:flex;flex-wrap:wrap;gap:5px"></div><div style="font-size:9px;color:var(--text3);margin-top:7px;line-height:1.5">Montants bruts : corrigez avec le net reçu et le nombre de titres à la date du versement.</div></div>
       <div id="divAssetBox" style="display:none;margin-top:8px">
         <div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:5px">MES ACTIFS QUI VERSENT UN DIVIDENDE</div>
-        <div id="divAssetChips" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+        <select id="divAssetSel" data-kyf-pg-look="field" style="width:100%;box-sizing:border-box;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text);font-family:'Inter',sans-serif;font-size:11px;padding:7px 10px;border-radius:6px;outline:none"></select>
       </div>
       <div id="divScpiBox" style="display:none;margin-top:6px">
         <div id="divScpiChips" style="display:flex;flex-wrap:wrap;gap:5px"></div>
@@ -86195,6 +86196,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.1.02 &middot; 12/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; DIVIDENDES : dans SAISIR UN DIVIDENDE, MES ACTIFS QUI VERSENT UN DIVIDENDE devient un menu déroulant avec défilement (plus de rangées de pastilles), quel que soit le nombre d'actifs.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.1.01 &middot; 12/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; DIVIDENDES : dans SAISIR UN DIVIDENDE, la liste MES ACTIFS QUI VERSENT UN DIVIDENDE montre 8 actifs puis un bouton « + N autres », pour que la fenêtre ne s'allonge pas avec un gros portefeuille.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.1.00 &middot; 12/12/2026</div>
