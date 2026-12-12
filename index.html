@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.18.0.01
+  @version     : Beta 2.18.0.02
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5720,7 +5720,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.18.0.01</div>
+  <div class="kl-ver">Beta 2.18.0.02</div>
 </div>
 <script>
 (function(){
@@ -8584,7 +8584,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.18.0.01</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.18.0.02</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -56780,7 +56780,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.18.0.01\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.18.0.02\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -67263,6 +67263,7 @@ async function confirmAddCryptoPosition(){
 }
 
 function renderCryptoAll(){
+  try{ kyfCryFetch15(); }catch(_){}
   try{ kyfCryTituSync(); }catch(_){}
   renderCryptoKPIs();
   renderCryptoTable();
@@ -67346,19 +67347,19 @@ function renderCryptoIntradayChart(){
   // l'historique, quantité réelle actuelle sur le tout dernier point (maintenant) - ce dernier point peut
   // donc marquer un saut visible si un achat/une vente a eu lieu aujourd'hui, ce qui est honnête (une vraie
   // variation de valeur a eu lieu), plutôt que de lisser cette variation sur des heures où elle n'existait pas.
-  let portValues = [];
-  pos.forEach(p => {
-    const spark = kyfCrySparkFresh(p.ticker);
-    if(!spark.length) return;
-    // Prendre les NB derniers points (aujourd'hui, heure locale)
-    const todayPts = spark.slice(-NB);
-    todayPts.forEach((prix, i) => {
-      if(!portValues[i]) portValues[i] = 0;
-      // Quantité détenue depuis minuit sur toute la journée (achats/ventes du jour exclus) : la courbe montre la
-      // variation des cryptos, pas l'argent ajouté ou retiré (avant : saut du montant de l'achat sur le dernier point)
-      portValues[i] += prix * Math.min(p.qte, startQte[p.ticker] || 0);
+  let portValues = [], grid = null; const ser = {};
+  pos.forEach(p => { const pts = kyfCry24Pts(p.ticker); if(pts.length < 2) return; ser[p.ticker] = pts; if(!grid || pts.length > grid.length) grid = pts.map(x => x[0]); });
+  if(grid){
+    grid[grid.length - 1] = Date.now();
+    portValues = grid.map(() => 0);
+    pos.forEach(p => {
+      const pts = ser[p.ticker]; if(!pts) return;
+      // Quantité détenue 24 h plus tôt (achats/ventes récents exclus) : la courbe montre la variation des cryptos, pas l'argent ajouté ou retiré
+      const q = Math.min(p.qte, startQte[p.ticker] || 0); let j = 0;
+      grid.forEach((t, i) => { while(j < pts.length - 1 && pts[j + 1][0] <= t) j++; portValues[i] += pts[j][1] * q; });
     });
-  });
+  }
+  window._kyfCryGrid = grid;
 
   if(portValues.length < 2){ showMsg('Pas encore assez de données aujourd\'hui, réessayez dans quelques minutes.'); return; }
 
@@ -67374,7 +67375,7 @@ function renderCryptoIntradayChart(){
 
   // Labels horaires : la fenêtre part déjà de minuit local (voir calcul de NB ci-dessus), donc l'index
   // correspond directement à l'heure locale écoulée depuis minuit, sans conversion supplémentaire.
-  const labels = vals.map((_, i) => { const back = vals.length - 1 - i, hh = localHours - back; return (hh < 0 ? 'hier ' : '') + String(((hh % 24) + 24) % 24).padStart(2,'0') + 'h'; });
+  const labels = vals.map((_, i) => { const w = kyfParisWall(new Date(grid[i])); return (w.getDate() !== now.getDate() ? 'hier ' : '') + String(w.getHours()).padStart(2,'0') + ':' + String(w.getMinutes()).padStart(2,'0'); });
 
   // Statut
   if(st){
@@ -67461,7 +67462,7 @@ function renderCryptoIntradayChart(){
     options:{...d,
       plugins:{...d.plugins, legend:{display:false}, tooltip:{enabled:false}},
       scales:{
-        x:{...d.scales.x, ticks:{...d.scales.x.ticks, maxTicksLimit:24, autoSkip:true, autoSkipPadding:6, maxRotation:0}, grid:{display:false}, border:{display:false}},
+        x:{...d.scales.x, ticks:{...d.scales.x.ticks, maxTicksLimit:12, autoSkip:true, autoSkipPadding:10, maxRotation:0}, grid:{display:false}, border:{display:false}},
         y:{...d.scales.y,
           ticks:{...d.scales.y.ticks, callback:v=>(v>=0?'+':'')+fmt(v,0)+getCryptoSymbol()},
           grid:{color:c=>c.tick.value===0?(document.documentElement.dataset.theme==='light'?'rgba(0,0,0,0.3)':'rgba(255,255,255,0.3)'):'rgba(128,128,128,0.08)', lineWidth:c=>c.tick.value===0?1.5:1},
@@ -67511,6 +67512,39 @@ function kyfCryTendCell(tk){
 // 2.17.2.09 : la variation crypto est calculée sur 24 h glissantes (la crypto cote 24 h sur 24), plus depuis minuit : 25 points horaires.
 // Les opérations dont la date est celle d'aujourd'hui ou d'hier sont défaites (l'heure exacte n'est pas connue : on ne compte jamais un achat comme un gain).
 const KYF_CRY_NB24 = 25;
+// 2.18.0.02 : courbe 24 h plus fine : relevés Binance toutes les 15 minutes (97 points) quand la crypto y est cotée, sinon les 25 points horaires de CoinGecko.
+// Une seule série par crypto pour le graphique, la carte, la colonne VAR. 24H et le % sous le cours : mêmes chiffres partout.
+const KYF_CRY15 = {};
+let _kyfCry15Busy = false;
+function kyfCry24Pts(tk){
+  const c = KYF_CRY15[tk];
+  if(c && c.pts && c.pts.length >= 20 && Date.now() - c.ts < 1800000) return c.pts;
+  const sp = kyfCrySparkFresh(tk).slice(-KYF_CRY_NB24), n = sp.length, now = Date.now();
+  return sp.map((v, i) => [now - (n - 1 - i) * 3600000, v]).filter(x => Number.isFinite(x[1]) && x[1] > 0);
+}
+async function kyfCryFetch15(){
+  if(_kyfCry15Busy) return;
+  const pos = (cryptoState && cryptoState.positions) || [];
+  const todo = pos.filter(p => { const c = KYF_CRY15[p.ticker]; return CRYPTO_BINANCE_SYMBOLS[p.ticker] && !(c && Date.now() - (c.tried || 0) < (c.pts ? 600000 : 120000)); });
+  if(!todo.length) return;
+  _kyfCry15Busy = true; let fx = null, changed = false;
+  const kl = async sym => { const r = await fetch('https://api.binance.com/api/v3/klines?symbol=' + sym + '&interval=15m&limit=97', {signal: AbortSignal.timeout(8000)}); if(!r.ok) throw new Error('Binance ' + r.status); return r.json(); };
+  for(const p of todo){
+    const tk = p.ticker, base = CRYPTO_BINANCE_SYMBOLS[tk].replace(/USDT$/, ''); let pts = null;
+    try{ const a = await kl(base + 'EUR'); pts = a.map(k => [+k[0], parseFloat(k[4])]); }
+    catch(_){
+      try{
+        if(!fx) fx = new Map((await kl('EURUSDT')).map(k => [+k[0], parseFloat(k[4])]));
+        const a = await kl(base + 'USDT'); pts = a.map(k => { const r = fx.get(+k[0]); return r > 0 ? [+k[0], parseFloat(k[4]) / r] : null; }).filter(Boolean);
+      }catch(__){ pts = null; }
+    }
+    pts = pts && pts.filter(x => Number.isFinite(x[1]) && x[1] > 0);
+    if(pts && pts.length >= 20){ KYF_CRY15[tk] = {ts: Date.now(), tried: Date.now(), pts}; changed = true; }
+    else KYF_CRY15[tk] = Object.assign(KYF_CRY15[tk] || {}, {tried: Date.now()});
+  }
+  _kyfCry15Busy = false;
+  if(changed){ try{ renderCryptoAll(); }catch(_){} }
+}
 function kyfCryOps24(now){
   const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const y = new Date(now.getTime() - 864e5), a = iso(now), b = iso(y);
@@ -67532,8 +67566,8 @@ function kyfCryDayVar(pos){
   });
   const by = {}, pct = {}, est = {}; let total = 0, any = false;
   pos.forEach(p => {
-    const spark = kyfCrySparkFresh(p.ticker);
-    if(spark.length < 2){
+    const pts24 = kyfCry24Pts(p.ticker);
+    if(pts24.length < 2){
       // Pas de courbe horaire (service de secours sans historique) : repli sur la variation 24 h glissantes du service
       // de prix, pour les quantités détenues depuis minuit. Avant 2.8.2.67 le tableau affichait toujours cette valeur ;
       // sans ce repli, la colonne VAR.J serait vide. La carte reste égale au total du tableau.
@@ -67546,7 +67580,7 @@ function kyfCryDayVar(pos){
       pct[p.ticker] = null;
       return;
     }
-    const pts = spark.slice(-NB);
+    const pts = pts24.map(x => x[1]);
     pct[p.ticker] = pts[0] > 0 ? (pts[pts.length-1] - pts[0]) / pts[0] * 100 : null;   // % du cours depuis 00 h 00 (même signe que VAR.J)
     // Seules les cryptos détenues depuis minuit comptent : un achat du jour n'est pas un gain, une vente pas une perte
     // (avant : acheter 0,1 BTC pour 6 100 € faisait monter la variation du jour de 6 100 €)
@@ -86261,6 +86295,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.18.0.02 &middot; 12/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; CRYPTOMONNAIES : la courbe VARIATION SUR 24 H est plus précise : un point toutes les 15 minutes (cours Binance) au lieu d'un par heure. La carte, la colonne VAR. 24H et le % sous le cours utilisent la même série, donc les mêmes chiffres.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.18.0.01 &middot; 12/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; CRYPTOMONNAIES : la note sur les achats et ventes récents, sous VARIATION SUR 24 H, passe dans un point d'information (i) à côté du titre.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.18.0.00 &middot; 12/12/2026</div>
