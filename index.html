@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.17.2.00
+  @version     : Beta 2.17.2.01
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5720,7 +5720,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.17.2.00</div>
+  <div class="kl-ver">Beta 2.17.2.01</div>
 </div>
 <script>
 (function(){
@@ -8584,7 +8584,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.17.2.00</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.17.2.01</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -12034,6 +12034,14 @@ function kyfDivAssetPick(i){
   document.querySelectorAll('#divAssetChips .ed-choice').forEach((b, k) => b.classList.toggle('on', k === i));
 }
 
+
+function divMontantLblSet(brut){
+  const l = document.getElementById('divMontantLbl'); if(!l) return;
+  l.textContent = brut ? 'MONTANT BRUT (€) · À CORRIGER' : 'MONTANT NET (€)';
+  l.style.color = brut ? 'var(--accent)' : '';
+  const m = document.getElementById('divMontant');
+  if(brut && m && !m.dataset.kyfBrutSync){ m.dataset.kyfBrutSync = '1'; m.addEventListener('input', () => { divMontantLblSet(false); }); }
+}
 function divUpList(){
   const t = new Date(); t.setHours(0,0,0,0); const lim = new Date(t); lim.setDate(lim.getDate() + 14), li = divAvIso(lim);
   return divAvCompute().items.filter(x => x.st === 'w' || (x.st === 'c' && x.date <= li)).slice(0, 5);
@@ -12048,8 +12056,9 @@ function divUpPick(i){
   set('divTicker', x.ticker);
   set('divQty', String(parseFloat(q.toFixed(6))).replace('.', ','));
   set('divMontant', String((q * x.ps).toFixed(2)));
-  try{ kyfFormatPriceBlur(document.getElementById('divMontant')); kyfFormatAmountBlur(document.getElementById('divQty')); }catch(e){}
+  try{ kyfFormatPriceBlur(document.getElementById('divMontant')); kyfFormatQtyBlur(document.getElementById('divQty')); }catch(e){}
   kyfDateSetValue('divDate', x.pay || x.date);
+  divMontantLblSet(x.st !== 'e');
   document.querySelectorAll('#divUpList .ed-choice').forEach((b, k) => b.classList.toggle('on', k === i));
 }
 function divEnvSync(keepHint){
@@ -12091,6 +12100,7 @@ function divEnvSync(keepHint){
   }
 }
 function openAddDividende(){
+  divMontantLblSet(false);
   _divSession = []; try{ divSessRender(); }catch(e){}
   document.getElementById('divEditId').value = '';
   const tt = document.getElementById('divDlgTitreTxt'); if(tt) tt.textContent = 'SAISIR UN DIVIDENDE';
@@ -12246,7 +12256,7 @@ function saveDividende(){
   ['divTicker','divMontant','divQty','divNote','divReinvQty'].forEach(k => { const e = document.getElementById(k); if(e) e.value = ''; });
   { const rc = document.getElementById('divReinv'); if(rc) rc.checked = false; const cc = document.getElementById('divCashCredit'); if(cc) cc.checked = true; }
   divEnvSync();
-  divSessRender();
+  divSessRender(); divMontantLblSet(false);
   { const t = document.getElementById('divTicker'); if(t) t.focus(); }
 }
 let _divSession = [];
@@ -56756,7 +56766,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.17.2.00\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.17.2.01\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -70655,7 +70665,7 @@ function contactDownloadCopy(){
       <button type="button" id="divDateBtn" class="kyf-csel-btn" data-kyf-date="divDate" aria-haspopup="dialog" aria-expanded="false"><span id="divDateBtnLabel">JJ/MM/AAAA</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
     </div>
     <div>
-      <div style="font-size:9px;color:var(--text3);margin-bottom:8px;letter-spacing:.5px" title="Saisissez le montant tel que reçu sur votre compte (après les prélèvements déjà retenus). Keep Your Folio ne recalcule aucun impôt sur cette saisie.">MONTANT NET (€)</div>
+      <div style="font-size:9px;color:var(--text3);margin-bottom:8px;letter-spacing:.5px" id="divMontantLbl" title="Saisissez le montant tel que reçu sur votre compte (après les prélèvements déjà retenus). Keep Your Folio ne recalcule aucun impôt sur cette saisie.">MONTANT NET (€)</div>
       <div style="display:flex;align-items:stretch;box-sizing:border-box;width:100%;border-radius:6px;border:1px solid var(--border2);overflow:hidden;background:var(--btn-secondary-bg);transition:border-color .15s" id="divMontantWrap">
         <input id="divMontant" type="text" inputmode="decimal" placeholder="45.20"
           style="flex:1;min-width:0;background:transparent;border:none;color:var(--text);font-family:'Inter',sans-serif;font-size:11px;padding:7px 10px;outline:none"
@@ -70678,7 +70688,7 @@ function contactDownloadCopy(){
         <input id="divQty" type="text" inputmode="decimal" placeholder="100"
           style="flex:1;min-width:0;background:transparent;border:none;color:var(--text);font-family:'Inter',sans-serif;font-size:11px;padding:7px 10px;outline:none"
           onfocus="document.getElementById('divQtyWrap').style.borderColor='var(--accent)'"
-          onblur="kyfFormatAmountBlur(this);document.getElementById('divQtyWrap').style.borderColor='var(--border2)'">
+          onblur="kyfFormatQtyBlur(this);document.getElementById('divQtyWrap').style.borderColor='var(--border2)'">
         <div style="display:flex;flex-direction:column;border-left:1px solid var(--border2)">
           <button type="button" onmousedown="kyfSpinStart('divQty',1,1)" onmouseup="kyfSpinStop()" onmouseleave="kyfSpinStop()" ontouchstart="kyfSpinStart('divQty',1,1)" ontouchend="kyfSpinStop()" style="flex:1;width:20px;border:none;background:transparent;color:var(--text3);cursor:pointer;font-size:9px;line-height:1;padding:0" onmouseenter="this.style.background='var(--hov-bg)'" onmouseleave="this.style.background='transparent'">▲</button>
           <button type="button" onmousedown="kyfSpinStart('divQty',-1,1)" onmouseup="kyfSpinStop()" onmouseleave="kyfSpinStop()" ontouchstart="kyfSpinStart('divQty',-1,1)" ontouchend="kyfSpinStop()" style="flex:1;width:20px;border:none;border-top:1px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;font-size:9px;line-height:1;padding:0" onmouseenter="this.style.background='var(--hov-bg)'" onmouseleave="this.style.background='transparent'">▼</button>
@@ -86228,6 +86238,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.2.01 &middot; 12/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; DIVIDENDES : dans SAISIR UN DIVIDENDE, NB TITRES garde ses décimales (3,4462 ne devient plus 3 en quittant la case). Quand un dividende est prérempli depuis À RECEVOIR, le libellé devient MONTANT BRUT (€) · À CORRIGER, et redevient MONTANT NET (€) dès que vous modifiez le montant.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.2.00 &middot; 12/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; DIVIDENDES : SAISIR UN DIVIDENDE reste ouvert après chaque ENREGISTRER pour enchaîner plusieurs dividendes (date et enveloppe conservées). Les ajouts de la session s'affichent à droite, avec une corbeille pour annuler une erreur, et le bouton ANNULER devient TERMINER. Calendrier À VENIR : dégradé foncé en bas et clair en haut comme le calendrier habituel ; le confirmé passe en bleu (il est brut, le vert laissait croire que c'est la somme qu'on touchera) et l'estimé reste jaune.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.1.02 &middot; 12/12/2026</div>
