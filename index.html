@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.17.2.05
+  @version     : Beta 2.17.2.06
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5720,7 +5720,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.17.2.05</div>
+  <div class="kl-ver">Beta 2.17.2.06</div>
 </div>
 <script>
 (function(){
@@ -8584,7 +8584,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.17.2.05</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.17.2.06</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -12020,6 +12020,7 @@ function kyfDivAssets(envVal){
 function kyfDivAssetPick(i){
   const env = document.getElementById('divEnveloppe'), a = kyfDivAssets(env ? env.value : '')[i]; if(!a) return;
   const t = document.getElementById('divTicker'), q = document.getElementById('divQty');
+  if(window._divPre){ window._divPre = false; const m = document.getElementById('divMontant'); if(m) m.value = ''; try{ kyfDateSetValue('divDate', new Date().toISOString().split('T')[0]); }catch(e){} divMontantLblSet(false); }
   if(t) t.value = a.ticker;
   if(q) q.value = '';   // jamais rempli d'office : le dividende est payé sur les titres détenus à la date de référence, pas sur ceux d'aujourd'hui
   const h = document.getElementById('divQtyHint'), v = String(parseFloat(a.qty.toFixed(6))).replace('.', ',');
@@ -12059,7 +12060,7 @@ function divUpPick(i){
   try{ kyfFormatPriceBlur(document.getElementById('divMontant')); kyfFormatQtyBlur(document.getElementById('divQty')); }catch(e){}
   kyfDateSetValue('divDate', x.pay || x.date);
   divMontantLblSet(x.st !== 'e');
-  document.querySelectorAll('#divUpList .ed-choice').forEach((b, k) => b.classList.toggle('on', k === i));
+  window._divPre = true;
 }
 function divEnvSync(keepHint){
   if(keepHint !== true){ const h0 = document.getElementById('divQtyHint'); if(h0) h0.style.display = 'none'; }
@@ -12079,19 +12080,18 @@ function divEnvSync(keepHint){
       set('divCashCreditLbl', lvT ? 'Créditer le livret ' + lvT.banque : 'Créditer le cash du ' + (ev === 'cto' ? 'CTO' : 'PEA'));
       set('divCashHint', lvT ? 'Le montant s\'ajoute au solde du livret rattaché au ' + (ev === 'cto' ? 'CTO' : 'PEA') + '. Décochez si vous l\'avez déjà ajouté à la main.' : 'Le montant s\'ajoute aux espèces de l\'enveloppe. Décochez si vous l\'avez déjà ajouté à la main.'); } }
   const t = document.getElementById('divTicker'); if(t) t.placeholder = sc ? 'ex: Corum Origin' : 'ex: TTE.PA, AAPL, CW8.PA...';
-  { const ab = document.getElementById('divAssetBox'), sl = document.getElementById('divAssetSel'), l = sc ? [] : kyfDivAssets(env ? env.value : '');
+  { const ab = document.getElementById('divAssetBox'), sl = document.getElementById('divAssetSel'), l = sc ? [] : kyfDivAssets(env ? env.value : ''), ed = !!(document.getElementById('divEditId') || {}).value;
+    let up = []; try{ up = (!sc && !ed && l.length) ? divUpList() : []; }catch(e){}
+    window._divUp = up;
     if(ab && sl){ ab.style.display = l.length ? 'block' : 'none';
-      sl.innerHTML = '<option value="">Choisir un actif…</option>' + l.map((a, i) => '<option value="' + i + '">' + escapeHtml(a.name) + '</option>').join('');
+      sl.innerHTML = '<option value="">Choisir un actif…</option>' +
+        up.map((x, i) => '<option value="u' + i + '">' + escapeHtml(x.name) + ' · à recevoir ' + escapeHtml(x.date.slice(8) + '/' + x.date.slice(5, 7)) + ' · ' + fmt(x.amount, 2) + '\u00A0€ brut</option>').join('') +
+        l.map((a, i) => '<option value="' + i + '">' + escapeHtml(a.name) + '</option>').join('');
       if(typeof kyfPgInit === 'function'){
         kyfPgInit(sl);
-        if(!sl.dataset.kyfAstSync){ sl.dataset.kyfAstSync = '1'; sl.addEventListener('change', () => { if(sl.value !== ''){ kyfDivAssetPick(Number(sl.value)); sl.selectedIndex = 0; if(typeof kyfPgLabel === 'function') kyfPgLabel(sl); } }); }
+        if(!sl.dataset.kyfAstSync){ sl.dataset.kyfAstSync = '1'; sl.addEventListener('change', () => { const v = sl.value; if(v !== ''){ if(v.charAt(0) === 'u') divUpPick(Number(v.slice(1))); else kyfDivAssetPick(Number(v)); sl.selectedIndex = 0; if(typeof kyfPgLabel === 'function') kyfPgLabel(sl); } }); }
       }
       sl.selectedIndex = 0; if(typeof kyfPgLabel === 'function') kyfPgLabel(sl); } }
-  { const ub = document.getElementById('divUpBox'), ul = document.getElementById('divUpList'), ed = !!(document.getElementById('divEditId') || {}).value;
-    let l = []; try{ l = (!sc && !ed) ? divUpList() : []; }catch(e){}
-    window._divUp = l;
-    if(ub && ul){ ub.style.display = l.length ? 'block' : 'none';
-      ul.innerHTML = l.map((x, i) => '<button type="button" class="ed-choice" title="' + escapeHtml(x.ticker) + '" onclick="divUpPick(' + i + ')">' + escapeHtml(x.name) + ' · ' + escapeHtml(x.date.slice(8) + '/' + x.date.slice(5, 7)) + ' · ' + fmt(x.amount, 2) + '\u00A0€ brut</button>').join(''); } }
   const box = document.getElementById('divScpiBox'), ch = document.getElementById('divScpiChips');
   if(box) box.style.display = sc ? 'block' : 'none';
   if(ch){
@@ -12100,6 +12100,7 @@ function divEnvSync(keepHint){
   }
 }
 function openAddDividende(){
+  window._divPre = false;
   divMontantLblSet(false);
   _divSession = []; try{ divSessRender(); }catch(e){}
   document.getElementById('divEditId').value = '';
@@ -56766,7 +56767,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.17.2.05\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.17.2.06\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -70714,7 +70715,7 @@ function contactDownloadCopy(){
     </div>
     <div style="display:flex;flex-direction:column;gap:18px;padding-left:30px;border-left:1px solid var(--border2);align-content:start">
       <div id="divSessBox" style="display:none"><div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:7px">AJOUTÉS DANS CETTE SESSION</div><div id="divSessList" style="display:flex;flex-direction:column;gap:5px"></div></div>
-      <div id="divUpBox" style="display:none"><div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:7px">À RECEVOIR : UN CLIC REMPLIT LE FORMULAIRE</div><div id="divUpList" style="display:flex;flex-wrap:wrap;gap:5px"></div><div style="font-size:9px;color:var(--text3);margin-top:7px;line-height:1.5">Montants bruts : corrigez avec le net reçu et le nombre de titres à la date du versement.</div></div>
+      
       <div id="divAssetBox" style="display:none;margin-top:8px">
         <div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:5px">MES ACTIFS QUI VERSENT UN DIVIDENDE</div>
         <select id="divAssetSel" data-kyf-pg-look="field" style="width:100%;box-sizing:border-box;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text);font-family:'Inter',sans-serif;font-size:11px;padding:7px 10px;border-radius:6px;outline:none"></select>
@@ -76072,11 +76073,11 @@ const GUIDE_PAGES = [
         </div>
         <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px">
           <div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Dividendes à venir</div>
-          <div style="font-size:13px;color:var(--text2);line-height:1.9">L'onglet <strong style="color:var(--text)">À VENIR</strong> (à côté de Reçus) montre les prochains versements mois par mois : à gauche le prochain versement et le prévu sur 12 mois, à droite la chronologie. Le <strong style="color:var(--text)">CALENDRIER</strong> du haut affiche alors les 12 prochains mois. <strong style="color:var(--text)">CONFIRMÉ</strong> (bleu) : la société a annoncé la date de détachement ; le montant est <strong style="color:var(--text)">brut</strong>, avant impôts. <strong style="color:var(--text)">ESTIMÉ</strong> (jaune) : déduit de vos dividendes déjà reçus, un an plus tard, donc net. <strong style="color:var(--text)">EN ATTENTE</strong> : détaché, pas encore versé. Dans SAISIR UN DIVIDENDE, la liste <strong style="color:var(--text)">À RECEVOIR</strong> remplit le formulaire en un clic : le libellé indique alors MONTANT BRUT à corriger avec le net reçu sur votre compte.</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.9">L'onglet <strong style="color:var(--text)">À VENIR</strong> (à côté de Reçus) montre les prochains versements mois par mois : à gauche le prochain versement et le prévu sur 12 mois, à droite la chronologie. Le <strong style="color:var(--text)">CALENDRIER</strong> du haut affiche alors les 12 prochains mois. <strong style="color:var(--text)">CONFIRMÉ</strong> (bleu) : la société a annoncé la date de détachement ; le montant est <strong style="color:var(--text)">brut</strong>, avant impôts. <strong style="color:var(--text)">ESTIMÉ</strong> (jaune) : déduit de vos dividendes déjà reçus, un an plus tard, donc net. <strong style="color:var(--text)">EN ATTENTE</strong> : détaché, pas encore versé. Dans SAISIR UN DIVIDENDE, le menu des actifs propose en tête les dividendes <strong style="color:var(--text)">à recevoir</strong> : un choix remplit le formulaire, et le libellé indique alors MONTANT BRUT à corriger avec le net reçu sur votre compte.</div>
         </div>
         <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px">
           <div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Vos actifs sont proposés</div>
-          <div style="font-size:13px;color:var(--text2);line-height:1.9">À droite, le menu <strong style="color:var(--text)">MES ACTIFS QUI VERSENT UN DIVIDENDE</strong> liste les actifs de l'enveloppe choisie (PEA ou CTO), avec défilement. Choisir un actif remplit le ticker. Les ETF capitalisants n'apparaissent pas : ils ne versent rien. Si vous tapez le nom à la main, Keep Your Folio le rattache à la position du même nom.</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.9">À droite, le menu <strong style="color:var(--text)">MES ACTIFS QUI VERSENT UN DIVIDENDE</strong> liste d'abord les dividendes à recevoir, puis les actifs de l'enveloppe choisie (PEA ou CTO), avec défilement. Choisir un actif remplit le ticker. Les ETF capitalisants n'apparaissent pas : ils ne versent rien. Si vous tapez le nom à la main, Keep Your Folio le rattache à la position du même nom.</div>
         </div>
         <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px">
           <div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Quel nombre de titres indiquer ?</div>
@@ -86242,6 +86243,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.2.06 &middot; 12/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; DIVIDENDES : dans SAISIR UN DIVIDENDE, la liste À RECEVOIR et le menu MES ACTIFS QUI VERSENT UN DIVIDENDE sont fusionnés en un seul menu : les dividendes à recevoir (avec leur date et leur montant brut) sont en tête, suivis de vos actifs. Choisir un autre actif efface le montant et la date préremplis par un dividende à recevoir.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.2.05 &middot; 12/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; DIVIDENDES : dans HISTORIQUE DES DIVIDENDES, la pastille ENVELOPPE (CTO, PEA...) passe en pastille pleine, comme MANUEL et AUTO.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.2.04 &middot; 12/12/2026</div>
