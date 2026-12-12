@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.16.8.00
+  @version     : Beta 2.16.8.01
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5713,7 +5713,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.16.8.00</div>
+  <div class="kl-ver">Beta 2.16.8.01</div>
 </div>
 <script>
 (function(){
@@ -8577,7 +8577,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.16.8.00</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.16.8.01</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -48575,11 +48575,12 @@ function kyfTipPreset(tip, style, txt, parts, arrow){
   S.boxShadow = '0 6px 18px rgba(0,0,0,.28)'; S.lineHeight = '1.45'; (parts && parts.e) ? kyfTipSetParts_(tip, parts) : kyfTipSetText(tip, txt);
 }
 function kyfSparkHover(ev, leave){
-  const svg = ev.target.closest && ev.target.closest('svg.kyf-spark'); if(!svg) return;
+  const svg = ev.target.closest && ev.target.closest('svg.kyf-spark,svg.kyf-cspark'); if(!svg) return;
+  const cry = svg.classList.contains('kyf-cspark');
   let tip = document.getElementById('kyfSparkTip');
   const g = svg.querySelector('.ks-hov');
   if(leave){ if(tip) tip.style.display = 'none'; if(g) g.style.display = 'none'; return; }
-  const ser = kyfSparkSeries(svg.dataset.t); if(!ser) return;
+  const ser = cry ? kyfCryTendSer(svg.dataset.t) : kyfSparkSeries(svg.dataset.t); if(!ser || ser.length < 3) return;
   const r = svg.getBoundingClientRect(), W = 92, pad = 3;
   const k = Math.max(0, Math.min(ser.length - 1, Math.round(((ev.clientX - r.left) / r.width * W - pad) / (W - 2 * pad) * (ser.length - 1))));
   const x = pad + k * (W - 2 * pad) / (ser.length - 1), v = ser.map(q => q[1]), mn = Math.min(...v), mx = Math.max(...v), rg = (mx - mn) || 1, H = 30;
@@ -48589,7 +48590,9 @@ function kyfSparkHover(ev, leave){
   if(!tip){ tip = document.createElement('div'); tip.id = 'kyfSparkTip'; tip.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:5px 9px;font:600 11px Inter,sans-serif;color:var(--text);box-shadow:0 6px 18px rgba(0,0,0,.28);white-space:nowrap'; document.body.appendChild(tip); }
   const e = (v[k] / v[0] - 1) * 100, dt = ser[k][0];
   const mode = kyfSparkStyle();
-  const dd = dt.slice(8, 10) + '/' + dt.slice(5, 7), vv = v[k].toFixed(2).replace('.', ','), ee = (e >= 0 ? '+' : '') + e.toFixed(1).replace('.', ',') + ' %';
+  let dd = typeof dt === 'string' ? dt.slice(8, 10) + '/' + dt.slice(5, 7) : '', vv = v[k].toFixed(2).replace('.', ',');
+  if(cry){ const dp = kyfParisWall(new Date(dt)); dd = String(dp.getDate()).padStart(2, '0') + '/' + String(dp.getMonth() + 1).padStart(2, '0') + ' ' + String(dp.getHours()).padStart(2, '0') + ' h'; vv = fmtCours(convertToDevise(v[k])) + ' ' + getCryptoSymbol(); }
+  const ee = (e >= 0 ? '+' : '') + e.toFixed(1).replace('.', ',') + ' %';
   kyfTipPreset(tip, mode, dd + '  ·  ' + vv + '  ·  ' + ee, { d: dd, v: vv, e: ee }, true);
   tip.style.display = 'block';
   tip.style.left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, ev.clientX + 12)) + 'px';
@@ -48598,8 +48601,8 @@ function kyfSparkHover(ev, leave){
   let top = r.top - tip.offsetHeight - 6; if(top < lim){ top = Math.max(r.bottom, lim) + 8; }
   tip.style.top = Math.min(top, window.innerHeight - tip.offsetHeight - 8) + 'px';
 }
-document.addEventListener('mousemove', ev => { if(ev.target.closest && ev.target.closest('svg.kyf-spark')) kyfSparkHover(ev); });
-document.addEventListener('mouseout', ev => { const s = ev.target.closest && ev.target.closest('svg.kyf-spark'); if(s && !(ev.relatedTarget && s.contains(ev.relatedTarget))) kyfSparkHover(ev, true); });
+document.addEventListener('mousemove', ev => { if(ev.target.closest && ev.target.closest('svg.kyf-spark,svg.kyf-cspark')) kyfSparkHover(ev); });
+document.addEventListener('mouseout', ev => { const s = ev.target.closest && ev.target.closest('svg.kyf-spark,svg.kyf-cspark'); if(s && !(ev.relatedTarget && s.contains(ev.relatedTarget))) kyfSparkHover(ev, true); });
 
 // ── Fenêtre BOURSE : cours d'un titre + vos achats et ventes en repères (2.8.12.13) ──
 // Historique lu à l'ouverture (jamais enregistré), repères tirés de vos transactions. Titre sans historique : « indisponible ».
@@ -56540,7 +56543,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.8.00\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.16.8.01\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -67197,9 +67200,13 @@ function kyfCrySparkFresh(tk){
   return (c.sparkTs > 0 && Date.now() - c.sparkTs < 7200000) ? c.sparkline : [];
 }
 // 2.16.8.00 : colonne TENDANCE du tableau crypto = courbe des 7 derniers jours (points horaires CoinGecko), même taille réglable que le Portefeuille
+function kyfCryTendSer(tk){
+  const a = kyfCrySparkFresh(tk), n = a.length, now = Date.now();
+  return a.map((v, i) => [now - (n - 1 - i) * 3600000, v]).filter(x => Number.isFinite(x[1]) && x[1] > 0);
+}
 function kyfCryTendCell(tk){
   const none = why => '<td style="color:var(--text3);font-size:10px;white-space:nowrap" title="' + why + '">indisponible</td>';
-  const ser = kyfCrySparkFresh(tk).filter(x => Number.isFinite(x) && x > 0);
+  const pts = kyfCryTendSer(tk), ser = pts.map(x => x[1]);
   if(ser.length < 3) return none('Courbe des 7 derniers jours indisponible pour le moment');
   const W = 92, H = 30, pad = 3, mn = Math.min(...ser), mx = Math.max(...ser), rg = (mx - mn) || 1;
   const X = i => pad + i * (W - 2 * pad) / (ser.length - 1), Y = v => H - pad - (v - mn) / rg * (H - 2 * pad);
@@ -67208,12 +67215,13 @@ function kyfCryTendCell(tk){
   const y0 = Y(ser[0]).toFixed(1), lbl = (up ? '+' : '') + pct.toFixed(1).replace('.', ',') + ' %';
   const area = d + 'L' + X(ser.length - 1).toFixed(1) + ' ' + y0 + 'L' + X(0).toFixed(1) + ' ' + y0 + 'Z';
   const gid = 'kcg' + (++_kyfSparkN);
-  return '<td style="padding:0 6px;white-space:nowrap" title="7 derniers jours : ' + lbl + '"><span class="kyf-spark-w" style="--sc:' + col + ';cursor:default"><svg class="kyf-cspark" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Tendance sur 7 jours ' + lbl + '">' +
+  return '<td style="padding:0 6px;white-space:nowrap" title="7 derniers jours : ' + lbl + '"><span class="kyf-spark-w" style="--sc:' + col + ';cursor:default"><svg class="kyf-cspark" data-t="' + escapeHtml(tk) + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Tendance sur 7 jours ' + lbl + '">' +
     '<defs><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="' + H + '"><stop offset="0" stop-color="' + col + '" stop-opacity=".30"/><stop offset="1" stop-color="' + col + '" stop-opacity=".03"/></linearGradient></defs>' +
     '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + y0 + '" y2="' + y0 + '" stroke="var(--text3)" stroke-width=".7" stroke-dasharray="2 2" opacity=".5" vector-effect="non-scaling-stroke"/>' +
     '<path d="' + area + '" fill="url(#' + gid + ')"/>' +
     '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.15" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>' +
-    '<circle cx="' + X(ser.length - 1).toFixed(1) + '" cy="' + Y(ser[ser.length - 1]).toFixed(1) + '" r="2.1" fill="' + col + '"/></svg></span></td>';
+    '<circle cx="' + X(ser.length - 1).toFixed(1) + '" cy="' + Y(ser[ser.length - 1]).toFixed(1) + '" r="2.1" fill="' + col + '"/>' +
+    '<g class="ks-hov" style="display:none;pointer-events:none"><line class="ks-vl" y1="0" y2="' + H + '" stroke="var(--text2)" stroke-width=".8" vector-effect="non-scaling-stroke"/><circle class="ks-dot" r="2" fill="var(--bg2)" stroke="' + col + '" stroke-width="1" vector-effect="non-scaling-stroke"/></g></svg></span></td>';
 }
 function kyfCryDayVar(pos){
   const now = kyfParisWall(new Date());
@@ -85940,6 +85948,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.8.01 &middot; 12/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; CRYPTO : la courbe TENDANCE se survole comme celle du Portefeuille (rond sur la courbe, jour et heure, cours, évolution depuis il y a 7 jours).</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.8.00 &middot; 12/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; CRYPTO : nouvelle colonne TENDANCE dans le tableau des positions (courbe des 7 derniers jours). Elle suit la taille réglée dans Portefeuille, MODIFIER LA VUE, Colonnes. Pour la masquer : VUE du tableau crypto, Colonnes visibles.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.16.7.02 &middot; 12/12/2026</div>
