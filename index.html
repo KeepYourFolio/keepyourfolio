@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.17.1.02
+  @version     : Beta 2.17.2.00
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -2690,8 +2690,10 @@ input[type=checkbox][style*="accent-color:var(--accent)"]:disabled,input.grp-chk
 .kyf-divcal-bar.cur{background-image:linear-gradient(to bottom,rgba(140,190,255,0.95) 0%,rgba(77,159,255,0.80) 30%,rgba(30,90,180,0.45) 100%);box-shadow:inset 0 0 0 1px rgba(120,180,255,0.4)}
 .kyf-divcal-stack{width:100%;max-width:34px;display:flex;flex-direction:column;border-radius:3px 3px 0 0;overflow:hidden}
 .kyf-divcal-stack i{display:block;min-height:2px}
-.kyf-divcal-stack i.c{background:linear-gradient(to bottom,color-mix(in srgb,var(--green) 85%,#fff),var(--green))}
-.kyf-divcal-stack i.e{background:#f0b429}
+.kyf-divcal-stack i.c{background:linear-gradient(to bottom,rgba(140,190,255,0.95) 0%,rgba(77,159,255,0.80) 30%,rgba(30,90,180,0.45) 100%)}
+.kyf-divcal-stack i.e{background:linear-gradient(to bottom,rgba(255,228,130,0.95) 0%,rgba(240,180,41,0.85) 30%,rgba(160,105,0,0.50) 100%)}
+[data-theme="light"] .kyf-divcal-stack i.c{background:linear-gradient(to bottom,rgba(50,110,210,1) 0%,rgba(26,79,168,0.95) 30%,rgba(20,60,130,0.80) 100%)}
+[data-theme="light"] .kyf-divcal-stack i.e{background:linear-gradient(to bottom,rgba(250,205,80,1) 0%,rgba(240,180,41,0.95) 30%,rgba(176,120,0,0.85) 100%)}
 .kyf-divcal-bar.none{height:3px;background:var(--border2);border-radius:2px}
 .kyf-divcal-bar.none.fut{opacity:.45}
 .kyf-divcal-bar.none.curnone{background:rgba(77,159,255,0.55)}
@@ -5718,7 +5720,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.17.1.02</div>
+  <div class="kl-ver">Beta 2.17.2.00</div>
 </div>
 <script>
 (function(){
@@ -8582,7 +8584,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.17.1.02</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.17.2.00</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -12089,6 +12091,7 @@ function divEnvSync(keepHint){
   }
 }
 function openAddDividende(){
+  _divSession = []; try{ divSessRender(); }catch(e){}
   document.getElementById('divEditId').value = '';
   const tt = document.getElementById('divDlgTitreTxt'); if(tt) tt.textContent = 'SAISIR UN DIVIDENDE';
   ['divTicker','divMontant','divQty','divNote'].forEach(id=>{
@@ -12236,8 +12239,33 @@ function saveDividende(){
   if(editId){ const i=data.findIndex(d=>d.id===editId); if(i>-1)data[i]=div; else data.push(div); }
   else data.push(div);
   divSave(data);
-  closeDividende();
   renderDividendes();
+  if(editId){ closeDividende(); return; }
+  // Saisie en série : la fenêtre reste ouverte pour enchaîner plusieurs dividendes (date et enveloppe conservées)
+  _divSession.push(div.id);
+  ['divTicker','divMontant','divQty','divNote','divReinvQty'].forEach(k => { const e = document.getElementById(k); if(e) e.value = ''; });
+  { const rc = document.getElementById('divReinv'); if(rc) rc.checked = false; const cc = document.getElementById('divCashCredit'); if(cc) cc.checked = true; }
+  divEnvSync();
+  divSessRender();
+  { const t = document.getElementById('divTicker'); if(t) t.focus(); }
+}
+let _divSession = [];
+function divSessRender(){
+  const box = document.getElementById('divSessBox'), list = document.getElementById('divSessList'), cb = document.getElementById('divCancelBtn');
+  const all = divLoad(), rows = _divSession.map(id => all.find(d => d.id === id)).filter(Boolean);
+  if(box && list){
+    box.style.display = rows.length ? 'block' : 'none';
+    list.innerHTML = rows.map(d => '<div style="display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;background:rgba(128,128,128,0.08);border:1px solid rgba(128,128,128,0.20);font-size:10px;color:var(--text2)">' +
+      '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>' +
+      '<span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="color:var(--text)">' + escapeHtml(d.ticker || '') + '</b> · ' + fmt(Number(d.montant) || 0, 2) + '\u00A0€</span>' +
+      '<button type="button" onclick="divSessRemove(\'' + String(d.id).replace(/'/g, '') + '\')" title="Annuler cet ajout" aria-label="Annuler cet ajout" style="background:none;border:none;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;color:var(--text3);cursor:pointer;padding:0;transition:background .15s,color .15s" onmouseover="this.style.background=kyfChevronHoverBg();this.style.color=\'var(--accent)\'" onmouseout="this.style.background=\'transparent\';this.style.color=\'var(--text3)\'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></div>').join('');
+  }
+  if(cb) cb.textContent = rows.length ? 'TERMINER' : 'ANNULER';
+}
+async function divSessRemove(id){
+  await deleteDividende(id);
+  _divSession = _divSession.filter(x => divLoad().some(d => d.id === x));
+  divSessRender(); try{ divEnvSync(true); }catch(e){}
 }
 
 // Modifier un dividende reçu : même popup que la saisie, pré-rempli
@@ -12556,7 +12584,7 @@ function divAvCalendar(items){
   items.forEach(x => { const b = cols.find(o => o.key === x.date.slice(0,7)); if(b){ if(x.st === 'e') b.e += x.amount; else b.c += x.amount; } });
   const max = Math.max(0, ...cols.map(b => b.c + b.e)), sum = cols.reduce((t, b) => t + b.c + b.e, 0);
   const totEl = document.getElementById('divCalTotal');
-  if(totEl) totEl.textContent = sum > 0 ? '· ' + fmt(sum, 0) + ' € sur 12 mois · vert confirmé, jaune estimé' : '· aucun dividende à venir';
+  if(totEl) totEl.textContent = sum > 0 ? '· ' + fmt(sum, 0) + ' € sur 12 mois · bleu confirmé (brut), jaune estimé (net)' : '· aucun dividende à venir';
   const f2 = n => fmt(n, 2) + ' €';
   const html = cols.map((b, i) => {
     const t = b.c + b.e, name = LONGS[b.m] + ' ' + b.y;
@@ -12564,7 +12592,7 @@ function divAvCalendar(items){
     if(t > 0){
       const h = Math.max(8, Math.round(t / max * 100));
       bar = '<div class="kyf-divcal-stack" style="height:' + h + '%">' + (b.e > 0 ? '<i class="e" style="flex:' + b.e + '"></i>' : '') + (b.c > 0 ? '<i class="c" style="flex:' + b.c + '"></i>' : '') + '</div>';
-      tip = name + ' · ' + (b.c > 0 ? '<b>' + f2(b.c) + '</b> confirmé brut' : '') + (b.c > 0 && b.e > 0 ? ' · ' : '') + (b.e > 0 ? '<b style="color:var(--accent)">' + f2(b.e) + '</b> estimé net' : '');
+      tip = name + ' · ' + (b.c > 0 ? '<b style="color:var(--blue)">' + f2(b.c) + '</b> confirmé brut' : '') + (b.c > 0 && b.e > 0 ? ' · ' : '') + (b.e > 0 ? '<b style="color:var(--accent)">' + f2(b.e) + '</b> estimé net' : '');
     } else { bar = '<div class="kyf-divcal-bar none fut' + (i === 0 ? ' curnone' : '') + '"></div>'; tip = name + ' · rien de prévu'; }
     return '<div class="kyf-divcal-col" tabindex="0" aria-label="' + escapeHtml(tip.replace(/<[^>]+>/g, '')) + '">' + bar + '<div class="kyf-divcal-tip">' + tip + '</div></div>';
   }).join('');
@@ -12632,7 +12660,7 @@ function renderDivAvenir(){
     '<div class="kyf-av-left">' +
       '<div class="kyf-av-card"><div class="kyf-av-lbl">PROCHAIN VERSEMENT</div><div class="kyf-av-big">' + f2(next.amount) + '</div><div class="kyf-av-sub">' + escapeHtml(next.name) + ' · ' + (next.st === 'w' ? 'détaché le ' : next.st === 'e' ? 'vers le ' : 'détachement le ') + dayTxt(next.date) + '</div></div>' +
       '<div class="kyf-av-card"><div class="kyf-av-lbl">PRÉVU SUR 12 MOIS</div><div class="kyf-av-big">' + f2(sum) + '</div>' +
-        '<div style="display:flex;height:8px;border-radius:5px;overflow:hidden;background:#f0b429;margin:10px 0 6px"><div style="width:' + pc.toFixed(1) + '%;background:var(--green)"></div></div>' +
+        '<div style="display:flex;height:8px;border-radius:5px;overflow:hidden;background:#f0b429;margin:10px 0 6px"><div style="width:' + pc.toFixed(1) + '%;background:var(--blue)"></div></div>' +
         '<div class="kyf-av-sub" style="display:flex;justify-content:space-between;gap:8px"><span>Confirmé ' + f2(sumC) + '</span><span>Estimé ' + f2(sumE) + '</span></div></div>' +
     '</div>';
   let tl = '', lastM = '';
@@ -56728,7 +56756,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.17.1.02\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.17.2.00\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -64085,7 +64113,7 @@ document.addEventListener('DOMContentLoaded', function(){
         .kyf-av-row{position:relative;display:flex;align-items:center;gap:12px;margin:0 0 6px 28px;padding:8px 12px;border-radius:9px;background:rgba(128,128,128,0.08);border:1px solid rgba(128,128,128,0.20);transition:background .15s}
         .kyf-av-row:hover{background:var(--hov-bg)}
         .kyf-av-row:before{content:"";position:absolute;left:-25px;top:50%;margin-top:-3px;width:6px;height:6px;border-radius:50%;background:var(--text3)}
-        .kyf-av-row.c:before{background:var(--green)}
+        .kyf-av-row.c:before{background:var(--blue)}
         .kyf-av-row.w:before{background:#f0b429}
         .kyf-av-d{width:50px;flex-shrink:0;font-family:'Inter',sans-serif;font-size:11px;color:var(--text3);line-height:1.2}
         .kyf-av-d b{display:block;font-size:15px;color:var(--text)}
@@ -64093,7 +64121,7 @@ document.addEventListener('DOMContentLoaded', function(){
         .kyf-av-n b{display:block;font-family:'Inter',sans-serif;font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .kyf-av-n span{display:block;font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .kyf-av-p{font-family:'Inter',sans-serif;font-size:8px;font-weight:800;letter-spacing:.5px;padding:2px 7px;border-radius:999px;border:1px solid var(--border2);color:var(--text3);white-space:nowrap}
-        .kyf-av-p.c{color:var(--green);border-color:var(--green)}
+        .kyf-av-p.c{color:var(--blue);border-color:var(--blue)}
         .kyf-av-p.w{color:var(--accent);border-color:var(--accent)}
         .kyf-av-a{width:84px;text-align:right;font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
         .kyf-av-bars{display:flex;align-items:flex-end;gap:5px;height:84px;margin-top:10px}
@@ -70675,6 +70703,7 @@ function contactDownloadCopy(){
     </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:18px;padding-left:30px;border-left:1px solid var(--border2);align-content:start">
+      <div id="divSessBox" style="display:none"><div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:7px">AJOUTÉS DANS CETTE SESSION</div><div id="divSessList" style="display:flex;flex-direction:column;gap:5px"></div></div>
       <div id="divUpBox" style="display:none"><div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:7px">À RECEVOIR : UN CLIC REMPLIT LE FORMULAIRE</div><div id="divUpList" style="display:flex;flex-wrap:wrap;gap:5px"></div><div style="font-size:9px;color:var(--text3);margin-top:7px;line-height:1.5">Montants bruts : corrigez avec le net reçu et le nombre de titres à la date du versement.</div></div>
       <div id="divAssetBox" style="display:none;margin-top:8px">
         <div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:5px">MES ACTIFS QUI VERSENT UN DIVIDENDE</div>
@@ -70701,7 +70730,7 @@ function contactDownloadCopy(){
   </div>
   <input type="hidden" id="divEditId">
   <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:4px">
-    <button onclick="closeDividende()" style="font-family:'Inter',sans-serif;font-size:9px;font-weight:700;padding:8px 16px;border-radius:8px;border:1px solid var(--border2);background:none;color:var(--text3);cursor:pointer;transition:background .15s" onmouseover="this.style.background='var(--hov-bg)'" onmouseout="this.style.background='none'">ANNULER</button>
+    <button id="divCancelBtn" onclick="closeDividende()" style="font-family:'Inter',sans-serif;font-size:9px;font-weight:700;padding:8px 16px;border-radius:8px;border:1px solid var(--border2);background:none;color:var(--text3);cursor:pointer;transition:background .15s" onmouseover="this.style.background='var(--hov-bg)'" onmouseout="this.style.background='none'">ANNULER</button>
     <button onclick="saveDividende()" style="font-family:'Inter',sans-serif;font-size:9px;font-weight:700;padding:8px 16px;border-radius:8px;border:none;background:#f0b429;color:#000;cursor:pointer;transition:opacity .15s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">ENREGISTRER</button>
   </div>
 </div>
@@ -83093,6 +83122,9 @@ document.addEventListener('DOMContentLoaded', function(){
 const KYF_NOUVEAUTES = {
   badge: ['divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-12h', date: '2026-12-12', items: [
+      { titre: 'Saisir plusieurs dividendes d\u2019affilée', version: '2.17.2.00', texte: 'La fenêtre SAISIR UN DIVIDENDE reste ouverte après chaque enregistrement, avec la liste de ce que vous venez d\u2019ajouter (et une corbeille pour annuler une erreur). Où : page Dividendes, bouton SAISIR UN DIVIDENDE.' }
+    ] },
     { id: 'a-2026-12-12g', date: '2026-12-12', items: [
       { titre: 'Saisir un dividende : plus rapide', version: '2.17.1.00', texte: 'La fenêtre passe en deux volets. À droite, la liste À RECEVOIR propose les dividendes détachés ou proches : un clic remplit le formulaire (montant brut à corriger avec le net reçu). Où : page Dividendes, bouton SAISIR UN DIVIDENDE.' }
     ] },
@@ -86196,6 +86228,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.2.00 &middot; 12/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; DIVIDENDES : SAISIR UN DIVIDENDE reste ouvert après chaque ENREGISTRER pour enchaîner plusieurs dividendes (date et enveloppe conservées). Les ajouts de la session s'affichent à droite, avec une corbeille pour annuler une erreur, et le bouton ANNULER devient TERMINER. Calendrier À VENIR : dégradé foncé en bas et clair en haut comme le calendrier habituel ; le confirmé passe en bleu (il est brut, le vert laissait croire que c'est la somme qu'on touchera) et l'estimé reste jaune.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.1.02 &middot; 12/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; DIVIDENDES : dans SAISIR UN DIVIDENDE, MES ACTIFS QUI VERSENT UN DIVIDENDE devient un menu déroulant avec défilement (plus de rangées de pastilles), quel que soit le nombre d'actifs.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.1.01 &middot; 12/12/2026</div>
