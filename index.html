@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.17.0.03
+  @version     : Beta 2.17.1.00
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5718,7 +5718,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.17.0.03</div>
+  <div class="kl-ver">Beta 2.17.1.00</div>
 </div>
 <script>
 (function(){
@@ -8582,7 +8582,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.17.0.03</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.17.1.00</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -12031,6 +12031,25 @@ function kyfDivAssetPick(i){
   }
   document.querySelectorAll('#divAssetChips .ed-choice').forEach((b, k) => b.classList.toggle('on', k === i));
 }
+
+function divUpList(){
+  const t = new Date(); t.setHours(0,0,0,0); const lim = new Date(t); lim.setDate(lim.getDate() + 14), li = divAvIso(lim);
+  return divAvCompute().items.filter(x => x.st === 'w' || (x.st === 'c' && x.date <= li)).slice(0, 5);
+}
+function divUpPick(i){
+  const x = (window._divUp || [])[i]; if(!x) return;
+  let env = 'cto', q = x.qty;
+  ['cto','pea'].some(e => { const a = kyfDivAssets(e).find(a => String(a.ticker).toUpperCase() === x.T); if(a){ env = e; q = a.qty; return true; } return false; });
+  const es = document.getElementById('divEnveloppe');
+  if(es){ es.value = env; es.dispatchEvent(new Event('change')); }
+  const set = (id, v) => { const e = document.getElementById(id); if(e) e.value = v; };
+  set('divTicker', x.ticker);
+  set('divQty', String(parseFloat(q.toFixed(6))).replace('.', ','));
+  set('divMontant', String((q * x.ps).toFixed(2)));
+  try{ kyfFormatPriceBlur(document.getElementById('divMontant')); kyfFormatAmountBlur(document.getElementById('divQty')); }catch(e){}
+  kyfDateSetValue('divDate', x.pay || x.date);
+  document.querySelectorAll('#divUpList .ed-choice').forEach((b, k) => b.classList.toggle('on', k === i));
+}
 function divEnvSync(keepHint){
   if(keepHint !== true){ const h0 = document.getElementById('divQtyHint'); if(h0) h0.style.display = 'none'; }
   const env = document.getElementById('divEnveloppe'), sc = !!env && env.value === 'scpi';
@@ -12052,6 +12071,11 @@ function divEnvSync(keepHint){
   { const ab = document.getElementById('divAssetBox'), ac = document.getElementById('divAssetChips'), l = sc ? [] : kyfDivAssets(env ? env.value : '');
     if(ab && ac){ ab.style.display = l.length ? 'block' : 'none';
       ac.innerHTML = l.map((a, i) => '<button type="button" class="ed-choice" title="' + escapeHtml(a.ticker) + ' · ' + escapeHtml(String(parseFloat(a.qty.toFixed(6))).replace('.', ',')) + ' titres" onclick="kyfDivAssetPick(' + i + ')">' + escapeHtml(a.name) + '</button>').join(''); } }
+  { const ub = document.getElementById('divUpBox'), ul = document.getElementById('divUpList'), ed = !!(document.getElementById('divEditId') || {}).value;
+    let l = []; try{ l = (!sc && !ed) ? divUpList() : []; }catch(e){}
+    window._divUp = l;
+    if(ub && ul){ ub.style.display = l.length ? 'block' : 'none';
+      ul.innerHTML = l.map((x, i) => '<button type="button" class="ed-choice" title="' + escapeHtml(x.ticker) + '" onclick="divUpPick(' + i + ')">' + escapeHtml(x.name) + ' · ' + escapeHtml(x.date.slice(8) + '/' + x.date.slice(5, 7)) + ' · ' + fmt(x.amount, 2) + '\u00A0€ brut</button>').join(''); } }
   const box = document.getElementById('divScpiBox'), ch = document.getElementById('divScpiChips');
   if(box) box.style.display = sc ? 'block' : 'none';
   if(ch){
@@ -12535,7 +12559,7 @@ function divAvCalendar(items){
     if(t > 0){
       const h = Math.max(8, Math.round(t / max * 100));
       bar = '<div class="kyf-divcal-stack" style="height:' + h + '%">' + (b.e > 0 ? '<i class="e" style="flex:' + b.e + '"></i>' : '') + (b.c > 0 ? '<i class="c" style="flex:' + b.c + '"></i>' : '') + '</div>';
-      tip = name + ' · ' + (b.c > 0 ? '<b>' + f2(b.c) + '</b> confirmé' : '') + (b.c > 0 && b.e > 0 ? ' · ' : '') + (b.e > 0 ? '<b style="color:var(--accent)">' + f2(b.e) + '</b> estimé' : '');
+      tip = name + ' · ' + (b.c > 0 ? '<b>' + f2(b.c) + '</b> confirmé brut' : '') + (b.c > 0 && b.e > 0 ? ' · ' : '') + (b.e > 0 ? '<b style="color:var(--accent)">' + f2(b.e) + '</b> estimé net' : '');
     } else { bar = '<div class="kyf-divcal-bar none fut' + (i === 0 ? ' curnone' : '') + '"></div>'; tip = name + ' · rien de prévu'; }
     return '<div class="kyf-divcal-col" tabindex="0" aria-label="' + escapeHtml(tip.replace(/<[^>]+>/g, '')) + '">' + bar + '<div class="kyf-divcal-tip">' + tip + '</div></div>';
   }).join('');
@@ -12560,7 +12584,7 @@ function divAvCompute(){
       if(pay ? pay < t0 : divAvDays(ex, t0) > 21) return;
       st = 'w';
     }
-    items.push({ T, name: p.name, ticker: p.ticker, date: ex, qty: p.qty, ps, amount: ps * p.qty, st });
+    items.push({ T, name: p.name, ticker: p.ticker, date: ex, pay, qty: p.qty, ps, amount: ps * p.qty, st });
   });
   pos.forEach((p, T) => {
     const rows = hist.filter(d => String(d.ticker || '').toUpperCase() === T && d.date).sort((a,b) => String(b.date).localeCompare(String(a.date)));
@@ -12613,7 +12637,7 @@ function renderDivAvenir(){
     if(k !== lastM){ lastM = k; tl += '<div class="kyf-av-mh"><span class="kyf-av-mn">' + MF[parseInt(k.slice(5), 10) - 1] + ' ' + k.slice(0,4) + '</span><span class="kyf-av-mt">' + f2(monthTot[k]) + '</span></div>'; }
     const psTxt = fmt(x.ps, Math.abs(x.ps * 100 - Math.round(x.ps * 100)) < 0.0005 ? 2 : 3) + ' €';
     const lbl = x.st === 'w' ? 'EN ATTENTE' : x.st === 'e' ? 'ESTIMÉ' : 'CONFIRMÉ';
-    tl += '<div class="kyf-av-row ' + x.st + '"><div class="kyf-av-d">' + dayLbl(x.date) + '</div><div class="kyf-av-n"><b>' + escapeHtml(x.name) + '</b><span>' + fmt(x.qty, x.qty % 1 ? 4 : 0) + ' titres × ' + psTxt + ' par titre</span></div><span class="kyf-av-p ' + x.st + '">' + lbl + '</span><div class="kyf-av-a">' + f2(x.amount) + '</div></div>';
+    tl += '<div class="kyf-av-row ' + x.st + '"><div class="kyf-av-d">' + dayLbl(x.date) + '</div><div class="kyf-av-n"><b>' + escapeHtml(x.name) + '</b><span>' + fmt(x.qty, x.qty % 1 ? 4 : 0) + ' titres × ' + psTxt + ' par titre' + (x.st === 'e' ? ' · net' : ' · brut') + '</span></div><span class="kyf-av-p ' + x.st + '">' + lbl + '</span><div class="kyf-av-a">' + f2(x.amount) + '</div></div>';
   });
   host.innerHTML = '<div class="kyf-av">' + left + '<div class="kyf-av-right"><div class="kyf-av-scroll"><div class="kyf-av-tl">' + tl + '</div></div></div></div>';
 }
@@ -56699,7 +56723,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.17.0.03\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.17.1.00\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -64079,7 +64103,7 @@ document.addEventListener('DOMContentLoaded', function(){
         <button type="button" id="divAvInfoBtn" onclick="const b=document.getElementById('divAvInfo');const o=b.style.display==='none';b.style.display=o?'inline-block':'none';this.setAttribute('aria-expanded',o?'true':'false');this.style.color=o?'var(--accent)':'var(--text3)'" aria-expanded="false" aria-controls="divAvInfo" title="Que veulent dire CONFIRMÉ et ESTIMÉ ?" style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:none;background:transparent;color:var(--text3);cursor:pointer;padding:0;transition:background .15s,color .15s" onmouseover="this.style.background=kyfChevronHoverBg();this.style.color='var(--accent)'" onmouseout="this.style.background='transparent';if(document.getElementById('divAvInfo').style.display==='none')this.style.color='var(--text3)'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
       </div>
       <div id="divAvInfo" style="display:none;margin-bottom:12px;padding:10px 14px;border-radius:8px;background:rgba(77,159,255,0.07);border:1px solid rgba(77,159,255,0.2);font-family:'Inter',sans-serif;font-size:10px;color:var(--text2);line-height:1.8">
-        <b>CONFIRMÉ</b> : date de détachement annoncée par la société. <b>ESTIMÉ</b> : déduit de vos dividendes déjà reçus, un an plus tard. <b>EN ATTENTE</b> : détaché, pas encore versé.
+        <b>CONFIRMÉ</b> : date de détachement annoncée par la société, montant brut (avant impôts). <b>ESTIMÉ</b> : déduit de vos dividendes déjà reçus, un an plus tard, donc net. <b>EN ATTENTE</b> : détaché, pas encore versé.
       </div>
       <div id="divAvBody"></div>
     </div>
@@ -70582,14 +70606,16 @@ function contactDownloadCopy(){
 </div></div>
 <div id="divOverlay" onclick="closeDividende()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999999"></div>
 <div id="divModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
-  width:min(440px,95vw);z-index:9999999;background:var(--bg2);border:1px solid var(--border2);
+  width:min(820px,95vw);z-index:9999999;background:var(--bg2);border:1px solid var(--border2);
   border-radius:16px;padding:30px 30px 28px;font-family:'Inter',sans-serif;overflow-y:auto;max-height:90vh;
   scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px">
     <span style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--text)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7a7 7 0 1 0 0 10"/><line x1="4" y1="10" x2="14" y2="10"/><line x1="4" y1="14" x2="13" y2="14"/></svg> <span id="divDlgTitreTxt">SAISIR UN DIVIDENDE</span></span>
     <button type="button" onclick="closeDividende()" class="kyf-modal-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
   </div>
-  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 16px;margin-bottom:24px">
+  <style>@media (max-width:760px){.kyf-dv2{grid-template-columns:minmax(0,1fr)!important}.kyf-dv2>div:first-child{padding-right:0!important}.kyf-dv2>div+div{border-left:none!important;padding-left:0!important;margin-top:22px}}</style>
+  <div class="kyf-dv2" style="display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);margin-bottom:24px">
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 16px;align-content:start;padding-right:30px">
     <div>
       <div style="font-size:9px;color:var(--text3);margin-bottom:8px;letter-spacing:.5px">DATE DE PAIEMENT</div>
       <input type="hidden" id="divDate" value="">
@@ -70612,14 +70638,6 @@ function contactDownloadCopy(){
       <div style="font-size:9px;color:var(--text3);margin-bottom:8px;letter-spacing:.5px" id="divTickerLbl">TICKER / NOM</div>
       <input id="divTicker" type="text" placeholder="ex: TTE.PA, AAPL, CW8.PA..."
         style="width:100%;box-sizing:border-box;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text);font-family:'Inter',sans-serif;font-size:11px;padding:7px 10px;border-radius:6px;outline:none">
-      <div id="divAssetBox" style="display:none;margin-top:8px">
-        <div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:5px">MES ACTIFS QUI VERSENT UN DIVIDENDE</div>
-        <div id="divAssetChips" style="display:flex;flex-wrap:wrap;gap:5px"></div>
-      </div>
-      <div id="divScpiBox" style="display:none;margin-top:6px">
-        <div id="divScpiChips" style="display:flex;flex-wrap:wrap;gap:5px"></div>
-        <div style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);margin-top:6px;line-height:1.5">Montant tel que reçu sur votre compte. Keep Your Folio ne calcule aucune fiscalité.</div>
-      </div>
     </div>
     <div>
       <div style="font-size:9px;color:var(--text3);margin-bottom:8px;letter-spacing:.5px" id="divQtyLbl">NB TITRES</div>
@@ -70645,7 +70663,23 @@ function contactDownloadCopy(){
         <option value="scpi" style="background:var(--bg2);color:var(--text)">SCPI</option>
       </select>
     </div>
-    <div id="divReinvBox" style="grid-column:span 2;display:none">
+    <div style="grid-column:span 2">
+      <div style="font-size:9px;color:var(--text3);margin-bottom:8px;letter-spacing:.5px">NOTE <span style="opacity:.5">optionnel</span></div>
+      <input id="divNote" type="text" placeholder="ex: Acompte T1 2026, dividende exceptionnel..."
+        style="width:100%;box-sizing:border-box;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text);font-family:'Inter',sans-serif;font-size:11px;padding:7px 10px;border-radius:6px;outline:none">
+    </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px;padding-left:30px;border-left:1px solid var(--border2);align-content:start">
+      <div id="divUpBox" style="display:none"><div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:7px">À RECEVOIR : UN CLIC REMPLIT LE FORMULAIRE</div><div id="divUpList" style="display:flex;flex-wrap:wrap;gap:5px"></div><div style="font-size:9px;color:var(--text3);margin-top:7px;line-height:1.5">Montants bruts : corrigez avec le net reçu et le nombre de titres à la date du versement.</div></div>
+      <div id="divAssetBox" style="display:none;margin-top:8px">
+        <div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:5px">MES ACTIFS QUI VERSENT UN DIVIDENDE</div>
+        <div id="divAssetChips" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+      </div>
+      <div id="divScpiBox" style="display:none;margin-top:6px">
+        <div id="divScpiChips" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+        <div style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);margin-top:6px;line-height:1.5">Montant tel que reçu sur votre compte. Keep Your Folio ne calcule aucune fiscalité.</div>
+      </div>
+      <div id="divReinvBox" style="grid-column:span 2;display:none">
       <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:11px;color:var(--text2)"><input type="checkbox" id="divReinv" onchange="divEnvSync(true)" style="accent-color:var(--accent);cursor:pointer"><span>Dividende réinvesti en actions</span></label>
       <div id="divReinvFields" style="display:none;margin-top:14px">
         <div style="font-size:9px;color:var(--text3);margin-bottom:8px;letter-spacing:.5px">ACTIONS REÇUES EN RÉINVESTISSEMENT</div>
@@ -70653,14 +70687,11 @@ function contactDownloadCopy(){
         <div style="font-size:9px;color:var(--text3);margin-top:8px;line-height:1.5">Keep Your Folio ajoute l'achat à la position et à Transactions, au prix du montant net divisé par ce nombre d'actions. Les espèces ne bougent pas.</div>
       </div>
     </div>
-    <div id="divCashBox" style="grid-column:span 2;display:none">
+      <div id="divCashBox" style="grid-column:span 2;display:none">
       <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:11px;color:var(--text2)"><input type="checkbox" id="divCashCredit" checked style="accent-color:var(--accent);cursor:pointer"><span id="divCashCreditLbl">Créditer le cash du PEA</span></label>
       <div id="divCashHint" style="font-size:9px;color:var(--text3);margin-top:8px;line-height:1.5">Le montant s'ajoute aux espèces de l'enveloppe. Décochez si vous l'avez déjà ajouté à la main.</div>
     </div>
-    <div style="grid-column:span 2">
-      <div style="font-size:9px;color:var(--text3);margin-bottom:8px;letter-spacing:.5px">NOTE <span style="opacity:.5">optionnel</span></div>
-      <input id="divNote" type="text" placeholder="ex: Acompte T1 2026, dividende exceptionnel..."
-        style="width:100%;box-sizing:border-box;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text);font-family:'Inter',sans-serif;font-size:11px;padding:7px 10px;border-radius:6px;outline:none">
+      <div style="font-size:9px;color:var(--text3);line-height:1.6;margin-top:auto">Saisissez le montant net, tel que reçu sur votre compte. Keep Your Folio ne recalcule aucun impôt.</div>
     </div>
   </div>
   <input type="hidden" id="divEditId">
@@ -83057,6 +83088,9 @@ document.addEventListener('DOMContentLoaded', function(){
 const KYF_NOUVEAUTES = {
   badge: ['divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-12g', date: '2026-12-12', items: [
+      { titre: 'Saisir un dividende : plus rapide', version: '2.17.1.00', texte: 'La fenêtre passe en deux volets. À droite, la liste À RECEVOIR propose les dividendes détachés ou proches : un clic remplit le formulaire (montant brut à corriger avec le net reçu). Où : page Dividendes, bouton SAISIR UN DIVIDENDE.' }
+    ] },
     { id: 'a-2026-12-12f', date: '2026-12-12', items: [
       { titre: 'Dividendes : l\u2019onglet À venir', version: '2.17.0.00', texte: 'Retrouvez les prochains dividendes mois par mois : date de détachement, nombre de titres, montant par titre et total du mois, avec le prévu sur 12 mois. Où : page Dividendes, onglet À VENIR (à côté de Reçus).' }
     ] },
@@ -86157,6 +86191,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.1.00 &middot; 12/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; DIVIDENDES : la fenêtre SAISIR UN DIVIDENDE passe en deux volets (saisie à gauche, aides et options à droite). À droite, la liste À RECEVOIR (dividendes détachés ou proches) remplit le formulaire en un clic, avec le montant brut à corriger. Dans À VENIR, les lignes CONFIRMÉ sont marquées brut et les ESTIMÉ net.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.0.03 &middot; 12/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; DIVIDENDES : dans l'infobulle du calendrier À VENIR, le montant estimé reprend la couleur d'accent de Keep Your Folio, lisible aussi sur thème clair.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.0.02 &middot; 12/12/2026</div>
