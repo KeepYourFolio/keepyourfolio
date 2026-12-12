@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.17.0.01
+  @version     : Beta 2.17.0.02
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -2688,6 +2688,10 @@ input[type=checkbox][style*="accent-color:var(--accent)"]:disabled,input.grp-chk
 .kyf-divcal-bar{width:100%;max-width:34px;border-radius:3px 3px 0 0;background-size:100% 72px;background-position:bottom;background-repeat:no-repeat;transition:filter .15s}
 .kyf-divcal-bar.paid{background-image:linear-gradient(to bottom,rgba(80,255,210,0.90) 0%,color-mix(in srgb,var(--green) 75%,transparent) 30%,rgba(0,120,100,0.40) 100%);box-shadow:inset 0 0 0 1px rgba(120,255,220,0.35)}
 .kyf-divcal-bar.cur{background-image:linear-gradient(to bottom,rgba(140,190,255,0.95) 0%,rgba(77,159,255,0.80) 30%,rgba(30,90,180,0.45) 100%);box-shadow:inset 0 0 0 1px rgba(120,180,255,0.4)}
+.kyf-divcal-stack{width:100%;max-width:34px;display:flex;flex-direction:column;border-radius:3px 3px 0 0;overflow:hidden}
+.kyf-divcal-stack i{display:block;min-height:2px}
+.kyf-divcal-stack i.c{background:linear-gradient(to bottom,color-mix(in srgb,var(--green) 85%,#fff),var(--green))}
+.kyf-divcal-stack i.e{background:#f0b429}
 .kyf-divcal-bar.none{height:3px;background:var(--border2);border-radius:2px}
 .kyf-divcal-bar.none.fut{opacity:.45}
 .kyf-divcal-bar.none.curnone{background:rgba(77,159,255,0.55)}
@@ -5714,7 +5718,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.17.0.01</div>
+  <div class="kl-ver">Beta 2.17.0.02</div>
 </div>
 <script>
 (function(){
@@ -8578,7 +8582,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.17.0.01</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.17.0.02</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -12232,6 +12236,7 @@ async function deleteDividende(id){
 }
 
 function divSetTab(tab){
+  const _was = _divTab; _divTab = tab;
   ['recus','avenir','proj','cap'].forEach(t=>{
     const btn  = document.getElementById('div-tab-'+t);
     const view = document.getElementById('div-view-'+t);
@@ -12240,6 +12245,7 @@ function divSetTab(tab){
     if(view) view.style.display = on?'block':'none';
   });
   if(tab==='avenir'){ try{ kyfNewBadgeSeen('divav'); }catch(_){} renderDivAvenir(); divAvFetch(false); }
+  else if(_was === 'avenir'){ try{ renderDivCalendar(divLoad(), _divCalYear); }catch(_){} }
   if(tab==='proj') renderDivProjection();
   if(tab==='cap')  renderDivCapitalisants();
 }
@@ -12429,7 +12435,10 @@ function divHistApplySaved(){
   requestAnimationFrame(() => requestAnimationFrame(() => box.classList.remove('kyf-hist-noanim')));
 }
 
+let _divTab = 'recus';
 function renderDivCalendar(data, year){
+  if(_divTab === 'avenir'){ try{ divAvCalendar(divAvCompute().items); }catch(e){} return; }
+  divCalYearCtl(true);
   // Mini-histogramme des 12 mois : hauteur proportionnelle au mois le plus fort de l'année,
   // dégradé vert des graphiques KYF (doré pour le mois en cours), montant exact au survol.
   const grid = document.getElementById('divCalGrid');
@@ -12504,6 +12513,35 @@ async function divAvFetch(force){
   _divAvBusy = false;
   try{ renderDivAvenir(); }catch(e){}
 }
+
+function divCalYearCtl(show){
+  const y = document.getElementById('divCalYear'); if(y && y.parentElement) y.parentElement.style.display = show ? 'flex' : 'none';
+}
+function divAvCalendar(items){
+  const grid = document.getElementById('divCalGrid'); if(!grid) return;
+  divCalYearCtl(false);
+  const MOIS  = ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'];
+  const LONGS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  const now = new Date(), cols = [];
+  for(let k = 0; k < 12; k++){ const d = new Date(now.getFullYear(), now.getMonth() + k, 1); cols.push({ key: d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'), m: d.getMonth(), y: d.getFullYear(), c: 0, e: 0 }); }
+  items.forEach(x => { const b = cols.find(o => o.key === x.date.slice(0,7)); if(b){ if(x.st === 'e') b.e += x.amount; else b.c += x.amount; } });
+  const max = Math.max(0, ...cols.map(b => b.c + b.e)), sum = cols.reduce((t, b) => t + b.c + b.e, 0);
+  const totEl = document.getElementById('divCalTotal');
+  if(totEl) totEl.textContent = sum > 0 ? '· ' + fmt(sum, 0) + ' € sur 12 mois · vert confirmé, jaune estimé' : '· aucun dividende à venir';
+  const f2 = n => fmt(n, 2) + ' €';
+  const html = cols.map((b, i) => {
+    const t = b.c + b.e, name = LONGS[b.m] + ' ' + b.y;
+    let bar, tip;
+    if(t > 0){
+      const h = Math.max(8, Math.round(t / max * 100));
+      bar = '<div class="kyf-divcal-stack" style="height:' + h + '%">' + (b.e > 0 ? '<i class="e" style="flex:' + b.e + '"></i>' : '') + (b.c > 0 ? '<i class="c" style="flex:' + b.c + '"></i>' : '') + '</div>';
+      tip = name + ' · ' + (b.c > 0 ? '<b>' + f2(b.c) + '</b> confirmé' : '') + (b.c > 0 && b.e > 0 ? ' · ' : '') + (b.e > 0 ? '<b style="color:#f0b429">' + f2(b.e) + '</b> estimé' : '');
+    } else { bar = '<div class="kyf-divcal-bar none fut' + (i === 0 ? ' curnone' : '') + '"></div>'; tip = name + ' · rien de prévu'; }
+    return '<div class="kyf-divcal-col" tabindex="0" aria-label="' + escapeHtml(tip.replace(/<[^>]+>/g, '')) + '">' + bar + '<div class="kyf-divcal-tip">' + tip + '</div></div>';
+  }).join('');
+  const lbls = cols.map((b, i) => '<span' + (i === 0 ? ' class="cur"' : '') + '>' + MOIS[b.m] + ((i === 0 || b.m === 0) ? ' ' + String(b.y).slice(2) : '') + '</span>').join('');
+  grid.innerHTML = '<div class="kyf-divcal-bars">' + html + '</div><div class="kyf-divcal-lbls">' + lbls + '</div>';
+}
 function divAvCompute(){
   const today = new Date(); today.setHours(0,0,0,0);
   const t0 = divAvIso(today), lim = new Date(today); lim.setFullYear(lim.getFullYear() + 1);
@@ -12554,26 +12592,19 @@ function renderDivAvenir(){
   if(!items.length) return empty('Aucun dividende à venir pour le moment. Les dates annoncées apparaissent ici dès que les sociétés les publient.');
   const MS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
   const MF = ['JANVIER','FÉVRIER','MARS','AVRIL','MAI','JUIN','JUILLET','AOÛT','SEPTEMBRE','OCTOBRE','NOVEMBRE','DÉCEMBRE'];
-  const ML = ['J','F','M','A','M','J','J','A','S','O','N','D'];
   const next = items.find(x => x.date >= t0) || items[0];
   const sumC = items.filter(x => x.st !== 'e').reduce((s, x) => s + x.amount, 0), sumE = sum - sumC;
   const pc = sum > 0 ? sumC / sum * 100 : 0;
   // 12 mois glissants à partir du mois en cours
-  const cur = new Date(); const bars = [];
-  for(let k = 0; k < 12; k++){ const d = new Date(cur.getFullYear(), cur.getMonth() + k, 1); bars.push({ key: d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'), l: ML[d.getMonth()], v: 0 }); }
-  items.forEach(x => { const b = bars.find(y => y.key === x.date.slice(0,7)); if(b) b.v += x.amount; });
-  const mx = Math.max.apply(null, bars.map(b => b.v)) || 1;
   const dayLbl = d => { const p = d.split('-'); return '<b>' + parseInt(p[2], 10) + '</b>' + MS[parseInt(p[1], 10) - 1]; };
   const dayTxt = d => { const p = d.split('-'); return parseInt(p[2], 10) + ' ' + MS[parseInt(p[1], 10) - 1]; };
+  divAvCalendar(items);
   const left =
     '<div class="kyf-av-left">' +
       '<div class="kyf-av-card"><div class="kyf-av-lbl">PROCHAIN VERSEMENT</div><div class="kyf-av-big">' + f2(next.amount) + '</div><div class="kyf-av-sub">' + escapeHtml(next.name) + ' · ' + (next.st === 'w' ? 'détaché le ' : next.st === 'e' ? 'vers le ' : 'détachement le ') + dayTxt(next.date) + '</div></div>' +
       '<div class="kyf-av-card"><div class="kyf-av-lbl">PRÉVU SUR 12 MOIS</div><div class="kyf-av-big">' + f2(sum) + '</div>' +
-        '<div style="display:flex;height:8px;border-radius:5px;overflow:hidden;background:rgba(128,128,128,0.2);margin:10px 0 6px"><div style="width:' + pc.toFixed(1) + '%;background:var(--green)"></div></div>' +
+        '<div style="display:flex;height:8px;border-radius:5px;overflow:hidden;background:#f0b429;margin:10px 0 6px"><div style="width:' + pc.toFixed(1) + '%;background:var(--green)"></div></div>' +
         '<div class="kyf-av-sub" style="display:flex;justify-content:space-between;gap:8px"><span>Confirmé ' + f2(sumC) + '</span><span>Estimé ' + f2(sumE) + '</span></div></div>' +
-      '<div class="kyf-av-card"><div class="kyf-av-lbl">PAR MOIS</div><div class="kyf-av-bars">' +
-        bars.map((b, i) => '<div title="' + MF[parseInt(b.key.slice(5), 10) - 1].toLowerCase() + ' : ' + f2(b.v) + '"><i class="' + (b.v > 0 ? 'on' : '') + '" style="height:' + (b.v > 0 ? Math.max(6, Math.round(b.v / mx * 62)) : 3) + 'px"></i><span' + (i === 0 ? ' style="font-weight:700;color:var(--text)"' : '') + '>' + b.l + '</span></div>').join('') +
-      '</div></div>' +
     '</div>';
   let tl = '', lastM = '';
   const monthTot = {}; items.forEach(x => { const k = x.date.slice(0,7); monthTot[k] = (monthTot[k] || 0) + x.amount; });
@@ -56668,7 +56699,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.17.0.01\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.17.0.02\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -86126,6 +86157,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.0.02 &middot; 12/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; DIVIDENDES : sur l'onglet À VENIR, le CALENDRIER du haut montre les 12 prochains mois (vert = confirmé, jaune = estimé, montants au survol) et remplace le graphique PAR MOIS. Il n'y a plus qu'un seul calendrier à l'écran.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.0.01 &middot; 12/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; DIVIDENDES : l'onglet À VENIR est branché sur le script des dates de détachement (compte KYF data). Les dates annoncées passent en CONFIRMÉ, les autres restent ESTIMÉ.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.17.0.00 &middot; 12/12/2026</div>
