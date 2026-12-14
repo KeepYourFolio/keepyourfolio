@@ -86531,7 +86531,7 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.19.0.22 &middot; 14/12/2026</div>
-      <div style="color:var(--text2);font-size:10px;">&middot; LOYER SCPI REÇU : les trois textes d'explication sont maintenant derrière des points info (i) (titre, montant, SCPI), la fenêtre est plus légère.</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; LOYER SCPI REÇU : un seul point info (i) au titre avec trois phrases courtes ; la ligne « Déjà compté » n'apparaît que si la SCPI a déjà des loyers (avec son point info).</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.19.0.21 &middot; 14/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; RECHERCHE (Ctrl+K) : une phrase avec une faute ou un accord différent (« recalculer mes derniers séances ») trouve quand même la bonne ligne, en comparant les mots un par un.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.19.0.20 &middot; 14/12/2026</div>
@@ -100170,7 +100170,8 @@ function kyfAvLoyerTotInfo_(){
   const p = avPosLoad(c.id).find(x => String(x.id) === String(ps.value)); const ant = Math.max(0, parseFloat(p && p.loyersAnt) || 0);
   const j = kyfAvLoyersJrnl_(c, ps.value, m.dataset.rid);
   const mt = parseFloat(String((document.getElementById('loyMontant') || {}).value || '').replace(/\s/g, '').replace(',', '.')) || 0;
-  box.innerHTML = 'Déjà pris en compte pour cette SCPI : <b>' + fmt(ant + j, 2) + ' €</b>' + (ant > 0 ? ' (dont ' + fmt(ant, 2) + ' € saisis avant Keep Your Folio)' : '') + (mt > 0 ? '. Avec ce loyer : <b>' + fmt(ant + j + mt, 2) + ' €</b>' : '') + '. Si ce loyer figure déjà dans le total de votre assureur, retirez-le du champ « Loyers déjà reçus » de la ligne pour ne pas le compter deux fois.';
+  box.innerHTML = 'Déjà compté : <b style="color:var(--text)">' + fmt(ant + j, 2) + ' €</b>' + (mt > 0 ? ' · avec ce loyer : <b style="color:var(--text)">' + fmt(ant + j + mt, 2) + ' €</b>' : '');
+  const row = document.getElementById('loyTotRow'); if(row) row.style.display = (ant + j) > 0 ? 'flex' : 'none';
 }
 function avLoyerClose(){ document.getElementById('avLoyerModal')?.remove(); document.getElementById('avLoyerOverlay')?.remove(); document.body.style.overflow = ''; }
 function avLoyerOpen(id, rid){
@@ -100179,7 +100180,7 @@ function avLoyerOpen(id, rid){
   const scpi = avPosLoad(id).filter(p => p && p.type === 'immo'), fes = avPosLoad(id).filter(p => p && p.type === 'fe');
   avJrnClose(); avLoyerClose();
   const lbl = 'font-size:10px;color:var(--text2);margin-bottom:6px', fld = 'width:100%;box-sizing:border-box;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:11px 12px;font-size:11px;font-family:Inter,sans-serif;outline:none';
-  ['loyI0','loyI2','loyI3'].forEach(k => { window._kyfInfoOpen[k] = false; });
+  ['loyI0','loyI3'].forEach(k => { window._kyfInfoOpen[k] = false; });
   const ilab = (txt, k) => '<div style="display:flex;align-items:center;gap:6px;' + lbl + '">' + txt + kyfInfoPtBtn(k) + '</div>';
   const ov = document.createElement('div'); ov.id = 'avLoyerOverlay'; ov.onclick = avLoyerClose; ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000011';
   const m = document.createElement('div'); m.id = 'avLoyerModal'; m.dataset.cid = id; m.dataset.rid = edit ? String(edit.id) : '';
@@ -100187,15 +100188,15 @@ function avLoyerOpen(id, rid){
   m.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)"><span style="font-weight:700;font-size:12px;letter-spacing:1px;color:var(--text);display:flex;align-items:center;gap:8px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7a7 7 0 1 0 0 10"/><line x1="4" y1="10" x2="14" y2="10"/><line x1="4" y1="14" x2="13" y2="14"/></svg>' + (edit ? 'MODIFIER LE LOYER' : 'LOYER SCPI REÇU') + ' <span style="font-weight:600;color:var(--text3);font-size:11px;letter-spacing:0;margin-left:2px">' + escapeHtml(c.contratNom || c.assureur || '') + '</span>' + (scpi.length ? '<span style="letter-spacing:0">' + kyfInfoPtBtn('loyI0') + '</span>' : '') + '</span>'
     + '<button type="button" onclick="avLoyerClose()" class="kyf-modal-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>'
     + '<div style="padding:16px 18px">'
-    + (scpi.length ? kyfInfoPtNote('loyI0', 'Les loyers d\'une SCPI détenue dans un contrat arrivent dans le contrat, pas sur votre compte. Keep Your Folio ajoute le montant au <b style="color:var(--text)">fonds euros</b> et le rattache à la SCPI pour calculer son vrai rendement. Le total versé ne change pas.', ';margin:0 0 14px')
+    + (scpi.length ? kyfInfoPtNote('loyI0', 'Le loyer est ajouté au <b style="color:var(--text)">fonds euros</b> et rattaché à la SCPI. Saisissez-le une seule fois, sinon il sera compté deux fois. Le total versé ne change pas.', ';margin:0 0 14px')
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">'
       + '<div>' + '<div style="display:flex;align-items:center;min-height:18px;' + lbl + '">Date du crédit</div>' + '<input type="hidden" id="loyDate" value=""><button type="button" id="loyDateBtn" class="kyf-csel-btn" data-kyf-date="loyDate" aria-haspopup="dialog" aria-expanded="false"><span id="loyDateBtnLabel">JJ/MM/AAAA</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>'
-      + '<div>' + ilab('Montant reçu (€)', 'loyI2') + '<input id="loyMontant" type="text" inputmode="decimal" placeholder="0,00" style="' + fld + '"></div></div>'
-      + kyfInfoPtNote('loyI2', 'Saisissez ce loyer <b style="color:var(--text)">à un seul endroit</b>. Keep Your Folio l\'ajoute lui-même au fonds euros : si vous avez déjà mis à jour la valeur du fonds euros avec ce loyer (ou si vous le ferez), il sera compté deux fois.', ';margin:-4px 0 14px')
-      + '<div style="margin-bottom:14px">' + ilab('SCPI concernée', 'loyI3') + '<select id="loyPos" data-kyf-pg-look="field" onchange="try{kyfPgLabel(this)}catch(e){}" style="width:100%;font-size:11px">' + scpi.map(p => '<option value="' + escapeHtml(String(p.id)) + '">' + escapeHtml(p.nom || p.ticker || 'SCPI') + '</option>').join('') + '</select></div>'
+      + '<div>' + '<div style="display:flex;align-items:center;min-height:18px;' + lbl + '">Montant reçu (€)</div>' + '<input id="loyMontant" type="text" inputmode="decimal" placeholder="0,00" style="' + fld + '"></div></div>'
+      + '' 
+      + '<div style="margin-bottom:14px">' + '<div style="' + lbl + '">SCPI concernée</div>' + '<select id="loyPos" data-kyf-pg-look="field" onchange="try{kyfPgLabel(this)}catch(e){}" style="width:100%;font-size:11px">' + scpi.map(p => '<option value="' + escapeHtml(String(p.id)) + '">' + escapeHtml(p.nom || p.ticker || 'SCPI') + '</option>').join('') + '</select></div>'
       + (fes.length > 1 ? '<div style="margin-bottom:14px">' + '<div style="' + lbl + '">Fonds en euros crédité</div>' + '<select id="loyFe" data-kyf-pg-look="field" onchange="try{kyfPgLabel(this)}catch(e){}" style="width:100%;font-size:11px">' + fes.map(p => '<option value="' + escapeHtml(String(p.id)) + '">' + escapeHtml(p.nom || 'Fonds en euros') + ' · ' + fmt(p.valeur || 0, 0) + ' €</option>').join('') + '</select></div>' : '')
       
-      + kyfInfoPtNote('loyI3', '<span id="loyTotInfo"></span>', ';margin:-4px 0 14px')
+      + '<div id="loyTotRow" style="display:none;align-items:center;gap:6px;font-size:10px;color:var(--text2);margin-bottom:12px"><span id="loyTotInfo"></span>' + kyfInfoPtBtn('loyI3') + '</div>' + kyfInfoPtNote('loyI3', 'Si ce loyer figure déjà dans le total de votre assureur, retirez-le du champ « Loyers déjà reçus » de la ligne pour ne pas le compter deux fois.', ';margin:-4px 0 12px')
       + '<div id="loyMsg" style="font-size:10px;min-height:14px;color:var(--red);margin-bottom:10px"></div>'
       : '<div style="font-size:11px;color:var(--text2);line-height:1.7">Ce contrat ne contient pas de SCPI. Ajoutez d\'abord une SCPI au contrat (page SCPI, enveloppe Assurance vie).</div>')
     + '</div>'
