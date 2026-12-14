@@ -6,7 +6,7 @@
   @description : Lit les relevés de courtier PDF entièrement dans le
                  navigateur (aucun envoi) et produit le fichier que le
                  Dashboard KYF importe.
-  @version     : v2.516
+  @version     : v2.517
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -132,6 +132,15 @@
   #convAnnonce button { background: none; border: none; color: var(--text3); cursor: pointer; padding: 0 0 0 2px; display: flex; align-items: center; flex-shrink: 0; margin-top: 1px; transition: color .15s; }
   #convAnnonce button:hover, #convAnnonce button:focus-visible { color: #ff4560; }
   html[data-theme="light"] #convAnnonce { background: rgba(240,180,41,0.14); border-color: rgba(240,180,41,0.45); color: #4c5a78; }
+  #convAnnonceLic { display: none; align-items: flex-start; gap: 8px; margin: 10px auto 0; width: fit-content; max-width: min(760px, calc(100vw - 24px)); box-sizing: border-box;
+    background: var(--idx-band-bg, rgba(46,53,80,0.55)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--idx-band-border, rgba(255,255,255,0.10)); border-radius: 14px; padding: 7px 10px 7px 14px;
+    font-size: 11.5px; line-height: 1.45; color: var(--text2); }
+  #convAnnonceLic svg.ann-ic { flex-shrink: 0; margin-top: 1px; }
+  #convAnnonceLic b { color: var(--text); font-weight: 600; }
+  #convAnnonceLic button { background: none; border: none; color: var(--text3); cursor: pointer; padding: 0 0 0 2px; display: flex; align-items: center; flex-shrink: 0; margin-top: 1px; transition: color .15s; }
+  #convAnnonceLic button:hover, #convAnnonceLic button:focus-visible { color: #ff4560; }
+  html[data-theme="light"] #convAnnonceLic { background: rgba(240,180,41,0.14); border-color: rgba(240,180,41,0.45); color: #4c5a78; }
   .topbar {
     display: flex;
     align-items: center;
@@ -1485,12 +1494,27 @@
 })();
 </script>
 
+<div id="convAnnonceLic" role="status">
+  <svg class="ann-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+  <span><b>Précision sur la licence.</b> Le code est consultable et gratuit pour un usage non commercial (PolyForm Noncommercial 1.0.0). Ce n&rsquo;est pas de l&rsquo;open source au sens strict, nos anciens textes étaient inexacts. Détails dans la FAQ, en bas de page.</span>
+  <button type="button" onclick="convCloseAnnonceLic()" aria-label="Fermer l’annonce"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+</div>
+<script>
+// v2.517 : annonce licence, visible jusqu'au 21/12/2026 inclus, fermable (fermeture retenue sur cet appareil)
+(function(){
+  var K = 'kyfconv-annonce-licence-fermee';
+  window.convCloseAnnonceLic = function(){ var e = document.getElementById('convAnnonceLic'); if(e) e.style.display = 'none'; try{ localStorage.setItem(K, '1'); }catch(_){} };
+  var ok = new Date() < new Date('2026-12-22T00:00:00+01:00'), closed = false; try{ closed = localStorage.getItem(K) === '1'; }catch(_){}
+  if(ok && !closed){ var e = document.getElementById('convAnnonceLic'); if(e) e.style.display = 'flex'; }
+})();
+</script>
+
 <main>
   <div class="content-narrow">
   <div class="hero">
     <div class="hero-title">
     <h1>Convertisseur PDF <span>→ CSV</span> <span style="display:inline-block;background:#c99a06;color:#000;font-size:12px;font-weight:800;letter-spacing:.5px;padding:2px 8px;border-radius:6px;vertical-align:middle;">Bêta</span></h1>
-    <p>Détection automatique · v2.516 · Avis général sur le convertisseur</p>
+    <p>Détection automatique · v2.517 · Avis général sur le convertisseur</p>
     </div>
   </div>
 
@@ -2590,7 +2614,7 @@
 <script>
   /**
    * @file        KYF PDF to CSV - Convertisseur PDF intelligent
-   * @version     v2.516
+   * @version     v2.517
    * @description Convertisseur PDF → CSV pour KYF Dashboard.
    *              Détection automatique multi-courtiers, biffage pour les
    *              documents non reconnus (voir kyf_biffer_backend.gs).
@@ -2598,7 +2622,7 @@
    * @copyright   © 2026 Keep Your Folio (KYF) - keepyourfolio.fr
    * @license     PolyForm-Noncommercial-1.0.0
    */
-  console.log('%c Keep Your Folio %c PDF → CSV v2.516 %c keepyourfolio.fr ',
+  console.log('%c Keep Your Folio %c PDF → CSV v2.517 %c keepyourfolio.fr ',
     'background:#1a1f2e;color:#f0b429;font-weight:700;padding:4px 8px;border-radius:4px 0 0 4px',
     'background:#2563eb;color:#fff;font-weight:700;padding:4px 8px',
     'background:#1a1f2e;color:#aaa;padding:4px 8px;border-radius:0 4px 4px 0'
@@ -4576,7 +4600,7 @@
     return rows;
   }
 
-  // v2.516 - Spirica / Linxea, « Relevé de Situation » : une ligne de fonds en euros n'a ni nombre de parts ni valeur de
+  // v2.517 - Spirica / Linxea, « Relevé de Situation » : une ligne de fonds en euros n'a ni nombre de parts ni valeur de
   // part, seulement la « Valeur atteinte » (+ la date et le %). Le moteur générique rangeait les chiffres dans l'ordre
   // des colonnes : le montant tombait dans « Valeur de la part » et le « 100 % » dans « Nombre de parts », la ligne
   // était rejetée et le tableau restait vide. Ici le montant est pris dans la colonne « Valeur atteinte » (celle dont
@@ -6787,7 +6811,7 @@
     } else {
       if (courtier.id === 'bourso_vie' && layoutResult) layoutResult.boursoVieCentre = true;
       rows = extractTableData(elements, layoutResult);
-      // v2.516 : Spirica, lignes de fonds en euros (sans parts) : lues à part, elles remplacent celles que le moteur générique aurait mal rangées
+      // v2.517 : Spirica, lignes de fonds en euros (sans parts) : lues à part, elles remplacent celles que le moteur générique aurait mal rangées
       if (courtier.id === 'spirica') {
         try {
           const _fe = extractSpiricaFondsEuro(elements, docDevise);
