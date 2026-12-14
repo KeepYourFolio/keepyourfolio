@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.19.0.23
+  @version     : Beta 2.19.0.24
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5747,7 +5747,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.19.0.23</div>
+  <div class="kl-ver">Beta 2.19.0.24</div>
 </div>
 <script>
 (function(){
@@ -8596,7 +8596,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.19.0.23</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.19.0.24</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -48243,15 +48243,17 @@ function etfDragEnter(ev, tr){
   const targetEnv = ETF[targetIdx]?.enveloppe || 'PEA';
   const blocked = sourceEnv !== targetEnv;
   tr.style.cursor = blocked ? KYF_CURSOR_FORBIDDEN : '';
-  tr.style.borderTop = blocked ? '2px solid var(--red)' : '2px solid var(--accent)';
+  const _dn = _etfDragIdx < targetIdx;   // 2.19.0.24 : en descendant, le trait est sous la ligne visée (avant : toujours au-dessus, donc descendre d'un cran ne faisait rien)
+  tr.style.borderTop = (!_dn) ? (blocked ? '2px solid var(--red)' : '2px solid var(--accent)') : '';
+  tr.style.borderBottom = _dn ? (blocked ? '2px solid var(--red)' : '2px solid var(--accent)') : '';
 }
 function etfDragLeave(ev, tr){
-  tr.style.borderTop = '';
+  tr.style.borderTop = ''; tr.style.borderBottom = '';
   tr.style.cursor = '';
 }
 function etfDrop(ev, targetIdx){
   ev.preventDefault();
-  document.querySelectorAll('#etfTbody tr').forEach(tr => { tr.style.borderTop = ''; tr.style.cursor = ''; });
+  document.querySelectorAll('#etfTbody tr').forEach(tr => { tr.style.borderTop = ''; tr.style.borderBottom = ''; tr.style.cursor = ''; });
   if(_etfDragIdx === null || _etfDragIdx === targetIdx) return;
   const sourceEnv = ETF[_etfDragIdx]?.enveloppe || 'PEA';
   const targetEnv = ETF[targetIdx]?.enveloppe || 'PEA';
@@ -48259,7 +48261,7 @@ function etfDrop(ev, targetIdx){
   const item = ETF[_etfDragIdx];
   ETF.splice(_etfDragIdx, 1);
   let insertAt = targetIdx;
-  if(_etfDragIdx < targetIdx) insertAt -= 1;
+  // monter : avant la ligne visée ; descendre : après elle (la ligne visée a remonté d'un cran après le retrait)
   ETF.splice(insertAt, 0, item);
   _etfDragIdx = null;
   // Le tri manuel doit rester actif pour que l'ordre glissé soit respecté à l'affichage
@@ -48273,7 +48275,7 @@ function etfDrop(ev, targetIdx){
 }
 function etfDragEnd(ev){
   _etfDragIdx = null;
-  document.querySelectorAll('#etfTbody tr').forEach(tr => { tr.style.borderTop = ''; tr.style.cursor = ''; });
+  document.querySelectorAll('#etfTbody tr').forEach(tr => { tr.style.borderTop = ''; tr.style.borderBottom = ''; tr.style.cursor = ''; });
 }
 
 // ── Favoris (étoile) + recherche + « Voir plus » pour les tableaux de positions ──
@@ -56853,7 +56855,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.19.0.23\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.19.0.24\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -67939,14 +67941,16 @@ function cryptoDragStart(ev, ticker){
 }
 function cryptoDragEnter(ev, tr){
   if(_cryptoDragTicker === null) return;
-  tr.style.borderTop = '2px solid var(--accent)';
+  const arr = cryptoState.positions, di = arr.findIndex(p => p.ticker === _cryptoDragTicker), ti = arr.findIndex(p => p.ticker === tr.dataset.cryptoTicker);
+  const dn = di > -1 && ti > -1 && di < ti;   // 2.19.0.24 : en descendant, le trait est sous la ligne visée
+  tr.style.borderTop = dn ? '' : '2px solid var(--accent)'; tr.style.borderBottom = dn ? '2px solid var(--accent)' : '';
 }
 function cryptoDragLeave(ev, tr){
-  tr.style.borderTop = '';
+  tr.style.borderTop = ''; tr.style.borderBottom = '';
 }
 function cryptoDrop(ev, targetTicker){
   ev.preventDefault();
-  document.querySelectorAll('#cryptoTbody tr').forEach(tr => tr.style.borderTop = '');
+  document.querySelectorAll('#cryptoTbody tr').forEach(tr => { tr.style.borderTop = ''; tr.style.borderBottom = ''; });
   if(_cryptoDragTicker === null || _cryptoDragTicker === targetTicker) return;
   const arr = cryptoState.positions;
   const dragIdx   = arr.findIndex(p => p.ticker === _cryptoDragTicker);
@@ -67955,7 +67959,7 @@ function cryptoDrop(ev, targetTicker){
   const item = arr[dragIdx];
   arr.splice(dragIdx, 1);
   let insertAt = targetIdx;
-  if(dragIdx < targetIdx) insertAt -= 1;
+  // monter : avant la ligne visée ; descendre : après elle
   arr.splice(insertAt, 0, item);
   _cryptoDragTicker = null;
   // Le tri manuel doit rester actif pour que l'ordre glissé soit respecté à l'affichage
@@ -67969,7 +67973,7 @@ function cryptoDrop(ev, targetTicker){
 }
 function cryptoDragEnd(ev){
   _cryptoDragTicker = null;
-  document.querySelectorAll('#cryptoTbody tr').forEach(tr => tr.style.borderTop = '');
+  document.querySelectorAll('#cryptoTbody tr').forEach(tr => { tr.style.borderTop = ''; tr.style.borderBottom = ''; });
 }
 
 // Fermer le rappel d'écart : ne règle rien dans les données, juste masque ce rappel précis pour la session
@@ -86533,6 +86537,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.19.0.24 &middot; 14/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; ETF &amp; ACTIONS et CRYPTO : glisser une ligne vers le bas fonctionne maintenant (avant, déposer sur la ligne juste en dessous ne changeait rien). Le trait d'insertion se place sous la ligne visée quand on descend.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.19.0.23 &middot; 14/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; PORTEFEUILLE : le réglage « Taille de la courbe TENDANCE » est maintenant tout en haut de MODIFIER LA VUE, Colonnes, là où on le voit tout de suite. Guide et Quoi de neuf mis à jour.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.19.0.22 &middot; 14/12/2026</div>
