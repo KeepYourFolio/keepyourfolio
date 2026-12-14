@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.19.0.18
+  @version     : Beta 2.19.0.19
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5745,7 +5745,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.19.0.18</div>
+  <div class="kl-ver">Beta 2.19.0.19</div>
 </div>
 <script>
 (function(){
@@ -8594,7 +8594,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.19.0.18</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.19.0.19</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -53529,7 +53529,7 @@ let _gsBestCount = 0;        // nombre d'items dans le premier niveau quand _gsT
 let _gsNoResultsQuery = null; // requete brute quand aucun resultat, meme approximatif
 
 function openGlobalSearch(){
-  window._gsSetCache = null;
+  window._gsSetCache = null; window._gsInfoCache = null;
   document.getElementById('globalSearchOverlay').style.display = 'block';
   document.getElementById('globalSearchModal').style.display = 'flex';
   document.body.style.overflow = 'hidden';
@@ -53712,6 +53712,41 @@ function kyfBuildSearchIndex(){
       } });
     });
   } catch(err){}
+  // 2.19.0.19 : les lignes de la fenêtre Informations (Données locales, Points de restauration, Recalculer mes dernières séances...) sont cherchables
+  try{
+    if(!window._gsInfoCache){
+      const out = [], seen = new Set();
+      document.querySelectorAll('#infoPanel .kyf-ip-pane').forEach(pane => {
+        const k = String(pane.id || '').replace(/^ipPane_/, ''), nav = document.querySelector('#infoPanel .kyf-ip-nav[data-ip="' + k + '"]');
+        const navName = nav ? nav.textContent.replace(/\s+/g, ' ').trim() : '';
+        pane.querySelectorAll('button[onclick]').forEach(btn => {
+          const row = btn.parentElement; if(!row) return;
+          const box = row.querySelector(':scope > div'); if(!box) return;
+          const l = box.querySelector(':scope > div'); if(!l) return;
+          const lc = l.cloneNode(true); lc.querySelectorAll('.kyf-new-badge').forEach(b => b.remove());
+          const label = lc.textContent.replace(/\s+/g, ' ').trim();
+          if(label.length < 4 || label.length > 90 || seen.has(label)) return;
+          const d = l.nextElementSibling, desc = d ? d.textContent.replace(/\s+/g, ' ').trim() : '';
+          seen.add(label);
+          out.push({ type:'reglage', label, sub:'Informations' + (navName ? ' · ' + navName : ''), kw:kyfSearchNormalize(desc), pane:k, row });
+        });
+      });
+      window._gsInfoCache = out;
+    }
+    window._gsInfoCache.forEach(it => {
+      items.push({ type:'reglage', label:it.label, sub:it.sub, kw:it.kw, action: () => {
+        closeGlobalSearch();
+        setTimeout(() => {
+          try{
+            const ip = document.getElementById('infoPanel');
+            if(ip && ip.style.display === 'none') toggleInfoPanel();
+            kyfInfoPane(it.pane);
+            setTimeout(() => { try{ const el = it.row; el.scrollIntoView({ behavior:'smooth', block:'center' }); const tr = el.style.transition, bg = el.style.backgroundColor; el.style.transition = 'background-color .3s'; el.style.backgroundColor = 'rgba(240,180,41,0.28)'; setTimeout(() => { el.style.backgroundColor = bg; el.style.transition = tr; }, 1800); }catch(_){} }, 120);
+          }catch(err){ console.warn('[KYF] recherche Informations', err); }
+        }, 80);
+      } });
+    });
+  } catch(err){}
   try{
     guideSearchBuildIndex().forEach(g => {
       if(!g.title || /^sommaire$/i.test(g.title)) return;
@@ -53827,6 +53862,20 @@ function kyfGlobalSearchRun(query){
   scored.sort((a,b)=> (b.score - a.score) || ((_ord[a.item.type] ?? 5) - (_ord[b.item.type] ?? 5)));
   scored = scored.slice(0, 40);
   scored.forEach(x => { if(x.item.type === 'guide' && x.score < 50){ x.item.snip = kyfGsSnippet(x.item, q); } else if(x.item.snip) x.item.snip = ''; });
+  // 2.19.0.19 : le Guide « lu » : quand un passage du Guide répond à la recherche, on propose aussi la page, l'action ou le réglage cité dans ce passage
+  try{
+    if(q.length >= 4 && !scored.some(x => x.item.type !== 'guide' && x.score >= 50)){   // seulement si rien de direct n'a été trouvé
+      const have = new Set(scored.map(x => x.item)), extra = new Map();
+      const tk = q.split(/\s+/).filter(t => t.length > 2).sort((a, b) => b.length - a.length)[0] || q;
+      const cands = index.filter(it => (it.type === 'page' || it.type === 'action' || it.type === 'reglage') && !have.has(it) && kyfSearchNormalize(it.label).length >= 12 && /\s/.test(it.label.trim()));
+      scored.filter(x => x.item.type === 'guide' && x.item.body && x.score < 50).slice(0, 6).forEach(x => {
+        const g = x.item, p = g.body.indexOf(q) >= 0 ? g.body.indexOf(q) : g.body.indexOf(tk); if(p < 0) return;
+        const a = Math.max(0, p - 120), win = g.body.slice(a, p + q.length + 200);
+        cands.forEach(c => { const i = win.indexOf(kyfSearchNormalize(c.label)); if(i < 0) return; const d = Math.abs(i - (p - a)); const o = extra.get(c); if(!o || d < o.d) extra.set(c, { d, g }); });
+      });
+      Array.from(extra.entries()).sort((a, b) => a[1].d - b[1].d).slice(0, 3).forEach(([c, o]) => { c.snip = 'Cité dans le Guide : ' + o.g.label; scored.push({ item:c, score:55 }); });
+    }
+  } catch(err){}
 
   if(!scored.length){
     // Rien trouvé, même approximativement : suggestions "vous voulez dire"
@@ -56783,7 +56832,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.19.0.18\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.19.0.19\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -75528,6 +75577,7 @@ const GUIDE_PAGES = [
     body: `
       <div style="background:rgba(77,159,255,0.05);border:1px solid rgba(77,159,255,0.2);border-radius:10px;padding:14px 16px;margin-bottom:14px">
         <div style="font-size:13px;color:var(--text2);line-height:1.8">Ouvrez-la avec <strong style="color:var(--accent)">Ctrl+K</strong> (Cmd+K sur Mac) n'importe où dans l'app, ou en cliquant la barre "Rechercher..." en haut de la sidebar. Elle se replie en simple icône loupe quand la sidebar est réduite.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.8;margin-top:8px">Elle cherche aussi dans les lignes de la fenêtre <strong style="color:var(--text)">Informations</strong> (Recalculer mes dernières séances, Points de restauration...). Quand seul le Guide répond à votre recherche, elle propose avec lui la page, l'action ou le réglage cité dans le passage.</div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
         <div style="padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px">
@@ -83341,6 +83391,9 @@ document.addEventListener('DOMContentLoaded', function(){
 const KYF_NOUVEAUTES = {
   badge: ['veillephoto', 'divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-14b', date: '2026-12-14', items: [
+      { titre: 'Recherche plus intelligente', version: '2.19.0.19', texte: 'La recherche trouve maintenant les lignes de la fenêtre Informations (Recalculer mes dernières séances, Points de restauration...) et propose, avec le Guide, l\u2019écran ou le réglage qu\u2019il cite. Où : Ctrl+K.' }
+    ] },
     { id: 'a-2026-12-14a', date: '2026-12-14', items: [
       { titre: 'Versements en attente de crédit : confirmation automatique', version: '2.19.0.18', texte: 'Un versement AV ou PER « en attente de crédit » se confirme tout seul après le délai réglé (3 jours par défaut), ou dès qu\u2019un relevé du contrat le couvre. Où : Versements programmés, option « Mon assureur crédite avec du délai ».' }
     ] },
@@ -86456,6 +86509,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.19.0.19 &middot; 14/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; RECHERCHE (Ctrl+K) PLUS INTELLIGENTE : les lignes de la fenêtre Informations (Recalculer mes dernières séances, Points de restauration, Diagnostic...) sont maintenant trouvées, et quand seul le Guide répond à votre recherche, la page, l'action ou le réglage cité dans le passage est proposé avec lui.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.19.0.18 &middot; 14/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; VERSEMENTS AV / PER « EN ATTENTE DE CRÉDIT » : le crédit se confirme maintenant tout seul, quand le délai réglé dans la règle est passé (3 jours par défaut) ou quand un relevé du contrat couvre déjà le prélèvement. La confirmation à la main reste possible.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.19.0.17 &middot; 14/12/2026</div>
