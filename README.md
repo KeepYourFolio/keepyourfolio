@@ -1,6 +1,6 @@
 # Keep Your Folio (KYF)
 
-**Un tableau de bord patrimonial 100% gratuit, local et open source.**
+**Un tableau de bord patrimonial gratuit, sans serveur et open source.**
 
 🔗 [keepyourfolio.fr](https://keepyourfolio.fr)
 
