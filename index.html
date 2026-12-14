@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.19.0.20
+  @version     : Beta 2.19.0.21
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5747,7 +5747,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.19.0.20</div>
+  <div class="kl-ver">Beta 2.19.0.21</div>
 </div>
 <script>
 (function(){
@@ -8596,7 +8596,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.19.0.20</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.19.0.21</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -53860,6 +53860,25 @@ function kyfGlobalSearchRun(query){
     }).filter(x => x.best <= tolerance);
   }
 
+  // 2.19.0.21 : phrase entière avec une faute ou un accord différent (« derniers séances » pour « dernières séances ») : on compare mot par mot, avec une tolérance
+  if(!scored.length){
+    const tk = q.split(/\s+/).filter(t => t.length >= 3);
+    if(tk.length >= 2){
+      const need = Math.max(2, Math.ceil(tk.length * 0.75));
+      scored = index.map(it => {
+        const ws = kyfSearchNormalize(it.label + ' ' + (it.sub || '') + ' ' + (it.kw || '')).split(/[^a-z0-9]+/).filter(Boolean);
+        const lw = kyfSearchNormalize(it.label).split(/[^a-z0-9]+/).filter(Boolean);
+        let n = 0, nl = 0;
+        tk.forEach(t => {
+          const tol = Math.max(1, Math.ceil(t.length / 4));
+          const hit = w => w === t || w.startsWith(t) || (Math.abs(w.length - t.length) <= tol && levenshtein(t, w) <= tol);
+          if(ws.some(hit)){ n++; if(lw.some(hit)) nl++; }
+        });
+        return { item: it, n, score: n >= need ? 40 + nl * 6 + n : 0 };
+      }).filter(x => x.score > 0);
+    }
+  }
+
   const _ord = { page:0, action:1, reglage:2, data:3, guide:4 };
   scored.sort((a,b)=> (b.score - a.score) || ((_ord[a.item.type] ?? 5) - (_ord[b.item.type] ?? 5)));
   scored = scored.slice(0, 40);
@@ -56834,7 +56853,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.19.0.20\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.19.0.21\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -86511,6 +86530,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.19.0.21 &middot; 14/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; RECHERCHE (Ctrl+K) : une phrase avec une faute ou un accord différent (« recalculer mes derniers séances ») trouve quand même la bonne ligne, en comparant les mots un par un.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.19.0.20 &middot; 14/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; SURVOLS QUI CLIGNOTAIENT (étoile des cartes, onglets, boutons) : le gris de survol apparaît et disparaît maintenant d'un coup, sans la petite transition qui le faisait clignoter deux fois sur Edge et Brave.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.19.0.19 &middot; 14/12/2026</div>
