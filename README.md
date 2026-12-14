@@ -1,12 +1,12 @@
 # Keep Your Folio (KYF)
 
-**Un tableau de bord patrimonial gratuit, sans serveur, au code consultable.**
+**Un tableau de bord patrimonial gratuit, sans serveur, au code source public.**
 
 🔗 [keepyourfolio.fr](https://keepyourfolio.fr)
 
 ## English summary
 
-Keep Your Folio (KYF) is a free personal wealth dashboard with source-available code (non-commercial use). It tracks stocks, ETFs, crypto, precious metals, real estate, life insurance, savings and more, all in a single self-contained HTML file. Your data stays in your browser by default (local-first): no mandatory account, no backend server. Optional, opt-in encrypted cloud sync is available if you want to access your data across devices. KYF is in public beta and under active development.
+Keep Your Folio (KYF) is a free personal wealth dashboard with public source code (PolyForm Noncommercial 1.0.0). It tracks stocks, ETFs, crypto, precious metals, real estate, life insurance, savings and more, all in a single self-contained HTML file. Your data stays in your browser by default (local-first): no mandatory account, no backend server. Optional, opt-in encrypted cloud sync is available if you want to access your data across devices. KYF is in public beta and under active development.
 
 ## 🎯 À propos
 
@@ -74,9 +74,9 @@ KYF s'appuie sur des sources de données et des contributions communautaires (Ya
 
 ## ⚖️ Licence
 
-Le code de KYF est consultable et gratuit pour un usage non commercial, sous licence **PolyForm Noncommercial 1.0.0**. Voir [LICENSE](LICENSE).
+Le code source de KYF est public, sous licence **PolyForm Noncommercial 1.0.0** ([texte officiel](https://polyformproject.org/licenses/noncommercial/1.0.0)). Voir [LICENSE](LICENSE).
 
-En pratique : vous pouvez lire, étudier, utiliser et modifier KYF pour votre usage personnel ou non commercial. Toute utilisation commerciale (revente, exploitation, redistribution à des fins commerciales) demande l'accord préalable de l'éditeur. Ce n'est donc pas un logiciel open source au sens strict.
+En pratique, la licence ci-dessus fait foi. Toute utilisation commerciale (revente, exploitation, redistribution à des fins commerciales) demande l'accord préalable de l'éditeur. Ce n'est donc pas un logiciel open source au sens strict.
 
 - Composants tiers et crédits : [NOTICE](NOTICE)
 - Nom et logo : [TRADEMARKS.md](TRADEMARKS.md)
