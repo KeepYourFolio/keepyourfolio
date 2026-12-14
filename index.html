@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.19.0.25
+  @version     : Beta 2.19.0.26
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5747,7 +5747,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.19.0.25</div>
+  <div class="kl-ver">Beta 2.19.0.26</div>
 </div>
 <script>
 (function(){
@@ -8596,7 +8596,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.19.0.25</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.19.0.26</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -52548,7 +52548,8 @@ function clearSourceError(source){
 
 function updateNotifBadge(){
   try{ ['warnings','auto'].forEach(t => { const n0 = logs[t].length; logs[t] = logs[t].filter(e => !e.expiry || e.expiry > Date.now()); }); }catch(_){}   // un minuteur retardé (onglet en veille) ne laisse plus une pastille sur un message déjà expiré
-  const ioInfos = logs.infos.filter(e => e.source === 'io').length;
+  const ioInfos = logs.infos.length;   // 2.19.0.26 : toutes les infos de l'onglet INFOS comptent (avant : seulement celles d'import/export), pour que la bulle bleue suive l'onglet
+  const autoCount = logs.auto.length;
   const anomalyCount = (typeof kyfDetectAnomalies === 'function') ? kyfDetectAnomalies().length : 0;
   let rappelCount = 0; try{ rappelCount = kyfGeoRappelItems().length; }catch(_){}
   const warnReal = logs.warnings.length;   // l'onglet AUTO ne déclenche pas la pastille
@@ -52558,11 +52559,14 @@ function updateNotifBadge(){
   if(!badge) return;
   // 2.16.3.12 : comme la corbeille, la cloche n'apparaît que s'il y a une notification (elle reste tant que la fenêtre est ouverte)
   try{ const _np = document.getElementById('notifPanel'); if(btn) btn.style.display = (total > 0 || logs.auto.length > 0 || (_np && _np.style.display !== 'none')) ? '' : 'none'; }catch(_){}
-  if(total > 0){
+  if(total === 0 && autoCount > 0){   // 2.19.0.26 : seulement des protections automatiques : bulle verte (la plus discrète, toute autre catégorie passe avant)
+    badge.style.display = 'block'; badge.textContent = autoCount > 99 ? '99+' : autoCount; badge.style.background = '#2e9e7a';
+    if(btn) btn.style.color = 'var(--text2)';
+  } else if(total > 0){
     badge.style.display = 'block';
     badge.textContent   = total > 99 ? '99+' : total;
     // Couleur de la bulle = catégorie prioritaire présente (erreurs > warnings
-    // > anomalies > infos), comme une notification de téléphone - pas toujours
+    // > anomalies > rappels > infos > auto en vert si c'est tout ce qu'il y a), comme une notification de téléphone - pas toujours
     // rouge, pour refléter la vraie gravité de ce qu'il y a à voir.
     const bubbleColor = logs.errors.length > 0 ? '#ff4560'
       : warnReal > 0 ? '#f0b429'
@@ -55233,7 +55237,7 @@ function renderNotifContent(){
         setTimeout(()=>{
           const idx  = parseInt(item.dataset.idx);
           const type = item.dataset.type;
-          logs[type].splice(logs[type].length - 1 - idx, 1);
+          logs[type].splice(idx, 1);   // 2.19.0.26 : data-idx est déjà la position dans la liste (avant : on retirait l'entrée symétrique, donc parfois une autre que celle balayée)
           updateNotifBadge();
           renderNotifContent();
         }, 300);
@@ -55259,8 +55263,9 @@ function renderNotifContent(){
 }
 
 function clearLogs(){
-  logs.errors = []; logs.warnings = []; logs.infos = []; logs.auto = [];
-  unreadCount = 0;
+  // 2.19.0.26 : VIDER ne vide que l'onglet affiché (avant : les quatre d'un coup, même ceux qu'on ne voyait pas)
+  if(['errors','warnings','infos','auto'].includes(activeNotifTab)) logs[activeNotifTab] = [];
+  if(!logs.errors.length && !logs.warnings.length && !logs.infos.length && !logs.auto.length) unreadCount = 0;
   updateNotifBadge();
   renderNotifContent();
 }
@@ -56855,7 +56860,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.19.0.25\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.19.0.26\n%cLogiciel libre sous licence AGPL-3.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -71077,7 +71082,7 @@ function contactDownloadCopy(){
       <div id="notifContent" style="flex:1;min-height:0;overflow-y:auto;padding:4px 8px 4px 0"></div>
       <!-- Actions -->
   <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
-    <button onclick="clearLogs()" style="flex:1;font-family:'Inter',sans-serif;font-size:9px;font-weight:700;background:none;border:1px solid rgba(255,69,96,0.55);color:var(--red);padding:7px 10px;border-radius:8px;cursor:pointer;letter-spacing:.5px;transition:background .15s;display:inline-flex;align-items:center;justify-content:center;gap:5px" onmouseover="this.style.background='rgba(255,69,96,0.14)'" onmouseout="this.style.background='none'"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M8.5 6V4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2"/></svg> VIDER</button>
+    <button onclick="clearLogs()" title="Vide seulement l’onglet affiché" style="flex:1;font-family:'Inter',sans-serif;font-size:9px;font-weight:700;background:none;border:1px solid rgba(255,69,96,0.55);color:var(--red);padding:7px 10px;border-radius:8px;cursor:pointer;letter-spacing:.5px;transition:background .15s;display:inline-flex;align-items:center;justify-content:center;gap:5px" onmouseover="this.style.background='rgba(255,69,96,0.14)'" onmouseout="this.style.background='none'"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M8.5 6V4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2"/></svg> VIDER</button>
     <button id="notifCopyBtn" onclick="kyfCopyLogs()" title="Copie les messages de l’onglet affiché, tels quels, pour les coller ailleurs" style="flex:1;font-family:'Inter',sans-serif;font-size:9px;font-weight:700;background:none;border:1px solid var(--border2);color:var(--text3);padding:7px 10px;border-radius:8px;cursor:pointer;letter-spacing:.5px;transition:background .15s;display:inline-flex;align-items:center;justify-content:center;gap:5px" onmouseover="this.style.background='var(--hov-bg)'" onmouseout="this.style.background='none'"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> <span>COPIER</span></button>
     <button onclick="downloadLogs()" style="flex:1;font-family:'Inter',sans-serif;font-size:9px;font-weight:700;background:none;border:1px solid var(--border2);color:var(--text3);padding:7px 10px;border-radius:8px;cursor:pointer;letter-spacing:.5px;transition:background .15s;display:inline-flex;align-items:center;justify-content:center;gap:5px" onmouseover="this.style.background='var(--hov-bg)'" onmouseout="this.style.background='none'"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> TÉLÉCHARGER</button>
     <button id="notifSupportBtn" onclick="kyfSendLogsToContact()" title="Joint un rapport de logs anonymisé (URLs, emails et montants masqués) au formulaire de contact" style="flex:1.6;font-family:'Inter',sans-serif;font-size:9px;font-weight:700;background:#f0b429;border:1px solid #f0b429;color:#000;padding:7px 10px;border-radius:8px;cursor:pointer;letter-spacing:.5px;transition:opacity .15s;display:inline-flex;align-items:center;justify-content:center;gap:5px" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg> ENVOYER AU SUPPORT</button>
@@ -86537,6 +86542,9 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.19.0.26 &middot; 14/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; NOTIFICATIONS : la cloche affiche une bulle verte quand il n'y a que des protections automatiques (onglet AUTO) ; la bulle bleue suit tout l'onglet INFOS. Priorité des couleurs : rouge (erreurs), jaune (warnings), violet (anomalies), orange (rappels), bleu (infos), vert (auto).</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; NOTIFICATIONS : VIDER ne vide plus que l'onglet affiché (avant, il effaçait aussi les autres) ; balayer un message le supprime bien lui, et pas un autre.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.19.0.25 &middot; 14/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; POINTS INFO (i) de MODIFIER LA VUE et des réglages WebDAV : même aspect et même survol que tous les autres points info (pas de cercle jaune, fond de survol habituel).</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.19.0.24 &middot; 14/12/2026</div>
