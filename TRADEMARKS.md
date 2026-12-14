@@ -1,6 +1,6 @@
 # Nom et logo
 
-Le code de KYF est libre (AGPL-3.0-or-later). Le **nom** « Keep Your Folio », « KYF » et le **logo** ne font pas partie de la licence du code.
+Le code de KYF est consultable (PolyForm Noncommercial 1.0.0). Le **nom** « Keep Your Folio », « KYF » et le **logo** ne font pas partie de la licence du code.
 
 - Vous pouvez forker, modifier et relier KYF à d'autres outils.
 - Si vous publiez une version **modifiée**, donnez-lui un autre nom et un autre logo, et indiquez qu'elle est basée sur KYF.
