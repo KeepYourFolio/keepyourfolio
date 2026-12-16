@@ -66,6 +66,8 @@ Scannez ce QR code avec l'application PayPal.
 
 <img src="img/don-paypal-qr.png" alt="QR code PayPal pour soutenir Keep Your Folio" width="220">
 
+Jérémie M
+
 Ce QR code publié ici fait foi. Si un doute existe sur celui affiché dans l'application ou sur le site, c'est celui-ci qui compte.
 
 ### Don en crypto (USDC)
