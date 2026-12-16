@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.1.00
+  @version     : Beta 2.20.1.35
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -68,6 +68,9 @@ body.kyf-th-dock.kyf-ann-ouvert #idxBandWrap{opacity:1!important;visibility:visi
 body.kyf-th-dock.kyf-ann-ouvert #idxBandWrap#idxBandWrap #idxBand{visibility:hidden!important}
 body.kyf-th-dock.kyf-ann-ouvert #idxBandWrap#idxBandWrap #kyfAnnonceBand,body.kyf-th-dock.kyf-ann-ouvert #idxBandWrap#idxBandWrap #kyfAnnonceBand *{pointer-events:auto!important}
 body.kyf-th-dock.kyf-ann-ouvert #kyfAnnonceBand{background:var(--bg2)!important;opacity:1!important;box-shadow:0 14px 30px rgba(10,20,50,.28)}
+/* 2.20.1.32 : l'annonce ouverte qui se range file vers sa pastille de la barre du haut (au lieu de s'évaporer sur place) ; le conteneur ne s'efface qu'à la fin du trajet */
+body.kyf-ann-fly #idxBandWrap{transition:opacity .16s ease .3s,visibility 0s linear .48s!important}
+body.kyf-ann-fly.kyf-th-dock:not(.kyf-ann-ouvert) #kyfAnnonceBand{transform:translate(var(--adx,0px),var(--ady,-10px)) scale(.12)!important;opacity:0!important;transition:transform .46s cubic-bezier(.55,0,.85,.45),opacity .18s ease .3s,background-color .35s ease,box-shadow .35s ease!important}
 /* 2.16.3.55 : les pastilles de la barre du haut arrivent (et repartent) en fondu avec un léger glissement vertical */
 .kyf-dock-p{animation:kyfDockIn .4s cubic-bezier(.2,.9,.3,1) both}
 .kyf-dock-p.kyf-dock-out{animation:kyfDockOut .26s ease-in both;pointer-events:none}
@@ -491,7 +494,10 @@ function kyfParisWall(d){
         autour, ex. "Première phrase.\nDeuxième phrase.").
         Un message court tient sur une ligne ; plus long, il s'affiche
         sur plusieurs lignes dans un encadré, sans déborder.
-        Limite : 320 caractères. Au-delà, coupé proprement avec "…".
+        LIMITE : 240 caractères par message, pour tout ce qui s'affiche (titre + intitulés + textes, sans compter ** et ::).
+        Pourquoi : sur un portable 15 pouces, un message plus long passe sur 4 lignes ou plus et le bandeau devient trop haut.
+        Repères : titre 55 caractères au plus (il ne passe jamais à la ligne), ~100 par colonne, 2 colonnes au plus.
+        Au-delà de 240, le message est coupé avec « … » et un avertissement apparaît dans la console du navigateur : raccourcis-le.
         Mise en page « titre + colonnes » : 1re ligne = le titre ; chaque ligne
         suivante au format « Intitulé :: texte » devient une colonne ; **mot**
         met le mot en gras. Sans « :: », le texte s'affiche en simple bloc.
@@ -502,11 +508,11 @@ function kyfParisWall(d){
      ══════════════════════════════════════════════════════════════════ -->
 <script>
   const KYF_ANNONCE_ACTIVE = true;
-  const KYF_ANNONCE_TEXTE  = "Un utilisateur nous a écrit sans nous laisser de contact\nVotre message :: Vous nous avez signalé l'ETF **Amundi MSCI All Country World** (LU1829220216). Nous n'avons pas pu vous répondre.\nNous écrire :: Bouton **Contact & Bugs**, en bas du menu, en indiquant votre contrat.\n---\nUn souci avec un import ?\nBesoin d'aide :: Un fichier qui ne passe pas, un relevé en dollars, un doute ? **On est là pour ça**.\nNous contacter :: Bouton **Contact & Bugs**, en bas du menu.\n---\nKeep Your Folio cherche un community manager\nLe poste :: Faire vivre nos réseaux et les forums, en semaine, hors jours fériés. Poste **bénévole**, sans quota : **la régularité** compte plus que le nombre.\nLe profil :: Un français soigné, sans faute.\nPostuler :: Bouton **Contact**, case **Postuler**.";
+  const KYF_ANNONCE_TEXTE  = "Un utilisateur nous a écrit sans nous laisser de contact\nVotre message :: Nous n'avons pas pu répondre à votre signalement de l'ETF **Amundi MSCI All Country World**.\nNous écrire :: Bouton **Contact & Bugs**, en bas du menu, avec votre contrat.\n---\nUn souci avec un import ?\nBesoin d'aide :: Un fichier qui ne passe pas, un relevé en dollars, un doute ? **On est là pour ça**.\nNous contacter :: Bouton **Contact & Bugs**, en bas du menu.";
   // Annonce ciblée : affichée à la place de la générale, seulement chez ceux qui ont configuré l'Intraday (URL enregistrée).
   // Fermée, elle ne revient plus ; la générale reprend alors sa place. Mets false pour la retirer.
   const KYF_ANNONCE_INTRADAY_ACTIVE = false;
-  const KYF_ANNONCE_INTRADAY_TEXTE  = "Intraday : si vous recevez des mails Google « Summary of failures » sur Keep Your Folio - Intraday, ouvrez votre projet Apps Script, onglet Déclencheurs, supprimez celui sur installerMonDeclencheur et gardez un seul déclencheur sur kyfIntradayTick (toutes les 5 minutes). Cette fonction ne se lance qu'une fois, à la main.";
+  const KYF_ANNONCE_INTRADAY_TEXTE  = "Intraday : si vous recevez des mails Google « Summary of failures », ouvrez votre projet Apps Script, onglet Déclencheurs, supprimez celui sur installerMonDeclencheur et gardez un seul déclencheur sur kyfIntradayTick (toutes les 5 minutes).";
   // Couleurs gains / pertes des graphiques : remplace les teintes vert / rouge d'origine par celles du schéma choisi (Paramètres > Couleurs).
   // Sans schéma personnalisé, la couleur d'origine est renvoyée telle quelle. Utilisable dans les fonctions de dessin des graphiques.
   const KYF_SC_FAM = {
@@ -1564,7 +1570,8 @@ select:focus {
 [data-theme="light"] .scpi-group-label { color: #1a4fa8 !important; }
 [data-theme="light"] .scpi-group-valeur { color: #1a4fa8 !important; }
 [data-theme="light"] .scpi-source-link { color: #1a4fa8 !important; }
-[data-theme="light"] .compare-cb-selected { color: #1a4fa8 !important; }
+/* 2.20.1.08 : case cochée du comparateur : couleur d'accent de Keep Your Folio (jaune / orange), plus de bleu */
+[data-theme="light"] .compare-cb-selected { color: var(--accent) !important; }
 /* Correctif global : tout lien utilisant var(--accent) est assombri en
    thème clair - évite de devoir ajouter une classe à chaque nouveau lien
    (contrairement à scpi-source-link etc. ajoutés au cas par cas avant) */
@@ -2489,7 +2496,7 @@ button.kyf-toggle-active[style],.kyf-seg button.kyf-toggle-active{background:#f0
 #modalContact.ct-2>div{height:min(640px,94vh)!important}
 #modalContact.ct-2 #contactFormView{flex:1}
 #modalContact.ct-2 #ctCols{flex:1;min-height:0}
-#modalContact.ct-2 #ctColR>.ct-adv:first-child{width:100%!important;margin:0 0 12px!important;justify-content:flex-start}
+#modalContact.ct-2 #ctColR>.ct-adv:first-child{width:fit-content!important;max-width:100%!important;margin:0 0 12px!important;justify-content:flex-start}   /* 2.20.1.20 : le cadre fait la longueur de son texte, pas celle de la colonne */
 #modalContact.ct-2 #ctColL{justify-content:flex-start}
 #modalContact.ct-2 #ctColL #contactCategoryChips{gap:8px;margin-bottom:22px!important}
 #modalContact.ct-2 #ctColL #contactCategoryChips button{padding:10px 11px!important}
@@ -5491,15 +5498,62 @@ button[onmousedown*="kyfSpinStart"]:active { background: var(--kyf-spin-active) 
 /* Arrivée et départ « verre liquide », version lente : la capsule émerge d'une goutte floue, un reflet la traverse, puis elle se dissout. */
 .kyf-glass-notif { position: fixed; left: 50%; overflow: hidden; transform: translateX(-50%) translateY(calc(8px - var(--stack-offset,0px))) scale(.86);
   opacity: 0; filter: blur(16px); pointer-events: none;
-  transition: transform .85s cubic-bezier(.4,0,.8,.4), opacity .7s ease-in, filter .85s ease-in; }
+  transition: transform .85s cubic-bezier(.4,0,.8,.4), opacity .7s ease-in, filter .85s ease-in, bottom .5s cubic-bezier(.2,.8,.2,1); }
 .kyf-glass-notif.kyf-toast-visible, #kyfPullBanner.kpb-in { transform: translateX(-50%) translateY(calc(0px - var(--stack-offset,0px))) scale(1);
   opacity: 1; filter: blur(0); pointer-events: auto;
-  transition: transform 1.5s cubic-bezier(.2,.9,.3,1.12), opacity .9s ease-out, filter 1.1s ease-out; }
+  transition: transform 1.5s cubic-bezier(.2,.9,.3,1.12), opacity .9s ease-out, filter 1.1s ease-out, bottom .5s cubic-bezier(.2,.8,.2,1); }
 .kyf-glass-notif::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
   background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.5) 48%, transparent 66%); transform: translateX(-110%); }
 .kyf-glass-notif.kyf-toast-visible::after, #kyfPullBanner.kpb-in::after { animation: kyfNotifSheen 1.9s .36s ease-out both; }
 @keyframes kyfNotifSheen { 0% { opacity: 1; transform: translateX(-110%); } 100% { opacity: 1; transform: translateX(110%); } }
 @media (prefers-reduced-motion: reduce) { .kyf-glass-notif, .kyf-glass-notif.kyf-toast-visible, #kyfPullBanner.kpb-in { transition-duration: .01s !important; } .kyf-glass-notif::after { animation: none !important; } }
+
+/* 2.20.1.13 : toutes les notifications du bas ont la même largeur (comme sur iPhone) ; quand l'une part, les autres glissent pour reprendre sa place */
+.kyf-glass-notif { width: 380px !important; max-width: calc(100vw - 32px) !important; min-height: 58px; box-sizing: border-box; }
+/* 2.20.1.16 : les notifications qui n'ont pas la classe commune (synchro, rattrapage, annuler, version, Google) prennent la même largeur, sinon celle de synchro restait plus large */
+#kyfSyncToast:not(.kyf-pile-back), #kyfRitToast:not(.kyf-pile-back), #_catchupBanner:not(.kyf-pile-back), #kyfUndoToast:not(.kyf-pile-back), #kyfVerBar:not(.kyf-pile-back), #kyfPullBanner:not(.kyf-pile-back), #kyfQuickToast:not(.kyf-pile-back), #_scheduleToast:not(.kyf-pile-back) { width: 380px !important; min-width: 0 !important; max-width: calc(100vw - 32px) !important; min-height: 58px; box-sizing: border-box; border-radius: 22px; }
+/* 2.20.1.18 : les croix de fermeture sont toutes à la même place, au bord droit de la notification (pas collées au texte), pour fermer vite en visant toujours le même endroit */
+.kyf-glass-notif, #kyfSyncToast:not(.kyf-pile-back), #kyfRitToast:not(.kyf-pile-back), #_catchupBanner:not(.kyf-pile-back) { padding-right: 12px !important; }
+.kyf-glass-notif > span:not(.kyf-toast-icon), #kyfSyncToast > span:not(.kyf-toast-icon), #kyfRitToast > span:not(.kyf-toast-icon), #_catchupBanner > span:not(.kyf-toast-icon), #kyfPullBanner > div { flex: 1 1 auto; min-width: 0; }
+.kyf-glass-notif .kyf-toast-close, #kyfSyncToast .kyf-toast-close, #kyfRitToast .kyf-toast-close, #_catchupBanner .kyf-toast-close { margin-left: auto; width: 22px; height: 22px; flex: 0 0 22px; }
+/* Pile de notifications (2.20.1.02) : plusieurs notifications = une pile avec compteur, un clic la déploie */
+/* 2.20.1.11 : dès qu'une pile existe, plus de flou d'arrivée ni de reflet sur aucune notification : sinon chacune « clignote » à tour de rôle quand plusieurs arrivent ensemble */
+html.kyf-pile-on :is(.kyf-glass-notif, #kyfSyncToast, #kyfRitToast, #_catchupBanner, #kyfPullBanner) { filter: none !important; transition-property: transform, opacity, bottom !important; transition-duration: .26s, .22s, .3s !important; transition-timing-function: cubic-bezier(.2,.8,.2,1) !important; }   /* 2.20.1.23 plus rapide ; 2.20.1.22 : les notifications de synchro et de rattrapage glissent aussi (avant elles sautaient à leur place, d'où le décalage) */
+html.kyf-pile-on :is(.kyf-glass-notif, #kyfSyncToast, #kyfRitToast, #_catchupBanner)::after { animation: none !important; opacity: 0 !important; }
+/* 2.20.1.24 : en pile, plus de flou d'arrière-plan (6 flous en direct sur une grande page = 1 à 2 s de latence sur un portable) ; fond presque opaque à la place, et animation sur la carte graphique */
+html.kyf-pile-on :is(.kyf-glass-notif, #kyfSyncToast, #kyfRitToast, #_catchupBanner, #kyfPullBanner, #kyfNotifPileBar) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: color-mix(in srgb, var(--bg2) 96%, transparent) !important; will-change: transform, opacity; }
+@keyframes kyfBarIn { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+#kyfNotifPileBar { animation: kyfBarIn .22s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--bar-d, 0ms); }
+.kyf-pile-back { transform: translateX(-50%) translateY(calc(0px - var(--pile-y,0px))) scale(var(--pile-s,.94)) !important; opacity: var(--pile-o,.8) !important; pointer-events: none !important;
+  width: var(--pile-w,auto) !important; height: var(--pile-h,auto) !important; min-width: 0 !important; overflow: hidden !important; z-index: 2147482990 !important; filter: none !important;
+  transition: transform .24s ease, opacity .22s ease, bottom .3s cubic-bezier(.2,.8,.2,1) !important; }
+.kyf-pile-back > * { visibility: hidden; }
+html.kyf-pile-collapsed .kyf-pile-front { cursor: pointer; }
+.kyf-pile-x { display: none; }
+html.kyf-pile-on .kyf-pile-x { display: inline-flex; }
+#kyfNotifPileVeil { position: fixed; inset: 0; z-index: 2147482999; background: rgba(20,30,50,.22); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+#kyfNotifPileVeil.on { opacity: 1; pointer-events: auto; }
+[data-theme="dark"] #kyfNotifPileVeil { background: rgba(0,0,0,.34); }
+#kyfNotifPileBadge { position: fixed; z-index: 2147483001; display: none; align-items: center; gap: 6px; border: none; cursor: pointer; padding: 4px 11px; border-radius: 999px;
+  background: #f0b429; color: #000; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700; transform: translateX(-100%); box-shadow: 0 6px 16px rgba(0,0,0,.22); transition: filter .15s; }
+#kyfNotifPileBadge:hover { filter: brightness(1.12); }
+#kyfNotifPileBar { position: fixed; left: 50%; transform: translateX(-50%); z-index: 2147483001; display: none; align-items: center; justify-content: space-between; gap: 14px; box-sizing: border-box; min-width: 0; padding: 4px 6px 4px 12px;
+  background: color-mix(in srgb, var(--bg2) 80%, transparent); backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid var(--border2); border-radius: 16px; box-shadow: 0 10px 26px rgba(0,0,0,0.2); font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--text); }
+.kyf-pile-btns { display: flex; gap: 6px; }
+.kyf-pile-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 26px; padding: 0 !important; }
+.kyf-pile-btn svg { display: block; }
+.kyf-pile-btn .kyf-anim-slash { display: none; }
+.kyf-pile-btn.is-off .kyf-anim-slash { display: block; }
+#kyfNotifPileCount { font-size: 10px; }
+/* animations coupées (bouton de la barre) : aucune transition ni animation pendant que la pile est affichée */
+/* 2.20.1.31 : « mode léger » (bouton éclair) = plus d'animation ET plus de flou, d'ombre, de voile coloré ni de calque dédié : le moins de travail possible pour un PC lent */
+html.kyf-noanim :is(.kyf-glass-notif, #kyfSyncToast, #kyfRitToast, #_catchupBanner, #kyfPullBanner, #kyfVerBar, #kyfQuickToast, #_scheduleToast, #kyfUndoToast, #kyfNotifPileBar) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; filter: none !important; will-change: auto !important; }
+html.kyf-noanim :is(.kyf-glass-notif, #kyfNotifPileBar) { background: color-mix(in srgb, var(--bg2) 98%, transparent) !important; }
+html.kyf-noanim #kyfNotifPileVeil { background: transparent !important; transition: none !important; }
+html.kyf-noanim.kyf-pile-on :is(.kyf-glass-notif, #kyfSyncToast, #kyfRitToast, #_catchupBanner, #kyfPullBanner, #kyfVerBar, #kyfNotifPileBar, #kyfNotifPileVeil, #kyfNotifPileBadge, .kyf-pile-back) { transition: none !important; animation: none !important; transition-delay: 0s !important; }
+.kyf-pile-btn { font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--accent); background: var(--btn-secondary-bg); border: 1px solid var(--accent); border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }   /* 2.20.1.12 : même style que les boutons AJOUTER / IMPORTER */
+.kyf-pile-btn:hover { background: #f0b429; color: #000; box-shadow: 0 2px 8px rgba(240,180,41,.35); }
 .kyf-toast-icon {
   width: 26px; height: 26px; border-radius: 9px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
@@ -5629,10 +5683,13 @@ html:not(.kyf-nav-clavier) .icon-btn:focus-visible,html:not(.kyf-nav-clavier) bu
 </script>
 </head>
 <body>
-<style id="kyfNoNotifLock">body:has(#kyfLock[style*="display: flex"]) :is(#_scheduleToast,#kyfSyncToast,#kyfRitToast,#kyfUndoToast,#_catchupBanner,#kyfNewCap,.kyf-glass-notif),body:has(#kyfVeille[style*="display: flex"]) :is(#_scheduleToast,#kyfSyncToast,#kyfRitToast,#kyfUndoToast,#_catchupBanner,#kyfNewCap,.kyf-glass-notif){display:none!important}</style>
+<style id="kyfNoNotifLock">body:has(#kyfLock[style*="display: flex"]) :is(#_scheduleToast,#kyfSyncToast,#kyfRitToast,#kyfUndoToast,#_catchupBanner,#kyfNewCap,#kyfVerBar,#kyfPullBanner,#kyfQuickToast,.kyf-glass-notif,#kyfNotifPileBadge,#kyfNotifPileBar,#kyfNotifPileVeil),body:has(#kyfVeille[style*="display: flex"]) :is(#_scheduleToast,#kyfSyncToast,#kyfRitToast,#kyfUndoToast,#_catchupBanner,#kyfNewCap,#kyfVerBar,#kyfPullBanner,#kyfQuickToast,.kyf-glass-notif,#kyfNotifPileBadge,#kyfNotifPileBar,#kyfNotifPileVeil){display:none!important}</style>
 <style id="kyfVeilleCss">
 #kyfVeille{display:none;position:fixed;inset:0;z-index:2147482000;flex-direction:column;background:var(--vb);color:var(--vt);font-family:'Inter',system-ui,sans-serif;cursor:pointer;--vb:#0d1220;--vt:#e6ebf5;--vg:#f0b429;--vd:#2a3350;--vw:#9fb0d4;--vm:#8ea0c4;--vc:#151b2e;--vy:#e0ecff;--vk:#c8d2e8;--vh:rgba(240,180,41,.16);--vr:#ff4560}
 #kyfVeille[data-vt="light"]{--vb:#eef2fa;--vt:#0f1a33;--vg:#b87900;--vd:#c3cee6;--vw:#4a5a85;--vm:#55658e;--vc:#ffffff;--vy:#0f1a33;--vk:#2c3b63;--vh:rgba(184,121,0,.16);--vr:#d6203f}
+html.kyf-veille-on,html.kyf-veille-on body{overflow:hidden!important}
+html.kyf-veille-on{scrollbar-width:none}
+html.kyf-veille-on::-webkit-scrollbar{display:none}
 #kyfVeille .vh{position:absolute;right:-12vw;top:-18vh;width:48vw;height:48vw;border-radius:50%;background:radial-gradient(circle,var(--vh),rgba(0,0,0,0) 70%);animation:kyfVDrift 40s ease-in-out infinite;pointer-events:none}
 @keyframes kyfVDrift{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,26px)}}
 #kyfVeille .vm{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;min-height:0}
@@ -5679,7 +5736,7 @@ html:not(.kyf-nav-clavier) .icon-btn:focus-visible,html:not(.kyf-nav-clavier) bu
   <div class="vf">
     <div class="vlg"><div style="display:flex;align-items:baseline"><span style="color:var(--vw);font-weight:400;font-size:15px;letter-spacing:3px;text-transform:uppercase">Keep</span><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:#d97706;margin:0 5px;position:relative;top:-1px"></span><span style="color:var(--vy);font-weight:300;font-size:15px;letter-spacing:3px;text-transform:uppercase">Your</span><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:#d97706;margin:0 5px;position:relative;top:-1px"></span><span style="color:#d97706;font-weight:700;font-size:24px;letter-spacing:1.5px;text-transform:uppercase">Folio</span></div>
       <div style="color:var(--vw);font-size:11px;letter-spacing:2.2px;text-transform:uppercase">Dashboard patrimonial</div>
-      <div style="display:flex;gap:3px;width:72px;margin-top:4px"><i style="display:block;flex:1;height:3px;background:#0015FF;border-radius:2px"></i><i style="display:block;flex:1;height:3px;background:#FFFFFF;border:1px solid rgba(128,128,128,0.35);border-radius:2px;box-sizing:border-box"></i><i style="display:block;flex:1;height:3px;background:#FF0000;border-radius:2px"></i></div></div>
+      <div style="display:flex;gap:3px;width:72px;margin:4px auto 0;align-self:center"><i style="display:block;flex:1;height:3px;background:#0015FF;border-radius:2px"></i><i style="display:block;flex:1;height:3px;background:#FFFFFF;border:1px solid rgba(128,128,128,0.35);border-radius:2px;box-sizing:border-box"></i><i style="display:block;flex:1;height:3px;background:#FF0000;border-radius:2px"></i></div></div>
     <div class="vdn"><div style="display:flex;flex-direction:column;gap:3px;align-items:flex-end"><div class="vdw"><div class="vdt" style="font-size:13px;font-weight:800;letter-spacing:1.4px;color:var(--vr)">DONS</div><span class="vds" style="font-size:14px;color:var(--vm);line-height:1.4">Gratuit, sans pub, sans suivi<span class="vsu">. Soutenez le projet :</span><br><a href="https://ko-fi.com/keepyourfolio" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">ko-fi.com/keepyourfolio</a><span class="vsu"> · don en USDC</span></span></div></div>
       <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="var(--vr)"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.3 5c2 0 3.5 1.1 4.2 2.4h3C14.2 6.1 15.7 5 17.7 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></div>
   </div>
@@ -5770,11 +5827,11 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.1.00</div>
+  <div class="kl-ver">Beta 2.20.1.35</div>
 </div>
 <script>
 (function(){
-  var P=["Keep Your Folio est gratuit, et il le restera.", "Pas de compte à créer : vos données restent dans votre navigateur.", "Vos positions et vos montants ne quittent jamais votre navigateur.", "Le code de Keep Your Folio est public : chacun peut le lire et le vérifier.", "Aucune publicité, aucune revente de données : Keep vit grâce aux dons.", "Un don via Soutenir le projet aide à garder Keep gratuit et indépendant.", "Chaque don, même petit, finance directement le développement de Keep.", "Les cours des fonds PERECOL viennent de GECO, la base publique de l'AMF.", "La base communautaire partage des données publiques, jamais vos positions.", "Keep est développé par une seule personne, boulanger de métier.", "Chaque version a son journal des nouveautés : rien n'est modifié en cachette.", "Vos données vous appartiennent, vous les gardez et vous les sauvegardez quand vous voulez.", "Les sources des données affichées sont toujours mentionnées, pour que vous puissiez les vérifier.", "Keep ne donne aucun conseil en investissement : il vous aide à y voir clair.", "Keep ne vend jamais vos données, tout simplement parce qu'il ne les reçoit pas.", "Un bug, une idée ? La communauté fait avancer Keep, n'hésitez pas à écrire.", "Actions, ETF, crypto, assurance vie, PER, SCPI : tout votre patrimoine au même endroit.", "Les données SCPI sont mises à jour chaque semaine.", "Les fonds PERECOL sont mis à jour chaque nuit.", "Aucun lien avec une banque ou un courtier : Keep reste indépendant."];
+  var P=["Keep Your Folio est gratuit.", "Pas de compte à créer : vos données restent dans votre navigateur.", "Vos positions et vos montants ne quittent jamais votre navigateur.", "Le code de Keep Your Folio est public : chacun peut le lire et le vérifier.", "Aucune publicité, aucune revente de données : Keep vit grâce aux dons.", "Un don via Soutenir le projet aide à garder Keep gratuit et indépendant.", "Chaque don, même petit, finance directement le développement de Keep.", "Les cours des fonds PERECOL viennent de GECO, la base publique de l'AMF.", "La base communautaire partage des données publiques, jamais vos positions.", "Keep est développé par une seule personne, boulanger de métier.", "Chaque version a son journal des nouveautés : rien n'est modifié en cachette.", "Vos données vous appartiennent, vous les gardez et vous les sauvegardez quand vous voulez.", "Les sources des données affichées sont toujours mentionnées, pour que vous puissiez les vérifier.", "Keep ne donne aucun conseil en investissement : il vous aide à y voir clair.", "Keep ne vend jamais vos données, tout simplement parce qu'il ne les reçoit pas.", "Un bug, une idée ? La communauté fait avancer Keep, n'hésitez pas à écrire.", "Actions, ETF, crypto, assurance vie, PER, SCPI : tout votre patrimoine au même endroit.", "Les données SCPI sont mises à jour chaque semaine.", "Les fonds PERECOL sont mis à jour chaque nuit.", "Aucun lien avec une banque ou un courtier : Keep reste indépendant."];
   var h=document.documentElement, el=document.getElementById('kyfLoad'), t0=Date.now(), gone=false;
   try{ var man=localStorage.getItem('pea-theme-manual')==='1', th;
     if(man) th=localStorage.getItem('pea-theme')||'dark'; else th=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';
@@ -7356,6 +7413,14 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
       <div id="etfHeldHint" style="display:none;margin-top:8px;font-size:9px;color:var(--text3);line-height:1.6"></div>
 </div>
 
+  <!-- Valeur liquidative (fonds sans cotation uniquement) -->
+  <div id="etfVLRow" style="display:none;margin-bottom:20px">
+    <div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:6px">VALEUR LIQUIDATIVE ACTUELLE (€)</div>
+    <input id="etfVL" type="text" inputmode="decimal" placeholder="Laissez vide pour reprendre le PRU" autocomplete="off"
+      style="width:100%;max-width:260px;box-sizing:border-box;font-family:'Inter',sans-serif;font-size:11px;padding:10px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text);outline:none"
+      onfocus="this.style.borderColor='var(--accent)'" onblur="kyfFormatPriceBlur(this);this.style.borderColor='var(--border2)'">
+    <div style="font-size:9px;color:var(--text3);margin-top:6px">Fonds sans cotation : pas de cours en direct, à mettre à jour vous-même.</div>
+  </div>
   <!-- Enveloppe fiscale -->
   <div style="margin-bottom:26px">
     <div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:8px">ENVELOPPE</div>
@@ -8622,7 +8687,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.1.00</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.1.35</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -9922,11 +9987,11 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
         <div style="font-family:'Inter',sans-serif;font-size:9px;color:var(--text3);margin-top:3px">Sociétés Civiles de Placement Immobilier</div>
       </div>
       <div style="display:flex;gap:8px">
-        <button onclick="showPage('immo-scpi-liste',null)" style="display:flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:7px 14px;border-radius:8px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text2);cursor:pointer">
+        <button onclick="showPage('immo-scpi-liste',null)" style="display:flex;align-items:center;gap:6px;height:30px;box-sizing:border-box;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:0 14px;border-radius:8px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text2);cursor:pointer;transition:background .15s,color .15s" onmouseover="this.style.background='var(--hov-bg)';this.style.color='var(--text)'" onmouseout="this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text2)'">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
           LISTE DES SCPI
         </button>
-        <button onclick="openAddSCPI()" style="display:flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:7px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--btn-secondary-bg);color:var(--accent);cursor:pointer;transition:background .2s,box-shadow .2s,transform .2s"
+        <button onclick="openAddSCPI()" style="display:flex;align-items:center;gap:6px;height:30px;box-sizing:border-box;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:0 14px;border-radius:8px;border:1px solid var(--accent);background:var(--btn-secondary-bg);color:var(--accent);cursor:pointer;transition:background .2s,box-shadow .2s,transform .2s"
           onmouseover="this.style.background='#f0b429';this.style.color='#000';this.style.boxShadow='0 2px 8px rgba(240,180,41,0.35)';"
           onmouseout="this.style.background='var(--btn-secondary-bg)';this.style.color='var(--accent)';this.style.boxShadow='none';this.style.transform='translateY(0)'">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -9997,13 +10062,19 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;margin-bottom:16px">
       <div style="font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:var(--text);letter-spacing:.5px;display:flex;align-items:center;gap:6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> LISTE DES SCPI</div>
       <div style="display:flex;align-items:center;gap:8px">
+        <div id="compareBtnWrapper" style="display:none">
+          <button onclick="openComparateur()" style="display:flex;align-items:center;gap:6px;height:30px;box-sizing:border-box;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:0 14px;border-radius:8px;border:1px solid var(--accent);background:#f0b429;color:#000;cursor:pointer;transition:opacity .15s,box-shadow .2s" onmouseover="this.style.opacity='.85';this.style.boxShadow='0 2px 8px rgba(240,180,41,0.35)'" onmouseout="this.style.opacity='';this.style.boxShadow='none'">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7l-3 7a3.5 3.5 0 0 0 6 0z"/><path d="M19 7l-3 7a3.5 3.5 0 0 0 6 0z"/><path d="M5 7h14"/><path d="M8 21h8"/></svg>
+            COMPARER <span id="compareCount">0</span>/5 SCPI sélectionnées
+          </button>
+        </div>
         <div style="position:relative;display:flex;align-items:center">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:8px;pointer-events:none"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input id="scpiListeSearch" type="text" placeholder="Filtrer..." oninput="filterSCPIListe(this.value)"
-            style="font-family:'Inter',sans-serif;font-size:10px;padding:5px 10px 5px 26px;border-radius:6px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text);outline:none;width:150px">
+            style="font-family:'Inter',sans-serif;font-size:10px;height:30px;box-sizing:border-box;padding:0 10px 0 26px;border-radius:8px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text);outline:none;width:150px">
         </div>
         <span id="scpiListeCount" style="font-family:'Inter',sans-serif;font-size:9px;color:var(--text3)"></span>
-        <button onclick="showPage('immo-scpi',null)" style="display:flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:7px 14px;border-radius:8px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text2);cursor:pointer">
+        <button onclick="showPage('immo-scpi',null)" style="display:flex;align-items:center;gap:6px;height:30px;box-sizing:border-box;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:0 14px;border-radius:8px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text2);cursor:pointer;transition:background .15s,color .15s" onmouseover="this.style.background='var(--hov-bg)';this.style.color='var(--text)'" onmouseout="this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text2)'">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> RETOUR SCPI
         </button>
       </div>
@@ -10022,13 +10093,6 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
       </div>
     </div>
 
-    <!-- Bouton comparateur EN HAUT -->
-    <div id="compareBtnWrapper" style="display:none;margin-bottom:10px">
-      <button onclick="openComparateur()" style="font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:8px 16px;border-radius:8px;border:none;background:#f0b429;color:#000;cursor:pointer;display:flex;align-items:center;gap:6px">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7l-3 7a3.5 3.5 0 0 0 6 0z"/><path d="M19 7l-3 7a3.5 3.5 0 0 0 6 0z"/><path d="M5 7h14"/><path d="M8 21h8"/></svg>
-        COMPARER <span id="compareCount">0</span>/5 SCPI sélectionnées
-      </button>
-    </div>
 
     <div style="overflow-x:auto">
       <table id="scpiListeTable" style="width:100%;border-collapse:collapse;font-family:'Inter',sans-serif;font-size:11px">
@@ -10941,6 +11005,11 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
           style="font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:6px 14px;border-radius:7px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text3);cursor:pointer;transition:background .15s,color .15s" onmouseover="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--hov-bg)';this.style.color='var(--text)'}" onmouseout="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text3)'}">
           <svg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-1px'><line x1='3' y1='21' x2='21' y2='21'/><line x1='5' y1='21' x2='5' y2='10'/><line x1='19' y1='21' x2='19' y2='10'/><polygon points='12 2 21 9 3 9'/><line x1='9' y1='21' x2='9' y2='10'/><line x1='15' y1='21' x2='15' y2='10'/></svg> PER
         </button>
+        <div id="avCompareBtnWrapper" style="display:none;margin-left:6px">
+          <button onclick="openAVComparateur()" style="font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:6px 14px;border-radius:7px;border:1px solid var(--accent);background:#f0b429;color:#000;cursor:pointer;transition:opacity .15s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity=''">
+            <svg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='#000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-1px'><line x1='12' y1='3' x2='12' y2='21'/><path d='M5 7h6l-3 8a3 3 0 0 1-3-8z'/><path d='M19 7h-6l3 8a3 3 0 0 0 3-8z'/><path d='M5 21h14'/></svg> COMPARER <span id="avCompareCount">0</span>/5 contrats sélectionnés
+          </button>
+        </div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
         <button id="avcomp-etf"  onclick="avCompFilter('etf')"  title="N'affiche que les contrats disposant d'ETF" style="font-family:'Inter',sans-serif;font-size:9px;padding:4px 10px;border-radius:5px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text3);cursor:pointer;transition:background .15s,color .15s" onmouseover="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--hov-bg)';this.style.color='var(--text)'}" onmouseout="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text3)'}">ETF <svg aria-hidden="true" style="vertical-align:-.18em;flex-shrink:0" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
@@ -10953,12 +11022,6 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
     <!-- Espace entre les boutons et la liste -->
     <div style="height:clamp(8px,2vw,18px)"></div>
 
-    <!-- Bouton comparateur EN HAUT -->
-    <div id="avCompareBtnWrapper" style="display:none;margin-bottom:10px">
-      <button onclick="openAVComparateur()" style="font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:8px 16px;border-radius:8px;border:none;background:#f0b429;color:#000;cursor:pointer">
-        <svg width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='#000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-1px'><line x1='12' y1='3' x2='12' y2='21'/><path d='M5 7h6l-3 8a3 3 0 0 1-3-8z'/><path d='M19 7h-6l3 8a3 3 0 0 0 3-8z'/><path d='M5 21h14'/></svg> COMPARER <span id="avCompareCount">0</span>/5 contrats sélectionnés
-      </button>
-    </div>
 
     <!-- Liste sans tableau -->
     <div style="overflow-x:auto">
@@ -22990,6 +23053,18 @@ async function kyfApplyNight(livePrices, list){
   }catch(x){}
 }
 
+// 2.20.1.34 : fonds sans cotation (ligne manuel:true) : la valeur liquidative saisie tient lieu de cours en direct (jamais marquée périmée, jamais écrasée par une source)
+function kyfManualPxApply_(){
+  try{
+    if(typeof livePrices === 'undefined' || !livePrices || !Array.isArray(ETF)) return;
+    ETF.forEach(e => {
+      if(!e || !e.manuel || !(e.pxManuel > 0)) return;
+      const c = livePrices[e.ticker];
+      if(c && c.source === 'manuel' && c.price === e.pxManuel) { c._ts = Date.now(); return; }
+      livePrices[e.ticker] = { price: e.pxManuel, prev: e.pxManuel, change: 0, pct: 0, currency: 'EUR', source: 'manuel', _ts: Date.now() };
+    });
+  }catch(x){}
+}
 async function fetchAllPrices(force=false){
   const _refresh = !!window._etfLoaded;
   let _prevAnim;
@@ -23140,6 +23215,7 @@ async function _fetchAllPricesInner(force=false){
         }
         if((!cur || (cur._stale && cur.source !== 'gas-stale')) && lk[e.ticker] && lk[e.ticker].price > 0) livePrices[e.ticker] = kyfStalePriceEntry(lk[e.ticker]);
       });
+      kyfManualPxApply_();
       window._kyfPricesStale = ETF.length > 0 && ETF.some(e => !livePrices[e.ticker] || livePrices[e.ticker]._stale);
       if(!window._kyfPricesStale) window._etfFreshTs = Date.now();
     }catch(x){}
@@ -26451,6 +26527,7 @@ function kyfPrvTotalSafe(){ try{ return typeof kyfPrvTotal === 'function' ? kyfP
 function kyfPeeGTSafe(solo, per){ try{ return typeof kyfPeeGT === 'function' ? kyfPeeGT(solo, per) : { g: 0, inv: 0 }; }catch(e){ return { g: 0, inv: 0 }; } }
 window.addEventListener('load', () => { setTimeout(() => { try{ renderKPIs(window._lp || {}); }catch(e){} try{ kyfKpiApply(); }catch(e){} }, 300); });
 function renderKPIs(lp){
+  try{ kyfManualPxApply_(); }catch(_){}
   // ATH indépendant des prix en direct : calculé uniquement à partir de
   // l'historique des snapshots, donc doit s'exécuter même quand lp est
   // vide (aucune position, typiquement juste après une réinitialisation)
@@ -27710,20 +27787,62 @@ function dcaSave(){
 }
 // Pastille du menu « Investissement / DCA » : nombre de plans ETF / actions / crypto à enregistrer (même règle que « À saisir » dans la page).
 // Disparaît à zéro. Les versements programmés AV / PER s'appliquent seuls : jamais comptés.
+// 2.20.1.06 : la pastille ne montre que ce qui est d'actualité : les DCA du jour, ceux des 48 h qui viennent, et les versements AV / PER des 2 derniers jours.
+// Les autres jours elle disparaît (0 = rien). Les anciens DCA restés « à saisir » ne comptent plus ici : ils restent dans la liste « À saisir » de la page DCA.
+function dcaPlanNextDate_(p, today){   // prochaine échéance prévue (après aujourd'hui) d'un plan, qu'il soit déjà saisi ce mois-ci ou non
+  try{
+    const pad = n => String(n).padStart(2,'0'), ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), tStr = ymd(today);
+    const last = _dcaHistory.find(h => h.planId === p.id && dcaHCounts(h));
+    if(p.freq === 'weekly'){ if(last){ const d = new Date(last.date + 'T12:00:00'); d.setDate(d.getDate() + 7); return ymd(d); } return p.debut || null; }
+    if(p.freq === 'semimonthly'){
+      for(let k = 0; k < 2; k++){ const dt = new Date(today.getFullYear(), today.getMonth() + k, 1), ds = dcaPlanMonthDates(p, dt.getFullYear(), dt.getMonth()), c = ds.find(d => d > tStr); if(c) return c; }
+      return null;
+    }
+    const step = ({ monthly:1, bimonthly:2, quarterly:3 })[p.freq] || 1;
+    for(let k = 0; k <= step + 1; k++){
+      const dt = new Date(today.getFullYear(), today.getMonth() + k, 1);
+      if(last){ const ld = new Date(last.date + 'T12:00:00'); if((dt.getFullYear() * 12 + dt.getMonth()) - (ld.getFullYear() * 12 + ld.getMonth()) < step) continue; }
+      const dim = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+      const d = dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(Math.min(parseInt(p.jour) || 1, dim));
+      if(p.debut && d < p.debut) continue;
+      if(d > tStr) return d;
+    }
+  }catch(e){}
+  return null;
+}
 function kyfSbDcaBadgeRefresh(){
-  let n = 0, nv = 0; try{ const today = new Date(); n = _dcaPlans.filter(p => dcaPlanIsDue(p, today)).length; }catch(e){ n = 0; }
-  let na = 0; try{ na = avDcaHistLoad().items.filter(x => x.statut === 'attente').length; }catch(e){ na = 0; }   // 2.8.9.07 : prélevés, en attente de crédit
-  try{ nv = avDcaHistLoad().items.filter(x => x.statut === 'estim').length; }catch(e){ nv = 0; }   // 2.8.9.01 : versements AV/PER appliqués par Keep Your Folio, à valider avec le relevé
-  const n0 = n; n += nv + na;
+  const pad = n => String(n).padStart(2,'0'), ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const today = new Date(), tStr = ymd(today);
+  const plus2 = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2), moins2 = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 2);
+  const p2 = ymd(plus2), m2 = ymd(moins2);
+  let n0 = 0, nUp = 0;
+  try{
+    _dcaPlans.forEach(p => {
+      if(!p || !p.actif) return;
+      if(dcaPlanIsDue(p, today)){ if(dcaPlanDueDate(p, today) === tStr) n0++; return; }
+      if(!dcaPlanStarted(p) && !p.debut) return;
+      const nx = dcaPlanNextDate_(p, today); if(nx && nx > tStr && nx <= p2) nUp++;
+    });
+  }catch(e){}
+  let nv = 0, na = 0;
+  try{
+    const rec = x => { const d = String(x.date || x.datePrelev || '').slice(0, 10); return d >= m2 && d <= tStr; };
+    const it = avDcaHistLoad().items;
+    na = it.filter(x => x.statut === 'attente' && rec(x)).length;   // prélevés, en attente de crédit
+    nv = it.filter(x => x.statut === 'estim' && rec(x)).length;     // appliqués par Keep Your Folio, à valider avec le relevé
+  }catch(e){ nv = 0; na = 0; }
+  const n = n0 + nUp + nv + na;
   document.querySelectorAll('.sb-item[data-page="dca"]').forEach(it => {
     const host = it; let b = host.querySelector(':scope > .sb-badge');
     if(!n){ if(b) b.remove(); return; }
     if(!b){ b = document.createElement('span'); b.className = 'sb-badge'; b.setAttribute('role', 'status'); host.appendChild(b); }
-    const t = [n0 ? n0 + ' DCA à enregistrer' : '', nv ? nv + ' versement' + (nv > 1 ? 's' : '') + ' AV/PER à valider avec le relevé' : '', na ? na + ' versement' + (na > 1 ? 's' : '') + ' AV/PER en attente de crédit' : ''].filter(Boolean).join(' · ');
+    const t = [n0 ? n0 + ' DCA aujourd\u2019hui' : '', nUp ? nUp + ' DCA dans les 48 h' : '', nv ? nv + ' versement' + (nv > 1 ? 's' : '') + ' AV/PER à valider avec le relevé' : '', na ? na + ' versement' + (na > 1 ? 's' : '') + ' AV/PER en attente de crédit' : ''].filter(Boolean).join(' · ');
     b.textContent = String(n); b.title = t; b.setAttribute('aria-label', t);
   });
   try{ kyfSbFitBadge(); }catch(e){}
 }
+// La fenêtre de 48 h avance avec l'heure : la pastille se remet à jour toute seule (et à chaque retour sur l'onglet)
+try{ if(!window.__kyfSbDcaTick){ window.__kyfSbDcaTick = setInterval(() => { try{ kyfSbDcaBadgeRefresh(); }catch(e){} }, 1800000); document.addEventListener('visibilitychange', () => { if(!document.hidden){ try{ kyfSbDcaBadgeRefresh(); }catch(e){} } }); } }catch(e){}
 // Nom réduit tant que la pastille est à droite : on baisse la police du libellé (mini 8 px) jusqu'à ce qu'il tienne ; item ouvert, menu replié ou plus de pastille : taille normale.
 function kyfSbFitBadge(){
   document.querySelectorAll('.sb-item[data-page="dca"]').forEach(it => {
@@ -27733,6 +27852,8 @@ function kyfSbFitBadge(){
     const sb = document.getElementById('sidebar');
     if(!it.querySelector(':scope > .sb-badge') || (sb && sb.classList.contains('mini')) || !lab.clientWidth) return;
     if(it.dataset.label) lab.textContent = it.dataset.label;   // on repart du nom complet : il est réduit avant d'être abrégé
+    // 2.20.1.07 : si le nom complet ne tient pas à côté de la pastille (écran 15 pouces), on l'abrège en « Invest./DCA » à taille normale ; grand écran : nom complet inchangé
+    if(lab.scrollWidth > lab.clientWidth + 0.5 && typeof SB_LABEL_SHORT !== 'undefined' && SB_LABEL_SHORT.dca) lab.textContent = SB_LABEL_SHORT.dca;
     let fs = parseFloat(getComputedStyle(lab).fontSize) || 11;
     while(lab.scrollWidth > lab.clientWidth + 0.5 && fs > 8){ fs -= 0.5; lab.style.setProperty('font-size', fs + 'px', 'important'); }
     if(lab.scrollWidth > lab.clientWidth + 0.5){   // ne tient pas même réduit : nom abrégé et pastille sur l'icône (barre trop étroite)
@@ -32593,7 +32714,7 @@ function openEditETF(idx){
   _etfEditIdx  = idx;
   kyfFavPickInit('etf', kyfFavIs('etf', e.ticker));
   { const _b=document.getElementById('etfDateAchatBlock'); if(_b) _b.style.display='none'; }
-  _etfSelected = { name: e.name, ticker: e.ticker };
+  _etfSelected = { name: e.name, ticker: e.ticker, manuel: !!e.manuel }; etfVLSync_(e.manuel ? e.pxManuel : '');
   document.getElementById('etfModalTitle').innerHTML      = KYF_ICONS.edit + ' MODIFIER LA POSITION';
   etfAddBtnReset();
   document.getElementById('etfAddBtn').textContent        = 'ENREGISTRER';
@@ -32749,7 +32870,7 @@ function kyfFirstNonEmpty(ps){
     ps.forEach(p => Promise.resolve(p).then(v => { if(v && v.length) res(v); }).catch(()=>{}).then(() => { if(--left === 0) res([]); }));
   });
 }
-async function kyfSearchAsset(query){
+async function kyfSearchAsset(query, opts){
   const key = query.trim().toLowerCase();
   if(_assetSearchCache.has(key)) return _assetSearchCache.get(key);
 
@@ -32769,6 +32890,9 @@ async function kyfSearchAsset(query){
       gate.then(() => kyfOpenFigiSearch(query))
     ]);
     if(result.length) _assetSearchCache.set(key, result); // un résultat vide (panne, délai dépassé) n'est pas mémorisé : un nouvel essai refait la recherche
+    // 2.20.1.34 : fonds sans cotation (OPC d'un compte-titres, ex. AXA Court Terme) : aucune source de cours ne le connaît ; si l'ISIN figure dans la liste interne des fonds,
+    // il est proposé comme « fonds sans cotation » : la valeur liquidative se saisit à la main (non mémorisé : une panne passagère ne doit pas masquer un vrai ticker)
+    if(!result.length && opts && opts.fonds){ try{ const nm = kyfStatsAvieNom(isinQ); if(nm) result = [{ ticker: isinQ, name: nm, type: 'Fonds sans cotation', isin: isinQ, manuel: true }]; }catch(e){} }
     return result;
   }
 
@@ -32843,13 +32967,13 @@ function searchYahooETF(query){
     let refResults = [];
     if(query.length >= 2){
       if(!localResults.length && sug){ sug.innerHTML = '<div style="padding:10px 12px;font-size:10px;color:var(--text3)">Recherche en cours\u2026</div>'; sug.style.display = 'block'; }
-      try{ refResults = await kyfSearchAsset(query); }catch(e){ refResults = []; }
+      try{ refResults = await kyfSearchAsset(query, { fonds: true }); }catch(e){ refResults = []; }
     }
     if(_searchQuery !== query) return; // une frappe plus récente a pris le relais entre-temps
     const seen = new Set(localResults.map(h => (h.ticker||'').toUpperCase()));
     refResults.forEach(r => {
       const t = (r.ticker||'').toUpperCase();
-      if(t && !seen.has(t)){ seen.add(t); localResults.push({ name: r.name, ticker: r.ticker, type: r.type||'ETF', isin: r.isin||'' }); }
+      if(t && !seen.has(t)){ seen.add(t); localResults.push({ name: r.name, ticker: r.ticker, type: r.type||'ETF', isin: r.isin||'', manuel: !!r.manuel }); }
     });
     _searchResults = kyfPreferXetra(localResults);
     _renderSearchPage();
@@ -32894,7 +33018,7 @@ function _renderSearchPage(){
   let html = '';
 
   if(page.length){
-    html += page.map((h,idx) => `<div class="gs-result${idx===_searchSelectedIdx?' gs-active':''}" data-idx="${idx}" onclick="selectETF(${kyfJsAttr(h.ticker)},${kyfJsAttr(h.name)},${kyfJsAttr(h.isin||'')})"
+    html += page.map((h,idx) => `<div class="gs-result${idx===_searchSelectedIdx?' gs-active':''}" data-idx="${idx}" onclick="selectETF(${kyfJsAttr(h.ticker)},${kyfJsAttr(h.name)},${kyfJsAttr(h.isin||'')},${h.manuel ? 'true' : 'false'})"
         style="display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;
         border-bottom:1px solid var(--border);font-family:'Inter',sans-serif"
         onmouseover="this.style.background='var(--hov-bg)'"
@@ -33017,7 +33141,7 @@ function etfSearchKeydown(e){
   } else if(e.key === 'Enter'){
     if(_searchSelectedIdx < 0) return;
     const h = _searchResults[start + _searchSelectedIdx];
-    if(h){ e.preventDefault(); selectETF(h.ticker, h.name, h.isin||''); }
+    if(h){ e.preventDefault(); selectETF(h.ticker, h.name, h.isin||'', !!h.manuel); }
   } else if(e.key === 'Escape'){
     e.preventDefault();
     e.target.value = '';
@@ -35037,7 +35161,7 @@ function kyfPullBannerShow(){
   if(!b){
     if(!document.getElementById('kyfPullBannerCss')){
       const st = document.createElement('style'); st.id = 'kyfPullBannerCss';
-      st.textContent = '#kyfPullBanner{bottom:22px;z-index:10001;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:max-content;max-width:min(460px,calc(100vw - 16px));}'
+      st.textContent = '#kyfPullBanner{bottom:22px;z-index:2147483000;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:max-content;max-width:min(460px,calc(100vw - 16px));}'
         + '#kyfPullBanner .kpb-ico{flex-shrink:0;color:var(--accent);display:flex}'
         + '#kyfPullBanner .kpb-t{font-size:12px;font-weight:700}#kyfPullBanner .kpb-s{font-size:10px;color:var(--text2);margin-top:1px}'
         + '#kyfPullBanner .kpb-go{flex-shrink:0;font-family:Inter,sans-serif;font-size:11px;font-weight:700;padding:6px 12px;border-radius:7px;border:none;background:#f0b429;color:#000;cursor:pointer;transition:filter .15s}'
@@ -36601,18 +36725,145 @@ async function kyfFlushGAS(queue){
   const CENTRE = ['kyfDemoBar','kyfUndoToast','kyfPullBanner','kyfVerBar','kyfSyncToast','kyfRitToast','_catchupBanner','_scheduleToast','kyfQuickToast'];
   const COIN = ['intradayWidget','kyfStatsInvite','kyfSafariWarn'];
   // Écran large : deux piles (centre et coin droit). Écran étroit : le coin et le centre se toucheraient, donc une seule pile, widget en bas.
-  const groups = () => window.innerWidth < 900 ? [{ base: 16, ids: COIN.slice(0,1).concat(CENTRE, COIN.slice(1)) }] : [{ base: 24, ids: CENTRE }, { base: 20, ids: COIN }];
+  const groups = () => window.innerWidth < 900 ? [{ base: 16, ids: COIN.slice(0,1).concat(CENTRE, COIN.slice(1)) }] : [{ base: window.innerHeight < 820 ? 12 : 24, ids: CENTRE }, { base: 20, ids: COIN }];   // 2.20.1.11 : portable 15 pouces (écran peu haut) : les notifications se collent plus bas, moins de place prise sur les fenêtres
   const watched = new Set(); let raf = 0;
   function watch(el){
     if(watched.has(el)) return; watched.add(el);
     try{ new MutationObserver(plan).observe(el, { attributes:true, attributeFilter:['class','style'] }); }catch(e){}
     try{ if(window.ResizeObserver) new ResizeObserver(plan).observe(el); }catch(e){}
+    // 2.20.1.14 : tant qu'une pile est affichée, une notification qui se range sans que l'utilisateur ait cliqué ou appuyé sur une touche est remise : rien ne disparaît tout seul
+    // (un minuteur, ou la fin d'un état comme « synchro rétablie »). Elle reprend son minuteur quand la pile se défait.
+    try{
+      const cls = el.id === 'kyfPullBanner' ? 'kpb-in' : 'kyf-toast-visible';
+      new MutationObserver(() => {
+        if(!el.isConnected || el.classList.contains(cls)) return;
+        if(!document.documentElement.classList.contains('kyf-pile-on') || !arrival.has(el)) return;
+        if(Date.now() - pileAct < 900) return;   // fermeture voulue
+        el.classList.add(cls); el._pileHeld = true;
+      }).observe(el, { attributes:true, attributeFilter:['class'] });
+    }catch(e){}
   }
-  function plan(){ if(!raf) raf = requestAnimationFrame(() => { raf = 0; kyfNotifLayoutNow(); }); }
+  let pileAct = 0;
+  // 2.20.1.15 : seule une action SUR une notification (clic sur elle, sa croix, la barre, le compteur, le voile) ou la touche Échap compte comme une fermeture voulue ;
+  // un clic ailleurs (naviguer dans le panneau de notifications, par exemple) ne laisse plus une notification partir au même moment
+  document.addEventListener('pointerdown', e => { const t = e.target; if(t && t.closest && t.closest('.kyf-glass-notif,#kyfNotifPileBar,#kyfNotifPileBadge,#kyfNotifPileVeil,.kyf-pile-x')) pileAct = Date.now(); }, true);
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') pileAct = Date.now(); }, true);
+  // 2.20.1.31 : un clic sur Déplier / Réduire calcule l'affichage tout de suite (sans attendre l'image suivante) et mesure le temps pris (console : « [KYF] pile »)
+  function planNow(){
+    if(raf){ cancelAnimationFrame(raf); raf = 0; }
+    const t0 = performance.now(); kyfNotifLayoutNow(); const t1 = performance.now();
+    requestAnimationFrame(() => requestAnimationFrame(() => { const t2 = performance.now(); try{ (window._kyfPileTimes = window._kyfPileTimes || []).push({ calcul: Math.round(t1 - t0), affichage: Math.round(t2 - t1) }); if(window._kyfPileTimes.length > 20) window._kyfPileTimes.shift(); console.info('[KYF] pile : calcul ' + Math.round(t1 - t0) + ' ms, affichage ' + Math.round(t2 - t1) + ' ms'); }catch(e){} }));
+  }
+  function plan(){ if(!raf) raf = requestAnimationFrame(() => { raf = 0; kyfNotifLayoutNow(); pileSnap(); }); }
+  // 2.20.1.13 : si la page est rechargée (mise à jour, F5) alors que plusieurs notifications sont affichées, les messages sont gardés pour la session et remis après le rechargement
+  // (les autres, comme « Données plus récentes sur Google », reviennent d'elles-mêmes tant que la situation existe ; « nouvelle version » n'a plus de sens après rechargement)
+  function pileSnap(){
+    try{
+      const vis = PILE.filter(id => { const el = document.getElementById(id); return el && on[id](el); });
+      if(vis.length < 2){ sessionStorage.removeItem('kyf-pile-snap'); return; }
+      const L = []; ['_scheduleToast', 'kyfQuickToast'].forEach(id => { const el = document.getElementById(id); if(el && vis.indexOf(id) >= 0){ const t = (el.textContent || '').trim(); if(t) L.push({ id: id, text: t.slice(0, 300) }); } });
+      if(L.length) sessionStorage.setItem('kyf-pile-snap', JSON.stringify(L)); else sessionStorage.removeItem('kyf-pile-snap');
+    }catch(e){}
+  }
+  setTimeout(() => { try{
+    const raw = sessionStorage.getItem('kyf-pile-snap'); if(!raw) return; sessionStorage.removeItem('kyf-pile-snap');
+    JSON.parse(raw).forEach((n, i) => setTimeout(() => { try{ if(n.id === '_scheduleToast' && typeof showToast === 'function') showToast(n.text); else if(n.id === 'kyfQuickToast' && typeof kyfQuickToast === 'function') kyfQuickToast(n.text); }catch(e){} }, i * 500));
+  }catch(e){} }, 3500);
+  // Pile (2.20.1.02) : à partir de deux notifications « messages » (hors Annuler, qui reste toujours devant), elles forment une pile avec un compteur.
+  // Un clic déploie la liste (Réduire, Tout effacer, une croix par notification). La plus récente est devant.
+  const PILE = ['kyfPullBanner','kyfVerBar','kyfSyncToast','kyfRitToast','_catchupBanner','_scheduleToast','kyfQuickToast'];
+  const arrival = new WeakMap(); let seq = 0, expanded = false, expandedAt = 0;
+  const XSVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  const CHEV = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
+  function pileVisible(){
+    const out = [];
+    PILE.forEach(id => {
+      const el = document.getElementById(id); if(!el) return;
+      watch(el);
+      if(on[id](el)){ if(!arrival.has(el)) arrival.set(el, ++seq); out.push(el); } else arrival.delete(el);
+    });
+    return out.sort((a, b) => arrival.get(a) - arrival.get(b));
+  }
+  // 2.20.1.28 : bouton animations (pour un PC lent) : désactivé = la pile s'ouvre et se ferme sans animation ; réglage gardé sur cet appareil
+  function animOn(){ try{ return localStorage.getItem('kyf-notif-anim') !== '0'; }catch(e){ return true; } }
+  function animSync(){
+    const on = animOn(); document.documentElement.classList.toggle('kyf-noanim', !on);
+    const b = document.getElementById('kyfPileAnimBtn'); if(b){ b.classList.toggle('is-off', !on); b.title = on ? 'Animations et flou : activés' : 'Animations et flou : désactivés (mode léger)'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  }
+  function pileUi(){
+    let badge = document.getElementById('kyfNotifPileBadge'), bar = document.getElementById('kyfNotifPileBar');
+    if(!badge){ badge = document.createElement('button'); badge.type = 'button'; badge.id = 'kyfNotifPileBadge'; badge.title = 'Cliquer pour déployer'; document.body.appendChild(badge); }
+    if(!bar){
+      bar = document.createElement('div'); bar.id = 'kyfNotifPileBar';
+      bar.innerHTML = '<span id="kyfNotifPileCount"></span><span class="kyf-pile-btns"><button type="button" class="kyf-pile-btn" data-pile="anim" id="kyfPileAnimBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/><line class="kyf-anim-slash" x1="3" y1="3" x2="21" y2="21"/></svg></button><button type="button" class="kyf-pile-btn" data-pile="fold" title="Réduire" aria-label="Réduire"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><button type="button" class="kyf-pile-btn" data-pile="clear" title="Tout effacer" aria-label="Tout effacer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></span>';
+      animSync();
+      document.body.appendChild(bar);
+    }
+    let veil = document.getElementById('kyfNotifPileVeil');
+    if(!veil){ veil = document.createElement('div'); veil.id = 'kyfNotifPileVeil'; veil.setAttribute('aria-hidden', 'true'); document.body.appendChild(veil); }
+    return { badge: badge, bar: bar, veil: veil };
+  }
+  // Chaque écriture est conditionnelle : sans cela, la mise en page se relancerait à l'infini (elle surveille les changements de classe et de style)
+  const PVARS = ['--pile-y','--pile-s','--pile-o','--pile-w','--pile-h'];
+  function pileSet(el, role, vars){   // role : null, 'front' ou 'back'
+    const cl = el.classList;
+    if(cl.contains('kyf-pile-front') !== (role === 'front')) cl.toggle('kyf-pile-front', role === 'front');
+    if(cl.contains('kyf-pile-back') !== (role === 'back')) cl.toggle('kyf-pile-back', role === 'back');
+    PVARS.forEach(p => {
+      const want = (role === 'back' && vars && vars[p] != null) ? vars[p] : '';
+      if(el.style.getPropertyValue(p) !== want){ if(want) el.style.setProperty(p, want); else el.style.removeProperty(p); }
+    });
+  }
+  function pileBottom(el, y){
+    const v = y + 'px';
+    if(el.style.getPropertyValue('bottom') !== v || el.style.getPropertyPriority('bottom') !== 'important') el.style.setProperty('bottom', v, 'important');
+    if(el.style.getPropertyValue('--stack-offset') !== '0px') el.style.setProperty('--stack-offset', '0px');
+  }
+  function pileDismiss(el){
+    try{
+      if(el.id === 'kyfPullBanner'){ const x = document.getElementById('kyfPullBannerX'); if(x){ x.click(); return; } }
+      if(el.id === 'kyfVerBar'){ const x = document.getElementById('kyfVerClose'); if(x){ x.click(); return; } }
+      [ '_t', '_h', '_timer' ].forEach(k => { if(el[k]) clearTimeout(el[k]); });
+      el.classList.remove('kyf-toast-visible'); if(el.id === 'kyfSyncToast') el._shownAt = 0;
+    }catch(e){}
+  }
+  // 2.20.1.32 : Déplier / Réduire / Tout effacer / éclair agissent dès l'appui de la souris (comme la touche Échap agit dès l'appui), pas au relâchement : le clic qui suit est avalé
+  let swallowClick = 0;
+  function pileClick(e, t){
+    const pb = t.closest('[data-pile]');
+    if(pb && pb.getAttribute('data-pile') === 'anim'){ e.stopPropagation(); try{ localStorage.setItem('kyf-notif-anim', animOn() ? '0' : '1'); }catch(x){} animSync(); return true; }
+    if(pb){ e.stopPropagation(); if(pb.getAttribute('data-pile') === 'clear'){ const l = pileVisible(); expanded = false; l.forEach(pileDismiss); } else expanded = false; planNow(); return true; }
+    if(t.closest('#kyfNotifPileBadge')){ expanded = true; expandedAt = Date.now(); planNow(); return true; }
+    if(t.id === 'kyfNotifPileVeil'){ e.stopPropagation(); e.preventDefault(); expanded = false; planNow(); return true; }
+    const x = t.closest('.kyf-pile-x');
+    if(x){ e.stopPropagation(); e.preventDefault(); pileDismiss(x.parentElement); plan(); return true; }
+    if(document.documentElement.classList.contains('kyf-pile-collapsed')){
+      if(t.closest('.kyf-toast-close')) return false;
+      const f = t.closest('.kyf-pile-front');
+      if(f){ e.preventDefault(); e.stopPropagation(); expanded = true; expandedAt = Date.now(); planNow(); return true; }
+    }
+    return false;
+  }
+  document.addEventListener('click', e => {
+    const t = e.target; if(!t || !t.closest) return;
+    if(swallowClick && Date.now() < swallowClick){ swallowClick = 0; e.stopPropagation(); e.preventDefault(); return; }
+    pileClick(e, t);
+  }, true);
+  document.addEventListener('pointerdown', e => {
+    if(e.button !== 0 || e.isPrimary === false) return;
+    const t = e.target; if(!t || !t.closest) return;
+    if(t.closest('.kyf-pile-x,.kyf-toast-close')) return;
+    if(!t.closest('[data-pile],#kyfNotifPileBadge,#kyfNotifPileVeil,.kyf-pile-front')) return;
+    if(pileClick(e, t)){ swallowClick = Date.now() + 700; e.preventDefault(); }
+  }, true);
+  document.addEventListener('keydown', e => {   // Échap réduit la pile déployée, sans fermer la fenêtre qui se trouve dessous
+    if(e.key === 'Escape' && expanded && document.documentElement.classList.contains('kyf-pile-on')){ e.stopPropagation(); e.preventDefault(); expanded = false; plan(); }
+  }, true);
   function kyfNotifLayoutNow(){
+    const root = document.documentElement;
     groups().forEach(g => {
-      let y = g.base;
-      g.ids.forEach(id => {
+      let y = g.base, pileDone = false;
+      const stackOne = id => {
         const el = document.getElementById(id); if(!el) return;
         watch(el);
         if(!on[id](el)) return;
@@ -36622,9 +36873,57 @@ async function kyfFlushGAS(queue){
         if(el.style.getPropertyValue('bottom') !== v || el.style.getPropertyPriority('bottom') !== 'important') el.style.setProperty('bottom', v, 'important');
         if(el.style.getPropertyValue('--stack-offset') !== '0px') el.style.setProperty('--stack-offset', '0px');
         y = yy + el.offsetHeight + GAP;
+      };
+      g.ids.forEach(id => {
+        if(PILE.indexOf(id) < 0){ stackOne(id); return; }
+        if(pileDone) return; pileDone = true;
+        const P = pileVisible(), ui = pileUi();
+        if(P.length < 2){
+          PILE.forEach(pid => { const el = document.getElementById(pid); if(el) pileSet(el, null); });
+          expanded = false;
+          // la pile se défait : celles qui étaient retenues reprennent leur minuteur (6 s) pour ne pas rester collées
+          PILE.forEach(pid => { const el = document.getElementById(pid); if(el && el._pileHeld){ el._pileHeld = false; if(on[pid](el)){ clearTimeout(el._t); el._t = setTimeout(() => { el.classList.remove('kyf-toast-visible'); if(pid === 'kyfSyncToast') el._shownAt = 0; }, 6000); } } });
+          root.classList.remove('kyf-pile-on', 'kyf-pile-collapsed'); ui.badge.style.display = 'none'; ui.bar.style.display = 'none'; ui.veil.classList.remove('on');
+          PILE.forEach(stackOne);
+          return;
+        }
+        root.classList.add('kyf-pile-on');
+        // 2.20.1.12 : en pile, aucune notification ne se range seule (sinon on en voit 5 puis 2 sans comprendre) : on arrête leurs minuteurs ; l'utilisateur les ferme
+        P.forEach(el => { let had = false; ['_t', '_h', '_timer'].forEach(k => { if(el[k]){ clearTimeout(el[k]); el[k] = 0; had = true; } }); if(had) el._pileHeld = true; });
+        if(expanded) PILE.forEach(pid => { const el = document.getElementById(pid); if(el) pileSet(el, null); });
+        P.forEach(el => { if(!el.querySelector('.kyf-toast-close') && !el.querySelector('.kyf-pile-x')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'kyf-toast-close kyf-pile-x'; b.setAttribute('aria-label', 'Fermer'); b.title = 'Fermer'; b.innerHTML = XSVG; el.appendChild(b); } });
+        if(!expanded){
+          root.classList.add('kyf-pile-collapsed'); ui.bar.style.display = 'none'; ui.veil.classList.remove('on');
+          P.forEach((el, idx) => { const d = (Date.now() - expandedAt < 1000) ? '0ms' : ''; if(el.style.transitionDelay !== d && el.style.transitionDelay !== '') el.style.transitionDelay = ''; });
+          const front = P[P.length - 1];
+          const fw = front.offsetWidth, fh = front.offsetHeight;
+          pileSet(front, 'front'); pileBottom(front, y);
+          for(let i = P.length - 2; i >= 0; i--){
+            const k = Math.min(2, P.length - 1 - i), el = P[i];
+            pileSet(el, 'back', { '--pile-y': (10 * k) + 'px', '--pile-s': String(1 - 0.06 * k), '--pile-o': k === 1 ? '.85' : '.65', '--pile-w': Math.max(fw - 28 * k, 120) + 'px', '--pile-h': fh + 'px' });
+            pileBottom(el, y);
+          }
+          PILE.forEach(pid => { const el = document.getElementById(pid); if(el && P.indexOf(el) < 0) pileSet(el, null); });
+          ui.badge.innerHTML = '<span>' + P.length + ' notifications</span>' + CHEV; ui.badge.style.display = 'inline-flex';
+          ui.badge.style.bottom = (y + fh - 9) + 'px'; ui.badge.style.left = 'calc(50% + ' + (fw / 2 - 10) + 'px)';   // 2.20.1.11 : le compteur chevauche le bord haut de la notification de devant (il ne flotte plus au-dessus, sur les boutons des fenêtres)
+          y = y + fh + 4 + Math.min(P.length - 1, 2) * 10 + GAP;
+        } else {
+          root.classList.remove('kyf-pile-collapsed'); ui.badge.style.display = 'none'; ui.veil.classList.add('on');
+          // 2.20.1.21 : le dépliage part du bas et monte, une notification après l'autre (léger décalage régulier), au lieu de s'ouvrir en désordre
+          P.forEach((el, idx) => { const d = (Date.now() - expandedAt < 700) ? ((P.length - 1 - idx) * 35) + 'ms' : ''; if(el.style.transitionDelay !== d) el.style.transitionDelay = d; });
+          PILE.forEach(stackOne);
+          ui.bar.style.setProperty('--bar-d', (Date.now() - expandedAt < 700 ? P.length * 35 : 0) + 'ms');   // la barre arrive en dernier, après la dernière notification
+          ui.bar.style.display = 'flex';
+          animSync();
+          let w = 280; P.forEach(el => { w = Math.max(w, el.offsetWidth); });
+          ui.bar.style.width = w + 'px'; ui.bar.style.bottom = y + 'px';
+          const c = document.getElementById('kyfNotifPileCount'); if(c) c.textContent = P.length + ' NOTIFICATIONS';
+          y = y + ui.bar.offsetHeight + GAP;
+        }
       });
     });
   }
+  animSync();
   window.kyfNotifLayout = plan;
   new MutationObserver(plan).observe(document.body, { childList:true });
   window.addEventListener('resize', plan);
@@ -36679,7 +36978,13 @@ function kyfShowSyncStatus(status, detail){
   if(status !== 'error' && status !== 'oversized' && status !== 'conflict'){
     if(status === 'ok' || status === 'saving'){
       const t = document.getElementById('kyfSyncToast');
-      if(t){ if(t._timer) clearTimeout(t._timer); t.classList.remove('kyf-toast-visible'); t._shownAt = 0; }
+      if(t && t._isError && t.classList.contains('kyf-toast-visible') && document.documentElement.classList.contains('kyf-pile-on')){
+        // 2.20.1.12 : l'utilisateur voit cette notification dans une pile : elle ne disparaît pas, elle dit que c'est réglé
+        const m = document.getElementById('kyfSyncToastMsg'), ic = document.getElementById('kyfSyncToastIcon');
+        if(m) m.textContent = 'Problème corrigé tout seul : la synchronisation fonctionne de nouveau.';
+        if(ic){ ic.style.background = 'color-mix(in srgb, var(--kyf-sync-ok, #16a34a) 22%, transparent)'; ic.style.color = 'var(--kyf-sync-ok, #16a34a)'; }
+        t._isError = false; if(t._timer) clearTimeout(t._timer); t._timer = 0; t._pileHeld = true;
+      } else if(t){ if(t._timer) clearTimeout(t._timer); t.classList.remove('kyf-toast-visible'); t._shownAt = 0; }
     }
     return;
   }
@@ -36731,7 +37036,7 @@ function kyfSyncToastRetryText(){
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState !== 'visible') return;
   const t = document.getElementById('kyfSyncToast');
-  if(t && t.classList.contains('kyf-toast-visible') && (!t._shownAt || Date.now() - t._shownAt > 5000)){
+  if(t && t.classList.contains('kyf-toast-visible') && !document.documentElement.classList.contains('kyf-pile-on') && (!t._shownAt || Date.now() - t._shownAt > 5000)){
     if(t._timer) clearTimeout(t._timer);
     t.classList.remove('kyf-toast-visible'); t._shownAt = 0;
   }
@@ -38152,7 +38457,30 @@ function setIdxBandMode(mode){
 // Voir la config tout en haut du fichier (KYF_ANNONCE_ACTIVE/TEXTE).
 // N'a besoin d'aucune donnée externe - s'affiche immédiatement au
 // chargement, indépendamment du chargement des indices.
-const KYF_ANNONCE_LIMITE = 320;
+// Limite d'affichage : 240 caractères visibles par message (titre + intitulés + textes). Au-delà, le bandeau serait trop haut sur un portable 15 pouces (4 lignes ou plus).
+// Même règle pour tous les messages, y compris la mise en page « titre + colonnes » : le surplus est coupé avec « … » et signalé dans la console.
+const KYF_ANNONCE_LIMITE = 240;
+function kyfAnnonceBorne_(brut){
+  const vis = t => t.replace(/\*\*/g, '').length;
+  const lignes = String(brut || '').split('\n');
+  let reste = KYF_ANNONCE_LIMITE, coupe = false; const out = [];
+  for(let i = 0; i < lignes.length; i++){
+    const l = lignes[i], k = l.indexOf('::'), tete = k > 0 ? l.slice(0, k + 2) : '', corps = k > 0 ? l.slice(k + 2) : l;
+    const n = vis(tete.replace('::', '')) + vis(corps);
+    if(reste <= 0){ coupe = true; break; }
+    if(n <= reste){ out.push(l); reste -= n; continue; }
+    coupe = true;
+    let budget = reste - vis(tete.replace('::', '')), t = '', v = 0;
+    if(budget > 0){
+      const segs = corps.split('**');
+      for(let j = 0; j < segs.length && v < budget; j++){ const seg = segs[j].slice(0, budget - v); t += (j % 2 && seg ? '**' + seg + '**' : seg); v += seg.length; }
+      out.push(tete + t.replace(/[\s,;:]+$/, '') + '…');
+    } else if(tete) out.push(tete + '…');
+    break;
+  }
+  if(coupe){ try{ console.warn('[Annonce] Message trop long (plus de ' + KYF_ANNONCE_LIMITE + ' caractères) : coupé. Raccourcis-le dans KYF_ANNONCE_TEXTE.'); }catch(e){} }
+  return out.join('\n');
+}
 // Annonce fermée : on retient l'empreinte de SON texte. Tant que le texte ne change pas, elle ne revient plus ;
 // un nouveau texte a une autre empreinte et réapparaît chez tout le monde.
 const KYF_ANNONCE_CLOSED_KEY = 'kyf-annonce-fermee';
@@ -38206,7 +38534,26 @@ function kyfInitAnnonce(){
   window._kyfAnnMsgs = msgs; window._kyfAnnI = 0; window._kyfAnnSeen = { 0:1 };
   kyfAnnonceRender_(msgs[0] || '');
   kyfAnnonceMulti_();
+  kyfAnnonceTaille_();
 }
+// Taille unique : le bandeau prend la hauteur et la largeur du plus grand message, pour qu'il ne se déforme pas à chaque passage d'un message à l'autre.
+// Avec uniquement de petits messages, il reste petit. On mesure chaque message hors de la vue, puis on revient à celui affiché.
+function kyfAnnonceTaille_(){
+  const m = window._kyfAnnMsgs || [], bandEl = document.getElementById('kyfAnnonceBand'); if(!bandEl) return;
+  bandEl.style.minHeight = ''; bandEl.style.minWidth = '';
+  if(m.length < 2) return;
+  const i0 = window._kyfAnnI || 0, vis = bandEl.style.visibility;
+  bandEl.style.visibility = 'hidden';
+  let h = 0, w = 0;
+  try{
+    m.forEach((t, i) => { window._kyfAnnI = i; kyfAnnonceRender_(t); kyfAnnonceMulti_(); h = Math.max(h, bandEl.offsetHeight); w = Math.max(w, bandEl.offsetWidth); });
+  }catch(e){}
+  window._kyfAnnI = i0; kyfAnnonceRender_(m[i0] || ''); kyfAnnonceMulti_();
+  bandEl.style.visibility = vis;
+  if(h > 0) bandEl.style.minHeight = h + 'px';
+  if(w > 0) bandEl.style.minWidth = Math.min(w, window.innerWidth - 24) + 'px';
+}
+(function(){ let t = 0; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { try{ if((window._kyfAnnMsgs || []).length > 1) kyfAnnonceTaille_(); }catch(e){} }, 250); }); })();
 function kyfAnnonceVus_(){ const m = window._kyfAnnMsgs || []; return m.every((_, i) => window._kyfAnnSeen && window._kyfAnnSeen[i]); }
 function kyfAnnGo(i, manuel){
   const m = window._kyfAnnMsgs || []; if(m.length < 2) return;
@@ -38215,6 +38562,20 @@ function kyfAnnGo(i, manuel){
   kyfAnnonceRender_(m[i]); kyfAnnonceMulti_();
   if(manuel) clearInterval(_kyfAnnTimer), _kyfAnnTimer = setInterval(() => { const b = document.getElementById('kyfAnnonceBand'); if(b && !b.matches(':hover')) kyfAnnGo(window._kyfAnnI + 1); }, 14000);
 }
+// 2.20.1.09 : quand le bandeau d'annonces est affiché avec plusieurs annonces, les flèches gauche / droite du clavier les font défiler, avant tout autre raccourci de la page.
+// Pas de détournement quand on écrit dans un champ, ni quand une fenêtre (pop up, Quoi de neuf, guide) est ouverte : les flèches lui appartiennent.
+window.addEventListener('keydown', e => {
+  try{
+    if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    const m = window._kyfAnnMsgs || []; if(m.length < 2) return;
+    const band = document.getElementById('kyfAnnonceBand'); if(!band || !band.offsetParent) return;
+    const t = e.target; if(t && ((t.matches && t.matches('input,textarea,select,[contenteditable="true"]')) || t.isContentEditable)) return;
+    if(document.documentElement.classList.contains('kyf-pop-open') || document.getElementById('kyfNewModal')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    kyfAnnGo((window._kyfAnnI || 0) + (e.key === 'ArrowRight' ? 1 : -1), true);
+  }catch(_){}
+}, true);
 // Pastilles 1/2 posées à droite du titre, et bouton de fermeture grisé tant que tout n'est pas lu
 function kyfAnnonceMulti_(){
   const m = window._kyfAnnMsgs || [], bandEl = document.getElementById('kyfAnnonceBand'); if(!bandEl) return;
@@ -38222,7 +38583,7 @@ function kyfAnnonceMulti_(){
   const xb = bandEl.querySelector('button[aria-label="Fermer l\'annonce"]');
   if(m.length < 2){ if(xb){ xb.style.opacity = ''; xb.title = ''; } return; }
   const tt = bandEl.querySelector('.kyf-ann-tt') || document.getElementById('kyfAnnonceText'); if(!tt) return;
-  const pg = document.createElement('span'); pg.id = 'kyfAnnPager'; pg.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-weight:600;font-size:10px;color:var(--text3);white-space:nowrap';
+  const pg = document.createElement('span'); pg.id = 'kyfAnnPager'; pg.style.cssText = 'display:flex;flex:0 0 100%;box-sizing:border-box;align-items:center;gap:6px;padding-left:' + (tt.classList.contains('kyf-ann-tt') ? '25px' : '0') + ';margin-top:' + (tt.classList.contains('kyf-ann-tt') ? '0' : '4px') + ';font-weight:600;font-size:10px;color:var(--text3);white-space:nowrap';
   m.forEach((_, i) => {
     const d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Message ' + (i + 1) + ' sur ' + m.length);
     const on = i === window._kyfAnnI;
@@ -38236,7 +38597,7 @@ function kyfAnnonceMulti_(){
   if(!_kyfAnnTimer) _kyfAnnTimer = setInterval(() => { const b = document.getElementById('kyfAnnonceBand'); if(b && b.style.display !== 'none' && !b.matches(':hover')) kyfAnnGo(window._kyfAnnI + 1); }, 14000);
 }
 function kyfAnnonceRender_(texteBrut){
-
+  texteBrut = kyfAnnonceBorne_(texteBrut);
   const texte = texteBrut.length > KYF_ANNONCE_LIMITE
     ? texteBrut.slice(0, KYF_ANNONCE_LIMITE).trim() + '…'
     : texteBrut;
@@ -38254,7 +38615,7 @@ function kyfAnnonceRender_(texteBrut){
     textEl.textContent = '';
     Object.assign(textEl.style, { whiteSpace:'normal', overflow:'visible', textOverflow:'clip', lineHeight:'1.5', fontSize:'12px', flex:'1', minWidth:'0' });
     const tt = document.createElement('div');
-    tt.className='kyf-ann-tt'; tt.style.cssText = 'display:flex;align-items:flex-start;gap:8px;font-size:12px;font-weight:700;color:var(--text);line-height:1.3;flex:0 0 auto;white-space:nowrap';
+    tt.className='kyf-ann-tt'; tt.style.cssText = 'display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 8px;font-size:12px;font-weight:700;color:var(--text);line-height:1.3;flex:0 0 auto;white-space:nowrap';
     tt.innerHTML = '<svg class="kyf-ann-ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';
     const tn = document.createElement('span'); gras(tn, lignes[0]); tt.appendChild(tn);
     const row = document.createElement('div'); row.className='kyf-ann-row'; row.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center';
@@ -38700,8 +39061,9 @@ function kyfJsAttr(v){
 }
 
 // ── Sélectionner un actif depuis les suggestions ──────────────
-function selectETF(ticker, name, isin){
-  _etfSelected = { name, ticker, isin: isin || '' }; try{ kyfEtfClSync(); }catch(e){}
+function selectETF(ticker, name, isin, manuel){
+  _etfSelected = { name, ticker, isin: isin || '', manuel: !!manuel }; try{ kyfEtfClSync(); }catch(e){}
+  etfVLSync_();
   document.getElementById('etfSearchInput').value = name + ' (' + ticker + ')';
   document.getElementById('etfSuggestions').style.display = 'none';
   const sel = document.getElementById('etfSelected');
@@ -38713,6 +39075,12 @@ function selectETF(ticker, name, isin){
     (isin || getISIN(ticker) ? ' <span style="color:var(--text3);font-size:9px">· ' + escapeHtml(isin || getISIN(ticker)) + '</span>' : '') + kyfIsinBtn(name, ticker, 11);
   etfHeldHintRender();
   document.getElementById('etfPRU').focus();
+}
+// 2.20.1.34 : ligne « valeur liquidative actuelle » : visible seulement pour un fonds sans cotation (sa valeur ne vient d'aucune source de cours)
+function etfVLSync_(val){
+  const r = document.getElementById('etfVLRow'); if(!r) return;
+  const on = !!(_etfSelected && _etfSelected.manuel); r.style.display = on ? 'block' : 'none';
+  const i = document.getElementById('etfVL'); if(i && val !== undefined) i.value = val > 0 ? String(val).replace('.', ',') : '';
 }
 
 // ── Effacer sélection ─────────────────────────────────────────
@@ -38738,7 +39106,7 @@ function etfAddFlash(){
   _etfFlashT = setTimeout(() => { b.style.background = '#f0b429'; b.style.color = '#000'; b.textContent = 'AJOUTER LA POSITION'; }, 1600);
 }
 function clearETFSelection(){
-  _etfSelected = null;
+  _etfSelected = null; etfVLSync_('');
   etfHeldHintRender();
   document.getElementById('etfSearchInput').value         = '';
   document.getElementById('etfSelected').style.display    = 'none';
@@ -47045,6 +47413,10 @@ async function confirmAddETF(){
     titulaire: KYF_TITU[window._etfTi] ? window._etfTi : undefined,
     classe:  kyfFclOk(window._etfCl || '') || undefined,
   };
+  if(_etfSelected && _etfSelected.manuel){   // fonds sans cotation : la valeur liquidative saisie sert de cours
+    const _vl = parseNum((document.getElementById('etfVL') || {}).value || '');
+    entry.manuel = true; entry.pxManuel = _vl > 0 ? _vl : pru; entry.pxManuelDate = new Date().toISOString().slice(0, 10);
+  }
   if(window._kyfPruNote){ entry.pruNote = window._kyfPruNote; window._kyfPruNote = null; if(window._kyfPruSrc){ entry.pruSrc = { pru: window._kyfPruSrc.pru, montant: window._kyfPruSrc.pru * qty }; window._kyfPruSrc = null; } }
   else if(ETF[_etfEditIdx]?.pruNote && ETF[_etfEditIdx].ticker === entry.ticker && Math.abs((ETF[_etfEditIdx].pru || 0) - pru) < 1e-9){
     // PRU inchangé : la note et la source de conversion suivent ; PRU retapé à la main : la note ne décrit plus rien, on l'enlève
@@ -47080,6 +47452,7 @@ async function confirmAddETF(){
     window._etfLastCashDebit = 0;
     const _oldT = ETF[_etfEditIdx]?.ticker;
     ETF[_etfEditIdx] = entry;
+    try{ kyfManualPxApply_(); }catch(e){}
     try{ kyfEtfVerseSave(entry.enveloppe); }catch(e){}
     kyfEtfTickerMigrate(_oldT, entry.ticker);
     kyfFavPickApply('etf', entry.ticker);
@@ -47096,6 +47469,7 @@ async function confirmAddETF(){
   // Mode AJOUTER : le popup reste ouvert pour enchaîner plusieurs actifs
   // (n'importe quelle enveloppe) sans avoir à le rouvrir à chaque fois.
   ETF.push(entry);
+  try{ kyfManualPxApply_(); }catch(e){}
   kyfEtfTombDel(entry.ticker, entry.enveloppe || 'PEA');
   setTimeout(() => kyfWatchTicker(entry.ticker), 0);
   kyfFavPickApply('etf', entry.ticker);
@@ -49275,6 +49649,7 @@ async function kyfSparkRefresh(force){
 }
 
 function renderETFTable(lp){
+  try{ kyfManualPxApply_(); }catch(_){}
   try{ if(typeof kyfEnvUnifRender === 'function') kyfEnvUnifRender(); }catch(_){}
   const tb = document.getElementById('etfTbody'); if(!tb) return;
   try{ if(typeof kyfEtfCashLineRender === 'function') kyfEtfCashLineRender(); }catch(_){}
@@ -51529,6 +51904,17 @@ setInterval(function(){
     if(!e){ const tb = document.querySelector('.topbar'); if(!tb) return null; e = document.createElement(cls === 'kyf-dock-p' ? 'button' : 'div'); e.id = id; e.className = cls; if(cls === 'kyf-dock-p') e.type = 'button'; tb.appendChild(e); }
     return e;
   }
+  // 2.20.1.32 : avant de ranger l'annonce ouverte, on calcule son trajet vers sa pastille (variables --adx / --ady) et on lance le vol
+  function annFly(){
+    try{
+      const b = document.body, band = document.getElementById('kyfAnnonceBand'), pill = document.getElementById('kyfDockAnn');
+      if(!b.classList.contains('kyf-th-dock') || !b.classList.contains('kyf-ann-ouvert') || !band || !pill || !pill.offsetWidth) return;
+      const r = band.getBoundingClientRect(), p = pill.getBoundingClientRect();
+      band.style.setProperty('--adx', Math.round(p.left + p.width / 2 - (r.left + r.width / 2)) + 'px'); band.style.setProperty('--ady', Math.round(p.top + p.height / 2 - (r.top + r.height / 2)) + 'px');
+      b.classList.add('kyf-ann-fly'); clearTimeout(window._kyfAnnFlyT); window._kyfAnnFlyT = setTimeout(() => b.classList.remove('kyf-ann-fly'), 600);
+    }catch(e){}
+  }
+  window.kyfAnnFly_ = annFly;
   const mega = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';
   // 2.16.3.55 : une pastille qui doit disparaître se fond d'abord (kyf-dock-out), puis seulement ensuite passe en display:none
   function ranger(b){
@@ -51539,7 +51925,7 @@ setInterval(function(){
   function poser(b, apres, avant, html){
     clearTimeout(b._kt); b.classList.remove('kyf-dock-out');
     if(b.dataset.h !== html){ b.innerHTML = html; b.dataset.h = html; }
-    const g = Math.round(apres + 12), place = Math.floor(avant - g - 10);
+    const g = Math.round(apres + 14), place = Math.floor(avant - g - 10);
     const texte = b.querySelector('span'); if(texte) texte.style.display = place < 96 ? 'none' : '';
     b.style.display = 'inline-flex'; b.style.left = g + 'px'; b.style.maxWidth = Math.max(34, Math.min(300, place)) + 'px';
   }
@@ -51565,22 +51951,29 @@ setInterval(function(){
         const brut = tt && tt.cloneNode(true); if(brut){ const pgr = brut.querySelector('#kyfAnnPager'); if(pgr) pgr.remove(); }
         const titre = ((brut && brut.textContent) || 'Annonce').trim().split('\n')[0];
         const logo = boite('.topbar .logo', { right:200 }), live = boite('#livePill', { left:milieu - 100 });
-        poser(pa, logo.right - x0, live.left - x0, mega + '<span>' + escapeHtml(titre) + '</span>');
+        const avis = boite('.topbar .kyf-avis-wrap', { right:0 });   // note des avis et tag À VOUS, à droite du logo : l'annonce se pose après eux (sinon elle passe dessus)
+        poser(pa, Math.max(logo.right, avis.right) - x0, live.left - x0 - 16, mega + '<span>' + escapeHtml(titre) + '</span>');
         if(!pa.title) pa.title = 'Lire l\'annonce';
-        pa.onclick = e => { e.stopPropagation(); document.body.classList.toggle('kyf-ann-ouvert'); };
+        pa.onclick = e => { e.stopPropagation(); annFly(); document.body.classList.toggle('kyf-ann-ouvert'); };
       } else { ranger(pa); document.body.classList.remove('kyf-ann-ouvert'); }
     }
     if(pn){
       if(on && cap && !cap.classList.contains('kn-out') && !cap.classList.contains('kn-leave')){
         const dot = cap.querySelector('.kn-dot'), nb = parseInt(dot && dot.textContent, 10) || 1;
         const maj_ = boite('#lastUpd', { right:milieu + 100 }), droite = boite('.topbar .tb-right', { left:window.innerWidth - 450 });
-        poser(pn, maj_.right - x0, droite.left - x0, '<i>' + nb + '</i><span>' + (nb > 1 ? 'nouveautés' : 'nouveauté') + '</span>');
+        const sh = boite('#sheetsIndicator', { right:0 });   // l'indicateur SHEETS, quand il est affiché, est à droite de la mise à jour
+        poser(pn, Math.max(maj_.right, sh.right) - x0 + 14, droite.left - x0, '<i>' + nb + '</i><span>' + (nb > 1 ? 'nouveautés' : 'nouveauté') + '</span>');
         if(!pn.title) pn.title = 'Lire les nouveautés';
-        pn.onclick = e => { e.stopPropagation(); document.body.classList.remove('kyf-ann-ouvert'); kyfNewCapAct('read'); setTimeout(demander, 30); };
+        pn.onclick = e => { e.stopPropagation(); annFly(); document.body.classList.remove('kyf-ann-ouvert'); kyfNewCapAct('read'); setTimeout(demander, 30); };
       } else ranger(pn);
     }
   }
-  document.addEventListener('mousedown', e => { if(document.body.classList.contains('kyf-ann-ouvert') && !e.target.closest('#kyfAnnonceBand,#kyfDockAnn')) document.body.classList.remove('kyf-ann-ouvert'); }, true);
+  document.addEventListener('mousedown', e => {
+    if(!document.body.classList.contains('kyf-ann-ouvert') || e.target.closest('#kyfAnnonceBand,#kyfDockAnn')) return;
+    annFly(); document.body.classList.remove('kyf-ann-ouvert');
+    // 2.20.1.32 : « Quoi de neuf » ouvert en même temps que l'annonce : un clic à côté les range ensemble
+    try{ if(!e.target.closest('#kyfNewCap') && typeof _kyfCap !== 'undefined' && _kyfCap && _kyfCap.open && !_kyfCap.leaving && !_kyfCap.closing) kyfNewCapAct('read'); }catch(x){}
+  }, true);
   const demander = () => { if(!raf) raf = requestAnimationFrame(maj); };
   document.addEventListener('scroll', demander, true);
   window.addEventListener('resize', demander);
@@ -52982,7 +53375,7 @@ function kyfVersionBanner(nouvelle){
     if(sessionStorage.getItem('kyf-ver-ferme') === nouvelle) return;   // fermée pour cette version : on n'insiste pas dans la session
     const bar = document.createElement('div'); bar.id = 'kyfVerBar'; bar.setAttribute('role', 'status');
     bar.className = 'kyf-glass-notif';
-    bar.style.cssText = 'bottom:18px;z-index:2147482000;box-sizing:border-box;width:max-content;max-width:min(460px,92vw)';
+    bar.style.cssText = 'bottom:18px;z-index:2147483000;box-sizing:border-box;width:max-content;max-width:min(460px,92vw)';
     bar.innerHTML = '<span class="kyf-toast-icon">' + KYF_NOTIF_INFO_SVG + '</span><span style="flex:1">Une nouvelle version de Keep Your Folio est disponible.</span>'
       + '<button type="button" id="kyfVerReload" class="kyf-toast-undo">Recharger</button>'
       + '<button type="button" id="kyfVerClose" aria-label="Fermer" title="Plus tard" class="kyf-toast-close"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>';
@@ -56292,6 +56685,7 @@ function renderIntradayChart(points){
       const clampRefY = Math.max(chartArea.top, Math.min(chartArea.bottom, refY));
       const xFirst = pts[0].x;
       const xLast  = pts[pts.length-1].x;
+      if(![clampRefY, xFirst, xLast, chartArea.top, chartArea.bottom].every(Number.isFinite)) return;   // échelle sans écart : rien à dessiner (sinon createLinearGradient plante)
 
       // Trace la spline bezier des points (réutilise les control points de Chart.js)
       function traceSpline(points){
@@ -56561,7 +56955,10 @@ function renderIntradayFromCache() {
   kyfIntradayAvPerSync_();
   const vals = window._intradayValorisation;
   const card = document.getElementById('intradayCard');
-  if (!vals || vals.length < 2) {
+  // 2.20.1.05 : les cours arrivent avec quelques minutes de retard à l'ouverture : tant que tous les points valent zéro (ou ne sont pas des nombres), il n'y a pas de vraie donnée à dessiner
+  const _reel = !!vals && vals.length >= 2 && vals.some(p => p && isFinite(+p.val) && Math.abs(+p.val) >= 0.005);
+  const _plat = !!vals && vals.length >= 2 && !_reel;
+  if (!vals || vals.length < 2 || !_reel) {
     // Lien configuré mais pas encore de données : révéler la carte (avec son
     // placeholder) et masquer le widget flottant dès maintenant, plutôt que
     // d'attendre le tout premier point pour les basculer
@@ -56599,7 +56996,7 @@ function renderIntradayFromCache() {
       if (spinner) spinner.style.display = 'inline-block';
       if (title) title.style.display = 'none';
     }
-    if (text) text.textContent = status.detail;
+    if (text) text.textContent = (_plat && !status.closed) ? 'Les premiers cours arrivent quelques minutes après l\'ouverture.' : status.detail;
     return;
   }
   if (card) card.style.display = '';
@@ -56636,7 +57033,8 @@ function renderIntradayFromCache() {
   window._lastIntradayPts = points;
 
   // Brancher sur le graphique existant
-  renderIntradayChart(points);
+  try{ renderIntradayChart(points); }
+  catch(e){ console.log('[KYF Intraday] Dessin reporté :', e && e.message); const _ph = document.getElementById('intradayPlaceholder'), _cv = document.getElementById('intradayChart'); if(_ph) _ph.style.display = 'flex'; if(_cv) _cv.style.display = 'none'; }
 }
 
 // Pipeline complet : fetch (lecture GAS) → rendu
@@ -56933,7 +57331,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.20.1.00\n%cCode source public, licence PolyForm Noncommercial 1.0.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.20.1.35\n%cCode source public, licence PolyForm Noncommercial 1.0.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -61949,7 +62347,7 @@ function kyfLkSetOpen(on){ const c = kyfLockCfg(); if(!c) return; c.onOpen = !!o
 // ══ ÉCRAN DE VEILLE (2.16.0.04) : horloge, astuces et dons quand Keep Your Folio reste inactif. Facultatif, propre à l'appareil, aucun montant affiché. ══
 const KYF_VEILLE_KEY = 'kyf-veille';
 let _kyfVeilleAct = Date.now(), _kyfVeilleAt = 0, _kyfVeilleTimer = null, _kyfVeilleTipTimer = null;
-function kyfVeilleCfg(){ try{ const c = JSON.parse(localStorage.getItem(KYF_VEILLE_KEY) || 'null'); const ph = c && (c && c.photo === 'nasa') ? 'espace' : (c && ['wikimedia','espace','both'].indexOf(c.photo) > -1 ? c.photo : 'aucune'); return c && typeof c === 'object' ? { on: !!c.on, delay: c.delay > 0 ? c.delay : 5, photo: ph } : { on: false, delay: 5, photo: 'aucune' }; }catch(e){ return { on: false, delay: 5, photo: 'aucune' }; } }
+function kyfVeilleCfg(){ try{ const c = JSON.parse(localStorage.getItem(KYF_VEILLE_KEY) || 'null'); const ph = c && (c && c.photo === 'nasa') ? 'espace' : (c && ['wikimedia','espace','both'].indexOf(c.photo) > -1 ? c.photo : 'aucune'); const fq = c && c.freq === '10min' ? '10min' : 'jour'; return c && typeof c === 'object' ? { on: !!c.on, delay: c.delay > 0 ? c.delay : 5, photo: ph, freq: fq } : { on: false, delay: 5, photo: 'aucune', freq: 'jour' }; }catch(e){ return { on: false, delay: 5, photo: 'aucune', freq: 'jour' }; } }
 function kyfVeilleIsOn_(){ const o = document.getElementById('kyfVeille'); return !!(o && o.style.display === 'flex'); }
 function kyfVeilleTick_(){
   const T = document.getElementById('kyfVTime'), D = document.getElementById('kyfVDate'); if(!T || !D) return;
@@ -61958,14 +62356,36 @@ function kyfVeilleTick_(){
 }
 function kyfVeilleTip_(){
   const el = document.getElementById('kyfVTip'), box = el && el.parentNode; if(!el) return;
-  const P = ["Keep Your Folio est gratuit, et il le restera.", "Pas de compte à créer : vos données restent dans votre navigateur.", "Vos positions et vos montants ne quittent jamais votre navigateur.", "Le code de Keep Your Folio est public : chacun peut le lire et le vérifier.", "Aucune publicité, aucune revente de données : Keep vit grâce aux dons.", "Chaque don, même petit, finance directement le développement de Keep.", "Keep garde une copie de vos données toutes les 30 minutes. Une erreur ? Restaurez une version précédente dans Mon compte.", "Les cours des fonds PERECOL viennent de GECO, la base publique de l'AMF.", "Keep est développé par une seule personne, boulanger de métier.", "Vos données vous appartiennent : sauvegardez-les quand vous voulez.", "Keep ne donne aucun conseil en investissement : il vous aide à y voir clair.", "Actions, ETF, crypto, assurance vie, PER, SCPI : tout votre patrimoine au même endroit.", "Aucun lien avec une banque ou un courtier : Keep reste indépendant.", "L\u2019appli mobile Keep Your Folio saisit une opération en quelques secondes et la transmet à Keep Your Folio sur ordinateur.", "Cet écran de veille n\u2019affiche aucun montant : vous pouvez le laisser allumé en toute discrétion.", "Un mot de passe peut protéger Keep Your Folio : Paramètres, Verrouillage.", "Ctrl K ouvre la recherche de réglages : tapez un mot et Keep vous y emmène.", "Un clic droit sur le menu latéral permet de masquer ce que vous n\u2019utilisez pas.", "Un ETF réplique un indice : en un seul achat, vous détenez des centaines d\u2019entreprises.", "Les frais de gestion paraissent petits, mais sur 20 ans ils pèsent lourd : comparez-les avant de choisir.", "Les intérêts composés : plus votre argent reste investi longtemps, plus il travaille pour vous.", "Diversifier, c\u2019est ne pas mettre tous ses œufs dans le même panier.", "Après 5 ans, les gains d\u2019un PEA sont exonérés d\u2019impôt sur le revenu (les prélèvements sociaux restent dus).", "L\u2019inflation grignote le pouvoir d\u2019achat de l\u2019épargne qui dort : comparez votre performance à l\u2019inflation.", "Une SCPI distribue des loyers : Keep les suit pour vous, y compris dans l\u2019assurance vie."];
+  const P = ["Keep Your Folio est gratuit.", "Pas de compte à créer : vos données restent dans votre navigateur.", "Vos positions et vos montants ne quittent jamais votre navigateur.", "Le code de Keep Your Folio est public : chacun peut le lire et le vérifier.", "Aucune publicité, aucune revente de données : Keep vit grâce aux dons.", "Chaque don, même petit, finance directement le développement de Keep.", "Keep garde une copie de vos données toutes les 30 minutes. Une erreur ? Restaurez une version précédente dans Mon compte.", "Les cours des fonds PERECOL viennent de GECO, la base publique de l'AMF.", "Keep est développé par une seule personne, boulanger de métier.", "Vos données vous appartiennent : sauvegardez-les quand vous voulez.", "Keep ne donne aucun conseil en investissement : il vous aide à y voir clair.", "Actions, ETF, crypto, assurance vie, PER, SCPI : tout votre patrimoine au même endroit.", "Aucun lien avec une banque ou un courtier : Keep reste indépendant.", "L\u2019appli mobile Keep Your Folio saisit une opération en quelques secondes et la transmet à Keep Your Folio sur ordinateur.", "Cet écran de veille n\u2019affiche aucun montant : vous pouvez le laisser allumé en toute discrétion.", "Un mot de passe peut protéger Keep Your Folio : Paramètres, Verrouillage.", "Keep Your Folio ne vous demandera jamais votre mot de passe, ni par mail ni par message. Un doute ? Écrivez à contact@keepyourfolio.fr.", "Ctrl K ouvre la recherche de réglages : tapez un mot et Keep vous y emmène.", "Un clic droit sur le menu latéral permet de masquer ce que vous n\u2019utilisez pas.", "Un ETF réplique un indice : en un seul achat, vous détenez des centaines d\u2019entreprises.", "Les frais de gestion paraissent petits, mais sur 20 ans ils pèsent lourd : comparez-les avant de choisir.", "Les intérêts composés : plus votre argent reste investi longtemps, plus il travaille pour vous.", "Diversifier, c\u2019est ne pas mettre tous ses œufs dans le même panier.", "Après 5 ans, les gains d\u2019un PEA sont exonérés d\u2019impôt sur le revenu (les prélèvements sociaux restent dus).", "L\u2019inflation grignote le pouvoir d\u2019achat de l\u2019épargne qui dort : comparez votre performance à l\u2019inflation.", "Une SCPI distribue des loyers : Keep les suit pour vous, y compris dans l\u2019assurance vie."];
   if(box) box.style.opacity = '0';
   setTimeout(() => { let k = Math.floor(Math.random() * P.length); if(P.length > 1 && P[k] === el.textContent) k = (k + 1) % P.length; el.textContent = P[k]; if(box) box.style.opacity = '1'; }, 450);
 }
+// 2.20.1.25 : l'écran de veille n'apparaît qu'une fois la photo chargée (avant : le fond uni apparaissait d'abord, puis la photo se superposait = double écran) ; sans réponse en quelques secondes, il s'affiche sans photo
 function kyfVeilleShow(){
+  const c = kyfVeilleCfg();
+  if(!c || c.photo === 'aucune' || navigator.onLine === false) return kyfVeilleShow_();
+  if(window._kyfVeilleTrying || kyfVeilleIsOn_()) return;
+  window._kyfVeilleTrying = true;
+  (async () => {
+    try{
+      const wait = (ms, v) => new Promise(r => setTimeout(() => r(v), ms));
+      const e = await Promise.race([kyfVeillePhotoGet_(c.photo), wait(5000, null)]);
+      let ok = false;
+      if(e) ok = await Promise.race([new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = e.src; }), wait(6000, false)]);
+      if(kyfVeilleIsOn_() || kyfLockIsOn_() || Date.now() - _kyfVeilleAct < c.delay * 60000) return;   // l'utilisateur est revenu pendant l'attente
+      const o = document.getElementById('kyfVeille');
+      if(o && ok){ window._kyfVeilleShown = e.slot; const bg = document.getElementById('kyfVBg'), cr = document.getElementById('kyfVCr'); if(bg) bg.style.backgroundImage = 'url("' + e.src.replace(/"/g, '%22') + '")'; if(cr) cr.textContent = e.c; o.classList.add('vph'); }
+      else if(o) o.classList.remove('vph');
+      kyfVeilleShow_();
+    }catch(x){ try{ kyfVeilleShow_(); }catch(y){} }
+    finally{ window._kyfVeilleTrying = false; }
+  })();
+}
+function kyfVeilleShow_(){
   const o = document.getElementById('kyfVeille'); if(!o || kyfLockIsOn_()) return;
   o.setAttribute('data-vt', document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
   kyfVeilleTick_(); o.style.display = 'flex'; _kyfVeilleAt = Date.now();
+  try{ document.documentElement.classList.add('kyf-veille-on'); }catch(e){}   // 2.20.1.35 : masque l'ascenseur de la page derrière l'écran de veille
   try{ if(window.kyfVeilleSnow) kyfVeilleSnow(true); }catch(e){}
   try{ kyfVeillePhotoApply_(); }catch(e){}
   try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){}
@@ -61974,6 +62394,7 @@ function kyfVeilleShow(){
 }
 function kyfVeilleHide(){
   const o = document.getElementById('kyfVeille'); if(o) o.style.display = 'none';
+  try{ document.documentElement.classList.remove('kyf-veille-on'); }catch(e){}
   try{ if(window.kyfVeilleSnow) kyfVeilleSnow(false); }catch(e){}
   clearInterval(_kyfVeilleTimer); clearInterval(_kyfVeilleTipTimer); _kyfVeilleAct = Date.now();
 }
@@ -61981,59 +62402,71 @@ function kyfVeilleHide(){
   if(kyfVeilleIsOn_()){ if((ev === 'mousedown' || ev === 'click' || ev === 'touchstart') && Date.now() - _kyfVeilleAt > 700 && !(e.target && e.target.closest && e.target.closest('#kyfVeille a'))){ kyfVeilleHide(); } if(ev === 'keydown' || ev === 'mousedown' || ev === 'click' || ev === 'touchstart'){ e.stopPropagation(); if(ev !== 'click' || !(e.target.closest && e.target.closest('#kyfVeille a'))) e.preventDefault(); } return; }
   _kyfVeilleAct = Date.now();
 }, { capture: true, passive: false }));
-setInterval(() => { try{ const c = kyfVeilleCfg(); if(c.on && !kyfVeilleIsOn_() && !kyfLockIsOn_() && Date.now() - _kyfVeilleAct >= c.delay * 60000) kyfVeilleShow(); if(kyfLockIsOn_() && kyfVeilleIsOn_()) kyfVeilleHide(); }catch(e){} }, 2000);
+setInterval(() => { try{ const c = kyfVeilleCfg(); if(c.on && !kyfVeilleIsOn_() && !kyfLockIsOn_() && Date.now() - _kyfVeilleAct >= c.delay * 60000) kyfVeilleShow(); if(kyfLockIsOn_() && kyfVeilleIsOn_()) kyfVeilleHide(); if(kyfVeilleIsOn_()) kyfVeilleRotate_(); else if(Date.now() - _kyfVeilleAct >= kyfVeilleCfg().delay * 60000 - 45000) kyfVeillePrefetch_(); }catch(e){} }, 2000);
+function kyfVeilleDraft_(){ if(!window._kyfVeilleDraft) window._kyfVeilleDraft = Object.assign({}, kyfVeilleCfg()); return window._kyfVeilleDraft; }
+function kyfVeilleDirty_(){ const d = window._kyfVeilleDraft, c = kyfVeilleCfg(); if(!d) return false; if(d.on !== c.on) return true; return !!d.on && (d.delay !== c.delay || d.photo !== c.photo || d.freq !== c.freq); }
+// ce qui est réellement enregistré, en une phrase (affichée dans l'écran de réglage)
+function kyfVeilleSummary_(){ const c = kyfVeilleCfg(); if(!c.on) return 'Écran de veille désactivé.'; const ph = { aucune: 'sans photo', wikimedia: 'photo Wikimedia', espace: 'photo de l\u2019espace', both: 'photos Wikimedia et espace' }[c.photo] || 'sans photo'; return 'Écran de veille activé : après ' + c.delay + (c.delay === 1 ? ' minute' : ' minutes') + ' d\u2019inactivité, ' + ph + (c.photo !== 'aucune' ? (c.freq === '10min' ? ', nouvelle photo toutes les 10 minutes' : ', nouvelle photo chaque jour') : '') + '.'; }
+// 2.20.1.27 : les choix de l'écran de veille ne sont plus appliqués au clic : on règle, puis on clique sur « Enregistrer » (avant, une case cochée était déjà active sans que rien ne l'indique)
+function kyfVeilleDraftSet(k, v){ const d = kyfVeilleDraft_(); if(k === 'mode'){ const n = parseInt(v, 10) || 0; d.on = n > 0; if(n > 0) d.delay = n; } else d[k] = v; window._kyfVeilleSaved = false; kyfVeilleUiRender(); }
+function kyfVeilleSave(){
+  const d = kyfVeilleDraft_(); const c = { on: !!d.on, delay: d.delay, photo: d.photo, freq: d.freq };
+  try{ localStorage.setItem(KYF_VEILLE_KEY, JSON.stringify(c)); }catch(e){}
+  _kyfVeilleAct = Date.now(); window._kyfVeilleShown = 0; window._kyfVeillePre = 0; window._kyfVeilleSaved = true; window._kyfVeilleDraft = null; kyfVeilleUiRender();
+}
 function kyfVeilleUiRender(){
-  const box = document.getElementById('kyfVeilleUi'); if(!box) return; const c = kyfVeilleCfg();
-  const opt = (v, t) => '<option value="' + v + '"' + (c.delay === v ? ' selected' : '') + '>' + t + '</option>';
-  box.innerHTML = '<label style="display:flex;align-items:center;gap:8px;font-family:\'Inter\',sans-serif;font-size:11px;color:var(--text2);cursor:pointer;margin-bottom:20px"><input type="checkbox" class="grp-chk" id="kyfVeilleOn" onchange="kyfVeilleSet(this.checked, null)"' + (c.on ? ' checked' : '') + '> Afficher un écran de veille quand Keep Your Folio reste inactif</label>'
-    + '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px"><span style="font-family:\'Inter\',sans-serif;font-size:11px;color:var(--text2)">Après inactivité de</span>' + kyfLkSel_('kyfVeilleDelay', KYF_VE_DELAYS, c.delay, 'kyfVeilleSet(null, this.value)') + '</div>'
+  const box = document.getElementById('kyfVeilleUi'); if(!box) return; const c = kyfVeilleDraft_(), dirty = kyfVeilleDirty_();
+  const lab = t => '<span style="font-family:\'Inter\',sans-serif;font-size:11px;color:var(--text2)">' + t + '</span>';
+  box.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px">' + lab('Écran de veille après inactivité de') + kyfLkSel_('kyfVeilleDelay', [[0, 'Désactivé']].concat(KYF_VE_DELAYS), c.on ? c.delay : 0, 'kyfVeilleDraftSet(\'mode\', this.value)') + '</div>'
     + '<style>.kvp-b{background:transparent;color:var(--text);border:1px solid var(--border2);border-radius:8px;padding:9px 14px;font-family:\'Inter\',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,color .15s,filter .15s}.kvp-b:hover:not(.on){background:var(--hov-bg);color:var(--text)}.kvp-b.on{background:#f0b429;border-color:#f0b429;color:#000}</style>'
-    + '<div style="margin-bottom:20px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span style="font-family:\'Inter\',sans-serif;font-size:11px;color:var(--text2)">Photo en fond</span>' + kyfInfoPtBtn('veillePhoto') + '</div>' + kyfInfoPtNote('veillePhoto', 'Une photo différente chaque jour : la photo du jour de Wikimedia Commons (licences libres), ou « Espace » : une belle photo d\u2019astronomie choisie chaque jour parmi les images de qualité de Wikimedia Commons. Le nom de l\u2019auteur et la licence s\u2019affichent en bas à droite. Avec « Les deux », les sources alternent d\u2019un jour à l\u2019autre. Aucune photo n\u2019est enregistrée : sans connexion, l\u2019écran reste sombre. Seule l\u2019adresse de la photo est retenue pour la journée.', ';max-width:420px;margin-top:0') + ''
-    + '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:8px">' + [['aucune','Aucune'],['wikimedia','Wikimedia'],['espace','Espace'],['both','Les deux']].map(o => '<button type="button" class="kvp-b' + (c.photo === o[0] ? ' on' : '') + '" onclick="kyfVeillePhotoSet(\'' + o[0] + '\')">' + o[1] + '</button>').join('') + '</div><div id="kyfVeillePhotoSt" style="font-family:\'Inter\',sans-serif;font-size:10px;line-height:1.6;margin-top:10px;color:var(--text3);max-width:420px;word-break:break-word">' + ((window._kyfVeilleSt && window._kyfVeilleSt.t) || '') + '</div></div>'
+    + (!c.on ? '' : '<div style="margin-bottom:20px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">' + lab('Photo en fond') + kyfInfoPtBtn('veillePhoto') + '</div>' + kyfInfoPtNote('veillePhoto', 'Une photo du jour de Wikimedia Commons (licences libres), ou « Espace » : une belle photo d\u2019astronomie choisie parmi les images de qualité de Wikimedia Commons. Le nom de l\u2019auteur et la licence s\u2019affichent en bas à droite. Avec « Les deux », les sources alternent. Selon le réglage « Nouvelle photo », la photo change une fois par jour ou toutes les 10 minutes. La photo suivante est demandée à Wikimedia peu avant l\u2019affichage de l\u2019écran de veille (jamais si l\u2019écran de veille est désactivé). Aucune photo n\u2019est enregistrée : sans connexion, l\u2019écran reste sombre. Seules les adresses des deux dernières photos sont retenues.', ';max-width:420px;margin-top:0') + ''
+    + '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:8px">' + [['aucune','Aucune'],['wikimedia','Wikimedia'],['espace','Espace'],['both','Les deux']].map(o => '<button type="button" class="kvp-b' + (c.photo === o[0] ? ' on' : '') + '" onclick="kyfVeilleDraftSet(\'photo\', \'' + o[0] + '\')">' + o[1] + '</button>').join('') + '</div><div id="kyfVeillePhotoSt" style="font-family:\'Inter\',sans-serif;font-size:10px;line-height:1.6;margin-top:10px;color:var(--text3);max-width:420px;word-break:break-word">' + ((window._kyfVeilleSt && window._kyfVeilleSt.t) || '') + '</div></div>')
+    + (c.on && c.photo !== 'aucune' ? '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px">' + lab('Nouvelle photo') + kyfLkSel_('kyfVeilleFreq', [['jour', '1 fois par jour'], ['10min', 'Toutes les 10 minutes']], c.freq, 'kyfVeilleDraftSet(\'freq\', this.value)') + '</div>' : '')
     + '<p id="kyfVeilleHint" style="display:none;font-family:\'Inter\',sans-serif;font-size:11px;color:var(--accent);line-height:1.7;margin:0 0 20px"></p>'
-    + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + kyfLkBtn_('Voir l\'écran de veille', 'kyfVeilleTry()') + '</div>'
-    + '<details class="ct-fold" style="margin-top:20px;max-width:560px"><summary style="font-family:\'Inter\',sans-serif;font-size:11px"><span>À propos de l\u2019écran de veille</span><svg class="ct-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary><p style="font-family:\'Inter\',sans-serif;font-size:10px;color:var(--text3);line-height:1.7;margin:8px 0 0">Heure, astuce et rappel des dons (avec, si vous le choisissez, la photo du jour), sans aucun montant. Seul un clic la ferme. Elle suit le thème clair ou sombre. Ce n\'est pas un verrou : il faut le mot de passe ci-contre pour cela.</p></details>';
-  kyfLkSelInit_('kyfVeilleDelay'); kyfVeilleHint_();
+    + '<p id="kyfVeilleSum" style="font-family:\'Inter\',sans-serif;font-size:11px;color:var(--text2);line-height:1.7;margin:0 0 12px"><b>Actuellement enregistré :</b> ' + kyfVeilleSummary_() + '</p>'
+    + '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' + (kyfVeilleCfg().on && !dirty ? kyfLkBtn_('Voir l\'écran de veille', 'kyfVeilleTry()') : '') + kyfLkBtn_('Enregistrer', 'kyfVeilleSave()', true) + '<span style="font-family:\'Inter\',sans-serif;font-size:11px;color:' + (dirty ? 'var(--accent)' : 'var(--text3)') + '">' + (dirty ? 'Modifications non enregistrées (rien n\u2019est encore appliqué)' : '') + '</span></div>'
+    + '<details class="ct-fold" style="margin-top:20px;max-width:560px"><summary style="font-family:\'Inter\',sans-serif;font-size:11px"><span>À propos de l’écran de veille</span><svg class="ct-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary><p style="font-family:\'Inter\',sans-serif;font-size:10px;color:var(--text3);line-height:1.7;margin:8px 0 0">Heure, astuce et rappel des dons (avec, si vous le choisissez, une photo qui change chaque jour ou toutes les 10 minutes), sans aucun montant. Seul un clic la ferme. Elle suit le thème clair ou sombre. Ce n\'est pas un verrou : il faut le mot de passe ci-contre pour cela.</p></details>';
+  kyfLkSelInit_('kyfVeilleDelay'); if(document.getElementById('kyfVeilleFreq')) kyfLkSelInit_('kyfVeilleFreq'); kyfVeilleHint_();
 }
 // 2.19.0.00 : photo du jour en fond de l'écran de veille (facultatif, Aucune par défaut). Wikimedia Commons et/ou NASA APOD ; mise en cache d'un jour ; échec ou hors ligne = fond sombre habituel.
 const KYF_VEILLE_PHOTO_KEY = 'kyf-veille-photo';
 function kyfVeilleIso_(off){ const d = new Date(Date.now() - (off || 0) * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function kyfVeilleTxt_(h){ const t = document.createElement('div'); t.innerHTML = String(h || ''); return (t.textContent || '').replace(/\s+/g, ' ').trim(); }
 async function kyfVeilleJson_(u, ms){ const ac = new AbortController(), to = setTimeout(() => ac.abort(), ms || 9000); try{ const r = await fetch(u, { signal: ac.signal }); if(!r.ok) throw new Error('http ' + r.status); return await r.json(); } finally { clearTimeout(to); } }
-async function kyfVeilleWiki_(){
-  for(const off of [0, 1]){
+const KYF_VEILLE_SLOT = 10 * 60000;   // 2.20.1.26 : une nouvelle photo toutes les 10 minutes (avant : une par jour)
+function kyfVeilleSlot_(add){ if(kyfVeilleCfg().freq === '10min') return Math.floor(Date.now() / KYF_VEILLE_SLOT) + (add || 0); const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5) + (add || 0); }   // 'jour' = une photo par jour (réglage par défaut), '10min' = une toutes les 10 minutes
+function kyfVeilleRnd_(slot, k){ let h = (slot * 2654435761 + k * 40503) >>> 0; h = ((h ^ (h >>> 15)) * 2246822519) >>> 0; h = ((h ^ (h >>> 13)) * 3266489917) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+async function kyfVeilleWiki_(slot){
+  // photo du jour de Wikimedia Commons, d'un jour tiré dans les 3 dernières années (le même tirage pour la même tranche de 10 minutes) ; la photo du jour d'aujourd'hui sert de secours
+  for(let k = 0; k < 4; k++){
+    const daily = kyfVeilleCfg().freq !== '10min', off = daily ? (k < 2 ? k : 99) : (k < 3 ? 2 + Math.floor(kyfVeilleRnd_(slot, k) * 1090) : 0);
+    if(off === 99) break;
     try{
       const j1 = await kyfVeilleJson_('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=images&imlimit=8&titles=' + encodeURIComponent('Template:Potd/' + kyfVeilleIso_(off)));
-      const pg = Object.values((j1.query && j1.query.pages) || {})[0]; const im = ((pg && pg.images) || []).map(x => x.title).find(t => /^File:.+\.(jpe?g|png|tiff?|webp|gif)$/i.test(t)); if(!im) continue;
+      const pg = Object.values((j1.query && j1.query.pages) || {})[0]; const im = ((pg && pg.images) || []).map(x => x.title).find(t => /^File:.+\.(jpe?g|png|tiff?|webp)$/i.test(t)); if(!im) continue;
       const j2 = await kyfVeilleJson_('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1920&titles=' + encodeURIComponent(im));
       const p2 = Object.values((j2.query && j2.query.pages) || {})[0], ii = p2 && p2.imageinfo && p2.imageinfo[0]; if(!ii) continue;
       const md = ii.extmetadata || {}, art = kyfVeilleTxt_(md.Artist && md.Artist.value) || 'auteur inconnu', lic = kyfVeilleTxt_(md.LicenseShortName && md.LicenseShortName.value);
       return { src: ii.thumburl || ii.url, c: 'Photo : ' + art.slice(0, 70) + ' · Wikimedia Commons' + (lic ? ' · ' + lic : '') };
     }catch(e){ window._kyfVeilleErr = 'Wikimedia Commons : ' + (e && e.message || e); console.warn('[KYF] veille photo', window._kyfVeilleErr); }
   }
-  for(const off of [0, 1]){
-    try{
-      const d = new Date(Date.now() - off * 864e5), j = await kyfVeilleJson_('https://api.wikimedia.org/feed/v1/wikipedia/en/featured/' + d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0'));
-      const im = j && j.image, th = im && im.thumbnail && im.thumbnail.source; if(!th) continue;
-      const art = kyfVeilleTxt_(im.artist && (im.artist.html || im.artist.text)) || 'auteur inconnu', lic = im.license && im.license.type ? String(im.license.type).toUpperCase() : '';
-      return { src: th.replace(/\/\d+px-/, '/1920px-'), c: 'Photo : ' + art.slice(0, 70) + ' · Wikimedia Commons' + (lic ? ' · ' + lic : '') };
-    }catch(e){ window._kyfVeilleErr = 'Wikipédia : ' + (e && e.message || e); console.warn('[KYF] veille photo', window._kyfVeilleErr); }
-  }
   return null;
 }
-async function kyfVeilleEspace_(){
+async function kyfVeilleEspace_(slot){
   try{
-    const cats = ['Featured_pictures_of_astronomy', 'Featured_pictures_of_space_exploration'];
-    let all = [];
-    for(const c of cats){
-      try{ const j = await kyfVeilleJson_('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&list=categorymembers&cmtype=file&cmlimit=500&cmtitle=' + encodeURIComponent('Category:' + c), 12000); all = all.concat(((j.query && j.query.categorymembers) || []).map(x => x.title)); }
-      catch(e){ window._kyfVeilleErr = 'Espace : ' + (e && e.message || e); console.warn('[KYF] veille photo', window._kyfVeilleErr); }
+    let all = window._kyfVeilleCat;   // liste des images de l'espace : lue une seule fois par ouverture de la page
+    if(!all){
+      const cats = ['Featured_pictures_of_astronomy', 'Featured_pictures_of_space_exploration']; all = [];
+      for(const c of cats){
+        try{ const j = await kyfVeilleJson_('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&list=categorymembers&cmtype=file&cmlimit=500&cmtitle=' + encodeURIComponent('Category:' + c), 12000); all = all.concat(((j.query && j.query.categorymembers) || []).map(x => x.title)); }
+        catch(e){ window._kyfVeilleErr = 'Espace : ' + (e && e.message || e); console.warn('[KYF] veille photo', window._kyfVeilleErr); }
+      }
+      all = all.filter(t => /\.(jpe?g|png|tiff?)$/i.test(t)).sort();
+      if(all.length) window._kyfVeilleCat = all;
     }
-    all = all.filter(t => /\.(jpe?g|png|tiff?)$/i.test(t)).sort();
     if(!all.length){ if(!window._kyfVeilleErr) window._kyfVeilleErr = 'Espace : aucune image trouvée dans les catégories'; return null; }
-    const d = new Date(), day = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5);
     for(let k = 0; k < 4; k++){
-      const t = all[(day * 7 + k) % all.length];
+      const t = all[Math.floor(kyfVeilleRnd_(slot, 10 + k) * all.length)];
       try{
         const j2 = await kyfVeilleJson_('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1920&titles=' + encodeURIComponent(t));
         const p2 = Object.values((j2.query && j2.query.pages) || {})[0], ii = p2 && p2.imageinfo && p2.imageinfo[0]; if(!ii) continue;
@@ -62044,16 +62477,51 @@ async function kyfVeilleEspace_(){
   }catch(e){ window._kyfVeilleErr = 'Espace : ' + (e && e.message || e); }
   return null;
 }
-async function kyfVeillePhotoGet_(mode){
-  const order = mode === 'both' ? ((new Date().getDate() % 2) ? ['wikimedia', 'espace'] : ['espace', 'wikimedia']) : [mode];
+// photo de la tranche de 10 minutes demandée (slot) ; mémorisée pour ne pas être redemandée
+async function kyfVeillePhotoGet_(mode, add){
+  const slot = kyfVeilleSlot_(add);
+  const order = mode === 'both' ? ((slot % 2) ? ['wikimedia', 'espace'] : ['espace', 'wikimedia']) : [mode];
   let cache = {}; try{ cache = JSON.parse(localStorage.getItem(KYF_VEILLE_PHOTO_KEY) || '{}') || {}; }catch(e){}
-  const today = kyfVeilleIso_(0);
   for(const m of order){
-    let e = cache[m] && cache[m].d === today ? cache[m] : null;
-    if(!e){ const r = m === 'espace' ? await kyfVeilleEspace_() : await kyfVeilleWiki_(); if(r){ e = { d: today, src: r.src, c: r.c }; cache[m] = e; try{ localStorage.setItem(KYF_VEILLE_PHOTO_KEY, JSON.stringify(cache)); }catch(x){} } }
-    if(e) return e;
+    const key = m + ':' + slot;
+    let e = cache[key] || null;
+    if(!e){
+      const r = m === 'espace' ? await kyfVeilleEspace_(slot) : await kyfVeilleWiki_(slot);
+      if(r){
+        e = { k: slot, src: r.src, c: r.c };
+        const c2 = {}; Object.keys(cache).forEach(x => { if(Number(x.split(':')[1]) >= slot - 1) c2[x] = cache[x]; }); c2[key] = e;   // on ne garde que la tranche actuelle et la précédente
+        try{ localStorage.setItem(KYF_VEILLE_PHOTO_KEY, JSON.stringify(c2)); }catch(x){}
+      }
+    }
+    if(e){ e.slot = slot; return e; }
   }
   return null;
+}
+// chargement en arrière-plan : un peu avant que l'écran de veille ne se déclenche, la photo est demandée et mise en mémoire du navigateur (rien n'est demandé si la veille ou la photo est désactivée, si l'onglet est caché ou si le mode économie de données est actif)
+async function kyfVeillePrefetch_(){
+  try{
+    const c = kyfVeilleCfg(); if(!c.on || c.photo === 'aucune' || navigator.onLine === false || document.hidden) return;
+    const cn = navigator.connection; if(cn && (cn.saveData || /(^|-)2g$/.test(cn.effectiveType || ''))) return;
+    const slot = kyfVeilleSlot_(); if(window._kyfVeillePre === slot || window._kyfVeilleTrying) return;
+    window._kyfVeillePre = slot;
+    const e = await kyfVeillePhotoGet_(c.photo); if(!e) { window._kyfVeillePre = 0; return; }
+    await new Promise(res => { const im = new Image(); im.onload = im.onerror = () => res(); im.src = e.src; });
+  }catch(x){ window._kyfVeillePre = 0; }
+}
+// écran de veille affiché : changement de photo à chaque nouvelle tranche de 10 minutes, avec un fondu
+async function kyfVeilleRotate_(){
+  if(window._kyfVeilleRot || !kyfVeilleIsOn_() || window._kyfVeilleShown === kyfVeilleSlot_()) return;
+  window._kyfVeilleRot = true;
+  try{
+    const mode = kyfVeilleCfg().photo; if(mode === 'aucune' || navigator.onLine === false) return;
+    const e = await kyfVeillePhotoGet_(mode); if(!e || !kyfVeilleIsOn_()) return;
+    const ok = await new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = e.src; });
+    window._kyfVeilleShown = e.slot;
+    if(!ok || !kyfVeilleIsOn_()) return;
+    const bg = document.getElementById('kyfVBg'), cr = document.getElementById('kyfVCr'); if(!bg) return;
+    bg.style.opacity = '0'; await new Promise(r => setTimeout(r, 1400));
+    bg.style.backgroundImage = 'url("' + e.src.replace(/"/g, '%22') + '")'; if(cr) cr.textContent = e.c; bg.style.opacity = '';
+  }catch(x){} finally { window._kyfVeilleRot = false; }
 }
 async function kyfVeillePhotoApply_(){
   const o = document.getElementById('kyfVeille'); if(!o) return;
@@ -62063,14 +62531,15 @@ async function kyfVeillePhotoApply_(){
   const e = navigator.onLine === false ? null : await kyfVeillePhotoGet_(mode);
   if(!e || kyfVeilleCfg().photo !== mode || !kyfVeilleIsOn_()){ if(!e){ o.classList.remove('vph'); kyfVeilleSt_('Aucune photo trouvée' + (navigator.onLine === false ? ' (hors connexion)' : '') + (window._kyfVeilleErr ? ' : ' + window._kyfVeilleErr : ' (réponse vide)'), true); } return; }
   const im = new Image();
-  im.onload = function(){ if(!kyfVeilleIsOn_()) return; const bg = document.getElementById('kyfVBg'), cr = document.getElementById('kyfVCr'); if(bg) bg.style.backgroundImage = 'url("' + e.src.replace(/"/g, '%22') + '")'; if(cr) cr.textContent = e.c; o.classList.add('vph'); kyfVeilleSt_('Photo chargée : ' + e.c.replace(/^Photo : /, '')); };
+  im.onload = function(){ if(!kyfVeilleIsOn_()) return; window._kyfVeilleShown = e.slot; const bg = document.getElementById('kyfVBg'), cr = document.getElementById('kyfVCr'); if(bg) bg.style.backgroundImage = 'url("' + e.src.replace(/"/g, '%22') + '")'; if(cr) cr.textContent = e.c; o.classList.add('vph'); kyfVeilleSt_('Photo chargée : ' + e.c.replace(/^Photo : /, '')); };
   im.onerror = function(){ o.classList.remove('vph'); kyfVeilleSt_('Photo trouvée mais impossible à afficher : ' + e.src.slice(0, 90), true); console.warn('[KYF] veille photo : image illisible', e.src); };
   im.src = e.src;
 }
 function kyfVeilleSt_(t, bad){ window._kyfVeilleSt = { t: t, bad: !!bad }; const e = document.getElementById('kyfVeillePhotoSt'); if(e){ e.textContent = t; e.style.color = bad ? 'var(--red,#ff4560)' : 'var(--text3)'; } }
 async function kyfVeilleTry(){
+  if(kyfVeilleDirty_()){ const h = document.getElementById('kyfVeilleHint'); if(h){ h.style.display = ''; h.textContent = 'Cliquez d\u2019abord sur « Enregistrer » pour voir l\u2019écran de veille avec vos réglages.'; } return; }
   const mode = kyfVeilleCfg().photo;
-  if(mode === 'aucune'){ kyfVeilleSt_(''); kyfVeilleShow(); return; }
+  if(mode === 'aucune'){ kyfVeilleSt_(''); kyfVeilleShow_(); return; }
   if(window._kyfVeilleTrying) return; window._kyfVeilleTrying = true;
   try{
     window._kyfVeilleErr = ''; kyfVeilleSt_('Recherche de la photo du jour…');
@@ -62080,10 +62549,10 @@ async function kyfVeilleTry(){
     const ok = await new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = e.src; });
     if(!ok){ kyfVeilleSt_('Photo trouvée mais impossible à afficher : ' + e.src.slice(0, 90), true); return; }
     kyfVeilleSt_('Photo prête : ' + e.c.replace(/^Photo : /, ''));
-    kyfVeilleShow();
+    kyfVeilleShow_();
   } finally { window._kyfVeilleTrying = false; }
 }
-function kyfVeillePhotoSet(v){ const c = kyfVeilleCfg(); c.photo = v; try{ localStorage.setItem(KYF_VEILLE_KEY, JSON.stringify(c)); }catch(e){} kyfVeilleUiRender(); }
+function kyfVeillePhotoSet(v){ kyfVeilleDraftSet('photo', v); }
 function kyfVeillePhotoInfo(ev){
   if(ev){ ev.stopPropagation(); ev.preventDefault(); }
   const old = document.getElementById('veillePhotoPop'), b = document.getElementById('veillePhotoI');
@@ -62091,18 +62560,18 @@ function kyfVeillePhotoInfo(ev){
   if(!b) return; const r = b.getBoundingClientRect();
   const d = document.createElement('div'); d.id = 'veillePhotoPop';
   d.style.cssText = 'position:fixed;top:' + Math.round(r.bottom + 8) + 'px;left:' + Math.max(8, Math.round(r.left - 8)) + 'px;width:min(340px,calc(100vw - 16px));z-index:10040;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:11px 13px;box-shadow:0 10px 32px rgba(0,0,0,.35);font-family:"Inter",sans-serif;font-size:11px;line-height:1.6;font-weight:400;color:var(--text2)';
-  d.textContent = 'Une photo différente chaque jour : la photo du jour de Wikimedia Commons (licences libres), ou « Espace » : une belle photo d\u2019astronomie choisie chaque jour parmi les images de qualité de Wikimedia Commons. Le nom de l\u2019auteur et la licence s\u2019affichent en bas à droite. Avec « Les deux », les sources alternent d\u2019un jour à l\u2019autre. Aucune photo n\u2019est enregistrée : sans connexion, l\u2019écran reste sombre. Seule l\u2019adresse de la photo est retenue pour la journée.';
+  d.textContent = 'Une nouvelle photo toutes les 10 minutes : une photo du jour de Wikimedia Commons (licences libres), ou « Espace » : une belle photo d\u2019astronomie choisie parmi les images de qualité de Wikimedia Commons. Le nom de l\u2019auteur et la licence s\u2019affichent en bas à droite. Avec « Les deux », les sources alternent. La photo suivante est demandée à Wikimedia peu avant l\u2019affichage de l\u2019écran de veille (jamais si l\u2019écran de veille est désactivé). Aucune photo n\u2019est enregistrée : sans connexion, l\u2019écran reste sombre. Seules les adresses des deux dernières photos sont retenues.';
   document.body.appendChild(d); b.setAttribute('aria-expanded', 'true');
   const off = function(e){ if(!d.contains(e.target) && !b.contains(e.target)){ d.remove(); b.setAttribute('aria-expanded', 'false'); document.removeEventListener('mousedown', off, true); } };
   document.addEventListener('mousedown', off, true);
 }
 function kyfVeilleHint_(){
   const h = document.getElementById('kyfVeilleHint'); if(!h) return;
-  const l = kyfLockCfg(), v = kyfVeilleCfg(), clash = !!(l && l.delay > 0 && v.on && l.delay <= v.delay);
+  const l = kyfLockCfg(), v = kyfVeilleDraft_(), clash = !!(l && l.delay > 0 && v.on && l.delay <= v.delay);
   h.style.display = clash ? '' : 'none';
   if(clash) h.textContent = 'Le verrouillage arrive après ' + l.delay + (l.delay === 1 ? ' minute' : ' minutes') + ' : avant l\u2019écran de veille, qui ne s\u2019affichera donc pas. Choisissez un délai plus court pour la veille, ou plus long pour le verrouillage.';
 }
-function kyfVeilleSet(on, delay){ const c = kyfVeilleCfg(); if(on !== null) c.on = !!on; if(delay !== null) c.delay = parseInt(delay, 10) || 5; try{ localStorage.setItem(KYF_VEILLE_KEY, JSON.stringify(c)); }catch(e){} _kyfVeilleAct = Date.now(); kyfVeilleHint_(); }
+function kyfVeilleSet(on, delay){ kyfVeilleDraft_(); if(on !== null) window._kyfVeilleDraft.on = !!on; if(delay !== null) window._kyfVeilleDraft.delay = parseInt(delay, 10) || 5; kyfVeilleSave(); }   // conservé pour d'éventuels appels extérieurs : enregistre tout de suite
 
 // Après chaque récupération depuis Google, les journées supprimées volontairement sont retirées de nouveau
 (function(){
@@ -62124,7 +62593,7 @@ function showEdTab(name,btn){
   if(name==='kpi'){ setTimeout(()=>{ try{renderEdKpiOrder();}catch(e){} },0); }
   if(name==='immo'){ try{ kyfImmoLiveNetSync(); kyfNewBadgeSeen('immo'); }catch(e){} }
   if(name==='tableaux'){ kyfDensitySync(); kyfViewsRender(); kyfRitRender(); kyfDcRender(); kyfWgRender(); }
-  if(name==='securite'){ try{ _kyfLkMode = 'main'; _kyfLkPend = null; kyfLockUiRender(); kyfVeilleUiRender(); kyfNewBadgeSeen('verrou'); kyfNewBadgeSeen('veille'); kyfNewBadgeSeen('veillephoto'); }catch(e){ console.warn('[KYF] verrou', e); } }
+  if(name==='securite'){ try{ _kyfLkMode = 'main'; _kyfLkPend = null; kyfLockUiRender(); window._kyfVeilleDraft = null; window._kyfVeilleSaved = false; kyfVeilleUiRender(); kyfNewBadgeSeen('verrou'); kyfNewBadgeSeen('veille'); kyfNewBadgeSeen('veillephoto'); }catch(e){ console.warn('[KYF] verrou', e); } }
   if(name==='raccourcis'){ _kyfScRec = null; kyfScMsg('', false); kyfScRender(); }
   if(btn) btn.classList.add('active');
 }
@@ -62752,7 +63221,7 @@ const SB_LABEL_SHORT = {
   'or':          'Or/métaux précieux',
   'historique':  'Historique Séances',
   'geo':         'Zone Géo.',
-  'dca':         'Invest/DCA',
+  'dca':         'Invest./DCA',
 };
 function applySidebarLabelTruncation(){
   const sidebar = document.getElementById('sidebar');
@@ -65358,6 +65827,11 @@ const KYF_SYNC_DEVICE_ONLY = new Set(['kyf-placements-prives-logo','kyf-autres-i
     if(KYF_SYNC_DEVICE_ONLY.has(k)) return;
     if(!SHEETS_SYNC_KEYS.includes(k)) SHEETS_SYNC_KEYS.push(k);
     KYF_WATCHED_KEYS.add(k);
+  });
+  // État propre à chaque appareil : même s'il figure dans une des listes d'origine, il ne part jamais vers le Sheet
+  KYF_SYNC_DEVICE_ONLY.forEach(k => {
+    const i = SHEETS_SYNC_KEYS.indexOf(k); if(i >= 0) SHEETS_SYNC_KEYS.splice(i, 1);
+    KYF_WATCHED_KEYS.delete(k);
   });
 })();
 // Clé acceptée par la synchronisation : liste fixe, ou famille datée (snapshots, journal des alertes)
@@ -84271,13 +84745,14 @@ function kyfNewCapCss_(){
     + '#kyfNewCap .kn-list{max-height:min(50vh,380px);overflow-y:auto;padding:0 20px 12px;scrollbar-width:thin;animation:kyfNcList .3s ease-out both}'
     + '#kyfNewCap .kn-it{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border)}'
     + '#kyfNewCap .kn-tag{font-size:9px;letter-spacing:1px;font-weight:700;border-radius:4px;padding:3px 6px;flex-shrink:0;margin-top:2px;background:var(--bg3);color:var(--text3)}#kyfNewCap .kn-tag.imp{background:#f0b429;color:#1a1200;font-size:10px;padding:3px 8px}'
-    + '#kyfNewCap.kn-clos{animation:kyfNcFold .35s ease both;pointer-events:none}'
+    + '#kyfNewCap.kn-clos{animation:kyfNcFold .35s ease both;pointer-events:none}#kyfNewCap.kn-clos.kn-fly{animation:kyfNcFlyD .46s cubic-bezier(.55,0,.85,.45) both}'
+    + '@keyframes kyfNcFlyD{0%{transform:translateX(-50%);opacity:1}18%{transform:translate(-50%,4px) scale(1.01);opacity:1}100%{transform:translate(calc(-50% + var(--dx,0px)),var(--dy,-60px)) scale(.1);opacity:0}}'
     + '@keyframes kyfNcFold{0%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translate(-50%,-14px) scale(.96)}}'
     + '@keyframes kyfNcIn{0%{transform:translate(-50%,-40px) scale(.4);opacity:0}100%{transform:translateX(-50%);opacity:1}}'
     + '@keyframes kyfNcOut{0%{transform:translateX(-50%);opacity:1}25%{transform:translate(-50%,6px) scale(1.02);opacity:1}100%{transform:translate(calc(-50% + var(--dx,400px)),var(--dy,-60px)) scale(.08);opacity:0}}'
     + '@keyframes kyfNcList{0%{opacity:0;transform:translateY(-6px)}100%{opacity:1;transform:none}}'
     + '@keyframes kyfNcPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,180,41,.5)}60%{box-shadow:0 0 0 8px rgba(240,180,41,0)}}'
-    + '@media (prefers-reduced-motion:reduce){#kyfNewCap,#kyfNewCap.kn-out,#kyfNewCap.kn-clos,#kyfNewCap .kn-dot,#kyfNewCap .kn-list{animation:none!important}}';
+    + '@media (prefers-reduced-motion:reduce){#kyfNewCap,#kyfNewCap.kn-out,#kyfNewCap.kn-clos,#kyfNewCap.kn-fly,#kyfNewCap .kn-dot,#kyfNewCap .kn-list{animation:none!important}}';
   document.head.appendChild(st);
 }
 function kyfNewCapMarkSeen_(){ try{ if(KYF_NOUVEAUTES.annonces.length) localStorage.setItem(KYF_NEW_SEEN_KEY, KYF_NOUVEAUTES.annonces[0].id); }catch(e){} }
@@ -84350,6 +84825,14 @@ function kyfNewCapShow(list){
   if(!window._kyfCapVis){ window._kyfCapVis = true; document.addEventListener('visibilitychange', kyfNewCapSync_); }
   kyfNewCapArm_(Math.max(1000, +window.kyfNewCapMs || 15000));
 }
+// 2.20.1.32 : titres accrochés (milieu de page) : la fenêtre ouverte file vers sa pastille de la barre du haut (sinon vers la cloche) au lieu de monter dans le vide ; l'annonce ouverte part en même temps
+function kyfNewCapFlyTo_(el){
+  try{
+    const t = document.getElementById('kyfDockNew'), b = (t && t.offsetWidth) ? t : document.getElementById('notifBtn'), r = el.getBoundingClientRect(), br = b && b.getBoundingClientRect();
+    if(br && br.width){ el.style.setProperty('--dx', Math.round(br.left + br.width / 2 - (r.left + r.width / 2)) + 'px'); el.style.setProperty('--dy', Math.round(br.top + br.height / 2 - (r.top + r.height / 2)) + 'px'); el.classList.add('kn-fly'); }
+  }catch(e){}
+}
+function kyfNewCapAnnWith_(){ try{ if(window.kyfAnnFly_) window.kyfAnnFly_(); document.body.classList.remove('kyf-ann-ouvert'); }catch(e){} }
 function kyfNewCapClose(why){
   const c = _kyfCap; if(!c || c.leaving) return;
   c.leaving = true; clearTimeout(c.t); c.t = 0;
@@ -84361,9 +84844,10 @@ function kyfNewCapClose(why){
   if(reduce){ done(); return; }
   if(document.body.classList.contains('kyf-th-dock')){   // 2.16.4.02 : titres accrochés : ouverte, elle s'efface d'un seul mouvement vers la barre du haut (la pastille avec) ; déjà rangée, elle est invisible : on la retire sans la faire filer vers la cloche
     const ouverte = el.classList.contains('kn-open');
+    if(ouverte){ kyfNewCapAnnWith_(); kyfNewCapFlyTo_(el); }
     el.classList.add('kn-leave'); if(ouverte) el.classList.add('kn-clos');
     try{ window.dispatchEvent(new Event('resize')); }catch(e){}
-    setTimeout(done, ouverte ? 380 : 300);
+    setTimeout(done, ouverte ? 500 : 300);
     return;
   }
   try{   // elle file vers la cloche : on calcule le trajet
@@ -84377,10 +84861,10 @@ function kyfNewCapClose(why){
 // invisible réapparaissait pour filer vers la cloche. Titres accrochés : toute la fenêtre, contenu compris, s'efface vers la barre du haut ; sinon la hauteur se referme.
 function kyfNewCapFold_(c){
   const el = c.el; c.closing = true; kyfNewCapBack_(false);
-  const fin = () => { c.closing = false; if(_kyfCap !== c || c.leaving) return; el.style.height = el.style.transition = el.style.borderRadius = ''; el.classList.remove('kn-clos'); c.open = false; kyfNewCapRender_(); kyfNewCapSync_(); kyfNewCapArm_(6000); };
+  const fin = () => { c.closing = false; if(_kyfCap !== c || c.leaving) return; el.style.height = el.style.transition = el.style.borderRadius = ''; el.classList.remove('kn-clos', 'kn-fly'); c.open = false; kyfNewCapRender_(); kyfNewCapSync_(); kyfNewCapArm_(6000); };
   let reduce = false; try{ reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
   if(reduce){ fin(); return; }
-  if(document.body.classList.contains('kyf-th-dock')){ el.classList.add('kn-clos'); setTimeout(fin, 370); return; }
+  if(document.body.classList.contains('kyf-th-dock')){ kyfNewCapAnnWith_(); kyfNewCapFlyTo_(el); el.classList.add('kn-clos'); setTimeout(fin, 490); return; }
   const row = el.querySelector('.kn-row'), h0 = el.offsetHeight, h1 = row ? row.offsetHeight + 2 : 40;
   el.style.height = h0 + 'px'; void el.offsetHeight;
   el.style.transition = 'height .3s ease, border-radius .3s ease'; el.style.height = h1 + 'px'; el.style.borderRadius = '26px';
@@ -86710,6 +87194,76 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.35 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Écran de veille : ascenseur de la page masqué, drapeau centré sous le logo, nouvelle astuce sur le mot de passe et l'adresse de contact</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.34 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; ETF &amp; Actions : un fonds sans cotation (ex. AXA Court Terme) se retrouve par son code ISIN (liste interne des fonds) et s'ajoute avec une valeur liquidative saisie à la main, modifiable depuis « Modifier la position »</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.33 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications : Déplier, Réduire, Tout effacer et le bouton éclair agissent dès l'appui de la souris (comme la touche Échap) au lieu d'attendre le relâchement</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.32 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Quoi de neuf et annonce (milieu de page) : en se rangeant, ils filent vers leur pastille de la barre du haut au lieu de disparaître dans le vide, et quand les deux sont ouverts ils partent ensemble</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.31 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications : le bouton éclair coupe aussi le flou, les ombres et le voile (mode léger pour PC lent) ; Déplier / Réduire calculent tout de suite et mesurent leur durée dans la console</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.30 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Écran de veille : le message « Enregistré » en doublon est retiré (la phrase « Actuellement enregistré » suffit)</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.29 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Écran de veille : la case « Afficher… » disparaît, un seul choix « après inactivité de » (Désactivé, 1 minute, 2 minutes…) ; une phrase indique ce qui est réellement enregistré</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.28 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications : la barre de la pile est plus compacte (flèche pour réduire, corbeille pour tout effacer) et un bouton éclair coupe les animations pour les PC lents</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.27 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Écran de veille (Paramètres &gt; Sécurité) : réglage « Nouvelle photo » (1 fois par jour ou toutes les 10 minutes) ; les choix ne s'appliquent qu'après un clic sur « Enregistrer » (avant, la case était active sans rien indiquer) ; astuce « et il le restera » retirée</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.26 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Écran de veille : nouvelle photo toutes les 10 minutes (Wikimedia Commons et Espace), chargée en arrière-plan un peu avant l'affichage, changement en fondu pendant la veille</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.25 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Écran de veille : la photo est chargée avant l'affichage (plus de double écran) ; les notifications de version et de mise à jour sont aussi masquées sur la veille</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.24 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications : la pile ne lance plus de flou d'arrière-plan (cause du délai de 1 à 2 s au dépliage sur un portable)</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.23 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications : ouverture et fermeture de la pile nettement plus rapides et plus fluides</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.22 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications : au dépliage, toutes (y compris synchro et rattrapage) glissent du bas vers le haut l'une après l'autre, puis la barre Réduire / Tout effacer arrive en dernier</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.21 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications : quand on déplie la pile, les notifications s'ouvrent l'une après l'autre, du bas vers le haut, de façon fluide (avant, certaines s'ouvraient en avance et d'autres apparaissaient en retard)</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.20 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Contactez-nous : le cadre « Toute demande concernant une version mobile ne sera pas prise en compte » a la longueur de son texte, plus celle de la colonne</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.19 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Page SCPI : le bouton « Liste des SCPI » a le survol gris des autres boutons, et il a la même hauteur que « Ajouter une SCPI »</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.18 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications : les croix de fermeture sont toutes alignées au bord droit, au même endroit, quelle que soit la longueur du texte</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.17 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Liste des SCPI : le bouton « Comparer N/5 SCPI » est sur la même ligne que Filtrer et Retour SCPI (la page ne bouge plus quand on coche une SCPI) ; le champ Filtrer, Retour SCPI et Comparer ont la même hauteur ; Retour SCPI a le survol gris des autres boutons</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.16 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications : la notification de synchro (et celles de rattrapage, version, Google) a maintenant exactement la même largeur et les mêmes coins que les autres</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.15 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications en pile : un clic ailleurs que sur une notification (par exemple en naviguant dans le panneau de notifications) ne les fait plus partir</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.14 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications en pile : plus aucune ne disparaît toute seule (minuteur, synchro rétablie, etc.) tant que la pile est affichée ; elles ne partent que si vous les fermez</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.13 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications : toutes de la même largeur (380 px), comme sur iPhone ; quand une notification est fermée, les autres glissent pour reprendre sa place ; si la page est rechargée avec plusieurs messages affichés, ils sont remis après le rechargement</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.12 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Pile de notifications : boutons Réduire et Tout effacer au style des boutons de Keep Your Folio ; tant que plusieurs notifications sont empilées, aucune ne se range toute seule ; si une erreur de synchro se règle pendant ce temps, la notification reste et indique « Problème corrigé tout seul »</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.11 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications en pile : plus de flou qui clignote quand plusieurs arrivent ensemble ; le compteur « N notifications » se pose sur le bord de la notification de devant au lieu de flotter sur les boutons des fenêtres ; sur un écran peu haut (portable 15 pouces) la pile se colle plus bas</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.10 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Bandeau d'annonces : les points de navigation (et le compteur 2/5) passent sous le titre au lieu d'être à côté, ce qui gagne de la largeur pour le texte</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.09 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Bandeau d'annonces : quand il y en a plusieurs, les flèches gauche et droite du clavier les font défiler, avant les autres raccourcis (sauf pendant la saisie ou quand une fenêtre est ouverte)</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.08 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Comparateur : la case cochée est jaune / orange (plus bleue) en thème clair, pour les contrats et les SCPI. Le bouton « Comparer N/5 contrats » est sur la même ligne que Assurance Vie / PER : la page ne bouge plus quand on coche un contrat</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.07 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Menu : quand la pastille DCA est affichée et que le nom ne tient pas (écran 15 pouces), il s'écrit « Invest./DCA » à taille normale, sans passer sous la pastille. Grands écrans : nom complet</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.06 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Pastille du menu Investissement / DCA : elle ne compte plus tous les DCA restés « à saisir » depuis le début du mois ni les versements AV/PER en attente depuis longtemps (ils faisaient 6 pour 3 DCA du jour). Elle affiche les DCA du jour, ceux des 48 h qui viennent, et les versements AV/PER des 2 derniers jours. Les autres jours, elle disparaît. La page DCA garde sa liste « À saisir » complète</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.05 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Intraday : entre 9h et 9h20, les cours n'étant pas encore arrivés, les premiers points valent tous zéro et le graphique ne pouvait pas se dessiner (warning « createLinearGradient » dans les notifications). Tant qu'il n'y a pas de vraies valeurs, la carte affiche « Les premiers cours arrivent quelques minutes après l'ouverture » avec le petit cercle d'attente, puis la courbe apparaît d'elle-même. Le dessin est aussi protégé contre une échelle sans écart</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.04 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Barre du haut (annonce et « Quoi de neuf » repliés en pastilles) : l'annonce ne passe plus sur la note des avis et le tag À VOUS, et les deux pastilles ne collent plus à LIVE ni à la mise à jour : un espace d'au moins 26 px les sépare</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.03 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Annonces : quand il y en a plusieurs, le bandeau garde la taille du plus grand message (une seule taille, plus de bandeau qui se déforme à chaque changement). Avec uniquement des petits messages, il reste petit. L'annonce de recherche d'un community manager est retirée. Limite de 240 caractères visibles par message, pour que le bandeau ne passe pas sur 4 lignes ou plus sur un portable 15 pouces</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.02 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications : quand il y en a plusieurs, elles forment une pile avec un compteur. Un clic la déploie (Réduire, Tout effacer, une croix par notification). Quand la pile est déployée, le fond se grise légèrement (un clic dessus ou Échap la réduit). Elles passent maintenant au-dessus des fenêtres ouvertes et restent toujours fermables : le bandeau « Données plus récentes sur Google » restait grisé sous une fenêtre</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.01 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Synchro : la date du dernier snapshot (kyf-last-snapshot) reste propre à chaque appareil et n'est plus envoyée au Sheet. Elle provoquait en boucle le message « donnée plus récente dans le Sheet » entre le PC et le mobile</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.00 &middot; 16/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Version 2.20.1.00 : Investissements privés (cinq modèles, réglages par type), comparateur de frais avec gestion sous mandat, liste de la base triée avec recherche, points d'info en bulle fermée par un clic ailleurs sur tout le site.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.0.50 &middot; 16/12/2026</div>

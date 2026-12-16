@@ -6,7 +6,7 @@
   @description : Lit les relevés de courtier PDF entièrement dans le
                  navigateur (aucun envoi) et produit le fichier que le
                  Dashboard KYF importe.
-  @version     : v2.518
+  @version     : v2.519
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -1514,7 +1514,7 @@
   <div class="hero">
     <div class="hero-title">
     <h1>Convertisseur PDF <span>→ CSV</span> <span style="display:inline-block;background:#c99a06;color:#000;font-size:12px;font-weight:800;letter-spacing:.5px;padding:2px 8px;border-radius:6px;vertical-align:middle;">Bêta</span></h1>
-    <p>Détection automatique · v2.518 · Avis général sur le convertisseur</p>
+    <p>Détection automatique · v2.519 · Avis général sur le convertisseur</p>
     </div>
   </div>
 
@@ -2616,7 +2616,7 @@
 <script>
   /**
    * @file        KYF PDF to CSV - Convertisseur PDF intelligent
-   * @version     v2.518
+   * @version     v2.519
    * @description Convertisseur PDF → CSV pour KYF Dashboard.
    *              Détection automatique multi-courtiers, biffage pour les
    *              documents non reconnus (voir kyf_biffer_backend.gs).
@@ -2624,7 +2624,7 @@
    * @copyright   © 2026 Keep Your Folio (KYF) - keepyourfolio.fr
    * @license     PolyForm-Noncommercial-1.0.0
    */
-  console.log('%c Keep Your Folio %c PDF → CSV v2.518 %c keepyourfolio.fr ',
+  console.log('%c Keep Your Folio %c PDF → CSV v2.519 %c keepyourfolio.fr ',
     'background:#1a1f2e;color:#f0b429;font-weight:700;padding:4px 8px;border-radius:4px 0 0 4px',
     'background:#2563eb;color:#fff;font-weight:700;padding:4px 8px',
     'background:#1a1f2e;color:#aaa;padding:4px 8px;border-radius:0 4px 4px 0'
@@ -5875,6 +5875,25 @@
     });
     return { transactions: transactions, mouvements: [] };
   }
+  // v2.519 - BforBank, « AVIS D'OPERATION » du compte-titres : souscription de parts d'OPC (fonds). Lignes lues :
+  // « SOUSCRIPTION du 06.12.2023 à 12:27:18 », « DE 0,48 AXA C.TERME C 2DEC (FR0000288946) »,
+  // « A LA VALEUR LIQUIDATIVE DU 6 décembre 2023: 2442,6391 EUROS », « NET EN EUROS à votre compte espèces EUR 1 172,47 ».
+  // Date retenue : celle de l'ordre (la valeur liquidative), pas celle de l'avis. Achats/ventes d'actions et rachats de parts : pas encore couverts (aucun exemple).
+  function parseBforBankDocument(text) {
+    if (!/AVIS D.OP[ÉE]RATION/i.test(text)) return null;
+    const d = text.match(/SOUSCRIPTION\s+du\s+(\d{2})\.(\d{2})\.(\d{4})/i);
+    if (!d) return null;
+    const q = text.match(/(?:^|\s)DE[ \t]+(\d[\d \t  ]*(?:[.,]\d+)?)[ \t]+([^\n(]+?)[ \t]*\(([A-Z]{2}[A-Z0-9]{9}\d)\)/m);
+    if (!q) return null;
+    const num = s => parseFloat(String(s).replace(/[\s  ]/g, '').replace(',', '.'));
+    const qty = num(q[1]), nom = q[2].replace(/\s+/g, ' ').trim(), isin = q[3];
+    const vl = text.match(/VALEUR\s+LIQUIDATIVE[^:\n]*:\s*([\d \t  ]+(?:[.,]\d+)?)\s*EUROS?/i);
+    const net = text.match(/NET\s+EN\s+EUROS[^\n]*?EUR\s+([\d \t  ]+[.,]\d{2})/i) || text.match(/MONTANT\s+BRUT[^\n]*?EUR\s+([\d \t  ]+[.,]\d{2})/i);
+    if (!(qty > 0) || !net) return null;
+    const montant = num(net[1]);
+    const prix = vl ? num(vl[1]) : montant / qty;
+    return { transactions: [{ date: d[1] + '/' + d[2] + '/' + d[3], type: 'achat', isin: isin, nom: nom, qty: qty, prix: prix, devise: 'EUR', montant: montant, montantDevise: 'EUR' }], mouvements: [] };
+  }
   function parseSuravenirDocument(text) {
     if (!/Suravenir/.test(text)) return null;
     return parseSuravenirVersement(text) || { transactions: [], mouvements: [] };
@@ -6153,9 +6172,10 @@
     const boursoResult = (degiroResult || helloBankResult || saxoResult || n26Result) ? null : parseBoursoDocument(text);
     const revolutResult = (degiroResult || helloBankResult || saxoResult || n26Result || boursoResult) ? null : parseRevolutDocument(text);
     const fortuneoResult = (degiroResult || helloBankResult || saxoResult || n26Result || boursoResult || revolutResult) ? null : parseFortuneoDocument(text);
-    const suravenirResult = (degiroResult || helloBankResult || saxoResult || n26Result || boursoResult || revolutResult || fortuneoResult) ? null : parseSuravenirDocument(text);
-    const tradeRepublicResult = (degiroResult || helloBankResult || saxoResult || n26Result || boursoResult || revolutResult || fortuneoResult || suravenirResult) ? null : parseTradeRepublicDocument(text);
-    const { transactions, mouvements } = ibkrResult || degiroResult || helloBankResult || saxoResult || n26Result || boursoResult || revolutResult || fortuneoResult || suravenirResult || tradeRepublicResult || parseReleveOperationsBourseDirect(text);
+    const bforbankResult = (degiroResult || helloBankResult || saxoResult || n26Result || boursoResult || revolutResult || fortuneoResult) ? null : parseBforBankDocument(text);
+    const suravenirResult = (degiroResult || helloBankResult || saxoResult || n26Result || boursoResult || revolutResult || fortuneoResult || bforbankResult) ? null : parseSuravenirDocument(text);
+    const tradeRepublicResult = (degiroResult || helloBankResult || saxoResult || n26Result || boursoResult || revolutResult || fortuneoResult || bforbankResult || suravenirResult) ? null : parseTradeRepublicDocument(text);
+    const { transactions, mouvements } = ibkrResult || degiroResult || helloBankResult || saxoResult || n26Result || boursoResult || revolutResult || fortuneoResult || bforbankResult || suravenirResult || tradeRepublicResult || parseReleveOperationsBourseDirect(text);
     // Nom de l'institution réellement détectée - utilisé dans l'export CSV
     // (colonne Courtier + nom de fichier) au lieu d'un nom en dur qui
     // n'était correct qu'au tout premier courtier construit (Bourse Direct).
@@ -6167,6 +6187,7 @@
       : boursoResult ? 'Boursorama'
       : revolutResult ? 'Revolut'
       : fortuneoResult ? 'Fortuneo'
+      : bforbankResult ? 'BforBank'
       : suravenirResult ? 'Suravenir'
       : tradeRepublicResult ? 'Trade Republic'
       : 'Bourse Direct';
@@ -9480,6 +9501,7 @@
     { name: 'Boursorama / BoursoBank', detail: 'achats/ventes actions et ETF France et étranger, rachats de SICAV/FCP, dividendes' },
     { name: 'Revolut', detail: "confirmations d'achat/vente individuelles, relevé de compte EU/EUR (achats/ventes/dépôts). Ancien format US/DriveWealth pas encore couvert" },
     { name: 'Fortuneo / Arkéa Direct Bank', detail: "avis d'opération achat action/OPCVM, avis d'encaissement coupon. Relevé annuel de liquidités pas encore couvert" },
+    { name: 'BforBank', detail: "avis d'opération : souscription de parts d'OPC (fonds). Achats/ventes d'actions et rachats pas encore couverts" },
     { name: 'Suravenir / LINXEA AVENIR', detail: 'confirmations de versement (souscription unités de compte)' },
     { name: 'Trade Republic', detail: 'relevé de positions du compte-titres (titres, ISIN, quantité, cours : pas de PRU sur ce relevé, répondre « Non » au bandeau PRU), achats (dont investissement programmé), ventes, dividendes, dépôts, crypto (achat/vente/plan). Multilingue FR/ES/EN pour actions/ETF, allemand pour la crypto. Italien pas encore couvert' },
   ];
