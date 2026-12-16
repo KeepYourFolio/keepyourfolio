@@ -57,7 +57,18 @@ KYF est en développement actif. Retours, suggestions et signalements de bugs so
 KYF est gratuit et sans publicité. Si le projet vous est utile :
 
 - ☕ Cagnotte Ko-fi
+- 💙 Don par PayPal, QR code ci-dessous
 - 🪙 Don en crypto (USDC), adresses ci-dessous
+
+### Don par PayPal
+
+Scannez ce QR code avec l'application PayPal.
+
+<img src="img/don-paypal-qr.png" alt="QR code PayPal pour soutenir Keep Your Folio" width="220">
+
+Ce QR code publié ici fait foi. Si un doute existe sur celui affiché dans l'application ou sur le site, c'est celui-ci qui compte.
+
+### Don en crypto (USDC)
 
 | Réseau | Adresse USDC |
 |---|---|
