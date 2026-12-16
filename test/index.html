@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.1.20
+  @version     : Beta 2.20.1.21
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5515,7 +5515,7 @@ button[onmousedown*="kyfSpinStart"]:active { background: var(--kyf-spin-active) 
 .kyf-glass-notif .kyf-toast-close, #kyfSyncToast .kyf-toast-close, #kyfRitToast .kyf-toast-close, #_catchupBanner .kyf-toast-close { margin-left: auto; width: 22px; height: 22px; flex: 0 0 22px; }
 /* Pile de notifications (2.20.1.02) : plusieurs notifications = une pile avec compteur, un clic la déploie */
 /* 2.20.1.11 : dès qu'une pile existe, plus de flou d'arrivée ni de reflet sur aucune notification : sinon chacune « clignote » à tour de rôle quand plusieurs arrivent ensemble */
-html.kyf-pile-on .kyf-glass-notif, html.kyf-pile-on .kyf-glass-notif.kyf-toast-visible, html.kyf-pile-on #kyfPullBanner.kpb-in { filter: none !important; transition-property: transform, opacity, bottom !important; transition-duration: .35s, .35s, .5s !important; }
+html.kyf-pile-on .kyf-glass-notif, html.kyf-pile-on .kyf-glass-notif.kyf-toast-visible, html.kyf-pile-on #kyfPullBanner.kpb-in { filter: none !important; transition-property: transform, opacity, bottom !important; transition-duration: .4s, .4s, .55s !important; transition-timing-function: cubic-bezier(.2,.8,.2,1) !important; }
 html.kyf-pile-on .kyf-glass-notif::after { animation: none !important; opacity: 0 !important; }
 .kyf-pile-back { transform: translateX(-50%) translateY(calc(0px - var(--pile-y,0px))) scale(var(--pile-s,.94)) !important; opacity: var(--pile-o,.8) !important; pointer-events: none !important;
   width: var(--pile-w,auto) !important; height: var(--pile-h,auto) !important; min-width: 0 !important; overflow: hidden !important; z-index: 2147482990 !important; filter: none !important;
@@ -5806,7 +5806,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.1.20</div>
+  <div class="kl-ver">Beta 2.20.1.21</div>
 </div>
 <script>
 (function(){
@@ -8658,7 +8658,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.1.20</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.1.21</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -36720,7 +36720,7 @@ async function kyfFlushGAS(queue){
   // Pile (2.20.1.02) : à partir de deux notifications « messages » (hors Annuler, qui reste toujours devant), elles forment une pile avec un compteur.
   // Un clic déploie la liste (Réduire, Tout effacer, une croix par notification). La plus récente est devant.
   const PILE = ['kyfPullBanner','kyfVerBar','kyfSyncToast','kyfRitToast','_catchupBanner','_scheduleToast','kyfQuickToast'];
-  const arrival = new WeakMap(); let seq = 0, expanded = false;
+  const arrival = new WeakMap(); let seq = 0, expanded = false, expandedAt = 0;
   const XSVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
   const CHEV = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
   function pileVisible(){
@@ -36772,14 +36772,14 @@ async function kyfFlushGAS(queue){
     const t = e.target; if(!t || !t.closest) return;
     const pb = t.closest('[data-pile]');
     if(pb){ e.stopPropagation(); if(pb.getAttribute('data-pile') === 'clear'){ const l = pileVisible(); expanded = false; l.forEach(pileDismiss); } else expanded = false; plan(); return; }
-    if(t.closest('#kyfNotifPileBadge')){ expanded = true; plan(); return; }
+    if(t.closest('#kyfNotifPileBadge')){ expanded = true; expandedAt = Date.now(); plan(); return; }
     if(t.id === 'kyfNotifPileVeil'){ e.stopPropagation(); e.preventDefault(); expanded = false; plan(); return; }
     const x = t.closest('.kyf-pile-x');
     if(x){ e.stopPropagation(); e.preventDefault(); pileDismiss(x.parentElement); plan(); return; }
     if(document.documentElement.classList.contains('kyf-pile-collapsed')){
       if(t.closest('.kyf-toast-close')) return;
       const f = t.closest('.kyf-pile-front');
-      if(f){ e.preventDefault(); e.stopPropagation(); expanded = true; plan(); }
+      if(f){ e.preventDefault(); e.stopPropagation(); expanded = true; expandedAt = Date.now(); plan(); }
     }
   }, true);
   document.addEventListener('keydown', e => {   // Échap réduit la pile déployée, sans fermer la fenêtre qui se trouve dessous
@@ -36820,6 +36820,7 @@ async function kyfFlushGAS(queue){
         P.forEach(el => { if(!el.querySelector('.kyf-toast-close') && !el.querySelector('.kyf-pile-x')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'kyf-toast-close kyf-pile-x'; b.setAttribute('aria-label', 'Fermer'); b.title = 'Fermer'; b.innerHTML = XSVG; el.appendChild(b); } });
         if(!expanded){
           root.classList.add('kyf-pile-collapsed'); ui.bar.style.display = 'none'; ui.veil.classList.remove('on');
+          P.forEach((el, idx) => { const d = (Date.now() - expandedAt < 1000) ? '0ms' : ''; if(el.style.transitionDelay !== d && el.style.transitionDelay !== '') el.style.transitionDelay = ''; });
           const front = P[P.length - 1];
           const fw = front.offsetWidth, fh = front.offsetHeight;
           pileSet(front, 'front'); pileBottom(front, y);
@@ -36834,6 +36835,8 @@ async function kyfFlushGAS(queue){
           y = y + fh + 4 + Math.min(P.length - 1, 2) * 10 + GAP;
         } else {
           root.classList.remove('kyf-pile-collapsed'); ui.badge.style.display = 'none'; ui.veil.classList.add('on');
+          // 2.20.1.21 : le dépliage part du bas et monte, une notification après l'autre (léger décalage régulier), au lieu de s'ouvrir en désordre
+          P.forEach((el, idx) => { const d = (Date.now() - expandedAt < 1000) ? ((P.length - 1 - idx) * 70) + 'ms' : ''; if(el.style.transitionDelay !== d) el.style.transitionDelay = d; });
           PILE.forEach(stackOne);
           ui.bar.style.display = 'flex';
           let w = 280; P.forEach(el => { w = Math.max(w, el.offsetWidth); });
@@ -57221,7 +57224,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.20.1.20\n%cCode source public, licence PolyForm Noncommercial 1.0.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.20.1.21\n%cCode source public, licence PolyForm Noncommercial 1.0.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -87018,6 +87021,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.21 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications : quand on déplie la pile, les notifications s'ouvrent l'une après l'autre, du bas vers le haut, de façon fluide (avant, certaines s'ouvraient en avance et d'autres apparaissaient en retard)</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.20 &middot; 16/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Contactez-nous : le cadre « Toute demande concernant une version mobile ne sera pas prise en compte » a la longueur de son texte, plus celle de la colonne</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.19 &middot; 16/12/2026</div>
