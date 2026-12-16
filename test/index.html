@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.1.33
+  @version     : Beta 2.20.1.34
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5824,7 +5824,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.1.33</div>
+  <div class="kl-ver">Beta 2.20.1.34</div>
 </div>
 <script>
 (function(){
@@ -7410,6 +7410,14 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
       <div id="etfHeldHint" style="display:none;margin-top:8px;font-size:9px;color:var(--text3);line-height:1.6"></div>
 </div>
 
+  <!-- Valeur liquidative (fonds sans cotation uniquement) -->
+  <div id="etfVLRow" style="display:none;margin-bottom:20px">
+    <div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:6px">VALEUR LIQUIDATIVE ACTUELLE (€)</div>
+    <input id="etfVL" type="text" inputmode="decimal" placeholder="Laissez vide pour reprendre le PRU" autocomplete="off"
+      style="width:100%;max-width:260px;box-sizing:border-box;font-family:'Inter',sans-serif;font-size:11px;padding:10px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text);outline:none"
+      onfocus="this.style.borderColor='var(--accent)'" onblur="kyfFormatPriceBlur(this);this.style.borderColor='var(--border2)'">
+    <div style="font-size:9px;color:var(--text3);margin-top:6px">Fonds sans cotation : pas de cours en direct, à mettre à jour vous-même.</div>
+  </div>
   <!-- Enveloppe fiscale -->
   <div style="margin-bottom:26px">
     <div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:8px">ENVELOPPE</div>
@@ -8676,7 +8684,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.1.33</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.1.34</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -23042,6 +23050,18 @@ async function kyfApplyNight(livePrices, list){
   }catch(x){}
 }
 
+// 2.20.1.34 : fonds sans cotation (ligne manuel:true) : la valeur liquidative saisie tient lieu de cours en direct (jamais marquée périmée, jamais écrasée par une source)
+function kyfManualPxApply_(){
+  try{
+    if(typeof livePrices === 'undefined' || !livePrices || !Array.isArray(ETF)) return;
+    ETF.forEach(e => {
+      if(!e || !e.manuel || !(e.pxManuel > 0)) return;
+      const c = livePrices[e.ticker];
+      if(c && c.source === 'manuel' && c.price === e.pxManuel) { c._ts = Date.now(); return; }
+      livePrices[e.ticker] = { price: e.pxManuel, prev: e.pxManuel, change: 0, pct: 0, currency: 'EUR', source: 'manuel', _ts: Date.now() };
+    });
+  }catch(x){}
+}
 async function fetchAllPrices(force=false){
   const _refresh = !!window._etfLoaded;
   let _prevAnim;
@@ -23192,6 +23212,7 @@ async function _fetchAllPricesInner(force=false){
         }
         if((!cur || (cur._stale && cur.source !== 'gas-stale')) && lk[e.ticker] && lk[e.ticker].price > 0) livePrices[e.ticker] = kyfStalePriceEntry(lk[e.ticker]);
       });
+      kyfManualPxApply_();
       window._kyfPricesStale = ETF.length > 0 && ETF.some(e => !livePrices[e.ticker] || livePrices[e.ticker]._stale);
       if(!window._kyfPricesStale) window._etfFreshTs = Date.now();
     }catch(x){}
@@ -26503,6 +26524,7 @@ function kyfPrvTotalSafe(){ try{ return typeof kyfPrvTotal === 'function' ? kyfP
 function kyfPeeGTSafe(solo, per){ try{ return typeof kyfPeeGT === 'function' ? kyfPeeGT(solo, per) : { g: 0, inv: 0 }; }catch(e){ return { g: 0, inv: 0 }; } }
 window.addEventListener('load', () => { setTimeout(() => { try{ renderKPIs(window._lp || {}); }catch(e){} try{ kyfKpiApply(); }catch(e){} }, 300); });
 function renderKPIs(lp){
+  try{ kyfManualPxApply_(); }catch(_){}
   // ATH indépendant des prix en direct : calculé uniquement à partir de
   // l'historique des snapshots, donc doit s'exécuter même quand lp est
   // vide (aucune position, typiquement juste après une réinitialisation)
@@ -32689,7 +32711,7 @@ function openEditETF(idx){
   _etfEditIdx  = idx;
   kyfFavPickInit('etf', kyfFavIs('etf', e.ticker));
   { const _b=document.getElementById('etfDateAchatBlock'); if(_b) _b.style.display='none'; }
-  _etfSelected = { name: e.name, ticker: e.ticker };
+  _etfSelected = { name: e.name, ticker: e.ticker, manuel: !!e.manuel }; etfVLSync_(e.manuel ? e.pxManuel : '');
   document.getElementById('etfModalTitle').innerHTML      = KYF_ICONS.edit + ' MODIFIER LA POSITION';
   etfAddBtnReset();
   document.getElementById('etfAddBtn').textContent        = 'ENREGISTRER';
@@ -32845,7 +32867,7 @@ function kyfFirstNonEmpty(ps){
     ps.forEach(p => Promise.resolve(p).then(v => { if(v && v.length) res(v); }).catch(()=>{}).then(() => { if(--left === 0) res([]); }));
   });
 }
-async function kyfSearchAsset(query){
+async function kyfSearchAsset(query, opts){
   const key = query.trim().toLowerCase();
   if(_assetSearchCache.has(key)) return _assetSearchCache.get(key);
 
@@ -32865,6 +32887,9 @@ async function kyfSearchAsset(query){
       gate.then(() => kyfOpenFigiSearch(query))
     ]);
     if(result.length) _assetSearchCache.set(key, result); // un résultat vide (panne, délai dépassé) n'est pas mémorisé : un nouvel essai refait la recherche
+    // 2.20.1.34 : fonds sans cotation (OPC d'un compte-titres, ex. AXA Court Terme) : aucune source de cours ne le connaît ; si l'ISIN figure dans la liste interne des fonds,
+    // il est proposé comme « fonds sans cotation » : la valeur liquidative se saisit à la main (non mémorisé : une panne passagère ne doit pas masquer un vrai ticker)
+    if(!result.length && opts && opts.fonds){ try{ const nm = kyfStatsAvieNom(isinQ); if(nm) result = [{ ticker: isinQ, name: nm, type: 'Fonds sans cotation', isin: isinQ, manuel: true }]; }catch(e){} }
     return result;
   }
 
@@ -32939,13 +32964,13 @@ function searchYahooETF(query){
     let refResults = [];
     if(query.length >= 2){
       if(!localResults.length && sug){ sug.innerHTML = '<div style="padding:10px 12px;font-size:10px;color:var(--text3)">Recherche en cours\u2026</div>'; sug.style.display = 'block'; }
-      try{ refResults = await kyfSearchAsset(query); }catch(e){ refResults = []; }
+      try{ refResults = await kyfSearchAsset(query, { fonds: true }); }catch(e){ refResults = []; }
     }
     if(_searchQuery !== query) return; // une frappe plus récente a pris le relais entre-temps
     const seen = new Set(localResults.map(h => (h.ticker||'').toUpperCase()));
     refResults.forEach(r => {
       const t = (r.ticker||'').toUpperCase();
-      if(t && !seen.has(t)){ seen.add(t); localResults.push({ name: r.name, ticker: r.ticker, type: r.type||'ETF', isin: r.isin||'' }); }
+      if(t && !seen.has(t)){ seen.add(t); localResults.push({ name: r.name, ticker: r.ticker, type: r.type||'ETF', isin: r.isin||'', manuel: !!r.manuel }); }
     });
     _searchResults = kyfPreferXetra(localResults);
     _renderSearchPage();
@@ -32990,7 +33015,7 @@ function _renderSearchPage(){
   let html = '';
 
   if(page.length){
-    html += page.map((h,idx) => `<div class="gs-result${idx===_searchSelectedIdx?' gs-active':''}" data-idx="${idx}" onclick="selectETF(${kyfJsAttr(h.ticker)},${kyfJsAttr(h.name)},${kyfJsAttr(h.isin||'')})"
+    html += page.map((h,idx) => `<div class="gs-result${idx===_searchSelectedIdx?' gs-active':''}" data-idx="${idx}" onclick="selectETF(${kyfJsAttr(h.ticker)},${kyfJsAttr(h.name)},${kyfJsAttr(h.isin||'')},${h.manuel ? 'true' : 'false'})"
         style="display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;
         border-bottom:1px solid var(--border);font-family:'Inter',sans-serif"
         onmouseover="this.style.background='var(--hov-bg)'"
@@ -33113,7 +33138,7 @@ function etfSearchKeydown(e){
   } else if(e.key === 'Enter'){
     if(_searchSelectedIdx < 0) return;
     const h = _searchResults[start + _searchSelectedIdx];
-    if(h){ e.preventDefault(); selectETF(h.ticker, h.name, h.isin||''); }
+    if(h){ e.preventDefault(); selectETF(h.ticker, h.name, h.isin||'', !!h.manuel); }
   } else if(e.key === 'Escape'){
     e.preventDefault();
     e.target.value = '';
@@ -39033,8 +39058,9 @@ function kyfJsAttr(v){
 }
 
 // ── Sélectionner un actif depuis les suggestions ──────────────
-function selectETF(ticker, name, isin){
-  _etfSelected = { name, ticker, isin: isin || '' }; try{ kyfEtfClSync(); }catch(e){}
+function selectETF(ticker, name, isin, manuel){
+  _etfSelected = { name, ticker, isin: isin || '', manuel: !!manuel }; try{ kyfEtfClSync(); }catch(e){}
+  etfVLSync_();
   document.getElementById('etfSearchInput').value = name + ' (' + ticker + ')';
   document.getElementById('etfSuggestions').style.display = 'none';
   const sel = document.getElementById('etfSelected');
@@ -39046,6 +39072,12 @@ function selectETF(ticker, name, isin){
     (isin || getISIN(ticker) ? ' <span style="color:var(--text3);font-size:9px">· ' + escapeHtml(isin || getISIN(ticker)) + '</span>' : '') + kyfIsinBtn(name, ticker, 11);
   etfHeldHintRender();
   document.getElementById('etfPRU').focus();
+}
+// 2.20.1.34 : ligne « valeur liquidative actuelle » : visible seulement pour un fonds sans cotation (sa valeur ne vient d'aucune source de cours)
+function etfVLSync_(val){
+  const r = document.getElementById('etfVLRow'); if(!r) return;
+  const on = !!(_etfSelected && _etfSelected.manuel); r.style.display = on ? 'block' : 'none';
+  const i = document.getElementById('etfVL'); if(i && val !== undefined) i.value = val > 0 ? String(val).replace('.', ',') : '';
 }
 
 // ── Effacer sélection ─────────────────────────────────────────
@@ -39071,7 +39103,7 @@ function etfAddFlash(){
   _etfFlashT = setTimeout(() => { b.style.background = '#f0b429'; b.style.color = '#000'; b.textContent = 'AJOUTER LA POSITION'; }, 1600);
 }
 function clearETFSelection(){
-  _etfSelected = null;
+  _etfSelected = null; etfVLSync_('');
   etfHeldHintRender();
   document.getElementById('etfSearchInput').value         = '';
   document.getElementById('etfSelected').style.display    = 'none';
@@ -47378,6 +47410,10 @@ async function confirmAddETF(){
     titulaire: KYF_TITU[window._etfTi] ? window._etfTi : undefined,
     classe:  kyfFclOk(window._etfCl || '') || undefined,
   };
+  if(_etfSelected && _etfSelected.manuel){   // fonds sans cotation : la valeur liquidative saisie sert de cours
+    const _vl = parseNum((document.getElementById('etfVL') || {}).value || '');
+    entry.manuel = true; entry.pxManuel = _vl > 0 ? _vl : pru; entry.pxManuelDate = new Date().toISOString().slice(0, 10);
+  }
   if(window._kyfPruNote){ entry.pruNote = window._kyfPruNote; window._kyfPruNote = null; if(window._kyfPruSrc){ entry.pruSrc = { pru: window._kyfPruSrc.pru, montant: window._kyfPruSrc.pru * qty }; window._kyfPruSrc = null; } }
   else if(ETF[_etfEditIdx]?.pruNote && ETF[_etfEditIdx].ticker === entry.ticker && Math.abs((ETF[_etfEditIdx].pru || 0) - pru) < 1e-9){
     // PRU inchangé : la note et la source de conversion suivent ; PRU retapé à la main : la note ne décrit plus rien, on l'enlève
@@ -47413,6 +47449,7 @@ async function confirmAddETF(){
     window._etfLastCashDebit = 0;
     const _oldT = ETF[_etfEditIdx]?.ticker;
     ETF[_etfEditIdx] = entry;
+    try{ kyfManualPxApply_(); }catch(e){}
     try{ kyfEtfVerseSave(entry.enveloppe); }catch(e){}
     kyfEtfTickerMigrate(_oldT, entry.ticker);
     kyfFavPickApply('etf', entry.ticker);
@@ -47429,6 +47466,7 @@ async function confirmAddETF(){
   // Mode AJOUTER : le popup reste ouvert pour enchaîner plusieurs actifs
   // (n'importe quelle enveloppe) sans avoir à le rouvrir à chaque fois.
   ETF.push(entry);
+  try{ kyfManualPxApply_(); }catch(e){}
   kyfEtfTombDel(entry.ticker, entry.enveloppe || 'PEA');
   setTimeout(() => kyfWatchTicker(entry.ticker), 0);
   kyfFavPickApply('etf', entry.ticker);
@@ -49608,6 +49646,7 @@ async function kyfSparkRefresh(force){
 }
 
 function renderETFTable(lp){
+  try{ kyfManualPxApply_(); }catch(_){}
   try{ if(typeof kyfEnvUnifRender === 'function') kyfEnvUnifRender(); }catch(_){}
   const tb = document.getElementById('etfTbody'); if(!tb) return;
   try{ if(typeof kyfEtfCashLineRender === 'function') kyfEtfCashLineRender(); }catch(_){}
@@ -57289,7 +57328,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.20.1.33\n%cCode source public, licence PolyForm Noncommercial 1.0.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.20.1.34\n%cCode source public, licence PolyForm Noncommercial 1.0.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -87153,6 +87192,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.34 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; ETF &amp; Actions : un fonds sans cotation (ex. AXA Court Terme) se retrouve par son code ISIN (liste interne des fonds) et s'ajoute avec une valeur liquidative saisie à la main, modifiable depuis « Modifier la position »</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.33 &middot; 16/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Notifications : Déplier, Réduire, Tout effacer et le bouton éclair agissent dès l'appui de la souris (comme la touche Échap) au lieu d'attendre le relâchement</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.32 &middot; 16/12/2026</div>
