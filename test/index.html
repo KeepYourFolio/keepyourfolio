@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.1.30
+  @version     : Beta 2.20.1.31
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5544,6 +5544,10 @@ html.kyf-pile-on .kyf-pile-x { display: inline-flex; }
 .kyf-pile-btn.is-off .kyf-anim-slash { display: block; }
 #kyfNotifPileCount { font-size: 10px; }
 /* animations coupées (bouton de la barre) : aucune transition ni animation pendant que la pile est affichée */
+/* 2.20.1.31 : « mode léger » (bouton éclair) = plus d'animation ET plus de flou, d'ombre, de voile coloré ni de calque dédié : le moins de travail possible pour un PC lent */
+html.kyf-noanim :is(.kyf-glass-notif, #kyfSyncToast, #kyfRitToast, #_catchupBanner, #kyfPullBanner, #kyfVerBar, #kyfQuickToast, #_scheduleToast, #kyfUndoToast, #kyfNotifPileBar) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; filter: none !important; will-change: auto !important; }
+html.kyf-noanim :is(.kyf-glass-notif, #kyfNotifPileBar) { background: color-mix(in srgb, var(--bg2) 98%, transparent) !important; }
+html.kyf-noanim #kyfNotifPileVeil { background: transparent !important; transition: none !important; }
 html.kyf-noanim.kyf-pile-on :is(.kyf-glass-notif, #kyfSyncToast, #kyfRitToast, #_catchupBanner, #kyfPullBanner, #kyfVerBar, #kyfNotifPileBar, #kyfNotifPileVeil, #kyfNotifPileBadge, .kyf-pile-back) { transition: none !important; animation: none !important; transition-delay: 0s !important; }
 .kyf-pile-btn { font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--accent); background: var(--btn-secondary-bg); border: 1px solid var(--accent); border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }   /* 2.20.1.12 : même style que les boutons AJOUTER / IMPORTER */
 .kyf-pile-btn:hover { background: #f0b429; color: #000; box-shadow: 0 2px 8px rgba(240,180,41,.35); }
@@ -5817,7 +5821,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.1.30</div>
+  <div class="kl-ver">Beta 2.20.1.31</div>
 </div>
 <script>
 (function(){
@@ -8669,7 +8673,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.1.30</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.1.31</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -36713,6 +36717,12 @@ async function kyfFlushGAS(queue){
   // un clic ailleurs (naviguer dans le panneau de notifications, par exemple) ne laisse plus une notification partir au même moment
   document.addEventListener('pointerdown', e => { const t = e.target; if(t && t.closest && t.closest('.kyf-glass-notif,#kyfNotifPileBar,#kyfNotifPileBadge,#kyfNotifPileVeil,.kyf-pile-x')) pileAct = Date.now(); }, true);
   document.addEventListener('keydown', e => { if(e.key === 'Escape') pileAct = Date.now(); }, true);
+  // 2.20.1.31 : un clic sur Déplier / Réduire calcule l'affichage tout de suite (sans attendre l'image suivante) et mesure le temps pris (console : « [KYF] pile »)
+  function planNow(){
+    if(raf){ cancelAnimationFrame(raf); raf = 0; }
+    const t0 = performance.now(); kyfNotifLayoutNow(); const t1 = performance.now();
+    requestAnimationFrame(() => requestAnimationFrame(() => { const t2 = performance.now(); try{ (window._kyfPileTimes = window._kyfPileTimes || []).push({ calcul: Math.round(t1 - t0), affichage: Math.round(t2 - t1) }); if(window._kyfPileTimes.length > 20) window._kyfPileTimes.shift(); console.info('[KYF] pile : calcul ' + Math.round(t1 - t0) + ' ms, affichage ' + Math.round(t2 - t1) + ' ms'); }catch(e){} }));
+  }
   function plan(){ if(!raf) raf = requestAnimationFrame(() => { raf = 0; kyfNotifLayoutNow(); pileSnap(); }); }
   // 2.20.1.13 : si la page est rechargée (mise à jour, F5) alors que plusieurs notifications sont affichées, les messages sont gardés pour la session et remis après le rechargement
   // (les autres, comme « Données plus récentes sur Google », reviennent d'elles-mêmes tant que la situation existe ; « nouvelle version » n'a plus de sens après rechargement)
@@ -36747,7 +36757,7 @@ async function kyfFlushGAS(queue){
   function animOn(){ try{ return localStorage.getItem('kyf-notif-anim') !== '0'; }catch(e){ return true; } }
   function animSync(){
     const on = animOn(); document.documentElement.classList.toggle('kyf-noanim', !on);
-    const b = document.getElementById('kyfPileAnimBtn'); if(b){ b.classList.toggle('is-off', !on); b.title = on ? 'Animations : activées' : 'Animations : désactivées'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    const b = document.getElementById('kyfPileAnimBtn'); if(b){ b.classList.toggle('is-off', !on); b.title = on ? 'Animations et flou : activés' : 'Animations et flou : désactivés (mode léger)'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   }
   function pileUi(){
     let badge = document.getElementById('kyfNotifPileBadge'), bar = document.getElementById('kyfNotifPileBar');
@@ -36790,15 +36800,15 @@ async function kyfFlushGAS(queue){
     const t = e.target; if(!t || !t.closest) return;
     const pb = t.closest('[data-pile]');
     if(pb && pb.getAttribute('data-pile') === 'anim'){ e.stopPropagation(); try{ localStorage.setItem('kyf-notif-anim', animOn() ? '0' : '1'); }catch(x){} animSync(); return; }
-    if(pb){ e.stopPropagation(); if(pb.getAttribute('data-pile') === 'clear'){ const l = pileVisible(); expanded = false; l.forEach(pileDismiss); } else expanded = false; plan(); return; }
-    if(t.closest('#kyfNotifPileBadge')){ expanded = true; expandedAt = Date.now(); plan(); return; }
+    if(pb){ e.stopPropagation(); if(pb.getAttribute('data-pile') === 'clear'){ const l = pileVisible(); expanded = false; l.forEach(pileDismiss); } else expanded = false; planNow(); return; }
+    if(t.closest('#kyfNotifPileBadge')){ expanded = true; expandedAt = Date.now(); planNow(); return; }
     if(t.id === 'kyfNotifPileVeil'){ e.stopPropagation(); e.preventDefault(); expanded = false; plan(); return; }
     const x = t.closest('.kyf-pile-x');
     if(x){ e.stopPropagation(); e.preventDefault(); pileDismiss(x.parentElement); plan(); return; }
     if(document.documentElement.classList.contains('kyf-pile-collapsed')){
       if(t.closest('.kyf-toast-close')) return;
       const f = t.closest('.kyf-pile-front');
-      if(f){ e.preventDefault(); e.stopPropagation(); expanded = true; expandedAt = Date.now(); plan(); }
+      if(f){ e.preventDefault(); e.stopPropagation(); expanded = true; expandedAt = Date.now(); planNow(); }
     }
   }, true);
   document.addEventListener('keydown', e => {   // Échap réduit la pile déployée, sans fermer la fenêtre qui se trouve dessous
@@ -57246,7 +57256,7 @@ try{ kyfVersionCheckInit(); }catch(e){}
 apiLoadAndDisplay();
 // ── Copyright ────────────────────────────────────────────────────
 console.log(
-  '%c© 2026 Keep Your Folio (KYF) : Beta 2.20.1.30\n%cCode source public, licence PolyForm Noncommercial 1.0.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
+  '%c© 2026 Keep Your Folio (KYF) : Beta 2.20.1.31\n%cCode source public, licence PolyForm Noncommercial 1.0.0.⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠',
   'color:#f0b429;font-weight:700;font-size:13px;padding:4px 0',
   'color:#6a80a8;font-size:10px'
 );
@@ -87100,6 +87110,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.31 &middot; 16/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications : le bouton éclair coupe aussi le flou, les ombres et le voile (mode léger pour PC lent) ; Déplier / Réduire calculent tout de suite et mesurent leur durée dans la console</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.30 &middot; 16/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Écran de veille : le message « Enregistré » en doublon est retiré (la phrase « Actuellement enregistré » suffit)</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.1.29 &middot; 16/12/2026</div>
