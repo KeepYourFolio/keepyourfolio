@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.2.23
+  @version     : Beta 2.20.2.24
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5858,7 +5858,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.2.23</div>
+  <div class="kl-ver">Beta 2.20.2.24</div>
 </div>
 <script>
 (function(){
@@ -8743,7 +8743,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.2.23</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.2.24</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -19392,6 +19392,22 @@ async function kyfIntradayRefreshNow(){
   function init(){ try{ new MutationObserver(function(){ if(!busy) plan(); }).observe(document.body, { childList:true, subtree:true, characterData:true }); }catch(e){} plan(); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+// 2.20.2.24 : au réveil (ordinateur ou écran en veille, onglet resté affiché), cours et courbe sont relus tout de suite, sans attendre le tour des 5 minutes.
+let _kyfWakeAt = 0;
+async function kyfIntradayWake_(){
+  if(!KYF_INTRADAY_URL || Date.now() - _kyfWakeAt < 15000) return;
+  _kyfWakeAt = Date.now();
+  try{
+    if(!(await KYFNet.waitReady(20000))) return;
+    if(typeof fetchAllPrices === 'function') fetchAllPrices();
+    await initIntradayPipeline();
+  }catch(e){}
+}
+(function(){
+  let beat = Date.now();
+  setInterval(() => { const n = Date.now(), gap = n - beat; beat = n; if(gap > 150000) kyfIntradayWake_(); }, 5000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) kyfIntradayWake_(); });
+})();
 function kyfStartIntradayAutoRefresh(){
   if(_kyfIntradayAutoTimer) return; // deja arme (evite un double interval)
   _kyfIntradayAutoTimer = setInterval(()=>{
@@ -23153,6 +23169,7 @@ async function fetchAllPrices(force=false){
   }
   try { return await _fetchAllPricesInner(force); }
   finally {
+    try{ if(window._intradayValorisation) renderIntradayFromCache(); }catch(e){}
     try{ kyfTkResume(); }catch(e){}
     if(_refresh && window.Chart && Chart.defaults){
       _kyfNoAnimTimer = setTimeout(()=>{ Chart.defaults.animation = window._kyfPrevChartAnim; _kyfNoAnimTimer=null; }, 2500);
@@ -56663,7 +56680,7 @@ async function fetchAndBuildIntradayCache() {
 
   try {
     const url = KYF_INTRADAY_URL + (KYF_INTRADAY_URL.includes('?') ? '&' : '?') + 'action=journalier';
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
     const data = await res.json();
 
     if (data.status !== 'ok') {
@@ -57139,8 +57156,12 @@ function renderIntradayFromCache() {
       // 2.16.0.97 : les lignes cotées des contrats (AV, PER, PEE) font déjà partie de la liste ETF : on les compte seulement avec « + AV/PER », sans rien ajouter par-dessus
       // (avant, leur montant était compté deux fois : pic à +300 € alors que le KPI affichait +177 €).
       const _avp = kyfIntradayAvPerOn_();
-      ETF.forEach(e => { if(!(kyfEtfHeldQty(e) > 0)) return; const _env = String(e.enveloppe || 'PEA').toUpperCase(); if(!_avp && (_env === 'AV' || _env === 'PER' || _env === 'PEE')) return; const r = kyfVarJLine(e, _lp); if(r.ok){ live += r.d; ok++; } });
-      if(ok > 0){
+      // 2.20.2.24 : au réveil, des lignes n'ont pas encore leur cours frais : leur total partiel faisait chuter le bout de la courbe. Une ligne au cours périmé, ou comptée plus tôt dans la journée et absente maintenant, suspend le point en direct.
+      const _seen = (window._kyfIntraSeen && window._kyfIntraSeen.d === today) ? window._kyfIntraSeen : (window._kyfIntraSeen = { d: today, t: {} });
+      let partiel = false; const okT = [];
+      ETF.forEach(e => { if(!(kyfEtfHeldQty(e) > 0)) return; const _env = String(e.enveloppe || 'PEA').toUpperCase(); if(!_avp && (_env === 'AV' || _env === 'PER' || _env === 'PEE')) return; const r = kyfVarJLine(e, _lp); if(r.ok){ live += r.d; ok++; okT.push(e.ticker); } else if(_seen.t[e.ticker] || r.why === 'cours périmé' || r.why === 'cours en cache') partiel = true; });
+      if(ok > 0 && !partiel){
+        okT.forEach(t => { _seen.t[t] = 1; });
         const pn = kyfParisNow(), hhmm = String(pn.h).padStart(2, '0') + ':' + String(pn.m).padStart(2, '0'), lastT = points[points.length - 1].time;
         const mn = t => (+String(t).slice(0, 2)) * 60 + (+String(t).slice(3, 5));
         if(mn(hhmm) - mn(lastT) >= 0){ live = Math.round(live * 100) / 100; if(mn(hhmm) - mn(lastT) < 2) points[points.length - 1].val = live; else points.push({ time: hhmm, val: live, date: today }); }
@@ -62546,7 +62567,7 @@ function kyfVeilleShow_(){
   clearInterval(_kyfVeilleTimer); _kyfVeilleTimer = setInterval(kyfVeilleTick_, 1000);
   clearInterval(_kyfVeilleTipTimer); kyfVeilleTip_(); _kyfVeilleTipTimer = setInterval(kyfVeilleTip_, 20000);   // 2.16.1.20 : ralenti (9 s avant)
 }
-function kyfVeilleHide(){
+function kyfVeilleHide(){ try{ kyfIntradayWake_(); }catch(e){} 
   const o = document.getElementById('kyfVeille'); if(o) o.style.display = 'none';
   try{ document.documentElement.classList.remove('kyf-veille-on'); }catch(e){}
   try{ if(window.kyfVeilleSnow) kyfVeilleSnow(false); }catch(e){}
@@ -87402,6 +87423,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.24 &middot; 17/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Courbe intraday : plus de chute au bout au retour de veille, et elle est relue tout de suite</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.23 &middot; 17/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Écran de veille avec photo : l'astuce du bas et le crédit photo passent à la ligne au lieu d'être coupés</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.22 &middot; 17/12/2026</div>
