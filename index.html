@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.2.28
+  @version     : Beta 2.20.2.29
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5858,7 +5858,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.2.28</div>
+  <div class="kl-ver">Beta 2.20.2.29</div>
 </div>
 <script>
 (function(){
@@ -8743,7 +8743,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.2.28</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.2.29</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -9222,7 +9222,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
     <div class="card" id="courbeValorisationCard" style="flex:0 1 70%;max-width:70%;min-width:0;box-sizing:border-box">
       <div id="pfTop" style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 20px;margin-bottom:14px">
         <div id="pfTitleRow" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;min-width:0">
-          <div class="card-title" style="margin-bottom:0"><span>COURBE DE VALORISATION</span></div>
+          <div class="card-title" style="margin-bottom:0"><span>COURBE DE VALORISATION</span> <span class="kyf-new-badge" data-new="voile" style="display:none;margin-left:6px;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none">NOUVEAU</span></div>
           <div id="pfChipRow" style="display:none;align-items:stretch;gap:0">
             <div id="pfCashWrap" style="position:relative;display:inline-flex">
               <button id="pfCashTrigger" type="button" class="pf-cash-btn" onclick="kyfPfCashToggle(event)" aria-haspopup="listbox" aria-expanded="false" title="Choisir ce que montre la courbe">
@@ -37603,6 +37603,29 @@ function kyfCashEstimate(snaps){
   }catch(e){ return null; }
 }
 
+// 2.20.2.29 : au survol de l'intraday et de la courbe de valorisation, la suite de la courbe (après la souris) s'efface comme sous un voile. Coupé dès les animations « Réduites ».
+const kyfVeilPlugin = {
+  id: 'kyfVeil',
+  _on(chart){ const id = chart.canvas && chart.canvas.id; return (id === 'pfFullChart' || id === 'intradayChart') && !document.documentElement.classList.contains('kyf-calm'); },
+  afterEvent(chart, args){
+    const e = args.event; if(!e) return;
+    let x = null;
+    if(e.type === 'mousemove' && this._on(chart) && !chart._rangeOverlay && !chart._dragging){
+      const a = chart.chartArea, pts = (chart.getDatasetMeta(0) || {}).data || [];
+      if(a && pts.length && e.y >= a.top - 8 && e.y <= a.bottom + 8){ let best = pts[0].x; pts.forEach(p => { if(Math.abs(p.x - e.x) < Math.abs(best - e.x)) best = p.x; }); x = best; }
+    } else if(e.type !== 'mouseout' && e.type !== 'mousemove') return;
+    if(x !== (chart.$kyfVeilX == null ? null : chart.$kyfVeilX)){ chart.$kyfVeilX = x; args.changed = true; }
+  },
+  afterDraw(chart){   // placé en dernier dans chaque graphique : le remplissage sous la courbe est voilé aussi
+    const x = chart.$kyfVeilX, a = chart.chartArea;
+    if(x == null || !a || !this._on(chart) || x >= a.right - 1) return;
+    const c = chart.ctx; c.save();
+    c.globalCompositeOperation = 'destination-out'; c.fillStyle = 'rgba(0,0,0,.75)';
+    c.fillRect(x, a.top - 8, a.right - x + 8, a.bottom - a.top + 9);
+    c.restore();
+    chart.getActiveElements().forEach(el => { try{ el.element.draw(c, a); }catch(e){} });
+  }
+};
 // Bulle de prix d'une courbe : toujours à l'intérieur du cadre (carte) qui la contient, et de l'écran.
 // À droite du point par défaut ; sans place à droite, elle passe à gauche ; au-dessus du point, sinon en dessous.
 function kyfTipInCard(tip, canvas, px, py){
@@ -38409,7 +38432,7 @@ function renderPfFullChart(){
           if(!_pfFullPulseAnim) startPfFullPulse(chart);
         }
       }
-    }))()],
+    }))(), kyfVeilPlugin],
     data:{labels,datasets},
     options:{...d,layout:{padding:{top:6,left:8,right:14,bottom:2}},plugins:{...d.plugins,legend:{display:false,position:'top',labels:{color:getCSSVar('--text2'),font:{size:9,family:'Inter'},padding:8,usePointStyle:true},
         onClick:(e,legendItem,legend)=>{
@@ -57026,7 +57049,7 @@ function renderIntradayChart(points){
   const ctx2 = cv.getContext('2d');
   _intradayChartInstance = new Chart(ctx2, {
     type: 'line',
-    plugins: [intradayGradPlugin, makeRangePlugin('intraday'), intradayTooltipPlugin],
+    plugins: [intradayGradPlugin, makeRangePlugin('intraday'), intradayTooltipPlugin, kyfVeilPlugin],
     data: {
       labels: labels,
       datasets: [{
@@ -84287,8 +84310,11 @@ document.addEventListener('DOMContentLoaded', function(){
 // Pour annoncer une nouveauté : AJOUTER EN TÊTE de KYF_NOUVEAUTES.annonces une annonce { id, date (AAAA-MM-JJ), items }. Pas d'annonce = rien d'affiché, quel que soit le nombre de pushes.
 // Chaque utilisateur voit une seule fois les annonces qu'il n'a pas encore vues (les plus récentes d'abord, 5 au plus, 7 jours au plus). Un nouvel utilisateur (écran de bienvenue pas encore vu) ne voit rien : tout est nouveau pour lui.
 const KYF_NOUVEAUTES = {
-  badge: ['calm', 'fraismandat', 'plp', 'veillephoto', 'divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
+  badge: ['voile', 'calm', 'fraismandat', 'plp', 'veillephoto', 'divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-17b', date: '2026-12-17', items: [
+      { titre: 'Courbes : un voile au survol', version: '2.20.2.29', texte: 'Survolez la courbe : la suite s\u2019efface pour mieux lire le point choisi. Où : tableau de bord, intraday et courbe de valorisation.' }
+    ] },
     { id: 'a-2026-12-17a', date: '2026-12-17', items: [
       { titre: 'Nouveau : réduire les animations', version: '2.20.2.12', texte: 'Si Keep Your Folio ralentit votre ordinateur, choisissez un niveau : Réduites (plus rien ne tourne en boucle), Minimales (en plus les clignotements et annonces), Aucune (en plus les pop-up, la sidebar et toutes les transitions). Où : Paramètres, Affichage, Autres réglages, Animations.' }
     ] },
@@ -84834,7 +84860,7 @@ function kyfAvisPromoOn_(){
 // Une pastille NOUVEAU ne vit que 48 heures après la date de sortie de sa fonction (ou jusqu'à ce qu'on ouvre le bouton concerné).
 // Chaque clé de KYF_NOUVEAUTES.badge DOIT avoir sa date ici ; sans date, la pastille est éteinte (un utilisateur ne doit jamais voir un arc-en-ciel de NOUVEAU).
 const KYF_NEW_BADGE_HOURS = 48;
-const KYF_NEW_BADGE_DATES = { calm:'2026-12-17', fraismandat:'2026-12-16', plp:'2026-12-15', veillephoto:'2026-12-12', divav:'2026-12-12', cryptend:'2026-12-12', tendsize:'2026-12-12', cashmvtpme:'2026-12-12', cashpme:'2026-12-12', tendlong:'2026-12-11', avrepeur:'2026-12-11', avrepjrn:'2026-12-11', vuedouble:'2026-12-09', ptscompte:'2026-12-09', shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
+const KYF_NEW_BADGE_DATES = { voile:'2026-12-17', calm:'2026-12-17', fraismandat:'2026-12-16', plp:'2026-12-15', veillephoto:'2026-12-12', divav:'2026-12-12', cryptend:'2026-12-12', tendsize:'2026-12-12', cashmvtpme:'2026-12-12', cashpme:'2026-12-12', tendlong:'2026-12-11', avrepeur:'2026-12-11', avrepjrn:'2026-12-11', vuedouble:'2026-12-09', ptscompte:'2026-12-09', shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
 function kyfNewBadgesExpire_(){
   try{
     const now = Date.now();
@@ -87461,6 +87487,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.29 &middot; 17/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Intraday et courbe de valorisation : voile sur la suite de la courbe au survol (coupé dès les animations « Réduites »)</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.28 &middot; 17/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Données macro : euro / dollar repris du taux en direct si le script ne le donne pas, pop-up plus aéré</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.27 &middot; 17/12/2026</div>
