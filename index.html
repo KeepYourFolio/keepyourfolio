@@ -49031,7 +49031,18 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancer); else lancer();
 })();
 function kyfThOn(){ try{ return localStorage.getItem('kyf-entete-fige') !== '0'; }catch(e){ return true; } }
-function kyfThSync(){ const coupe = document.documentElement.classList.contains('kyf-calm-2'); ['etfThChk', 'cryThChk'].forEach(id => { const c = document.getElementById(id); if(!c) return; c.checked = kyfThOn() && !coupe; c.disabled = coupe; const l = c.closest('label') || c; if(coupe) l.title = 'Coupé par le niveau d\u2019animations (Paramètres, Affichage)'; else if(l.title.indexOf('Coupé') === 0) l.title = ''; }); }
+function kyfThSync(){
+  const n = typeof kyfCalmLevel === 'function' ? kyfCalmLevel() : 0, coupe = n >= 2;
+  ['etf', 'cry'].forEach(k => {
+    const c = document.getElementById(k + 'ThChk'), l = document.getElementById(k + 'ThRow'); if(!c || !l) return;
+    c.checked = kyfThOn() && !coupe; c.disabled = coupe;
+    l.style.opacity = coupe ? '.45' : ''; l.style.cursor = coupe ? 'not-allowed' : 'pointer';
+    l.title = coupe ? 'Coupé par le niveau d\u2019animations' : 'Cochée : les titres de colonnes restent en haut pendant le défilement.';
+    let why = document.getElementById(k + 'ThWhy');
+    if(coupe && !why){ why = document.createElement('div'); why.id = k + 'ThWhy'; why.style.cssText = 'font-size:10px;line-height:1.5;font-weight:400;letter-spacing:0;text-transform:none;color:var(--text2);margin-top:4px;max-width:200px'; l.insertAdjacentElement('afterend', why); }
+    if(why){ why.style.display = coupe ? '' : 'none'; why.textContent = coupe ? 'Coupé par les animations « ' + (n >= 3 ? 'Aucune' : 'Minimales') + ' ». Pour l\u2019activer : Paramètres, Affichage, Autres réglages.' : ''; }
+  });
+}
 function kyfThToggle(on){ try{ localStorage.setItem('kyf-entete-fige', on ? '1' : '0'); }catch(e){} kyfThSync(); try{ kyfNewBadgeSeen('entete'); }catch(e){} window.dispatchEvent(new Event('resize')); }
 function kyfVueToggle(kind, ev){
   if(kind === 'etf'){ try{ kyfNewBadgeSeen('vue'); }catch(e){} }
