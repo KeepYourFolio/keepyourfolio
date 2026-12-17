@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.2.12
+  @version     : Beta 2.20.2.13
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5858,7 +5858,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.2.12</div>
+  <div class="kl-ver">Beta 2.20.2.13</div>
 </div>
 <script>
 (function(){
@@ -8743,7 +8743,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.2.12</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.2.13</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -18836,10 +18836,24 @@ function kyfSyncDiffHtml(diffs, here, there){
     '<li><b>' + escapeHtml(x.label) + '</b> : ' + here + ' ' + d(x.a) + ' &rarr; ' + there + ' ' + d(x.b) + '</li>').join('') + '</ul>';
 }
 function kyfSyncWarnModal(diffs, opts){
-  const html = '<p style="color:var(--red);font-weight:700;margin:0 0 6px">ATTENTION : ces données sont très différentes.</p>'
+  // 2.20.2.13 : mise à jour depuis Google alors que Google a PLUS de données que cet appareil (cas normal : ajouts faits ailleurs) : fenêtre calme, sans rouge
+  if(opts.pull && diffs.every(x => x.dn >= 0 && x.dv >= 0) && typeof kyfShModal === 'function'){
+    const e = n => Math.round(n).toLocaleString('fr-FR') + ' €';
+    const d = x => x.n + ' ' + x.unit + (x.n > 1 ? 's' : '') + (x.euro && x.val > 0 ? ' (' + e(x.val) + ')' : '');
+    const calm = '<p style="margin:0 0 6px;font-weight:700">Google a des données plus récentes que cet appareil.</p>'
+      + '<ul style="margin:8px 0 8px 18px;padding:0;line-height:1.7">' + diffs.map(x => '<li><b>' + escapeHtml(x.label) + '</b> : ' + d(x.b) + ' sur Google, ' + d(x.a) + ' sur cet appareil</li>').join('') + '</ul>'
+      + '<p style="margin:0;color:var(--text2);font-size:12px">Elles ont sans doute été ajoutées depuis un autre appareil (mobile, autre ordinateur). Un point de restauration est créé avant la mise à jour.</p>';
+    kyfShModal({
+      title:'Mise à jour disponible', html:calm,
+      buttons:[ { label:'Garder cet appareil', onClick:()=>kyfShClose() }, { label:'Mettre à jour', cls:'ksh-go', onClick:()=>{ kyfShClose(); opts.onOk(); } } ]
+    });
+    return;
+  }
+  const _head = opts.pull ? 'ATTENTION : cet appareil a des données que Google n\'a pas.' : 'ATTENTION : ces données sont très différentes.';
+  const html = '<p style="color:var(--red);font-weight:700;margin:0 0 6px">' + _head + '</p>'
     + '<p style="margin:0">' + opts.intro + '</p>' + kyfSyncDiffHtml(diffs, opts.here, opts.there)
     + '<p style="margin:0;color:var(--text2);font-size:12px">' + opts.outro + '</p>';
-  if(typeof kyfShModal !== 'function'){ kyfAsk('ATTENTION : ces données sont très différentes.\n\n' + diffs.map(x => x.label).join(', ') + '\n\n' + opts.outro.replace(/<[^>]+>/g, ''), { kind:'danger', ok:opts.okLabel, cancel:'Annuler' }).then(ok => { if(ok) opts.onOk(); }); return; }
+  if(typeof kyfShModal !== 'function'){ kyfAsk(_head + '\n\n' + diffs.map(x => x.label).join(', ') + '\n\n' + opts.outro.replace(/<[^>]+>/g, ''), { kind:'danger', ok:opts.okLabel, cancel:'Annuler' }).then(ok => { if(ok) opts.onOk(); }); return; }
   kyfShModal({
     title:'Attention avant de continuer', html,
     buttons:[ { label:'Annuler', cls:'ksh-go', onClick:()=>kyfShClose() }, { label:opts.okLabel, cls:'ksh-danger', onClick:()=>{ kyfShClose(); opts.onOk(); } } ]
@@ -35252,7 +35266,7 @@ function kyfPullApplyDeferred(){
       intro:'Actualiser va <b>remplacer les données de cet appareil</b> par celles de Google :',
       here:'cet appareil', there:'Google',
       outro:'Si Google contient une ancienne copie ou les données d\'un autre appareil, tu perdrais ce qui est affiché ici. En cas de doute, annule et vérifie d\'abord.',
-      okLabel:'Actualiser quand même', onOk:kyfPullApplyDeferredDo
+      okLabel:'Actualiser quand même', pull:true, onOk:kyfPullApplyDeferredDo
     });
     return;
   }
@@ -36653,7 +36667,11 @@ async function kyfFlushOAuth(sheetId, queue){
       batchData.push({ range:`KYF_Data!A${nextRow}:D${nextRow+inserts.length-1}`, values:inserts });
     }
     window._kyfFlushSkipped = skipped; window._kyfFlushSkippedBase = skippedBase;
-    if(skipped.length){
+    if(!skipped.length) window._kyfSkipLogSig = '';
+    // 2.20.2.13 : même message chaque minute tant que rien ne change : on ne l'écrit qu'une fois
+    const _skSig = skipped.slice().sort().join(',');
+    if(skipped.length && window._kyfSkipLogSig !== _skSig){
+      window._kyfSkipLogSig = _skSig;
       console.warn('[KYF Sync] Non écrasé, plus récent dans le Sheet :', skipped.join(', '));
       try{ addLog('warnings', 'Synchro : ' + skipped.length + ' donnée(s) plus récente(s) dans le Sheet, non écrasée(s) : ' + skipped.slice(0,5).join(', '), 'io', 'warn'); }catch(e){}
     }
@@ -76083,6 +76101,11 @@ const GUIDE_PAGES = [
         <div style="font-size:13px;color:var(--text2);line-height:1.9">Keep Your Folio ne recharge plus la page tout seul quand vous l'utilisez déjà. Si un autre appareil a sauvegardé entre-temps, un bandeau « Données plus récentes sur Google » vous propose d'actualiser : rien n'est écrasé.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px">Règle de la synchronisation : <strong style="color:var(--text)">le plus récent gagne</strong>. Une donnée plus ancienne que celle du Sheet ne l'écrase pas, et un appareil qui n'a jamais eu de données ne peut pas envoyer de valeur vide par-dessus votre sauvegarde Google. Ces protections apparaissent dans l'onglet AUTO de la cloche avec la mention « Rien à faire ».</div>
       </div>
+      <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
+        <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">« Mise à jour disponible » : que faire ?</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9">Votre Google Sheet est le carnet commun de tous vos appareils, et chaque appareil en garde une copie. Si vous ajoutez des opérations depuis le mobile ou un autre ordinateur, la copie de ce PC prend du retard. Au retour sur ce PC, la fenêtre <strong style="color:var(--text)">Mise à jour disponible</strong> indique par exemple « 14 lignes sur Google, 11 sur cet appareil ». Cliquez sur <strong style="color:var(--text)">Mettre à jour</strong> : vous récupérez les ajouts, et un point de restauration est créé juste avant. <strong style="color:var(--text)">Garder cet appareil</strong> laisse tout tel quel.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px">Si la fenêtre est <strong style="color:var(--text)">rouge</strong> (« cet appareil a des données que Google n'a pas »), c'est l'inverse : ce PC en contient plus que Google, et une mise à jour les ferait disparaître. Annulez, puis vérifiez ce que contient Google avant de décider. Dans le journal des notifications (onglet AUTO), le message « votre Sheet avait des données plus récentes » n'apparaît qu'une fois, sans aucune action de votre part.</div>
+      </div>
 `
   },
   {
@@ -87336,6 +87359,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.13 &middot; 17/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Synchro Google : quand Google a plus de données que cet appareil, la fenêtre est calme (« Mise à jour disponible », sans rouge) ; l'avertissement rouge ne reste que si cet appareil a des données que Google n'a pas. Le journal AUTO n'écrit plus le même message chaque minute</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.12 &middot; 17/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Animations : 4 niveaux plus clairs (Complètes, Réduites, Minimales, Aucune), chacun inclut le précédent ; les icônes de la barre du haut ne se retournent plus au survol dès « Réduites »</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.11 &middot; 16/12/2026</div>
