@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.2.16
+  @version     : Beta 2.20.2.17
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5858,7 +5858,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.2.16</div>
+  <div class="kl-ver">Beta 2.20.2.17</div>
 </div>
 <script>
 (function(){
@@ -8743,7 +8743,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.2.16</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.2.17</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -37595,6 +37595,21 @@ function kyfTipInCard(tip, canvas, px, py){
   y = Math.max(T, Math.min(y, B - h));
   tip.style.left = x + 'px'; tip.style.top = y + 'px';
 }
+// 2.20.2.17 : la souris peut sortir du graphique par les côtés, la bulle reste tant qu'elle est dans le cadre, à la hauteur de la courbe
+let _pfEdgeOn = false;
+document.addEventListener('mousemove', function(e){
+  const cv = document.getElementById('pfFullChart'), card = document.getElementById('courbeValorisationCard');
+  if(!cv || !card || !(typeof charts !== 'undefined' && charts.pfFull)) return;
+  if(e.target === cv){ if(e.isTrusted) _pfEdgeOn = false; return; }
+  const r = cv.getBoundingClientRect(), c = card.getBoundingClientRect();
+  const inZone = r.width > 0 && card.contains(e.target) && e.clientY >= r.top && e.clientY <= r.bottom
+    && e.clientX > c.left + 2 && e.clientX < c.right - 2 && (e.clientX <= r.left || e.clientX >= r.right);
+  if(inZone){
+    _pfEdgeOn = true;
+    cv.dispatchEvent(new MouseEvent('mousemove', { clientX: e.clientX <= r.left ? r.left + 1 : r.right - 1, clientY: e.clientY }));
+  } else if(_pfEdgeOn){ _pfEdgeOn = false; cv.dispatchEvent(new MouseEvent('mouseout')); }
+});
+document.addEventListener('mouseleave', function(){ const cv = document.getElementById('pfFullChart'); if(_pfEdgeOn && cv){ _pfEdgeOn = false; cv.dispatchEvent(new MouseEvent('mouseout')); } });
 // Point info de l'en-tête : le texte d'explication, rangé ici plutôt que sous le chiffre
 function kyfPfInfoClose(){
   const p = document.getElementById('pfInfoPop'), t = document.getElementById('pfInfoBtn');
@@ -38342,7 +38357,10 @@ function renderPfFullChart(){
         }
         if(e.type!=='mousemove') return;
         if(chart._rangeOverlay||chart._dragging){ tip.style.display='none'; _pfFullHoveredIdx=null; stopPfFullPulse(); chart.draw(); return; }
-        const pts=chart.getElementsAtEventForMode(e.native,'index',{intersect:false},false);
+        let pts=chart.getElementsAtEventForMode(e.native,'index',{intersect:false},false);
+        // 2.20.2.17 : à gauche ou à droite de la courbe, la bulle reste sur le premier ou le dernier point
+        const ca=chart.chartArea;
+        if(!pts.length && ca && (e.x<=ca.left+1 || e.x>=ca.right-1)) pts=[{ index: e.x<=ca.left+1 ? 0 : chart.data.labels.length-1 }];
         if(!pts.length){ tip.style.display='none'; _pfFullHoveredIdx=null; stopPfFullPulse(); chart.draw(); return; }
         const idx=pts[0].index, bg=getTipBg(), txt=getTipTextColor(), br=(typeof tooltipPrefs!=='undefined'?tooltipPrefs.radius:10)||10, bc=getTipBorderColor();
         tip.style.background=bg; tip.style.borderRadius=br+'px'; tip.style.border='1px solid '+bc; tip.style.boxShadow='0 6px 24px rgba(0,0,0,0.35)';
@@ -87363,6 +87381,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.17 &middot; 17/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Courbe de valorisation : la bulle reste affichée quand la souris dépasse la courbe à gauche ou à droite, tant qu'elle est dans le cadre</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.16 &middot; 17/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Guide et « Quoi de neuf » : le chemin du réglage des animations est complet (Paramètres, Affichage, Autres réglages, Animations)</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.15 &middot; 17/12/2026</div>
