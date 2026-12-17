@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.2.27
+  @version     : Beta 2.20.2.28
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5858,7 +5858,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.2.27</div>
+  <div class="kl-ver">Beta 2.20.2.28</div>
 </div>
 <script>
 (function(){
@@ -8743,7 +8743,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.2.27</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.2.28</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -59648,12 +59648,21 @@ function renderMacroData(){
   const groupLabels = { change:'TAUX DE CHANGE', hourly:'MAJ TOUTES LES HEURES (HORAIRES DE BOURSE)', monthly:'MAJ MENSUELLE' };
   let html = '';
   let lastGroup = null;
+  // 2.20.2.28 : le script ne donne pas toujours un nombre pour l'euro / dollar : on le reprend alors de la ligne inverse, sinon du taux en direct déjà utilisé par l'application
+  const _fx = {};
+  try{
+    d.rows.forEach(r => { if((r.key === 'eurUsd' || r.key === 'usdEur') && !r.stale && r.value > 0) _fx[r.key] = r.value; });
+    let ue = _fx.usdEur || (_fx.eurUsd ? 1 / _fx.eurUsd : 0);
+    if(!ue && kyfFxState('USD') === 'live') ue = kyfFxRate('USD');
+    if(ue > 0){ if(!_fx.usdEur) _fx.usdEur = ue; if(!_fx.eurUsd) _fx.eurUsd = 1 / ue; }
+  }catch(e){}
   d.rows.forEach(r=>{
+    if(r.stale && _fx[r.key]) r = Object.assign({}, r, { value: _fx[r.key], stale: false });
     if(r.group !== lastGroup){
-      html += `<div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin:${lastGroup?'12px':'0'} 0 6px 0">${groupLabels[r.group]||''}</div>`;
+      html += `<div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin:${lastGroup?'24px':'0'} 0 6px 0">${groupLabels[r.group]||''}</div>`;
       lastGroup = r.group;
     }
-    html += `<div id="macro-row-${r.key}" style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border2)">
+    html += `<div id="macro-row-${r.key}" style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border2)">
       <span style="font-size:11px;color:var(--text2)">${(KYF_MACRO_DEFAULT.rows.find(x => x.key === r.key) || r).label}</span>
       <span id="macro-val-${r.key}" style="font-size:12px;font-weight:700;color:var(--text)">${r.stale ? '<span style="font-size:9px;font-weight:400;color:var(--text3);margin-right:8px">non actualisée</span>' : ''}${r.value.toFixed(r.decimals)}${r.suffix}</span>
     </div>`;
@@ -87452,6 +87461,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.28 &middot; 17/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Données macro : euro / dollar repris du taux en direct si le script ne le donne pas, pop-up plus aéré</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.27 &middot; 17/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Données macro : bouton actualiser à côté de la croix, sans recharger la page</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.26 &middot; 17/12/2026</div>
@@ -96269,7 +96280,7 @@ async function activateBeta(){
 
 <div id="macroDataOverlay" onclick="closeMacroData()" style="display:none;position:fixed;inset:0;z-index:999994;background:rgba(0,0,0,0.6)"></div>
 <div id="macroDataModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
-  width:min(340px,90vw);max-height:85vh;overflow-y:auto;z-index:999995;background:var(--bg2);
+  width:min(340px,90vw);max-height:94vh;overflow-y:auto;z-index:999995;background:var(--bg2);
   border:1px solid var(--border2);border-radius:14px;padding:20px;
   font-family:'Inter',sans-serif;box-shadow:0 12px 48px rgba(0,0,0,0.4)">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
@@ -96286,7 +96297,7 @@ async function activateBeta(){
     </div>
     <span style="display:inline-flex;align-items:center;gap:6px"><button type="button" id="macroRefreshBtn" onclick="kyfMacroRefreshNow()" title="Actualiser les données macro (sans recharger la page)" aria-label="Actualiser les données macro" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid var(--border2);border-radius:8px;background:var(--btn-secondary-bg);color:var(--text2);cursor:pointer;transition:background .15s,color .15s" onmouseover="this.style.background='var(--hov-bg)';this.style.color='var(--text)'" onmouseout="this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text2)'"><svg id="macroRefreshIc" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" onclick="closeMacroData()" class="kyf-modal-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></span>
   </div>
-  <div id="macroDataLastUpdate" style="font-size:9px;color:var(--text3);margin-bottom:10px"></div>
+  <div id="macroDataLastUpdate" style="font-size:9px;color:var(--text3);margin:4px 0 22px"></div>
   <div id="macroDataList"></div>
 </div>
 
