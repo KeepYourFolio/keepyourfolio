@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.2.18
+  @version     : Beta 2.20.2.19
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5858,7 +5858,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.2.18</div>
+  <div class="kl-ver">Beta 2.20.2.19</div>
 </div>
 <script>
 (function(){
@@ -8743,7 +8743,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.2.18</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.2.19</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -37669,8 +37669,8 @@ function kyfPfHeadRender(o){
         pl.title = (up2 ? 'Vous devancez ' : 'Vous êtes derrière ') + o.bmName + ' de ' + Math.abs(ec).toFixed(2).replace('.', ',') + ' point(s)'; if(pillBox){ pillBox.appendChild(pl); pillBox.style.display = 'inline-flex'; } else sub.appendChild(pl);
       }
     } else if(o.firstVal > 0 && isFinite(o.lastVal)){
-      const dl = o.lastVal - o.firstVal, pc = dl / o.firstVal * 100, up = dl >= 0, col = up ? 'var(--green)' : 'var(--red)';
-      const m = document.createElement('span'); m.textContent = (up ? '+' : '') + money(dl); sub.appendChild(m);
+      const dl = o.perf ? o.perf.eur : o.lastVal - o.firstVal, pc = o.perf ? o.perf.pct : dl / o.firstVal * 100, up = o.perf ? pc >= -1e-7 : dl >= 0, col = up ? 'var(--green)' : 'var(--red)';
+      const m = document.createElement('span'); m.textContent = (dl >= 0 ? '+' : '') + money(dl); sub.appendChild(m);
       const pill = document.createElement('span'); pill.className = 'pf-pill';
       pill.style.cssText = 'color:' + col + ';background:color-mix(in srgb,' + col + ' 15%, transparent)';
       pill.innerHTML = '<svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="' + (up ? '6 15 12 9 18 15' : '6 9 12 15 18 9') + '"/></svg>';
@@ -37687,7 +37687,7 @@ function kyfPfHeadRender(o){
       lines.push('L\'écart est la différence, en points de pourcentage, entre votre courbe et la comparaison.');
     }
     if(liveTxt && !o.hasBm) lines.push('Chiffre du ' + liveTxt + (isTot ? (eff === 'tot' ? ', espèces des comptes comprises' + (cash > 0.005 ? ' (' + money(conv(cash)) + ')' : '') : ', sans les espèces des comptes') : '') + '.');
-    if(!o.hasBm) lines.push('Évolution sur la période affichée, versements compris.');
+    if(!o.hasBm) lines.push(o.perf ? 'Plus ou moins-value sur la période affichée, achats et apports exclus.' : 'Évolution sur la période affichée, versements compris.');
     if(isTot && _pfCash === 'tot' && !o.useCash && !o.idxMode) lines.push('La courbe espèces comprises se construit séance après séance : d\'ici là, la courbe et ce chiffre sont hors espèces. Le total espèces comprises est dans la composition (clic sur le montant).');
     else if(isTot && _pfCash === 'tot' && !o.idxMode){
       if(o.estCount > 0) lines.push('Pointillés : espèces estimées d\'après votre journal (versements, retraits, achats, ventes, dividendes). Ce sont des estimations, pas des valeurs enregistrées.');
@@ -38119,19 +38119,19 @@ function renderPfFullChart(){
     // [2] = indice de performance HORS VERSEMENTS (chaînage des variations du journal : apports et achats retirés),
     // utilisé pour comparer à un indice. Avant : (valeur − valeur de départ) ÷ départ → un versement comptait comme un gain.
     const _twrMode = _pfView==='etf' ? 'etf' : _pfView==='crypto' ? 'crypto' : 'all';
-    let _twrIdx = 1, _prevSnap = null;
+    let _twrIdx = 1, _prevSnap = null, _cumGain = 0;   // 2.20.2.19 : gain cumulé en euros, achats et apports exclus
     const _estCash = (_pfView === 'total' && _pfCash === 'tot' && !_idxMode) ? kyfCashEstimate(snaps) : null;
     const _cashOf = s => typeof s.cash === 'number' ? s.cash : (_estCash && _estCash.est[s.date] !== undefined ? _estCash.est[s.date] : undefined);
     const _cashSnaps = snaps.filter(s => _cashOf(s) !== undefined);
     _useCash = _pfView === 'total' && _pfCash === 'tot' && !_idxMode && _cashSnaps.length >= 2;
     if(_useCash){ _partialCash = _cashSnaps.length < snaps.length; _firstCashDate = [..._cashSnaps].sort((a, b) => a.ts - b.ts)[0].ts; _estCount = _cashSnaps.filter(s => typeof s.cash !== 'number').length; _estFlag = s => typeof s.cash !== 'number'; _cashOfFn = _cashOf; }
     rawData = [...(_useCash ? _cashSnaps : snaps)].sort((a,b)=>a.ts-b.ts).map(s => {
-      if(_prevSnap){ try{ const dl = kyfSnapDelta(_prevSnap, s, _twrMode); if(dl.base > 0 && isFinite(dl.varEur)) _twrIdx *= 1 + dl.varEur / dl.base; }catch(e){} }
+      if(_prevSnap){ try{ const dl = kyfSnapDelta(_prevSnap, s, _twrMode); if(dl.base > 0 && isFinite(dl.varEur)) _twrIdx *= 1 + dl.varEur / dl.base; if(isFinite(dl.varEur)) _cumGain += dl.varEur; }catch(e){} }
       _prevSnap = s;
       // « Total » = TOUT le patrimoine (ETF, crypto, AV/PER, immobilier, livrets, or, crowdfunding), comme la carte VALORISATION.
       // Avant : s.total seul, sans livrets / or / crowdfunding → un chiffre qui ne correspondait à aucune autre carte.
       const v = _pfView==='etf' ? (s.valorisation||0) : _pfView==='crypto' ? (s.crypto||0) : kyfSnapView(s, 'all').val + (_useCash ? (_cashOfFn(s) || 0) : 0);
-      return [s.ts, v, _twrIdx, !!(_useCash && _estFlag && _estFlag(s))];
+      return [s.ts, v, _twrIdx, !!(_useCash && _estFlag && _estFlag(s)), _cumGain];
     });
   } else {
     rawData = [...HIST].reverse();
@@ -38264,7 +38264,12 @@ function renderPfFullChart(){
   try{
     const _lastOf = arr => { for(let k = arr.length - 1; k >= 0; k--){ if(typeof arr[k] === 'number' && isFinite(arr[k])) return arr[k]; } return NaN; };
     const _bmNames = { SP500:'S&P 500', CAC40:'CAC 40', MSCIWorld:'MSCI World', INFLATION:'Inflation' };
-    kyfPfHeadRender({ lastVal: rawMain[rawMain.length - 1], firstVal: rawMain[0], lastTs: data.length ? (data[data.length-1][0] > 1e11 ? data[data.length-1][0] : data[data.length-1][0] * 1000) : 0,
+    let _perf = null;
+    if((_pfView === 'etf' || _pfView === 'crypto') && useSnap && data.length){
+      const a = data[0], z = data[data.length - 1], eur = z[4] - a[4];
+      if(a[2] > 0 && z[2] > 0 && isFinite(eur)) _perf = { eur: typeof kyfDc === 'function' ? kyfDc(eur) : eur, pct: (z[2] / a[2] - 1) * 100 };
+    }
+    kyfPfHeadRender({ perf: _perf, lastVal: rawMain[rawMain.length - 1], firstVal: rawMain[0], lastTs: data.length ? (data[data.length-1][0] > 1e11 ? data[data.length-1][0] : data[data.length-1][0] * 1000) : 0,
       firstTs: data.length ? (data[0][0] > 1e11 ? data[0][0] : data[0][0] * 1000) : 0,
       hasBm, idxMode: _idxMode, mainLast: _lastOf(mainData), bmLast: datasets[1] ? _lastOf(datasets[1].data) : NaN, bmName: _bmNames[_pfBenchmark] || _pfBenchmark,
       useCash: _useCash, partial: _partialCash, firstCashDate: _firstCashDate, estCount: _estCount });
@@ -87392,6 +87397,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.19 &middot; 17/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Courbe de valorisation, vues ETF et Crypto : le montant et la pastille en % ne comptent plus les achats comme un gain</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.18 &middot; 17/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Courbe de valorisation : les vues ETF et Crypto passent en vert en plus-value et en rouge en moins-value (période affichée, achats exclus). Les réglages de courbe ne les repeignent plus avec la couleur du Total</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.17 &middot; 17/12/2026</div>
