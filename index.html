@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.2.29
+  @version     : Beta 2.20.3.0
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5858,7 +5858,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.2.29</div>
+  <div class="kl-ver">Beta 2.20.3.0</div>
 </div>
 <script>
 (function(){
@@ -8743,7 +8743,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.2.29</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.3.0</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -37619,11 +37619,15 @@ const kyfVeilPlugin = {
   afterDraw(chart){   // placé en dernier dans chaque graphique : le remplissage sous la courbe est voilé aussi
     const x = chart.$kyfVeilX, a = chart.chartArea;
     if(x == null || !a || !this._on(chart) || x >= a.right - 1) return;
-    const c = chart.ctx; c.save();
+    // 2.20.3.0 : seule la courbe est voilée. L'axe du bas n'est pas touché, le quadrillage est redessiné derrière, et le rond du point survolé est dessiné après (il reste entier).
+    const c = chart.ctx, top = a.top - 8, h = a.bottom - 0.5 - top, w = a.right - x + 8;
+    c.save();
+    c.beginPath(); c.rect(x, top, w, h); c.clip();
     c.globalCompositeOperation = 'destination-out'; c.fillStyle = 'rgba(0,0,0,.75)';
-    c.fillRect(x, a.top - 8, a.right - x + 8, a.bottom - a.top + 9);
+    c.fillRect(x, top, w, h);
+    c.globalCompositeOperation = 'destination-over';
+    try{ Object.values(chart.scales).forEach(sc => { if(typeof sc.drawGrid === 'function') sc.drawGrid(a); }); }catch(e){}
     c.restore();
-    chart.getActiveElements().forEach(el => { try{ el.element.draw(c, a); }catch(e){} });
   }
 };
 // Bulle de prix d'une courbe : toujours à l'intérieur du cadre (carte) qui la contient, et de l'écran.
@@ -38364,7 +38368,7 @@ function renderPfFullChart(){
         c.fillStyle = dk ? '#aab3c5' : '#5b6578'; c.font = '12px system-ui, sans-serif'; c.fillText(l2, cx, cy + 10, bw - 12);
         c.restore();
       }
-    },(()=>({
+    },kyfVeilPlugin, (()=>({
       id:'pfFullTooltip',
       afterDraw(chart){
         if(_pfFullHoveredIdx === null || chart._rangeOverlay || chart._dragging) return;
@@ -38432,7 +38436,7 @@ function renderPfFullChart(){
           if(!_pfFullPulseAnim) startPfFullPulse(chart);
         }
       }
-    }))(), kyfVeilPlugin],
+    }))()],
     data:{labels,datasets},
     options:{...d,layout:{padding:{top:6,left:8,right:14,bottom:2}},plugins:{...d.plugins,legend:{display:false,position:'top',labels:{color:getCSSVar('--text2'),font:{size:9,family:'Inter'},padding:8,usePointStyle:true},
         onClick:(e,legendItem,legend)=>{
@@ -57049,7 +57053,7 @@ function renderIntradayChart(points){
   const ctx2 = cv.getContext('2d');
   _intradayChartInstance = new Chart(ctx2, {
     type: 'line',
-    plugins: [intradayGradPlugin, makeRangePlugin('intraday'), intradayTooltipPlugin, kyfVeilPlugin],
+    plugins: [intradayGradPlugin, makeRangePlugin('intraday'), kyfVeilPlugin, intradayTooltipPlugin],
     data: {
       labels: labels,
       datasets: [{
@@ -87487,6 +87491,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.0 &middot; 17/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Voile au survol : seule la courbe s'efface, l'axe et le quadrillage restent nets et le rond reste entier</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.29 &middot; 17/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Intraday et courbe de valorisation : voile sur la suite de la courbe au survol (coupé dès les animations « Réduites »)</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.2.28 &middot; 17/12/2026</div>
