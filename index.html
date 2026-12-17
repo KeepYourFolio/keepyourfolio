@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.3.05
+  @version     : Beta 2.20.3.06
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5859,7 +5859,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.3.05</div>
+  <div class="kl-ver">Beta 2.20.3.06</div>
 </div>
 <script>
 (function(){
@@ -8744,7 +8744,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.3.05</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.3.06</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -49031,7 +49031,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancer); else lancer();
 })();
 function kyfThOn(){ try{ return localStorage.getItem('kyf-entete-fige') !== '0'; }catch(e){ return true; } }
-function kyfThSync(){ ['etfThChk', 'cryThChk'].forEach(id => { const c = document.getElementById(id); if(c) c.checked = kyfThOn(); }); }
+function kyfThSync(){ const coupe = document.documentElement.classList.contains('kyf-calm-2'); ['etfThChk', 'cryThChk'].forEach(id => { const c = document.getElementById(id); if(!c) return; c.checked = kyfThOn() && !coupe; c.disabled = coupe; const l = c.closest('label') || c; if(coupe) l.title = 'Coupé par le niveau d\u2019animations (Paramètres, Affichage)'; else if(l.title.indexOf('Coupé') === 0) l.title = ''; }); }
 function kyfThToggle(on){ try{ localStorage.setItem('kyf-entete-fige', on ? '1' : '0'); }catch(e){} kyfThSync(); try{ kyfNewBadgeSeen('entete'); }catch(e){} window.dispatchEvent(new Event('resize')); }
 function kyfVueToggle(kind, ev){
   if(kind === 'etf'){ try{ kyfNewBadgeSeen('vue'); }catch(e){} }
@@ -52002,7 +52002,7 @@ setInterval(function(){
   function maj(){
     raf = 0;
     const mc = document.getElementById('mainContent'); if(!mc) return;
-    if(typeof kyfThOn === 'function' && !kyfThOn()){
+    if((typeof kyfThOn === 'function' && !kyfThOn()) || document.documentElement.classList.contains('kyf-calm-2')){   // niveau Minimales et au-delà : pas de titres soudés à la barre du haut
       mc.classList.remove('kyf-th-page'); dock(false);
       document.querySelectorAll('table.etf-tbl,table.kyf-thx').forEach(t => {
         const card = t.closest('.card'); if(card && t.querySelector('th.kyf-th-fixe')){ card.style.overflowX = t.id === 'orTbl' ? '' : 'auto'; if(t.id === 'orTbl') t.parentElement.style.overflowX = 'auto'; }
@@ -57413,7 +57413,7 @@ function kyfCalmSet(n){
   try{ if(window.kyfSnowCalm) kyfSnowCalm(); }catch(e){}
   try{ kyfNewBadgeSeen('calm'); }catch(e){}
 }
-const KYF_CALM_TXT = ['Toutes les animations sont actives.', 'Arrête ce qui bouge en continu : pastille en direct, anneau de synchro, cartes qui pulsent, icônes qui se retournent, neige de fête.', 'Niveau précédent, et en plus : clignotement des prix, Quoi de neuf, bandeau d\u2019annonce, envoi de message.', 'Niveau précédent, et en plus : ouverture des pop-up, sidebar et toutes les transitions. Seuls les chargements restent animés.'];
+const KYF_CALM_TXT = ['Toutes les animations sont actives.', 'Arrête ce qui bouge en continu : pastille en direct, anneau de synchro, cartes qui pulsent, icônes qui se retournent, neige de fête.', 'Niveau précédent, et en plus : clignotement des prix, Quoi de neuf, bandeau d\u2019annonce, envoi de message, titres de colonnes soudés à la barre du haut.', 'Niveau précédent, et en plus : ouverture des pop-up, sidebar et toutes les transitions. Seuls les chargements restent animés.'];
 /* Voile au survol des courbes : peut être coupé seul (ordinateur qui rame). Réglage de cet appareil. */
 function kyfVeilSet(on){
   try{ if(on) localStorage.removeItem('kyf-noveil'); else localStorage.setItem('kyf-noveil', '1'); }catch(e){}
@@ -57436,6 +57436,7 @@ function kyfCalmSync(){
     document.querySelectorAll('#kyfCalmBox [data-calm]').forEach(b => b.classList.toggle('on', parseInt(b.getAttribute('data-calm'), 10) === n));
     const t = document.getElementById('kyfCalmTxt'); if(t) t.textContent = KYF_CALM_TXT[n];
     kyfVeilSync();
+    if(typeof kyfThSync === 'function') kyfThSync();
   }catch(e){}
 }
 window.addEventListener('load', kyfCalmSync);
@@ -87518,6 +87519,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.06 &middot; 17/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Animations Minimales et Aucune : les titres de colonnes ne se soudent plus à la barre du haut au défilement</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.05 &middot; 17/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Courbe de valorisation : plus de traits verticaux, trait plus fin en vue ETF et Crypto ; le flou au survol se coupe à part</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.04 &middot; 17/12/2026</div>
