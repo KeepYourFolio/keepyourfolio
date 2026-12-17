@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.3.06
+  @version     : Beta 2.20.3.07
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5859,7 +5859,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.3.06</div>
+  <div class="kl-ver">Beta 2.20.3.07</div>
 </div>
 <script>
 (function(){
@@ -8744,7 +8744,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.3.06</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.3.07</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -57430,6 +57430,17 @@ function kyfVeilSync(){
 }
 try{ if(localStorage.getItem('kyf-noveil') === '1') document.documentElement.classList.add('kyf-noveil'); }catch(e){}
 window.addEventListener('load', kyfVeilSync);
+/* (i) des titres de Paramètres : bulle juste sous le titre, fermée par un clic ailleurs ou Échap */
+function kyfSetInfo(ev, id){
+  if(ev) ev.stopPropagation();
+  const p = document.getElementById(id); if(!p) return;
+  const ouvrir = p.style.display === 'none';
+  kyfSetInfoClose();
+  if(ouvrir){ p.style.display = 'block'; const b = document.querySelector('[aria-controls="' + id + '"]'); if(b) b.setAttribute('aria-expanded', 'true'); }
+}
+function kyfSetInfoClose(){ document.querySelectorAll('.kyf-set-info').forEach(p => { p.style.display = 'none'; const b = document.querySelector('[aria-controls="' + p.id + '"]'); if(b) b.setAttribute('aria-expanded', 'false'); }); }
+document.addEventListener('mousedown', e => { if(!e.target.closest('.kyf-set-info,[aria-controls^="kyfInfo"]')) kyfSetInfoClose(); }, true);
+document.addEventListener('keydown', e => { if(e.key === 'Escape') kyfSetInfoClose(); });
 function kyfCalmSync(){
   try{
     const n = kyfCalmLevel();
@@ -86923,8 +86934,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
         </div>
         <div id="kyfVeilTxt" style="font-size:10px;color:var(--text3);line-height:1.6;margin-top:6px"></div>
       </div>
-      <div class="ed-section" style="margin-top:22px">BARRE DU HAUT</div>
-      <div style="font-size:10px;color:var(--text3);line-height:1.6;margin:0 0 12px">Les boutons Sauvegarder et Restaurer sont masqués par défaut. Vous pouvez toujours sauvegarder et restaurer depuis Mon compte, Export / Import avancé (avec mot de passe si vous le souhaitez). Un avertissement s'affiche quand vous les activez.</div>
+      <div style="position:relative;margin-top:22px">
+        <div class="ed-section" style="margin-top:0;display:flex;align-items:center;gap:8px">BARRE DU HAUT <button type="button" class="pf-ibtn" onclick="kyfSetInfo(event,'kyfInfoTopbar')" aria-expanded="false" aria-controls="kyfInfoTopbar" aria-label="Plus d'informations" title="Plus d'informations" style="align-self:center;margin:0;width:20px;height:20px;padding:0;border-radius:50%"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button></div>
+        <div id="kyfInfoTopbar" class="kyf-set-info" role="note" style="display:none;position:absolute;left:0;top:calc(100% - 6px);z-index:50;max-width:420px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:11px;line-height:1.6;color:var(--text2)">Les boutons Sauvegarder et Restaurer sont masqués par défaut. Vous pouvez toujours sauvegarder et restaurer depuis Mon compte, Export / Import avancé (avec mot de passe si vous le souhaitez). Un avertissement s'affiche quand vous les activez.</div>
+      </div>
       <div style="display:flex;flex-direction:column;gap:8px;max-width:520px">
         <label style="display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-size:11px;color:var(--text2);padding:9px 11px;border-radius:7px;background:rgba(255,255,255,0.02);border:1px solid var(--border);transition:background .15s" onmouseover="this.style.background='var(--hov-bg)'" onmouseout="this.style.background='rgba(255,255,255,0.02)'">
           <input type="checkbox" id="tbIo-export" style="accent-color:var(--accent);width:14px;height:14px;flex-shrink:0;margin-top:1px" onchange="kyfTopbarIoToggle('export', this.checked)">
@@ -86935,8 +86948,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
           <span><span style="color:var(--text);font-weight:600">Bouton Restaurer (import)</span><br><span style="font-size:10px;color:var(--text3);line-height:1.5">Recharge une sauvegarde JSON ou CGX.</span></span>
         </label>
       </div>
-      <div class="ed-section" style="margin-top:22px" id="kyfRelaysBlock">SOURCES DE COURS</div>
-      <div style="font-size:10px;color:var(--text3);line-height:1.6;margin:0 0 12px">Quand Keep Your Folio est ouvert depuis un fichier sur votre ordinateur, Yahoo refuse parfois les appels directs. Trois services publics (allorigins, corsproxy.io, codetabs) peuvent alors les relayer. Ils voient votre adresse IP et les tickers que vous suivez, et un service compromis pourrait renvoyer un faux cours. Sur le site en ligne, ils ne sont jamais utilisés.</div>
+      <div style="position:relative;margin-top:22px">
+        <div class="ed-section" id="kyfRelaysBlock" style="margin-top:0;display:flex;align-items:center;gap:8px">SOURCES DE COURS <button type="button" class="pf-ibtn" onclick="kyfSetInfo(event,'kyfInfoCours')" aria-expanded="false" aria-controls="kyfInfoCours" aria-label="Plus d'informations" title="Plus d'informations" style="align-self:center;margin:0;width:20px;height:20px;padding:0;border-radius:50%"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button></div>
+        <div id="kyfInfoCours" class="kyf-set-info" role="note" style="display:none;position:absolute;left:0;top:calc(100% - 6px);z-index:50;max-width:420px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:11px;line-height:1.6;color:var(--text2)">Quand Keep Your Folio est ouvert depuis un fichier sur votre ordinateur, Yahoo refuse parfois les appels directs. Trois services publics (allorigins, corsproxy.io, codetabs) peuvent alors les relayer. Ils voient votre adresse IP et les tickers que vous suivez, et un service compromis pourrait renvoyer un faux cours. Sur le site en ligne, ils ne sont jamais utilisés.</div>
+      </div>
       <div style="display:flex;flex-direction:column;gap:8px;max-width:520px">
         <label style="display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-size:11px;color:var(--text2);padding:9px 11px;border-radius:7px;background:rgba(255,255,255,0.02);border:1px solid var(--border);transition:background .15s" onmouseover="this.style.background='var(--hov-bg)'" onmouseout="this.style.background='rgba(255,255,255,0.02)'">
           <input type="checkbox" id="kyfRelaysChk" style="accent-color:var(--accent);width:14px;height:14px;flex-shrink:0;margin-top:1px" onchange="kyfRelaysSet(this.checked)">
@@ -87519,6 +87534,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.07 &middot; 17/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Paramètres : les longs textes de Barre du haut et Sources de cours passent dans un point d'info</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.06 &middot; 17/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Animations Minimales et Aucune : les titres de colonnes ne se soudent plus à la barre du haut au défilement</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.05 &middot; 17/12/2026</div>
