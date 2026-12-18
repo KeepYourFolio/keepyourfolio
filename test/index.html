@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.3.12
+  @version     : Beta 2.20.3.13
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5859,7 +5859,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.3.12</div>
+  <div class="kl-ver">Beta 2.20.3.13</div>
 </div>
 <script>
 (function(){
@@ -8744,7 +8744,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.3.12</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.3.13</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -70402,6 +70402,11 @@ function renderOpsForm(){
 // Opérations ajoutées à la liste mais pas encore validées (multi-ajout sans changer de sous-onglet).
 window._cryptoOpSessionAdded = [];
 
+// Quantité trop grande : l'opération est refusée (au lieu d'un « Continuer quand même ? » qui vidait la ligne). Les opérations
+// historiques restent possibles (case dédiée) pour les cryptos dont on n'a pas tout l'historique.
+function kyfCryTropGrand(verbe, nom, dispo, qte){
+  alert('Quantité trop grande\nVous ne détenez que ' + fmtCryptoQty(dispo) + ' ' + nom + ', mais ' + verbe + ' porte sur ' + fmtCryptoQty(qte) + '. Corrigez la quantité. Si cette crypto vient d\'ailleurs, ajoutez d\'abord son achat ou sa position, ou cochez « Opération historique ».');
+}
 async function saveOperation(){
   const type = document.getElementById('op-type')?.value;
   const dateRaw = document.getElementById('op-date')?.value;
@@ -70442,7 +70447,7 @@ async function saveOperation(){
     const detenu = (cryptoState.positions||[]).find(p => p.ticker === ticker);
     if(!isHistorique && qte > 0 && (!detenu || qte > detenu.qte + 1e-8)){
       const dispo = detenu ? fmt(detenu.qte,8) : '0';
-      if(!(await kyfAsk('Vous ne détenez que '+dispo+' '+nom+' actuellement, mais cette vente porte sur '+fmt(qte,8)+'. Continuer quand même ?'))) return;
+      kyfCryTropGrand('cette vente', nom, detenu ? detenu.qte : 0, qte); return;
     }
     // Vente sans quantité d'une crypto encore détenue (ex. LUNA tombée à zéro) : sans quantité la position
     // resterait dans le portefeuille et sa perte serait comptée deux fois (latente + réalisée).
@@ -70464,7 +70469,7 @@ async function saveOperation(){
     const detenuSwap = detenuStableSwap ? {qte: detenuStableSwap.qte} : (cryptoState.positions||[]).find(p => p.ticker === ticker);
     if(!isHistorique && qte > 0 && (!detenuSwap || qte > detenuSwap.qte + 1e-8)){
       const dispoSwap = detenuSwap ? fmt(detenuSwap.qte,8) : '0';
-      if(!(await kyfAsk('Vous ne détenez que '+dispoSwap+' '+nom+' actuellement, mais ce swap en envoie '+fmt(qte,8)+'. Continuer quand même ?'))) return;
+      kyfCryTropGrand('ce swap', nom, detenuSwap ? detenuSwap.qte : 0, qte); return;
     }
     op = {...op, nom, ticker, qte, nom2, ticker2, qte2, valeur: n('op-valeur-swap') || 0};
   } else if(type==='transfert'){
@@ -70475,7 +70480,7 @@ async function saveOperation(){
       const detenuTransfert = kyfIsStableSymbol(ticker) ? (cryptoState.stables||[]).find(s => kyfStableCanonicalKey(s.nom) === kyfStableCanonicalKey(ticker)) : (cryptoState.positions||[]).find(p => p.ticker === ticker);
       if(!detenuTransfert || qte > detenuTransfert.qte + 1e-8){
         const dispoTransfert = detenuTransfert ? fmt(detenuTransfert.qte,8) : '0';
-        if(!(await kyfAsk('Vous ne détenez que '+dispoTransfert+' '+nom+' actuellement, mais ce transfert sortant porte sur '+fmt(qte,8)+'. Continuer quand même ?'))) return;
+        kyfCryTropGrand('ce transfert sortant', nom, detenuTransfert ? detenuTransfert.qte : 0, qte); return;
       }
     }
     op = {...op, nom, ticker, qte, from, to, sens, valeur: n('op-valeur-transfert') || 0};
@@ -70902,6 +70907,15 @@ async function kyfOpEditSave(){
       newCry2 = kyfOpResolveCrypto(txt('opEdit-cry2'));
       if(!newCry2){ err('Crypto reçue inconnue : choisissez-la dans la liste.'); return; }
       if(newCry2.ticker === newCry.ticker){ err('Les deux cryptos doivent être différentes.'); return; }
+    }
+  }
+  if(!pending && !op.historique && (op.type === 'swap' || op.type === 'vente' || (op.type === 'transfert' && op.sens === 'sortant'))){
+    const tkN = newCry ? newCry.ticker : op.ticker, qN = nv.qte || 0;
+    if(qN > 0){
+      const stN = kyfIsStableSymbol(tkN) ? (cryptoState.stables||[]).find(x => kyfStableCanonicalKey(x.nom) === kyfStableCanonicalKey(tkN)) : null;
+      const heldN = stN ? stN.qte : ((cryptoState.positions||[]).find(x => x.ticker === tkN) || {}).qte || 0;
+      const dispoN = heldN + (tkN === op.ticker ? (parseFloat(op.qte) || 0) : 0);   // la quantité déjà comptée par cette opération est rendue disponible
+      if(qN > dispoN + 1e-8){ kyfCryTropGrand('cette opération', newCry ? newCry.nom : (op.nom || op.ticker), dispoN, qN); return; }
     }
   }
   const pair = kyfOpFindPair(op, pending);
@@ -87616,6 +87630,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.13 &middot; 18/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Crypto : une vente, un swap ou un transfert sortant plus grand que la quantité détenue est refusé avec un message (opération historique : toujours possible)</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.12 &middot; 18/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Crypto : une ligne vidée par un swap ou une vente trop grands revient quand on corrige ou supprime l'opération</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.11 &middot; 18/12/2026</div>
