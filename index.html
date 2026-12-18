@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.3.08
+  @version     : Beta 2.20.3.12
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5859,7 +5859,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.3.08</div>
+  <div class="kl-ver">Beta 2.20.3.12</div>
 </div>
 <script>
 (function(){
@@ -8744,7 +8744,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.3.08</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.3.12</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -34743,7 +34743,8 @@ const SPREADSHEET_ID = "VOTRE_SPREADSHEET_ID_ICI"; // Exemple : "1aU1a1zt6qyzNTm
 
 const SHEET_POSITIONS = "Positions";
 const SHEET_GRAPH      = "Données journalières pour Graph";
-const KYF_VERSION      = "1.3";
+const KYF_VERSION      = "1.4";
+const SHEET_VEILLE     = "Dernière séance (copie)";
 const SUFFIXES_ASIE    = ["HK", "SS", "SZ", "T", "KS", "KQ", "AX", "NS", "BO", "SI"];
 const MAX_POSITIONS    = 500;
 const TICKER_RE        = /^[A-Za-z0-9][A-Za-z0-9.^=-]{0,19}$/;
@@ -34906,28 +34907,28 @@ function handlePushPositions(e, parsedBody) {
 //               valC:<variation contrats>, manq:<positions manquantes> }, ... ] }
 function handleJournalier(e) {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const graphSheet = ss.getSheetByName(SHEET_GRAPH);
-  if (!graphSheet || graphSheet.getLastRow() < 2) {
-    return jsonResponse({ status: "ok", points: [] });
-  }
+  const tz = ss.getSpreadsheetTimeZone();
+  const dateAujourdhui = Utilities.formatDate(new Date(), tz, "dd/MM/yyyy");
+  const graph = lirePointsGraph_(ss.getSheetByName(SHEET_GRAPH), SHEET_GRAPH, tz);
+  const points = graph.filter(p => p.date === dateAujourdhui);
+  // Dernière séance terminée : encore dans l'onglet Graph avant le premier relevé du jour, ensuite dans la copie
+  let avant = graph.filter(p => p.date !== dateAujourdhui);
+  if (!avant.length) avant = lirePointsGraph_(ss.getSheetByName(SHEET_VEILLE), SHEET_VEILLE, tz).filter(p => p.date !== dateAujourdhui);
+  const reponse = { status: "ok", points: points };
+  if (avant.length) reponse.veille = { d: avant[avant.length - 1].date.split("/").reverse().join("-"), points: avant };
+  return jsonResponse(reponse);
+}
 
-  const colMap = getColumnMap(graphSheet, ["Date", "Valeur"], SHEET_GRAPH);
-  if (!colMap) {
-    return jsonResponse({ status: "ok", points: [] });
-  }
+function lirePointsGraph_(sheet, nom, tz) {
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  const colMap = getColumnMap(sheet, ["Date", "Valeur"], nom);
+  if (!colMap) return [];
   const colDate = colMap["Date"];
   const colValeur = colMap["Valeur"];
   const colValC = colMap[COL_VAL_C];
   const colManq = colMap[COL_MANQ];
-
-  const tz = ss.getSpreadsheetTimeZone();
-  const dateAujourdhui = Utilities.formatDate(new Date(), tz, "dd/MM/yyyy");
-
-  const lastRow = graphSheet.getLastRow();
-  const lastCol = graphSheet.getLastColumn();
-  const data = graphSheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
-
-  const points = data
+  const data = sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues();
+  return data
     .filter(r => r[colDate - 1] instanceof Date)
     .map(r => {
       const p = {
@@ -34938,10 +34939,19 @@ function handleJournalier(e) {
       if (colValC && r[colValC - 1] !== "" && isFinite(Number(r[colValC - 1]))) p.valC = Math.round(Number(r[colValC - 1]) * 100) / 100;
       if (colManq) p.manq = Number(r[colManq - 1]) || 0;
       return p;
-    })
-    .filter(p => p.date === dateAujourdhui);
+    });
+}
 
-  return jsonResponse({ status: "ok", points: points });
+// Met la séance précédente de côté avant que l'onglet Graph soit vidé
+function garderVeille_(ss, graphSheet) {
+  try {
+    const copie = ss.getSheetByName(SHEET_VEILLE) || ss.insertSheet(SHEET_VEILLE);
+    const data = graphSheet.getDataRange().getValues();
+    copie.clearContents();
+    copie.getRange(1, 1, data.length, data[0].length).setValues(data);
+  } catch (err) {
+    Logger.log("Copie de la dernière séance : " + err.message);
+  }
 }
 
 // ──────────────────────────────────────────────────────────────︄︋︅︉︄︆︄︊︄︍︃︂︃︆
@@ -35021,6 +35031,7 @@ function kyfIntradayTickLocked_() {
     Utilities.formatDate(dateDerniere, tz, "dd/MM/yyyy") !== dateAujourdhui;
 
   if (estNouveauJour && lastRow > 1) {
+    garderVeille_(ss, graphSheet);
     graphSheet.getRange(2, 1, lastRow - 1, graphSheet.getLastColumn()).clearContent();
   }
 
@@ -67116,6 +67127,12 @@ function recalcPositionsFromOps(){
     }
     posMap[key] = {...p, qte: bq, pru: bp, baseQte: bq, basePru: bp, opsIgnored: ignore, _snap: snap, qteSansCout: 0};
   });
+  // Une ligne vidée par une vente ou un swap (ex. swap saisi avec une mauvaise crypto) gardait sa quantité de départ nulle part :
+  // corriger ensuite l'opération ne la faisait pas revenir. On mémorise donc la base des lignes saisies à la main et on la rejoue.
+  const _pb = cryptoState.posBases = cryptoState.posBases || {}, _manBase = {};
+  (cryptoState.positions||[]).forEach(p => { if(p.manual){ const k = keyOf(p), m = posMap[k]; if(m) _manBase[k] = JSON.parse(JSON.stringify(m)); } });
+  Object.keys(_pb).forEach(k => { if(!posMap[k] && _pb[k] && parseFloat(_pb[k].qte) > 0){ posMap[k] = JSON.parse(JSON.stringify(_pb[k])); _manBase[k] = JSON.parse(JSON.stringify(_pb[k])); } });
+  const _zeroed = k => { if(_manBase[k]) _pb[k] = _manBase[k]; };
   const nomsExistants = {};
   (cryptoState.positions||[]).forEach(p => {
     const k = keyOf(p);
@@ -67230,7 +67247,7 @@ function recalcPositionsFromOps(){
         if(restant < -1e-8) warnDeficit(key, posMap[key].nom, -restant);
         _qscScale(posMap[key], restant);
         posMap[key].qte = Math.round(restant * 1e8) / 1e8;
-        if(posMap[key].qte <= 0) delete posMap[key];
+        if(posMap[key].qte <= 0){ _zeroed(key); delete posMap[key]; }
       } else {
         warnDeficit(key, op.nom, op.qte); // vente d'un actif sans aucune trace de détention
       }
@@ -67269,7 +67286,7 @@ function recalcPositionsFromOps(){
         if(restant < -1e-8) warnDeficit(key, posMap[key].nom, -restant);
         _qscScale(posMap[key], restant);
         posMap[key].qte = Math.round(restant * 1e8) / 1e8;
-        if(posMap[key].qte <= 0) delete posMap[key];
+        if(posMap[key].qte <= 0){ _zeroed(key); delete posMap[key]; }
       } else if(!posMap[key] && !ign(key)){
         warnDeficit(key, op.nom, op.qte);
       }
@@ -67349,7 +67366,7 @@ function recalcPositionsFromOps(){
             (_carry[key] = _carry[key] || []).push({ qte: mv, known: mv - unk, cost: (p0.pru || 0) * (mv - unk) }); }
           _qscScale(posMap[key], restant);
           posMap[key].qte = Math.round(restant * 1e8) / 1e8;
-          if(posMap[key].qte <= 0) delete posMap[key];
+          if(posMap[key].qte <= 0){ _zeroed(key); delete posMap[key]; }
         } else {
           warnDeficit(key, op.nom, op.qte);
         }
@@ -67368,6 +67385,7 @@ function recalcPositionsFromOps(){
     delete p._snap;
   });
 
+    Object.keys(cryptoState.posBases).forEach(k => { if(posMap[k]) delete cryptoState.posBases[k]; });
   cryptoState.positions = Object.values(posMap);
   (cryptoState.stables||[]).forEach(st => {
     const b = st._base === undefined ? 0 : st._base;
@@ -69471,7 +69489,7 @@ function renderCryptoSwaps(){
     <td style="color:var(--text2)">${op.qte ? fmtCryptoQty(op.qte) : '-'}</td>
     <td style="font-weight:600">${op.type==='swap'?escapeHtml(cryptoResolveName(op.ticker2, op.nom2)):escapeHtml(op.to||'-')}</td>
     <td style="color:var(--text2)">${op.type==='swap'?(op.qte2?fmtCryptoQty(op.qte2):'-'):(op.from?escapeHtml(op.from)+' → '+escapeHtml(op.to):'-')}</td>
-    <td><button onclick="deleteOperation('${op.id}')" class="kyf-icon-btn" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px;padding:2px 4px;transition:color .15s" title="Supprimer" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text3)'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M8.5 6V4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2"/></svg></button></td>
+    <td style="white-space:nowrap">${kyfOpDotsMenu(op.id)}</td>
   </tr>`).join('');
   kyfCryptoSelRegister('swaps', opsPage.map(o=>o.id), _opsAll.map(o=>o.id));
 }
@@ -69519,7 +69537,7 @@ function renderCryptoAchats(){
       <td class="up">+${fmt(convertToDevise(a.montant||0),2)} ${getCryptoSymbol()}</td>
       <td style="color:var(--text2)">${fmtCryptoQty(a.qte)}</td>
       <td>${a.cours ? fmt(convertToDevise(a.cours),2)+' '+getCryptoSymbol() : '-'}</td>
-      <td>${a._op ? `<button onclick="deleteOperation('${a.id}')" class="kyf-icon-btn" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px;padding:2px 4px;transition:color .15s" title="Supprimer" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text3)'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M8.5 6V4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2"/></svg></button>` : '<span style="font-size:9px;color:var(--text3)" title="Données historiques CSV">CSV</span>'}</td>
+      <td style="white-space:nowrap">${a._op ? kyfOpDotsMenu(a.id) : '<span style="font-size:9px;color:var(--text3)" title="Données historiques CSV">CSV</span>'}</td>
     </tr>`).join('');
   }
 
@@ -70721,6 +70739,37 @@ async function deleteOperation(id){
 // La crypto reste celle de l'opération (pour en changer : supprimer puis ressaisir). Tout est recalculé
 // depuis l'historique complet après l'enregistrement, comme pour une suppression.
 // Opérations enregistrées, ou liste EN ATTENTE DE VALIDATION (pending) : même fenêtre Modifier
+// ── Modifier ──
+// Menu ⋯ (Modifier / Supprimer) d'une opération crypto : même rendu partout (carnet, achats, swaps et transferts)
+function kyfOpDotsMenu(id){
+  const a = escJsAttr(String(id)), e = escapeHtml(String(id));
+  return `<span style="position:relative;display:inline-block;vertical-align:middle">
+          <button onclick="event.stopPropagation();avToggleActionsMenu('op-${a}')" class="kyf-op-dots" title="Actions">⋯</button>
+          <div id="avActionsMenu-op-${e}" style="display:none;position:absolute;top:calc(100% + 4px);right:0;z-index:50;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.4);overflow:hidden;min-width:130px">
+            <div onclick="avCloseActionsMenu('op-${a}');kyfOpEditOpen('${a}')" style="padding:8px 12px;font-family:'Inter',sans-serif;font-size:10px;color:var(--text);cursor:pointer;display:flex;align-items:center;gap:6px" onmouseover="this.style.background='var(--hov-bg-soft)'" onmouseout="this.style.background=''">${KYF_ICONS.edit} Modifier</div>
+            <div class="kyf-menu-sep" role="separator"></div>
+            <div onclick="avCloseActionsMenu('op-${a}');deleteOperation('${a}')" style="padding:8px 12px;font-family:'Inter',sans-serif;font-size:10px;color:#ff4560;cursor:pointer;display:flex;align-items:center;gap:6px" onmouseover="this.style.background='var(--hov-bg-soft)'" onmouseout="this.style.background=''"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M8.5 6V4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2"/></svg> Supprimer</div>
+          </div>
+        </span>`;
+}
+// Crypto saisie dans la fenêtre Modifier (nom, symbole ou identifiant) -> { ticker, nom }, ou null si inconnue
+function kyfOpResolveCrypto(txt){
+  const t = String(txt||'').trim().toLowerCase(); if(!t) return null;
+  const f = (typeof CRYPTO_FUZZY_LIST !== 'undefined' ? CRYPTO_FUZZY_LIST : []).find(c => c.id === t || String(c.symbol).toLowerCase() === t || String(c.name).toLowerCase() === t);
+  if(f) return { ticker: f.id, nom: f.name };
+  const ps = [].concat(cryptoState?.positions || [], cryptoState?.stables || []).find(p => [p.ticker, p.nom, p.symbol, p.id].some(v => v && String(v).toLowerCase() === t));
+  if(ps) return { ticker: ps.ticker || ps.id, nom: ps.nom || cryptoResolveName(ps.ticker, '') };
+  return null;
+}
+function kyfOpCryptoOptions(curTk, curNom){
+  const seen = {}, out = [];
+  const add = (id, n) => { const k = String(id||'').trim().toLowerCase(); if(k && !seen[k]){ seen[k] = 1; out.push('<option value="' + escapeHtml(String(id)) + '"' + (k === String(curTk||'').trim().toLowerCase() ? ' selected' : '') + '>' + escapeHtml(String(n || id)) + '</option>'); } };
+  if(curTk) add(curTk, cryptoResolveName(curTk, curNom));
+  (cryptoState?.positions || []).forEach(p => add(p.ticker, cryptoResolveName(p.ticker, p.nom)));
+  (cryptoState?.stables || []).forEach(p => add(p.ticker || p.id, p.nom || p.ticker));
+  (typeof CRYPTO_FUZZY_LIST !== 'undefined' ? CRYPTO_FUZZY_LIST : []).forEach(c => add(c.id, c.name));
+  return out.join('');
+}
 function kyfOpEditList(pending){ return pending ? (window._cryptoOpSessionAdded || []) : (cryptoState.operations || []); }
 function kyfOpFindPair(op, pending){
   if(!op || op.type !== 'transfert') return null;
@@ -70766,6 +70815,8 @@ function kyfOpEditOpen(id, pending){
       <input type="hidden" id="opEdit-devise" value="${usd ? 'usd' : 'eur'}">
       <div id="opEdit-cur-note" style="font-size:9px;color:var(--text3);margin-top:5px;line-height:1.5;text-align:center">${usd ? 'Converti en euros au taux EUR/USD du jour de l\'opération.' : 'Les montants ci-dessous sont en euros.'}</div></div>`;
   }
+  const cryIn = (fid, lbl, tk, nm) => `<div style="margin-bottom:12px"><label for="${fid}" style="${lbSt}">${lbl}</label><select id="${fid}" style="${inSt}">${kyfOpCryptoOptions(tk, nm)}</select></div>`;
+  if(op.type !== 'frais') body += cryIn('opEdit-cry', op.type === 'swap' ? 'CRYPTO SOURCE' : 'CRYPTO', op.ticker, op.nom) + (op.type === 'swap' ? cryIn('opEdit-cry2', 'CRYPTO REÇUE', op.ticker2, op.nom2) : '');
   if(op.type === 'achat'){
     body += field('opEdit-montant', 'MONTANT (' + cur + ')', 'montant') + field('opEdit-qte', 'QUANTITÉ', 'qte') + field('opEdit-cours', 'COURS (' + cur + ')', 'cours');
   } else if(op.type === 'vente'){
@@ -70807,6 +70858,7 @@ function kyfOpEditOpen(id, pending){
   document.body.appendChild(m);
   document.body.style.overflow = 'hidden';
   document.addEventListener('keydown', kyfOpEditKey, true);
+  ['opEdit-cry','opEdit-cry2'].forEach(i => { const el = document.getElementById(i); if(el) kyfSelectify(el); });
   const first = m.querySelector('input[type=text]'); if(first) setTimeout(() => first.focus(), 30);
 }
 function kyfOpEditSetCur(c){
@@ -70842,6 +70894,16 @@ async function kyfOpEditSave(){
     const held = (cryptoState.positions||[]).find(p => p.ticker === op.ticker);
     if(held && held.qte > 0 && (await kyfAsk('Vous détenez encore ' + fmtCryptoQty(held.qte) + ' ' + (op.nom || op.ticker) + '.\n\nRetirer toute la position du portefeuille est conseillé, sinon la perte est comptée deux fois.', { ok:'Retirer la position', cancel:'Garder la position' }))) nv.qte = held.qte;
   }
+  let newCry = null, newCry2 = null;
+  if(has('opEdit-cry')){
+    newCry = kyfOpResolveCrypto(txt('opEdit-cry'));
+    if(!newCry){ err('Crypto inconnue : choisissez-la dans la liste.'); return; }
+    if(op.type === 'swap'){
+      newCry2 = kyfOpResolveCrypto(txt('opEdit-cry2'));
+      if(!newCry2){ err('Crypto reçue inconnue : choisissez-la dans la liste.'); return; }
+      if(newCry2.ticker === newCry.ticker){ err('Les deux cryptos doivent être différentes.'); return; }
+    }
+  }
   const pair = kyfOpFindPair(op, pending);
   const snap = { op: JSON.parse(JSON.stringify(op)), pair: pair ? JSON.parse(JSON.stringify(pair)) : null, frais: cryptoState.frais ? JSON.parse(JSON.stringify(cryptoState.frais)) : null };
   const oldPlat = op.plateforme, oldMontant = parseFloat(op.montant) || 0;
@@ -70854,6 +70916,8 @@ async function kyfOpEditSave(){
     delete op.devise; delete op.orig; delete op.fx; delete op.fxOk;
   }
   op.date = newDate;
+  if(newCry){ op.ticker = newCry.ticker; op.nom = newCry.nom; if(pair){ pair.ticker = newCry.ticker; pair.nom = newCry.nom; } }
+  if(newCry2){ op.ticker2 = newCry2.ticker; op.nom2 = newCry2.nom; }
   Object.keys(nv).forEach(f => {
     const v = nv[f];
     if(v > 0) op[f] = v;
@@ -87552,6 +87616,14 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.12 &middot; 18/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Crypto : une ligne vidée par un swap ou une vente trop grands revient quand on corrige ou supprime l'opération</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.11 &middot; 18/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Modifier une opération crypto : le choix de la crypto utilise la liste de Keep Your Folio (plus la suggestion du navigateur)</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.10 &middot; 18/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Crypto : menu ⋯ Modifier / Supprimer aussi sur Achats, Swaps et Transferts ; la crypto d'une opération (et la crypto reçue d'un swap) se change</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.09 &middot; 17/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Script Intraday 1.4 (facultatif) : la dernière séance est gardée en entier pour l'appli mobile</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.08 &middot; 17/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Quoi de neuf : en se fermant, part toujours vers le bouton (i) Informations, qui se balance à l'arrivée</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.07 &middot; 17/12/2026</div>
