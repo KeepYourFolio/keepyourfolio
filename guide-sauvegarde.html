@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Garder une copie de sa sauvegarde sur son Nextcloud : Keep Your Folio</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    :root{ --blue: #38bdf8; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 0%,   rgba(30,58,138,0.24) 0%, transparent 100%),
+        radial-gradient(ellipse 60% 50% at 95% 10%, rgba(99,102,241,0.20) 0%, transparent 100%),
+        radial-gradient(ellipse 55% 45% at 0% 90%,  rgba(14,165,233,0.16) 0%, transparent 100%),
+        radial-gradient(ellipse 40% 40% at 55% 55%, rgba(0,212,136,0.12)  0%, transparent 100%),
+        radial-gradient(ellipse 35% 35% at 90% 80%, rgba(240,180,41,0.10) 0%, transparent 100%),
+        #080f1e;
+      background-attachment: fixed;
+      color: #e6edf3;
+      line-height: 1.8;
+      padding: 40px 20px;
+    }
+    .icon{ display:inline-block; flex-shrink:0; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:middle; }
+    .icon-14{ width:14px; height:14px; }
+    .icon-16{ width:16px; height:16px; }
+    .container { max-width: 760px; margin: 0 auto; }
+    header { margin-bottom: 48px; padding-bottom: 24px; border-bottom: 1px solid #1e2a3a; }
+    .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .logo-text { font-size: 23px; font-weight: 700; }
+    .logo-text span { color: #f0b429; }
+    .badge { font-size: 13px; font-weight: 700; background: #f0b429; color: #000; padding: 2px 8px; border-radius: 4px; letter-spacing: .5px; }
+    h1 { font-size: 25px; font-weight: 700; color: #f0b429; margin-bottom: 8px; }
+    .subtitle { font-size: 15px; color: #8b949e; }
+    .last-update { font-size: 14px; color: var(--blue); margin-top: 8px; }
+    h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: var(--blue); letter-spacing: .5px; margin: 36px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #1e2a3a; }
+    p { font-size: 15px; color: #c9d1d9; margin-bottom: 12px; }
+    ul, ol { margin: 8px 0 12px 20px; }
+    li { font-size: 15px; color: #c9d1d9; margin-bottom: 6px; }
+    li strong { color: #e6edf3; }
+    code { color:#e6edf3; font-family: ui-monospace, Consolas, 'Courier New', monospace; }
+    .highlight { display: flex; align-items: flex-start; gap: 10px; background: rgba(0,212,136,0.06); border: 1px solid rgba(0,212,136,0.2); border-radius: 8px; padding: 16px 20px; margin: 20px 0; }
+    .highlight .icon{ color:#00d4aa; margin-top:2px; }
+    .highlight p { color: #00d4aa; margin: 0; font-weight: 700; }
+    .warning { display: flex; align-items: flex-start; gap: 10px; background: rgba(240,180,41,0.06); border: 1px solid rgba(240,180,41,0.2); border-radius: 8px; padding: 16px 20px; margin: 20px 0; }
+    .warning .icon{ color:#f0b429; margin-top:2px; }
+    .warning p { color: #f0b429; margin: 0; }
+    .todo { background: rgba(244,63,94,0.15); color:#ff8fa3; padding:0 4px; border-radius:3px; font-weight:700; }
+    .scope-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+    .scope-table th { background: #0d1117; color: var(--blue); padding: 8px 12px; text-align: left; border: 1px solid #1e2a3a; font-weight: 700; }
+    .scope-table td { padding: 8px 12px; border: 1px solid #1e2a3a; color: #c9d1d9; vertical-align: top; }
+    .scope-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+    .contact { margin-top: 48px; padding: 20px; border-radius: 8px; background: rgba(77,159,255,0.06); border: 1px solid rgba(77,159,255,0.2); }
+    .contact h2 { border: none; margin: 0 0 8px; }
+    .contact a { color: var(--blue); text-decoration: none; }
+    .contact a:hover { text-decoration: underline; }
+    footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid #1e2a3a; font-size: 14px; color: #8b949e; text-align: center; }
+    a { color: var(--blue); }
+      body { overflow-wrap: break-word; }
+    @media (max-width: 600px) {
+      body { padding: 24px 14px; }
+      .highlight, .warning { padding: 14px; }
+      .contact { padding: 16px; }
+      .scope-table { display: block; overflow-x: auto; }
+      .scope-table th, .scope-table td { padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+      <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5H2.5z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17" r="0.9" style="fill:currentColor;stroke:none"/></symbol>
+      <symbol id="icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 6.5l9 7 9-7"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="container">
+    <header>
+      <div class="logo"><div class="logo-text">Keep<span>·</span>Your<span>·</span>Folio</div></div>
+      <h1>Garder une copie de sa sauvegarde sur son Nextcloud</h1>
+      <div class="subtitle">Guide court, avec ses limites</div>
+      <div class="last-update">Dernière mise à jour : 18 décembre 2026</div>
+    </header>
+
+    <div class="highlight">
+      <svg class="icon icon-16"><use href="#icon-lock"/></svg>
+      <p>Keep Your Folio ne se connecte jamais à votre serveur Nextcloud et ne connaît pas vos identifiants Nextcloud. La sauvegarde est chiffrée avant d'être écrite dans un dossier de votre ordinateur, et c'est l'application Nextcloud de bureau qui la recopie.</p>
+    </div>
+
+    <h2>À QUOI ÇA SERT</h2>
+    <p>Si votre ordinateur lâche, vos données de Keep Your Folio peuvent partir avec lui. Ce guide montre comment en garder une copie chiffrée sur votre propre serveur Nextcloud, mise à jour toute seule à chaque modification.</p>
+
+    <h2>MISE EN PLACE</h2>
+    <p>Il vous faut Chrome, Edge ou Opera (Firefox et Safari ne permettent pas ce mode) et l'application Nextcloud de bureau.</p>
+    <ol>
+      <li>Installez l'application Nextcloud de bureau et connectez-la à votre serveur.</li>
+      <li>Dans votre dossier Nextcloud synchronisé, créez un dossier dédié, par exemple « Keep Your Folio ».</li>
+      <li>Dans Keep Your Folio, ouvrez la carte de sauvegarde, onglet « Dossier local ».</li>
+      <li>Choisissez un mot de passe de chiffrement (8 caractères minimum) et notez-le : sans lui, la sauvegarde est illisible et personne ne peut vous le redonner.</li>
+      <li>Cliquez sur « Choisir un dossier » et sélectionnez le dossier créé à l'étape 2.</li>
+      <li>Cliquez sur « Sauvegarder maintenant », puis vérifiez sur votre serveur Nextcloud que les fichiers sont arrivés.</li>
+    </ol>
+    <p>Ensuite, chaque modification met la sauvegarde à jour. L'onglet affiche la date de la dernière synchronisation réussie.</p>
+
+    <h2>RETROUVER SES DONNÉES SUR UN AUTRE ORDINATEUR</h2>
+    <ol>
+      <li>Installez l'application Nextcloud de bureau et laissez-la synchroniser le même dossier.</li>
+      <li>Ouvrez Keep Your Folio dans Chrome, Edge ou Opera, carte de sauvegarde, onglet « Dossier local ».</li>
+      <li>Saisissez le même mot de passe de chiffrement, puis choisissez le dossier synchronisé.</li>
+      <li>Cliquez sur « Restaurer ». Cela remplace les données présentes sur cet ordinateur par celles de la sauvegarde.</li>
+    </ol>
+
+    <h2>REVENIR À UNE SAUVEGARDE D'AVANT</h2>
+    <p>Keep Your Folio garde jusqu'à 8 points de restauration dans un second fichier chiffré, <code>kyf-points-restauration.json</code>, à côté de la sauvegarde principale. Il est recopié sur Nextcloud avec le reste. Ces points sont le point quotidien et ceux pris avant une restauration ou une synchronisation.</p>
+    <p>Pour y revenir : onglet « Restauration » de la carte de sauvegarde, section « Dans votre dossier de sauvegarde », puis « Restaurer » sur le point voulu.</p>
+
+    <h2>LIMITES À CONNAÎTRE</h2>
+    <ul>
+      <li>Chrome, Edge et Opera seulement. Sur Firefox et Safari, utilisez l'export manuel chiffré, qui marche partout.</li>
+      <li>Après un redémarrage du navigateur, l'autorisation d'écriture peut expirer. Keep Your Folio le signale et propose « Réactiver la sauvegarde » : un clic suffit, le dossier reste le même.</li>
+      <li>Il faut que l'application Nextcloud de bureau tourne pour que le fichier parte sur le serveur.</li>
+      <li>Le mot de passe de chiffrement ne peut pas être retrouvé : sans lui, la sauvegarde est illisible. Gardez-le ailleurs.</li>
+      <li>Les points de restauration sont limités à 8 et ne couvrent que le point quotidien et ceux pris avant une restauration ou une synchronisation, pas chaque modification.</li>
+      <li>Si deux appareils écrivent dans la même sauvegarde, Keep Your Folio s'arrête et vous demande avant d'écraser quoi que ce soit.</li>
+      <li>Keep Your Folio ne se connecte pas directement à un serveur Nextcloud : le navigateur ne le permet que si le serveur l'autorise explicitement, et la politique de sécurité de l'application est volontairement fermée.</li>
+    </ol>
+    <div class="warning">
+      <svg class="icon icon-16"><use href="#icon-alert"/></svg>
+      <p>Testez une restauration sur un autre ordinateur avant d'en avoir besoin.</p>
+    </div>
+
+    <div class="contact">
+      <h2><svg class="icon icon-14"><use href="#icon-mail"/></svg> CONTACT</h2>
+      <p>Une question ou une erreur dans ce guide :</p>
+      <p style="margin-top:8px"><a href="mailto:contact@keepyourfolio.fr">contact@keepyourfolio.fr</a></p>
+    </div>
+
+    <footer><p>© 2026 Keep Your Folio · <a href="https://keepyourfolio.fr/terms">Conditions d'utilisation</a></p></footer>
+  </div>
+</body>
+</html>
