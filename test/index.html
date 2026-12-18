@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.4.00
+  @version     : Beta 2.20.4.01
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5859,7 +5859,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.4.00</div>
+  <div class="kl-ver">Beta 2.20.4.01</div>
 </div>
 <script>
 (function(){
@@ -8744,7 +8744,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.4.00</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.4.01</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -29607,19 +29607,20 @@ const KYF_TITU = { bleu:['Moi','#4da3ff'], rose:['Conjoint(e)','#ff7eb6'], vert:
 // ── Ma famille (2.9.0.01) : membres du foyer. Les 4 repères d'origine gardent leur identifiant (bleu, rose, vert, ambre) ; on peut les renommer et ajouter des membres (m1 à m4).
 const KYF_FAM_KEY = 'kyf-famille', KYF_FAM_MAX = 12;   // 4 repères fixes + jusqu'à 8 autres membres
 const KYF_FAM_DEF = [ { id:'bleu', role:'moi', lbl:'Moi', col:'#4da3ff' }, { id:'rose', role:'conjoint', lbl:'Conjoint(e)', col:'#ff7eb6' }, { id:'vert', role:'enfant', lbl:'Enfant', col:'#2fc27a' }, { id:'ambre', role:'famille', lbl:'Famille', col:'#f5a524' } ];
+const KYF_FAM_CHOIX = ['#4da3ff', '#ff7eb6'];   // 2.20.4.01 : Moi et Conjoint(e) peuvent être en bleu ou en rose, au choix
 const KYF_FAM_COLS = ['#a78bfa', '#22d3ee', '#fb7185', '#f97316', '#84cc16', '#e879f9', '#38bdf8', '#facc15'];
 const KYF_FAM_ROLES = { enfant:'Enfant', parent:'Parent', conjoint:'Conjoint(e)', grandparent:'Grand-parent', petitenfant:'Petit-enfant', frere:'Frère / sœur', demifrere:'Demi-frère / sœur', oncle:'Oncle / tante', ami:'Ami(e)', autre:'Autre' };
 function kyfFamLoad(){
   let st = []; try{ const j = JSON.parse(localStorage.getItem(KYF_FAM_KEY) || '[]'); if(Array.isArray(j)) st = j; }catch(e){}
   st = st.filter(x => x && typeof x === 'object' && typeof x.id === 'string');
   const nom = v => typeof v === 'string' ? v.replace(/[<>"'`&\\\u0000-\u001f]/g, '').trim().slice(0, 30) : '', dt = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : '';
-  const out = KYF_FAM_DEF.map(d => { const s = st.find(x => x.id === d.id) || {}; return { id:d.id, role:d.role, lbl:d.lbl, col:d.col, prenom:nom(s.prenom), naissance:d.id === 'ambre' ? '' : dt(s.naissance), fixe:true }; });
+  const out = KYF_FAM_DEF.map(d => { const s = st.find(x => x.id === d.id) || {}; return { id:d.id, role:d.role, lbl:d.lbl, col:((d.id === 'bleu' || d.id === 'rose') && KYF_FAM_CHOIX.indexOf(s.col) > -1) ? s.col : d.col, prenom:nom(s.prenom), naissance:d.id === 'ambre' ? '' : dt(s.naissance), fixe:true }; });
   const vus = {}; st.filter(x => /^m[1-8]$/.test(x.id)).forEach(x => { if(vus[x.id] || out.length >= KYF_FAM_MAX) return; vus[x.id] = 1;
     out.push({ id:x.id, role:KYF_FAM_ROLES[x.role] ? x.role : 'autre', lbl:'Membre', col:KYF_FAM_COLS[+x.id.slice(1) - 1], prenom:nom(x.prenom), naissance:dt(x.naissance), fixe:false }); });
   return out;
 }
 function kyfFamSave(l){
-  try{ localStorage.setItem(KYF_FAM_KEY, JSON.stringify(l.map(m => ({ id:m.id, prenom:m.prenom, naissance:m.naissance, role:m.role })))); }catch(e){}
+  try{ localStorage.setItem(KYF_FAM_KEY, JSON.stringify(l.map(m => Object.assign({ id:m.id, prenom:m.prenom, naissance:m.naissance, role:m.role }, (m.id === 'bleu' || m.id === 'rose') ? { col:m.col } : {})))); }catch(e){}
   kyfFamApply();
   try{ if(typeof kyfOnDataChanged === 'function') kyfOnDataChanged(); }catch(e){}
 }
@@ -29646,6 +29647,7 @@ function kyfFamSet(id, champ, v){
   if(champ === 'prenom'){ m.prenom = String(v || '').trim().slice(0, 30); try{ const av = document.querySelector('.kyf-fam-row[data-fam="' + id + '"] .kyf-fam-av'); if(av) av.textContent = (m.prenom || m.lbl || '?').charAt(0).toUpperCase(); }catch(e){} }
   else if(champ === 'naissance') m.naissance = /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
   else if(champ === 'role' && !m.fixe && KYF_FAM_ROLES[v]) m.role = v;
+  else if(champ === 'col' && (m.id === 'bleu' || m.id === 'rose') && KYF_FAM_CHOIX.indexOf(v) > -1) m.col = v;
   kyfFamSave(l); if(champ !== 'prenom') kyfFamRender();
 }
 function kyfFamAdd(){
@@ -30337,6 +30339,7 @@ function kyfFamRender(){
     return '<div class="kyf-fam-row" data-fam="' + m.id + '" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;margin-top:10px;border:1px solid var(--border);border-radius:12px;background-image:linear-gradient(90deg,color-mix(in srgb,' + m.col + ' 26%,transparent) 0%,transparent 55%)">'
       + '<span class="kyf-fam-av" aria-hidden="true" style="width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,' + m.col + ' 22%,transparent);border:2px solid ' + m.col + ';color:' + m.col + ';display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;box-sizing:border-box">' + escapeHtml((m.prenom || m.lbl).charAt(0).toUpperCase()) + '</span>'
       + '<input type="text" id="famP_' + m.id + '" value="' + escapeHtml(m.prenom) + '" maxlength="30" placeholder="' + escapeHtml(m.lbl) + '" aria-label="Prénom" onchange="kyfFamSet(\'' + m.id + '\',\'prenom\',this.value)" style="' + fld + ';width:150px">'
+      + ((m.id === 'bleu' || m.id === 'rose') ? '<span class="kyf-fam-cols" role="group" aria-label="Couleur de ' + escapeHtml(m.prenom || m.lbl) + '" style="display:inline-flex;align-items:center;gap:10px">' + [['#4da3ff', 'Bleu'], ['#ff7eb6', 'Rose']].map(c => '<button type="button" class="kyf-fam-coul' + (m.col === c[0] ? ' on' : '') + '" aria-pressed="' + (m.col === c[0]) + '" title="' + c[1] + '" aria-label="' + c[1] + '" onclick="kyfFamSet(\'' + m.id + '\',\'col\',\'' + c[0] + '\')" style="background:' + c[0] + '"></button>').join('') + '</span>' : '')
       + (m.fixe ? '<span style="font-size:10px;color:var(--text3);min-width:84px">' + (m.role === 'famille' ? 'Foyer entier' : escapeHtml(m.lbl)) + '</span>'
         : '<select id="famR_' + m.id + '" onchange="kyfFamSet(\'' + m.id + '\',\'role\',this.value)" style="' + fld + ';width:150px" data-kyf-pg-look="field">' + Object.keys(KYF_FAM_ROLES).map(k => '<option value="' + k + '"' + (k === m.role ? ' selected' : '') + '>' + KYF_FAM_ROLES[k] + '</option>').join('') + '</select>')
       + (m.id === 'ambre' ? '' : '<span style="display:inline-flex;align-items:center;gap:8px"><input type="hidden" id="famN_' + m.id + '" value="" onchange="kyfFamSet(\'' + m.id + '\',\'naissance\',this.value)"><button type="button" id="famN_' + m.id + 'Btn" class="kyf-csel-btn" data-kyf-date="famN_' + m.id + '" aria-haspopup="dialog" aria-expanded="false" title="Date de naissance"><span id="famN_' + m.id + 'BtnLabel">Naissance</span></button>'
@@ -62306,6 +62309,9 @@ html.kyf-fam-off div:has(> #sciTitu), html.kyf-fam-off div:has(> #scpiTitu), htm
 .kyf-rep-val:hover{ color:var(--accent) !important; text-decoration:underline; text-underline-offset:4px; }
 .kyf-fam-row{ transition:border-color .15s,background .15s,transform .15s; }
 .kyf-fam-row:hover{ border-color:var(--border2) !important; }
+.kyf-fam-coul{ width:20px; height:20px; border-radius:50%; border:0; padding:0; cursor:pointer; box-sizing:border-box; transition:transform .15s,outline-color .15s; outline:2px solid transparent; outline-offset:2px; }
+.kyf-fam-coul:hover{ outline-color:var(--accent); transform:scale(1.1); }
+.kyf-fam-coul.on{ outline-color:var(--text); }
 .kyf-fam-off-box{ display:flex; align-items:flex-start; gap:12px; padding:14px 16px; margin-top:12px; border:1px dashed var(--border2); border-radius:12px; background:var(--btn-secondary-bg); }
 .kyf-toggle input:not(:checked):hover ~ .kyf-toggle-track { background:color-mix(in srgb,var(--text3) 40%,var(--border2)); }
 .kyf-toggle input:checked:hover ~ .kyf-toggle-track { filter:brightness(1.18); }
@@ -74737,7 +74743,7 @@ const GUIDE_PAGES = [
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Indiquer à qui est la position (conjoint, famille)</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9">Dans la fenêtre d'ajout ou de modification, le choix facultatif <strong style="color:var(--text)">À QUI</strong> propose quatre repères nommés, chacun avec sa couleur : <strong style="color:#4da3ff">Moi</strong> (bleu), <strong style="color:#ff7eb6">Conjoint(e)</strong> (rose), <strong style="color:#2fc27a">Enfant</strong> (vert) et <strong style="color:#f5a524">Famille</strong> (ambre). La palette est volontairement fermée. Dès que vos positions ont au moins deux titulaires différents, une pastille de couleur avec le nom apparaît sur chaque ligne concernée, même quand un seul compte est affiché. Si tout est à votre nom, rien ne change.
+        <div style="font-size:13px;color:var(--text2);line-height:1.9">Dans la fenêtre d'ajout ou de modification, le choix facultatif <strong style="color:var(--text)">À QUI</strong> propose quatre repères nommés, chacun avec sa couleur : <strong style="color:#4da3ff">Moi</strong> (bleu), <strong style="color:#ff7eb6">Conjoint(e)</strong> (rose), <strong style="color:#2fc27a">Enfant</strong> (vert) et <strong style="color:#f5a524">Famille</strong> (ambre). La palette est volontairement fermée (dans MA FAMILLE, Moi et Conjoint(e) se règlent en bleu ou en rose). Dès que vos positions ont au moins deux titulaires différents, une pastille de couleur avec le nom apparaît sur chaque ligne concernée, même quand un seul compte est affiché. Si tout est à votre nom, rien ne change.
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Vue Par enveloppe : tous vos comptes dans une seule liste</div>
@@ -87665,6 +87671,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.01 &middot; 18/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Ma famille : Moi et Conjoint(e) peuvent être en bleu ou en rose, au choix</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.00 &middot; 18/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Sauvegarde, Dossier local : un point d'info explique comment garder une copie sur son Nextcloud, avec un lien vers un guide</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.15 &middot; 18/12/2026</div>
