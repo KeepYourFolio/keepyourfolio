@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.3.13
+  @version     : Beta 2.20.3.14
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5859,7 +5859,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.3.13</div>
+  <div class="kl-ver">Beta 2.20.3.14</div>
 </div>
 <script>
 (function(){
@@ -8744,7 +8744,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.3.13</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.3.14</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -56405,6 +56405,7 @@ function getCurrencySymbol(cur) {
 
 // Cache des taux de change (EUR = base)
 let _fxRates = {}; // { USD: 0.92, GBP: 1.17, ... } - prix en EUR de 1 unité devise
+window._fxRates = _fxRates; // un « let » global n'est pas sur window : sans cette ligne, window._fxRates restait vide et les stablecoins étaient valorisés avec la constante 0.92
 
 async function fetchFxRates(currencies) {
   // Les devises « centimes » (GBX, ZAC, ILA) se convertissent via leur devise principale (GBP, ZAR, ILS)
@@ -69152,8 +69153,27 @@ function kyfStablesHtml(){
     <td></td>
   </tr>`;
 }
+// Les stablecoins calculés avec la valeur de secours (0.92) sont recalculés dès que le vrai taux dollar/euro est connu.
+// Une valeur saisie à la main (différente de qte x 0.92) n'est jamais touchée.
+let _kyfStFxBusy = false;
+async function kyfStablesFxRefresh(){
+  if(_kyfStFxBusy) return; _kyfStFxBusy = true;
+  try{
+    if(!(_fxRates.USD > 0)) await fetchFxRates(['USD']);
+    const r = _fxRates.USD; if(!(r > 0) || Math.abs(r - 0.92) < 1e-6) return;
+    let ch = false;
+    (cryptoState.stables || []).forEach(st => {
+      const old = Math.round((st.qte || 0) * 0.92 * 100) / 100;
+      if(Math.abs((st.valeur || 0) - old) > 0.011) return;
+      const v = Math.round((st.qte || 0) * r * 100) / 100;
+      if(v !== st.valeur){ st.valeur = v; ch = true; }
+    });
+    if(ch){ cryptoSave(); renderCryptoAll(); }
+  }catch(e){} finally { _kyfStFxBusy = false; }
+}
 function renderCryptoStables(){
   const tb = document.getElementById('cryptoStableTbody'); if(!tb) return;
+  if(!window._kyfStFxDone && (cryptoState.stables || []).length){ window._kyfStFxDone = true; kyfStablesFxRefresh(); }
   const h = kyfStablesHtml();
   if(tb._kyfH !== h){ tb.innerHTML = h; tb._kyfH = h; }
 }
@@ -87630,6 +87650,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.14 &middot; 18/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Crypto : les stablecoins (USDC...) sont maintenant valorisés avec le vrai taux dollar/euro au lieu d'une valeur fixe de 0,92</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.13 &middot; 18/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Crypto : une vente, un swap ou un transfert sortant plus grand que la quantité détenue est refusé avec un message (opération historique : toujours possible)</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.12 &middot; 18/12/2026</div>
