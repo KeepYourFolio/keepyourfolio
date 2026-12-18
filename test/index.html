@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.3.10
+  @version     : Beta 2.20.3.12
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5859,7 +5859,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.3.10</div>
+  <div class="kl-ver">Beta 2.20.3.12</div>
 </div>
 <script>
 (function(){
@@ -8744,7 +8744,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.3.10</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.3.12</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -67127,6 +67127,12 @@ function recalcPositionsFromOps(){
     }
     posMap[key] = {...p, qte: bq, pru: bp, baseQte: bq, basePru: bp, opsIgnored: ignore, _snap: snap, qteSansCout: 0};
   });
+  // Une ligne vidée par une vente ou un swap (ex. swap saisi avec une mauvaise crypto) gardait sa quantité de départ nulle part :
+  // corriger ensuite l'opération ne la faisait pas revenir. On mémorise donc la base des lignes saisies à la main et on la rejoue.
+  const _pb = cryptoState.posBases = cryptoState.posBases || {}, _manBase = {};
+  (cryptoState.positions||[]).forEach(p => { if(p.manual){ const k = keyOf(p), m = posMap[k]; if(m) _manBase[k] = JSON.parse(JSON.stringify(m)); } });
+  Object.keys(_pb).forEach(k => { if(!posMap[k] && _pb[k] && parseFloat(_pb[k].qte) > 0){ posMap[k] = JSON.parse(JSON.stringify(_pb[k])); _manBase[k] = JSON.parse(JSON.stringify(_pb[k])); } });
+  const _zeroed = k => { if(_manBase[k]) _pb[k] = _manBase[k]; };
   const nomsExistants = {};
   (cryptoState.positions||[]).forEach(p => {
     const k = keyOf(p);
@@ -67241,7 +67247,7 @@ function recalcPositionsFromOps(){
         if(restant < -1e-8) warnDeficit(key, posMap[key].nom, -restant);
         _qscScale(posMap[key], restant);
         posMap[key].qte = Math.round(restant * 1e8) / 1e8;
-        if(posMap[key].qte <= 0) delete posMap[key];
+        if(posMap[key].qte <= 0){ _zeroed(key); delete posMap[key]; }
       } else {
         warnDeficit(key, op.nom, op.qte); // vente d'un actif sans aucune trace de détention
       }
@@ -67280,7 +67286,7 @@ function recalcPositionsFromOps(){
         if(restant < -1e-8) warnDeficit(key, posMap[key].nom, -restant);
         _qscScale(posMap[key], restant);
         posMap[key].qte = Math.round(restant * 1e8) / 1e8;
-        if(posMap[key].qte <= 0) delete posMap[key];
+        if(posMap[key].qte <= 0){ _zeroed(key); delete posMap[key]; }
       } else if(!posMap[key] && !ign(key)){
         warnDeficit(key, op.nom, op.qte);
       }
@@ -67360,7 +67366,7 @@ function recalcPositionsFromOps(){
             (_carry[key] = _carry[key] || []).push({ qte: mv, known: mv - unk, cost: (p0.pru || 0) * (mv - unk) }); }
           _qscScale(posMap[key], restant);
           posMap[key].qte = Math.round(restant * 1e8) / 1e8;
-          if(posMap[key].qte <= 0) delete posMap[key];
+          if(posMap[key].qte <= 0){ _zeroed(key); delete posMap[key]; }
         } else {
           warnDeficit(key, op.nom, op.qte);
         }
@@ -67379,6 +67385,7 @@ function recalcPositionsFromOps(){
     delete p._snap;
   });
 
+    Object.keys(cryptoState.posBases).forEach(k => { if(posMap[k]) delete cryptoState.posBases[k]; });
   cryptoState.positions = Object.values(posMap);
   (cryptoState.stables||[]).forEach(st => {
     const b = st._base === undefined ? 0 : st._base;
@@ -70754,12 +70761,13 @@ function kyfOpResolveCrypto(txt){
   if(ps) return { ticker: ps.ticker || ps.id, nom: ps.nom || cryptoResolveName(ps.ticker, '') };
   return null;
 }
-function kyfOpCryptoOptions(){
+function kyfOpCryptoOptions(curTk, curNom){
   const seen = {}, out = [];
-  const add = n => { const k = String(n||'').trim(); if(k && !seen[k.toLowerCase()]){ seen[k.toLowerCase()] = 1; out.push('<option value="' + escapeHtml(k) + '">'); } };
-  (cryptoState?.positions || []).forEach(p => add(cryptoResolveName(p.ticker, p.nom)));
-  (cryptoState?.stables || []).forEach(p => add(p.nom || p.ticker));
-  (typeof CRYPTO_FUZZY_LIST !== 'undefined' ? CRYPTO_FUZZY_LIST : []).forEach(c => add(c.name));
+  const add = (id, n) => { const k = String(id||'').trim().toLowerCase(); if(k && !seen[k]){ seen[k] = 1; out.push('<option value="' + escapeHtml(String(id)) + '"' + (k === String(curTk||'').trim().toLowerCase() ? ' selected' : '') + '>' + escapeHtml(String(n || id)) + '</option>'); } };
+  if(curTk) add(curTk, cryptoResolveName(curTk, curNom));
+  (cryptoState?.positions || []).forEach(p => add(p.ticker, cryptoResolveName(p.ticker, p.nom)));
+  (cryptoState?.stables || []).forEach(p => add(p.ticker || p.id, p.nom || p.ticker));
+  (typeof CRYPTO_FUZZY_LIST !== 'undefined' ? CRYPTO_FUZZY_LIST : []).forEach(c => add(c.id, c.name));
   return out.join('');
 }
 function kyfOpEditList(pending){ return pending ? (window._cryptoOpSessionAdded || []) : (cryptoState.operations || []); }
@@ -70807,8 +70815,8 @@ function kyfOpEditOpen(id, pending){
       <input type="hidden" id="opEdit-devise" value="${usd ? 'usd' : 'eur'}">
       <div id="opEdit-cur-note" style="font-size:9px;color:var(--text3);margin-top:5px;line-height:1.5;text-align:center">${usd ? 'Converti en euros au taux EUR/USD du jour de l\'opération.' : 'Les montants ci-dessous sont en euros.'}</div></div>`;
   }
-  const cryIn = (fid, lbl, tk, nm) => `<div style="margin-bottom:12px"><label for="${fid}" style="${lbSt}">${lbl}</label><input id="${fid}" type="text" list="opEdit-dl" autocomplete="off" value="${escapeHtml(cryptoResolveName(tk, nm))}" style="${inSt}"></div>`;
-  if(op.type !== 'frais') body += `<datalist id="opEdit-dl">${kyfOpCryptoOptions()}</datalist>` + cryIn('opEdit-cry', op.type === 'swap' ? 'CRYPTO SOURCE' : 'CRYPTO', op.ticker, op.nom) + (op.type === 'swap' ? cryIn('opEdit-cry2', 'CRYPTO REÇUE', op.ticker2, op.nom2) : '');
+  const cryIn = (fid, lbl, tk, nm) => `<div style="margin-bottom:12px"><label for="${fid}" style="${lbSt}">${lbl}</label><select id="${fid}" style="${inSt}">${kyfOpCryptoOptions(tk, nm)}</select></div>`;
+  if(op.type !== 'frais') body += cryIn('opEdit-cry', op.type === 'swap' ? 'CRYPTO SOURCE' : 'CRYPTO', op.ticker, op.nom) + (op.type === 'swap' ? cryIn('opEdit-cry2', 'CRYPTO REÇUE', op.ticker2, op.nom2) : '');
   if(op.type === 'achat'){
     body += field('opEdit-montant', 'MONTANT (' + cur + ')', 'montant') + field('opEdit-qte', 'QUANTITÉ', 'qte') + field('opEdit-cours', 'COURS (' + cur + ')', 'cours');
   } else if(op.type === 'vente'){
@@ -70850,6 +70858,7 @@ function kyfOpEditOpen(id, pending){
   document.body.appendChild(m);
   document.body.style.overflow = 'hidden';
   document.addEventListener('keydown', kyfOpEditKey, true);
+  ['opEdit-cry','opEdit-cry2'].forEach(i => { const el = document.getElementById(i); if(el) kyfSelectify(el); });
   const first = m.querySelector('input[type=text]'); if(first) setTimeout(() => first.focus(), 30);
 }
 function kyfOpEditSetCur(c){
@@ -87607,6 +87616,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.12 &middot; 18/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Crypto : une ligne vidée par un swap ou une vente trop grands revient quand on corrige ou supprime l'opération</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.11 &middot; 18/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Modifier une opération crypto : le choix de la crypto utilise la liste de Keep Your Folio (plus la suggestion du navigateur)</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.10 &middot; 18/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Crypto : menu ⋯ Modifier / Supprimer aussi sur Achats, Swaps et Transferts ; la crypto d'une opération (et la crypto reçue d'un swap) se change</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.09 &middot; 17/12/2026</div>
