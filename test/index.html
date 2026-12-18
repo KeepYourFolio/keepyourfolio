@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.3.14
+  @version     : Beta 2.20.3.15
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5859,7 +5859,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.3.14</div>
+  <div class="kl-ver">Beta 2.20.3.15</div>
 </div>
 <script>
 (function(){
@@ -8744,7 +8744,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.3.14</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.3.15</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs">Contact &amp; Bugs</a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -53503,12 +53503,14 @@ async function kyfVersionCheck(){
     const r = await fetch(location.origin + location.pathname + '?kyfv=' + Date.now(), { cache:'no-store', signal:ctl.signal });
     if(!r.ok || !r.body){ clearTimeout(to); return; }
     const rd = r.body.getReader(), dec = new TextDecoder(); let txt = '', m = null;
-    while(!m && txt.length < 20000){ const c = await rd.read(); if(c.done) break; txt += dec.decode(c.value, { stream:true }); m = /@version\s*:\s*Beta\s+([0-9.]+)/.exec(txt); }
+    while(txt.length < 3000){ const c = await rd.read(); if(c.done) break; txt += dec.decode(c.value, { stream:true }); }   // l'en-tête (version + marque « urgent ») tient dans les premiers caractères
+    txt = txt.slice(0, 3000);   // seul l'en-tête compte (un morceau reçu peut contenir tout le fichier)
+    m = /@version\s*:\s*Beta\s+([0-9.]+)/.exec(txt);
     try{ rd.cancel(); }catch(e){}
     clearTimeout(to);
     if(!m) return;
     try{ localStorage.setItem('kyf-ver-check', String(Date.now())); }catch(e){}
-    if(m[1] !== mine) kyfVersionBanner(m[1]);   // 2.16.1.6 : une version différente (même plus petite après une renumérotation) est proposée
+    if(m[1] !== mine && kyfVersionBandeauAutorise(mine, m[1], /@urgent\s*:\s*oui/i.test(txt))) kyfVersionBanner(m[1]);   // 2.16.1.6 : une version différente (même plus petite après une renumérotation) est proposée
   }catch(e){} finally { window._kyfVerBusy = false; }
 }
 // Recherche à la demande (Informations) : même lecture de l'en-tête que la vérification silencieuse, avec un retour dans tous les cas.
@@ -53557,6 +53559,19 @@ async function kyfVersionManuel(){
       { const cl = document.getElementById('verCmpLbl'); if(cl) cl.style.color = msg.style.color; }   // DISPONIBLE : même couleur que le message (jaune plus foncé sur thème clair)
     } else { lbl.textContent = 'CHERCHER UNE MISE À JOUR'; say('Vous avez la dernière version', 'ok'); }
   }catch(e){ btn.dataset.busy = '0'; btn.style.opacity = '1'; btn.style.cursor = 'pointer'; lbl.textContent = 'CHERCHER UNE MISE À JOUR'; msg.style.opacity = '1'; try{ const ic = btn.querySelector('svg'); if(ic) ic.style.animation = ''; }catch(_){} say('Vérification impossible pour le moment.'); }
+}
+// Bandeau « Recharger » sobre : un simple correctif (seul le dernier chiffre change) n'affiche rien, il se charge à la prochaine ouverture.
+// Un ajout (3e chiffre ou avant) l'affiche une fois par jour au plus. En-tête « @urgent : oui » : affiché tout de suite, sans limite de jour.
+function kyfVersionBandeauAutorise(mienne, nouvelle, urgent){
+  try{
+    if(urgent) return true;
+    const a = String(mienne).split('.'), b = String(nouvelle).split('.');
+    if(a.length === b.length && a.slice(0, -1).join('.') === b.slice(0, -1).join('.')) return false;   // correctif seul : pas de bandeau
+    const jour = new Date().toISOString().slice(0, 10);
+    if(localStorage.getItem('kyf-ver-bar-jour') === jour) return false;   // déjà montré aujourd'hui
+    localStorage.setItem('kyf-ver-bar-jour', jour);
+    return true;
+  }catch(e){ return true; }
 }
 function kyfVersionBanner(nouvelle){
   try{
@@ -87650,6 +87665,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.15 &middot; 18/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Le bandeau « Nouvelle version » est plus discret : rien pour un simple correctif, une fois par jour au plus pour un ajout</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.14 &middot; 18/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Crypto : les stablecoins (USDC...) sont maintenant valorisés avec le vrai taux dollar/euro au lieu d'une valeur fixe de 0,92</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.3.13 &middot; 18/12/2026</div>
