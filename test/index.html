@@ -37775,6 +37775,8 @@ document.addEventListener('mousemove', function(e){
   const cv = document.getElementById('pfFullChart'), card = document.getElementById('courbeValorisationCard');
   if(!cv || !card || !(typeof charts !== 'undefined' && charts.pfFull)) return;
   if(e.target === cv){ if(e.isTrusted) _pfEdgeOn = false; return; }
+  // souris hors de la carte : rien à mesurer (évite deux lectures de mise en page forcées à chaque mouvement de souris, sur toutes les pages)
+  if(!card.contains(e.target)){ if(_pfEdgeOn){ _pfEdgeOn = false; cv.dispatchEvent(new MouseEvent('mouseout')); } return; }
   const r = cv.getBoundingClientRect(), c = card.getBoundingClientRect();
   const inZone = r.width > 0 && card.contains(e.target) && e.clientY >= r.top && e.clientY <= r.bottom
     && e.clientX > c.left + 2 && e.clientX < c.right - 2 && (e.clientX <= r.left || e.clientX >= r.right);
