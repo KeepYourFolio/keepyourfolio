@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.4.42
+  @version     : Beta 2.20.4.43
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5910,7 +5910,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.4.42</div>
+  <div class="kl-ver">Beta 2.20.4.43</div>
 </div>
 <script>
 (function(){
@@ -8795,7 +8795,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.4.42</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.4.43</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -87838,6 +87838,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.43 &middot; 19/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Changement de cotation envoyé par le mobile : accepté aussi pour les lignes d'un contrat (assurance vie, PER).</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.42 &middot; 19/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Infobulle du rendement d'une SCPI raccourcie.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.41 &middot; 19/12/2026</div>
@@ -235258,7 +235260,14 @@ function posCorrAppliquer(o){
 // Changement de place de cotation d'une ligne PEA / CTO envoyé par le mobile : même chemin que le changement de ticker fait ici (etfTickerPick),
 // donc le groupe, les plans DCA, les transactions et les dividendes suivent le nouveau ticker.
 function tickerChgAppliquer(o){
-  var L = posCorrLigne(o); if(!L || L.k !== 'etf') return { err:'Ligne « ' + (o.nom || o.ticker || '') + ' » introuvable dans Keep Your Folio PC.' };
+  var L = posCorrLigne(o); if(!L || (L.k !== 'etf' && L.k !== 'av')) return { err:'Ligne « ' + (o.nom || o.ticker || '') + ' » introuvable dans Keep Your Folio PC.' };
+  if(L.k === 'av'){   // 2.20.4.43 : ligne d'un contrat (assurance vie, PER) : le ticker se change dans le détail du contrat, la ligne du Portefeuille suit (avPosSave)
+    var nta = fiNormalizeTicker(o.nouveau), ota = String(L.p.ticker || '');
+    if(!nta) return { err:'Nouveau ticker invalide.' };
+    if(nta.toUpperCase() === ota.toUpperCase()) return { ok:true, ref:null };
+    try{ L.p.ticker = nta; avPosSave(L.r.c.id, L.r.pos); ['renderAV','renderPortfolio'].forEach(function(f){ try{ if(typeof window[f] === 'function') window[f](); }catch(e){} }); }catch(e){ return { err:'Changement impossible : ' + String(e && e.message || e).slice(0, 80) }; }
+    return { ok:true, ref:{ k:'tkchg', o:{ enveloppe:o.enveloppe, isin:o.isin || '', nom:o.nom || '', ligne:o.ligne || '', compte:o.compte || '', compte_id:o.compte_id || '' }, ancien:ota, nouveau:nta } };
+  }
   var nt = fiNormalizeTicker(o.nouveau), ot = String(L.p.ticker || ''), idx = ETF.indexOf(L.p);
   if(!nt || idx < 0) return { err:'Nouveau ticker invalide.' };
   if(nt.toUpperCase() === ot.toUpperCase()) return { ok:true, ref:null };
