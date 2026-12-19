@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.4.29
+  @version     : Beta 2.20.4.30
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5898,7 +5898,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.4.29</div>
+  <div class="kl-ver">Beta 2.20.4.30</div>
 </div>
 <script>
 (function(){
@@ -8783,7 +8783,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.4.29</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.4.30</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -56960,22 +56960,6 @@ function kyfIntradayTrim(points){
     return out.length >= 2 ? out : points;
   }catch(e){ return points; }
 }
-// 2.20.4.29 : le trait suit le signe de la courbe : vert au-dessus de zéro, rouge en dessous (autant de fois qu'elle passe de l'un à l'autre) ; la couleur « par défaut » (point en direct, infobulle) reste celle de la dernière valeur
-function intradayLineColor_(def){
-  if(typeof intradayPrefs !== 'undefined' && intradayPrefs.colorMode === 'custom') return def;
-  const vert = getCSSVar('--green'), rouge = getCSSVar('--red');
-  return function(c){
-    try{
-      const ch = c.chart, a = ch.chartArea, y = ch.scales && ch.scales.y; if(!a || !y) return def;
-      const y0 = y.getPixelForValue(0); if(!Number.isFinite(y0)) return def;
-      const r = (y0 - a.top) / (a.bottom - a.top);
-      if(r >= 0.999) return vert; if(r <= 0.001) return rouge;
-      const g = ch.ctx.createLinearGradient(0, a.top, 0, a.bottom);
-      g.addColorStop(0, vert); g.addColorStop(r, vert); g.addColorStop(r, rouge); g.addColorStop(1, rouge);
-      return g;
-    }catch(e){ return def; }
-  };
-}
 function renderIntradayChart(points){
   const cv = document.getElementById('intradayChart');
   const ph = document.getElementById('intradayPlaceholder');
@@ -57002,7 +56986,7 @@ function renderIntradayChart(points){
   if (_intradayChartInstance) {
     _intradayChartInstance.data.labels = labels;
     _intradayChartInstance.data.datasets[0].data = data;
-    _intradayChartInstance.data.datasets[0].borderColor = intradayLineColor_(color);
+    _intradayChartInstance.data.datasets[0].borderColor = color;
     _intradayChartInstance.data.datasets[0].backgroundColor = 'transparent';
     _intradayChartInstance.data.datasets[0].pointBackgroundColor = color;
     _intradayChartInstance.options.scales.y.min = Math.min(0, ...data) < 0 ? undefined : 0;
@@ -57047,7 +57031,9 @@ function renderIntradayChart(points){
       c.rect(xFirst, chartArea.top, xLast - xFirst, chartArea.bottom - chartArea.top);
       c.clip();
 
-      // Zone HAUTE (au-dessus de zéro) → vert
+      // 2.20.4.30 : une seule couleur de dégradé, celle de la dernière valeur (vert si la journée finit au-dessus de zéro, rouge sinon), partout
+      const _dv = chart.data.datasets[0].data, _fin = _dv.length ? _dv[_dv.length - 1] : 0, _rgb = _fin >= 0 ? '0,212,170' : '255,69,96';
+      // Zone HAUTE (au-dessus de zéro)
       c.save();
       c.beginPath();
       c.rect(xFirst, chartArea.top, xLast - xFirst, clampRefY - chartArea.top);
@@ -57058,13 +57044,13 @@ function renderIntradayChart(points){
       c.lineTo(xFirst, clampRefY);
       c.closePath();
       const grTop = c.createLinearGradient(0, chartArea.top, 0, clampRefY);
-      grTop.addColorStop(0, kyfSc('rgba(0,212,170,0.35)'));
-      grTop.addColorStop(1, kyfSc('rgba(0,212,170,0.02)'));
+      grTop.addColorStop(0, kyfSc('rgba(' + _rgb + ',0.35)'));
+      grTop.addColorStop(1, kyfSc('rgba(' + _rgb + ',0.02)'));
       c.fillStyle = grTop;
       c.fill();
       c.restore();
 
-      // Zone BASSE (en dessous de zéro) → rouge
+      // Zone BASSE (en dessous de zéro)
       c.save();
       c.beginPath();
       c.rect(xFirst, clampRefY, xLast - xFirst, chartArea.bottom - clampRefY);
@@ -57075,8 +57061,8 @@ function renderIntradayChart(points){
       c.lineTo(xFirst, clampRefY);
       c.closePath();
       const grBot = c.createLinearGradient(0, clampRefY, 0, chartArea.bottom);
-      grBot.addColorStop(0, kyfSc('rgba(255,69,96,0.02)'));
-      grBot.addColorStop(1, kyfSc('rgba(255,69,96,0.35)'));
+      grBot.addColorStop(0, kyfSc('rgba(' + _rgb + ',0.02)'));
+      grBot.addColorStop(1, kyfSc('rgba(' + _rgb + ',0.35)'));
       c.fillStyle = grBot;
       c.fill();
       c.restore();
@@ -57237,7 +57223,7 @@ function renderIntradayChart(points){
       labels: labels,
       datasets: [{
         data: data,
-        borderColor: intradayLineColor_(color),
+        borderColor: color,
         backgroundColor: 'transparent',
         borderWidth: 2,
         pointRadius: 1,
@@ -87836,8 +87822,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
-      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.29 &middot; 19/12/2026</div>
-      <div style="color:var(--text2);font-size:10px;">&middot; Courbe Intraday : le trait est vert au-dessus de zéro et rouge en dessous, quel que soit le sens de la journée ; un seul repère au survol</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.30 &middot; 19/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Courbe Intraday : un seul dégradé de couleur, celui de la fin de journée (tout vert si la journée finit dans le vert, tout rouge sinon) ; un seul repère au survol</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.28 &middot; 19/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Guide et FAQ : objectifs de prix (barre avec le PRU, 3 objectifs puis « Afficher les autres ») et variation du jour le week-end (dernière séance)</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.27 &middot; 19/12/2026</div>
