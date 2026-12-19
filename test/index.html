@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.4.35
+  @version     : Beta 2.20.4.36
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5907,7 +5907,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.4.35</div>
+  <div class="kl-ver">Beta 2.20.4.36</div>
 </div>
 <script>
 (function(){
@@ -8792,7 +8792,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.4.35</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.4.36</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -87835,6 +87835,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.36 &middot; 19/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Modifier la position : plus de clignotement en passant d'une ligne à l'autre (la fenêtre reste affichée et se remplit d'un coup) ; la touche Entrée enregistre uniquement la ligne en cours.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.35 &middot; 19/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Modifier la position : changer la quantité recalcule la valeur au cours du jour (ticker coté) ; la touche Entrée enregistre la ligne et ferme (comme ailleurs), au lieu de passer à la suivante ; plus de faux bandeau « Saisie non terminée » en changeant de ligne. Bandeau « Saisie non terminée » redessiné (icône, titre, boutons compacts).</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.34 &middot; 19/12/2026</div>
@@ -116923,6 +116925,16 @@ function kyfAvPosNavGo(dir){
   if(kyfAvPosSig_() !== window.__avPosSig0){ window.__avPosNext = target; saveAVPos(); return; }   // modifié : enregistré avant de changer de ligne ; sinon on passe simplement à la suivante
   editAVPos(cid, target);
 }
+// 2.20.4.36 : la touche Entrée dans un champ de cette fenêtre enregistre la ligne en cours et ferme, jamais « suivant »
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Enter' || e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const t = e.target, m = document.getElementById('avPosModal');
+  if(!t || t.tagName !== 'INPUT' || !m || !m.contains(t) || getComputedStyle(m).display === 'none') return;
+  if(/^(date|time|checkbox|radio|button)$/.test(t.type)) return;
+  if(typeof kyfCSelAnyOpen === 'function' && kyfCSelAnyOpen()) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  kyfAvPosSaveClick();
+}, true);
 function kyfAvPosSaveClick(){
   window.__avPosNext = null;
   if(_avPosMode !== 'buy'){ saveAVPos(); return; }
@@ -117122,9 +117134,11 @@ function editAVPos(contratId, posId){
   _avPosEditId    = posId;
   const pos = avPosLoad(contratId).find(p=>p.id===posId);
   if(!pos) return;
-  const _mp = document.getElementById('avPosModal'); if(_mp) _mp.style.visibility = 'hidden';   // 2.14.1.10 : la fenêtre n'apparaît qu'une fois remplie (plus d'ouverture « en deux fois »)
+  const _mp = document.getElementById('avPosModal');
+  const _seamless = !!window.__avPosNavMoved;   // 2.20.4.36 : passage d'une ligne à l'autre : la fenêtre ne se cache pas, elle est remplie d'un seul coup (plus de clignotement)
+  if(_mp && !_seamless) _mp.style.visibility = 'hidden';   // 2.14.1.10 : la fenêtre n'apparaît qu'une fois remplie (plus d'ouverture « en deux fois »)
   openAddAVPos(contratId);
-  setTimeout(()=>{ try{
+  const _fillAv = ()=>{ try{
     document.getElementById('avPosModalTitle').innerHTML = KYF_ICONS.edit + ' MODIFIER LA POSITION';
     document.getElementById('avPosType').value   = pos.type||'fe';
     { const _cl = document.getElementById('avPosClasse'); if(_cl) _cl.value = kyfFclOk(pos.classe); }
@@ -117151,7 +117165,8 @@ function editAVPos(contratId, posId){
     avPosTypeChange();
     { const _ob = !!window.__avPosOpenBuy; window.__avPosOpenBuy = false; kyfAvPosTabInit(pos, _ob); }   // 2.14.2.11 : onglets Modifier / Acheter
     try{ window.__avPosSig0 = kyfAvPosSig_(); kyfAvPosNavRefresh_(); if(window.__avPosNavMoved){ window.__avPosNavMoved = false; kyfDraftDrop('avPosModal'); } }catch(e){}   // 2.20.4.33 : navigation entre les lignes du contrat
-  }catch(e){} finally{ if(_mp) _mp.style.visibility = ''; } }, 50);
+  }catch(e){} finally{ if(_mp) _mp.style.visibility = ''; } };
+  if(_seamless) _fillAv(); else setTimeout(_fillAv, 50);
 }
 
 // Lignes ETF/Actions rattachées à un contrat AV/PER : jamais de doublon à la réimportation, et supprimées avec le contrat
