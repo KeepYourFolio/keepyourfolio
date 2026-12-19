@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.4.17
+  @version     : Beta 2.20.4.18
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5898,7 +5898,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.4.17</div>
+  <div class="kl-ver">Beta 2.20.4.18</div>
 </div>
 <script>
 (function(){
@@ -8783,7 +8783,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.4.17</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.4.18</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -60195,20 +60195,24 @@ function kyfObjBarHtml(c, px, tg, up, pr, info){
     + '<span style="position:absolute;top:0;left:' + CL(LL(pru)).toFixed(1) + '%;transform:translateX(-50%);font-size:10px;font-weight:700;white-space:nowrap;color:var(--text)">PRU ' + e(pru) + '</span></div>'
     + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--text2);margin-top:2px"><span>' + (hit ? 'Objectif atteint' : 'Reste ' + e(rest) + ' · ' + pc + ' %') + '</span><span style="color:var(--accent);font-weight:700">Objectif ' + e(tgE) + '</span></div></div>';
 }
+var _kyfObjAll = false;
 function kyfObjRender(){
   const box = document.getElementById('kyfObjBody'); if(!box) return;
   const L = kyfObjLoad(), n = document.getElementById('kyfObjCount'); if(n) n.textContent = L.length ? ' · ' + L.length : '';
   const bt = document.getElementById('kyfObjBtns'); if(bt) bt.style.display = L.length ? 'flex' : 'none';
   if(!L.length){ box.innerHTML = '<div style="font-size:11px;color:var(--text2);line-height:1.8;padding:6px 0 2px">Aucun objectif de prix pour le moment. Ajoutez-en ici ou depuis l’application mobile (page Alertes) : ils sont partagés, et vous pouvez simuler ce que donnerait votre patrimoine s’ils étaient atteints.</div>'; return; }
   const LN = (function(){ try{ return kyfObjLines(); }catch(e){ return []; } })();
-  box.innerHTML = L.map(c => {
+  const rows = L.map(c => {
     const info = LN.find(r => r.id === c.id && r.c > 0) || null;
     const px = kyfObjPrice(c), tg = parseFloat(c.p), up = c.s !== 'dn';
     let pr = px > 0 ? (up ? px / tg : tg / px) : 0; pr = Math.max(0, Math.min(1, pr));
     const nm = escapeHtml((c.n || c.t || 'Objectif') + (c.k ? ' (' + c.k + ')' : ''));
     return '<div style="padding:9px 0;border-bottom:1px solid var(--border)"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b style="font-size:12px;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + nm + '">' + nm + '</b>' + (info ? '<span style="margin-left:auto;font-size:12px;color:var(--text)">' + fmt(info.px, info.px < 1000 ? 2 : 0) + ' €</span>' : '') + '<span style="position:relative;display:inline-block;flex:none"><button type="button" onclick="event.stopPropagation();avToggleActionsMenu(\'ob-' + escapeHtml(String(c.id)) + '\')" title="Actions" aria-label="Actions" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:2px 6px;display:inline-flex;align-items:center;font-size:16px;letter-spacing:1px">⋯</button><div id="avActionsMenu-ob-' + escapeHtml(String(c.id)) + '" style="display:none;position:absolute;top:calc(100% + 4px);right:0;z-index:50;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.4);overflow:hidden;min-width:150px;text-align:left"><div onclick="avCloseActionsMenu(\'ob-' + escapeHtml(String(c.id)) + '\');kyfObjAddOpen(\'' + escapeHtml(String(c.id)) + '\')" style="padding:8px 12px;font-family:\'Inter\',sans-serif;font-size:10px;color:var(--text);cursor:pointer;display:flex;align-items:center;gap:6px" onmouseover="this.style.background=\'var(--hov-bg-soft)\'" onmouseout="this.style.background=\'\'">' + KYF_ICONS.edit + ' Modifier</div><div class="kyf-menu-sep" role="separator"></div><div onclick="avCloseActionsMenu(\'ob-' + escapeHtml(String(c.id)) + '\');kyfObjDel(\'' + escapeHtml(String(c.id)) + '\')" style="padding:8px 12px;font-family:\'Inter\',sans-serif;font-size:10px;color:#ff4560;cursor:pointer;display:flex;align-items:center;gap:6px" onmouseover="this.style.background=\'var(--hov-bg-soft)\'" onmouseout="this.style.background=\'\'">' + KYF_ICONS.trash + ' Supprimer</div></div></span></div>'
       + kyfObjBarHtml(c, px, tg, up, pr, info);
-  }).join('');
+  });
+  const NMAX = 3, more = rows.length - NMAX;   // 2.20.4.18 : au-delà de 3 objectifs, le reste se déplie (pas de grande carte qui fait défiler la page)
+  box.innerHTML = (_kyfObjAll || more <= 0 ? rows : rows.slice(0, NMAX)).join('')
+    + (more > 0 ? '<div style="display:flex;justify-content:flex-end;margin-top:10px"><button type="button" class="kyf-ia-sec" onclick="_kyfObjAll=!_kyfObjAll;kyfObjRender()">' + (_kyfObjAll ? 'AFFICHER MOINS' : 'AFFICHER LES ' + more + ' AUTRES') + '</button></div>' : '');
 }
 async function kyfObjDel(id){
   const L = kyfObjLoad(), c = L.find(x => String(x.id) === String(id)); if(!c) return;
@@ -87774,6 +87778,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.18 &middot; 19/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Objectifs de prix : 3 objectifs visibles, les autres se déplient avec un bouton</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.17 &middot; 19/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Objectifs de prix : boutons plus compacts, alignés à droite</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.16 &middot; 19/12/2026</div>
