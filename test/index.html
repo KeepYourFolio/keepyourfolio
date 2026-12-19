@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.4.21
+  @version     : Beta 2.20.4.22
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5898,7 +5898,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.4.21</div>
+  <div class="kl-ver">Beta 2.20.4.22</div>
 </div>
 <script>
 (function(){
@@ -8783,7 +8783,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.4.21</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.4.22</span>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a href="#" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a href="#" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -14567,11 +14567,27 @@ function ctEtabBlur(el){
 // une ligne compte si elle a un cours frais (ni périmé, ni cache, ni source Google) ET une clôture de la veille ; sinon elle est écartée et la raison est donnée.
 // 2.16.0.96 : une ligne ne compte dans « aujourd'hui » que si sa Bourse a déjà coté aujourd'hui. Avant l'ouverture (ex. une valeur américaine le matin
 // en France), le cours et la « veille » reçus sont ceux de la séance d'HIER : sa variation n'est pas celle du jour. Heure du dernier échange (lt) fournie par le script de prix.
-function kyfLtPasAujourdhui_(p){
+// 2.20.4.22 : jour de référence de la variation : aujourd'hui, ou la dernière séance quand la Bourse est fermée toute la journée (week-end, jour férié)
+function kyfSeanceRef_(){
+  const j = t => new Date(t).toLocaleDateString('fr-CA', { timeZone:'Europe/Paris' });
+  try{
+    if(typeof intradayStatusInfo === 'function' && intradayStatusInfo().jourFerme){
+      const fer = d => { const m = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); if(['01-01','05-01','12-25','12-26'].indexOf(m) >= 0) return true;
+        const pa = intradayCalculerPaques(d.getFullYear()), v = new Date(pa), l = new Date(pa); v.setDate(pa.getDate() - 2); l.setDate(pa.getDate() + 1);
+        const same = (a, b) => a.getDate() === b.getDate() && a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear(); return same(v, d) || same(l, d); };
+      const d = new Date(kyfParisWall(new Date())); d.setHours(12, 0, 0, 0);
+      do{ d.setDate(d.getDate() - 1); }while(d.getDay() === 0 || d.getDay() === 6 || fer(d));
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+  }catch(e){}
+  return j(Date.now());
+}
+function kyfVarJSuffixe_(){ try{ const r = kyfSeanceRef_(); if(r !== new Date().toLocaleDateString('fr-CA', { timeZone:'Europe/Paris' })) return 'séance du ' + r.slice(8, 10) + '/' + r.slice(5, 7); }catch(e){} return 'ce jour'; }
+function kyfLtPasAujourdhui_(p, strict){
   try{
     if(p && p.lt > 0){
       const j = t => new Date(t).toLocaleDateString('fr-CA', { timeZone:'Europe/Paris' });
-      return j(p.lt * 1000) !== j(Date.now());
+      return j(p.lt * 1000) !== (strict ? j(Date.now()) : kyfSeanceRef_());
     }
     return !!(p && (p.state === 'PRE' || p.state === 'PREPRE'));
   }catch(e){ return false; }
@@ -14587,7 +14603,7 @@ function kyfValDate_(p){
 function kyfVarJOld_(e, lp){ const r = kyfVarJLine(e, lp); return (!r.ok && /^dernière valeur du/.test(r.why)) ? r.why : ''; }
 // 2.16.3.15 : point d'information « dividende détaché », placé avant le montant sans décaler la colonne. Visible le jour du détachement seulement.
 function kyfDivDot_(tk, p, qty, env){
-  if(!p || !(p.div > 0) || p._stale || p.source === 'cache' || !(qty > 0) || kyfLtPasAujourdhui_(p)) return '';
+  if(!p || !(p.div > 0) || p._stale || p.source === 'cache' || !(qty > 0) || kyfLtPasAujourdhui_(p, true)) return '';
   const cur = p.currency || getTickerCurrency(tk, p);
   return '<button type="button" class="av-info-btn kyf-divi" title="Dividende détaché aujourd\'hui" aria-expanded="false" aria-label="Dividende détaché aujourd\'hui : explication" data-div="' + Number(p.div) + '" data-qty="' + Number(qty) + '" data-sym="' + escapeHtml(getCurrencySymbol(cur)) + '" data-cur="' + escapeHtml(cur) + '" data-tk="' + escapeHtml(tk) + '" data-env="' + escapeHtml(String(env || '')) + '" onclick="event.stopPropagation();kyfDivInfo_(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>';
 }
@@ -14648,7 +14664,7 @@ window.addEventListener('scroll', kyfDivInfoClose_, true);
 // Le cours baisse du dividende le jour du détachement : on le remet dans la variation pour que cette baisse ne compte pas comme une perte.
 function kyfDivDetEur_(e, p){
   try{
-    if(!p || !(p.div > 0) || !(p.price > 0) || p.div > p.price * 0.5 || p._stale || p.source === 'cache' || kyfLtPasAujourdhui_(p)) return 0;
+    if(!p || !(p.div > 0) || !(p.price > 0) || p.div > p.price * 0.5 || p._stale || p.source === 'cache' || kyfLtPasAujourdhui_(p, true)) return 0;
     const q = kyfEtfHeldQty(e); if(!(q > 0)) return 0;
     const v = toEUR(p.div * q, p.currency || getTickerCurrency(e.ticker, p));
     return Number.isFinite(v) && v > 0 ? v : 0;
@@ -14662,7 +14678,7 @@ function kyfVarJLine(e, lp){
   else if(p.source === 'cache') why = 'cours en cache';
   else if(p.source === 'google') why = 'cours de la source Google';
   else if(!kyfEtfFundCode_(e) && kyfLtPasAujourdhui_(p)) why = 'Bourse pas encore ouverte aujourd\'hui';   // un fonds (code 0P…) n'a pas de cotation en continu : sa dernière valeur liquidative reste sa variation (comme sur le mobile)
-  else if(kyfEtfFundCode_(e) && kyfValDate_(p) && kyfValDate_(p) < new Date().toLocaleDateString('fr-CA', { timeZone:'Europe/Paris' })){ const v = kyfValDate_(p); why = 'dernière valeur du ' + v.slice(8, 10) + '/' + v.slice(5, 7); }   // 2.16.0.102 : un fonds dont la valeur n'est pas datée d'aujourd'hui ne compte pas (son taux est celui d'un jour passé)
+  else if(kyfEtfFundCode_(e) && kyfValDate_(p) && kyfValDate_(p) < kyfSeanceRef_()){ const v = kyfValDate_(p); why = 'dernière valeur du ' + v.slice(8, 10) + '/' + v.slice(5, 7); }   // 2.16.0.102 : un fonds dont la valeur n'est pas datée d'aujourd'hui ne compte pas (son taux est celui d'un jour passé)
   else if(!(p.change !== undefined && isFinite(p.change))) why = 'pas de clôture de la veille';
   if(why) return { ok:false, d:0, b:0, why };
   const cur = p.currency || getTickerCurrency(e.ticker, p), q = kyfEtfHeldQty(e);
@@ -26907,7 +26923,7 @@ function renderKPIs(lp){
   animateKpi('kVar', varJKnown ? (varJ>=0?'+':'')+fmt(varJ,2)+' €' : '-');
   const kVarEl = document.getElementById('kVar');
   if(kVarEl) kVarEl.style.color = !varJKnown ? '' : varJ >= 0 ? 'var(--green)' : 'var(--red)';
-  kv('kVarSub', varJKnown ? (varJPct>=0?'+':'')+(varJPct*100).toFixed(2)+'% ce jour' : 'Variation du jour indisponible');
+  kv('kVarSub', varJKnown ? (varJPct>=0?'+':'')+(varJPct*100).toFixed(2)+'% ' + kyfVarJSuffixe_() : 'Variation du jour indisponible');
   const kVarSubEl = document.getElementById('kVarSub');
   if(kVarSubEl) kVarSubEl.style.color = !varJKnown ? '' : varJPct >= 0 ? 'var(--green)' : 'var(--red)';
 
@@ -26994,7 +27010,7 @@ function renderKPIs(lp){
     if(el('etfKpiGainSub')) { kyfSetGainSub(el('etfKpiGainSub'), etfGainUnknown ? 'Gain indisponible : cours en attente' : (etfPerfPct>=0?'+':'')+etfPerfPct.toFixed(2)+'% depuis ouverture', kyfJoinMsg(kNoVal, _fxMsg)); el('etfKpiGainSub').style.color=etfGainUnknown ? '' : etfGainColor; }
     animateKpi('etfKpiVar', kVarJKnown ? (kVarJ>=0?'+':'')+fmt(kVarJ,2)+' €' : '-');
     if(el('etfKpiVar'))     { el('etfKpiVar').style.color=kVarJKnown ? varColor2 : ''; }
-    if(el('etfKpiVarSub'))  { el('etfKpiVarSub').textContent = kVarJKnown ? (kVarJPct*100>=0?'+':'')+(kVarJPct*100).toFixed(2)+'% ce jour' : 'Variation du jour indisponible'; el('etfKpiVarSub').style.color=kVarJKnown ? varColor2 : ''; }
+    if(el('etfKpiVarSub'))  { el('etfKpiVarSub').textContent = kVarJKnown ? (kVarJPct*100>=0?'+':'')+(kVarJPct*100).toFixed(2)+'% ' + kyfVarJSuffixe_() : 'Variation du jour indisponible'; el('etfKpiVarSub').style.color=kVarJKnown ? varColor2 : ''; }
     // Bande VAR. JOURNALIÈRE - page Portefeuille (même logique que le Dashboard, mais l'animation
     // s'arrête au bout de 15s puis reste figée sur la couleur vert/rouge, au lieu de tourner en boucle)
     const etfVarCard = document.getElementById('kpi-etf-var');
@@ -57231,7 +57247,7 @@ function renderIntradayChart(points){
           max: Math.max(0, ...data) > 0 ? undefined : 0,
           grid: { color: document.documentElement.dataset.theme==='light' ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.06)' },
           border:{ color: document.documentElement.dataset.theme==='light' ? 'rgba(0,0,0,0.25)' : 'rgba(255,255,255,0.18)', width:1 },
-          ticks: { color: getCSSVar('--text3'), font:{ size:9 }, callback: v => (v>=0?'+':'')+v.toFixed(0)+'€' }
+          ticks: { color: getCSSVar('--text3'), font:{ size:9 }, maxTicksLimit: 5, callback: v => (v>=0?'+':'')+v.toFixed(0)+'€' }   // 2.20.4.22 : moins de lignes sur l'axe Y
         }
       }
     }
@@ -87802,7 +87818,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
-      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.21 &middot; 19/12/2026</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.22 &middot; 19/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Intraday : moins de lignes sur l'axe Y. VAR. JOURNALIÈRE : le week-end et les jours fériés, elle affiche la variation de la dernière séance (au lieu de rester vide)</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Opérations du téléphone : bouton « Bande-annonce mobile » pour retrouver la vidéo et la galerie</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.20 &middot; 19/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Aperçu de l'application mobile : captures affichées plus grandes, donc plus nettes</div>
