@@ -53389,6 +53389,9 @@ function toggleInfoPanel(){
   const overlay = document.getElementById('infoOverlay');
   if(!panel) return;
   const isOpen = panel.style.display !== 'none';
+  // z-index le plus haut affiché : mesuré AVANT d'afficher la fenêtre, sinon chaque lecture de style force un calcul de mise en page complet
+  let _zm0 = 0;
+  if(!isOpen){ try{ const zm = (function(){ let zm = 0; document.querySelectorAll('body > *, body [style*="fixed"]').forEach(el => { if(el === panel || el === overlay || panel.contains(el)) return; const c = getComputedStyle(el); if(c.position !== 'fixed' || c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return; const z = parseInt(c.zIndex, 10); if(Number.isFinite(z) && z < 2000000000 && z > zm) zm = z; }); return zm; })(); _zm0 = zm; }catch(e){} }
   panel.style.display   = isOpen ? 'none' : 'flex';
   overlay.style.display = isOpen ? 'none' : 'block';
   document.body.style.overflow = isOpen ? '' : 'hidden';
@@ -53399,7 +53402,7 @@ function toggleInfoPanel(){
     if(isOpen){ panel.style.zIndex = panel.dataset.z0; overlay.style.zIndex = overlay.dataset.z0; }
     else{
       let zm = 0;
-      document.querySelectorAll('body *').forEach(el => { if(el === panel || el === overlay || panel.contains(el)) return; const c = getComputedStyle(el); if(c.position !== 'fixed' || c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return; const z = parseInt(c.zIndex, 10); if(Number.isFinite(z) && z < 2000000000 && z > zm) zm = z; });
+      zm = _zm0;
       if(zm >= 9999){ overlay.style.zIndex = String(zm + 1); panel.style.zIndex = String(zm + 2); }
     }
   }catch(e){}
@@ -62613,7 +62616,7 @@ function toggleEditor(){
     // et le défilement du panneau ne « déborde » plus sur la page une fois arrivé en bas ou en haut.
     document.documentElement.style.overflow = 'hidden';
     panel.style.overscrollBehavior = 'contain';
-    panel.querySelectorAll('*').forEach(el => { const o = getComputedStyle(el).overflowY; if(o === 'auto' || o === 'scroll') el.style.overscrollBehavior = 'contain'; });
+    { const _n = panel.getElementsByTagName('*').length; if(panel._ovN !== _n){ panel._ovN = _n; panel.querySelectorAll('*').forEach(el => { const o = getComputedStyle(el).overflowY; if(o === 'auto' || o === 'scroll') el.style.overscrollBehavior = 'contain'; }); } }   // une seule passe tant que le contenu du panneau ne change pas
     if(overlay){
       overlay.style.display='block';
       if(overlay._h){ overlay.removeEventListener('touchend',overlay._h); overlay.removeEventListener('click',overlay._h); }
