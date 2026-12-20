@@ -21845,8 +21845,9 @@ function exD(n){
   }
   // R01 (contre-audit 11/10/2026) : une date illisible (fichier importé, restauration) est affichée comme du texte, jamais comme du HTML
   if(isNaN(d)) return n ? escapeHtml(String(n)) : '-';
-  return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'});
+  return (_exDFmt || (_exDFmt = new Intl.DateTimeFormat('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'}))).format(d);   // formateur créé une seule fois (toLocaleDateString le recréait à chaque date)
 }
+let _exDFmt = null;
 // Fond de survol des boutons "replier/déplier" (chevrons) - visible sur
 // thème sombre ET clair. Ces boutons utilisent this.style.background en JS
 // (pas de classe CSS dédiée), donc un simple blanc translucide à 5%
@@ -22501,8 +22502,38 @@ function fmtCours(v){
 }
 function fmtP(v){ if(v===null||isNaN(v))return'-'; return (v>=0?'+':'')+(v*100).toFixed(2)+' %'; }
 function cc(v){ return v>0?'up':v<0?'dn':'nu'; }
-function getCSSVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+// Valeurs mémorisées le temps d'une même opération (jusqu'à la fin du script en cours) et tant que le thème / le style de <html> ne change pas :
+// chaque lecture directe forçait un recalcul complet des styles de la page (une soixantaine de lectures par dessin de graphique).
+let _kcvSig = null, _kcvVals = null;
+function getCSSVar(n){
+  const de = document.documentElement;
+  const sig = (de.getAttribute('data-theme') || '') + '|' + (de.getAttribute('style') || '') + '|' + de.className;
+  if(!_kcvVals || sig !== _kcvSig){ _kcvSig = sig; const o = {}; _kcvVals = o; Promise.resolve().then(() => { if(_kcvVals === o) _kcvVals = null; }); }
+  if(n in _kcvVals) return _kcvVals[n];
+  return (_kcvVals[n] = getComputedStyle(de).getPropertyValue(n).trim());
+}
 function isDark(){ return document.documentElement.getAttribute('data-theme')==='dark'; }
+// Anneaux : après un clic sur un bouton du cadre (PAR TYPE / PAR RISQUE / PAR SUPPORT, etc.), le nouvel anneau se dessine en un éclair
+// au lieu de rejouer les 1000 ms d'animation d'ouverture de page. L'animation d'arrivée sur la page et le réglage « Donuts » ne changent pas.
+window._kyfDonutQuick = false;
+try{
+  if(typeof Chart !== 'undefined' && Chart.register){
+    Chart.register({ id:'kyfQuickDonut', beforeUpdate(chart){
+      try{ const t = chart.config && chart.config.type; if(window._kyfDonutQuick && (t === 'doughnut' || t === 'pie') && chart.options.animation !== false) chart.options.animation = { duration: 160 }; }catch(e){}
+    } });
+  }
+  let _kyfDqT = 0;
+  document.addEventListener('click', function(e){
+    try{
+      const b = e.target && e.target.closest && e.target.closest('button,[role="button"],[onclick]'); if(!b) return;
+      let a = b.parentElement;
+      for(let i = 0; a && i < 8; i++, a = a.parentElement){
+        const cv = a.querySelector('canvas');
+        if(cv){ const ch = Chart.getChart(cv); if(ch && ch.config && (ch.config.type === 'doughnut' || ch.config.type === 'pie')){ window._kyfDonutQuick = true; clearTimeout(_kyfDqT); _kyfDqT = setTimeout(() => { window._kyfDonutQuick = false; }, 600); } break; }
+      }
+    }catch(err){}
+  }, true);
+}catch(e){}
 
 // ── Utilitaire : parse nombre - accepte espaces et virgules (copier-coller friendly)
 // Fenêtres « Modifier la position » : le PRU enregistré peut avoir des décimales de calcul (coût total / quantité).
@@ -37918,7 +37949,7 @@ function setChartH(wrapperId, h, btnPrefix){
   const active = document.getElementById(btnPrefix + '-' + (sizes[h]||'m'));
   if(active){ active.classList.add('kyf-toggle-active'); active.style.background = '#f0b429'; active.style.color = '#000'; }
   // Forcer le re-render du chart Chart.js associé
-  if(wrapperId === 'pfFullWrap' && typeof renderPfFullChart === 'function') renderPfFullChart();
+  if(wrapperId === 'pfFullWrap' && typeof renderPfFullChart === 'function'){ if(charts && charts.pfFull){ try{ charts.pfFull.resize(); }catch(e){ renderPfFullChart(); } } else renderPfFullChart(); }   // seule la hauteur change : on redimensionne la courbe au lieu de tout recalculer et la recréer
   if(wrapperId === 'intradayWrap'){ const c = charts && charts['intraday']; if(c) c.resize(); }
   if(wrapperId === 'allTimeWrap'){ const c = charts && charts['allTime']; if(c) c.resize(); }   // ÉVOLUTION ANNUELLE (Bilan)
   if(wrapperId === 'annualWrap'){ const c = charts && charts['annual']; if(c) c.resize(); }     // PERFORMANCE ANNUELLE (Bilan)
