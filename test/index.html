@@ -235915,9 +235915,12 @@ document.addEventListener('visibilitychange', function(){ try{ if(!document.hidd
   var DENY = /delet|suppr|suprim|remove|retir|reset|r[eé]init|import|export|restor|restaur|clear|vider|efface|logout|d[eé]connex|lock|verrou|veille|wipe|save|sauvegard|sync|pull|push|send|envoy|submit|valid|confirm/i;
   var SKIP_ID = /^(kyfSplash|kyfLock|kyfVeille|edOverlay|edPanel|kyfToast|kyfSnow|kyfVerBar)/;
   var cur = null;   // { str, el } : action qui a ouvert le pop-up actuellement visible
-  function vis(el){
+  // Un seul objet getComputedStyle par élément (objet "vivant" : il reste à jour), relu à chaque clic au lieu d'en recréer 200 à 400
+  var _cs = new WeakMap();
+  function gcs(el){ var c = _cs.get(el); if(!c){ c = getComputedStyle(el); _cs.set(el, c); } return c; }
+  function vis(el, cs){
     try{
-      var cs = getComputedStyle(el);
+      cs = cs || gcs(el);
       if(cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return false;
       return true;
     }catch(e){ return false; }
@@ -235929,8 +235932,8 @@ document.addEventListener('visibilitychange', function(){ try{ if(!document.hidd
     for(var i = 0; i < kids.length; i++){
       var el = kids[i];
       if(!el || el.nodeType !== 1 || (el.id && SKIP_ID.test(el.id)) || /^(SCRIPT|STYLE|LINK)$/.test(el.tagName)) continue;
-      var cs; try{ cs = getComputedStyle(el); }catch(e){ continue; }
-      if(cs.position !== 'fixed' || !vis(el)) continue;
+      var cs; try{ cs = gcs(el); }catch(e){ continue; }
+      if(cs.position !== 'fixed' || !vis(el, cs)) continue;
       var r = el.getBoundingClientRect();
       if(r.width < innerWidth * 0.9 || r.height < innerHeight * 0.9) continue;
       var z = parseInt(cs.zIndex, 10) || 0;
