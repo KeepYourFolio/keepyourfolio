@@ -19497,7 +19497,7 @@ async function kyfIntradayRefreshNow(){
   }
   function tout(){ if(busy) return; busy = true; try{ document.querySelectorAll('.etf-tbl tbody tr.etf-total-row td:not(:first-child), #etfTbody tr.kyf-env-row > td.kyf-env-sub').forEach(passe); }catch(e){} busy = false; }
   function plan(){ if(t) return; t = setTimeout(function(){ t = null; tout(); }, 60); }
-  function init(){ try{ new MutationObserver(function(){ if(!busy) plan(); }).observe(document.body, { childList:true, subtree:true, characterData:true }); }catch(e){} plan(); }
+  function init(){ try{ new MutationObserver(function(ms){ if(window.kyfMenuMut && window.kyfMenuMut(ms)) return; if(!busy) plan(); }).observe(document.body, { childList:true, subtree:true, characterData:true }); }catch(e){} plan(); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 // 2.20.2.24 : au réveil (ordinateur ou écran en veille, onglet resté affiché), cours et courbe sont relus tout de suite, sans attendre le tour des 5 minutes.
@@ -30558,7 +30558,7 @@ function kyfSpinNoTab(){
   let raf = 0;
   const start = () => {
     kyfSpinNoTab();
-    try{ new MutationObserver(() => { if(raf) return; raf = requestAnimationFrame(() => { raf = 0; kyfSpinNoTab(); }); }).observe(document.body, { childList: true, subtree: true }); }catch(e){}
+    try{ new MutationObserver(ms => { if(window.kyfMenuMut && window.kyfMenuMut(ms)) return; if(raf) return; raf = requestAnimationFrame(() => { raf = 0; kyfSpinNoTab(); }); }).observe(document.body, { childList: true, subtree: true }); }catch(e){}
   };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
@@ -49145,7 +49145,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   const demander = () => { if(!raf) raf = requestAnimationFrame(serrer); };
   const lancer = () => {
     const mc = document.getElementById('mainContent'); if(!mc) return;
-    new MutationObserver(demander).observe(mc, { childList:true, subtree:true });
+    new MutationObserver(ms => { if(window.kyfMenuMut && window.kyfMenuMut(ms)) return; demander(); }).observe(mc, { childList:true, subtree:true });
     if(window.ResizeObserver) new ResizeObserver(demander).observe(mc);
     window.addEventListener('resize', demander); demander();
   };
@@ -52278,11 +52278,11 @@ setInterval(function(){
   window.addEventListener('resize', demander);
   // Un clic DANS une fenêtre (pop-up) ne change rien aux titres collants ni aux annonces derrière elle : on ne relance pas le calcul de toute la page
   // (il forçait un recalcul de style complet à chaque clic, d'où le lag sur « Source des montants » du contrat). L'ouverture, la fermeture et les changements du tableau passent déjà par les observateurs ci-dessous.
-  document.addEventListener('click', e => { try{ if(e.target && e.target.closest && e.target.closest('[id$="Modal"]')) return; }catch(_){} setTimeout(demander, 60); }, true);
+  document.addEventListener('click', e => { try{ if(e.target && e.target.closest && e.target.closest('[id$="Modal"],[onclick*="avToggleActionsMenu"],[onclick*="avToggleEvMenu"],[id^="avActionsMenu-"],[id^="avEvMenu-"]')) return; }catch(_){} setTimeout(demander, 60); }, true);
   const go = () => {
     const mc = document.getElementById('mainContent'); if(!mc) return;
-    new MutationObserver(demander).observe(mc, { childList:true, subtree:true });
-    new MutationObserver(demander).observe(document.body, { childList:true });   // « Quoi de neuf » qui arrive ou repart
+    new MutationObserver(ms => { if(window.kyfMenuMut && window.kyfMenuMut(ms)) return; demander(); }).observe(mc, { childList:true, subtree:true });
+    new MutationObserver(ms => { if(window.kyfMenuMut && window.kyfMenuMut(ms)) return; demander(); }).observe(document.body, { childList:true });   // « Quoi de neuf » qui arrive ou repart
     const bw = document.getElementById('idxBandWrap'); if(bw) new MutationObserver(demander).observe(bw, { childList:true, subtree:true, attributes:true, attributeFilter:['style'] });
     demander();
   };
@@ -57881,7 +57881,9 @@ function fixSelectArrows(){
 }
 fixSelectArrows();
 // Observer les nouveaux selects ajoutés dynamiquement (modals)
-new MutationObserver(()=>fixSelectArrows()).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(ms=>{   // seulement quand un <select> arrive : avant, chaque ajout ou retrait (menu ⋯ compris) réécrivait le style de TOUS les select de la page
+  for(let i=0;i<ms.length;i++){ const a=ms[i].addedNodes; for(let j=0;j<a.length;j++){ const n=a[j]; if(n.nodeType===1 && (n.tagName==='SELECT' || (n.querySelector && n.querySelector('select')))){ fixSelectArrows(); return; } } }
+}).observe(document.body,{childList:true,subtree:true});
 
 renderMensuelMiniChart();
 renderDonut();
@@ -118071,11 +118073,23 @@ function assureurLogoImg(nom, size, wide){   // wide : sur la carte de contrat, 
 }
 
 function avCloseAllMenus(){
-  document.querySelectorAll('[id^="avEvMenu-"],[id^="avActionsMenu-"]').forEach(m=>{ m.style.display='none'; if(m.parentNode===document.body && m._home){ m._home.parent.appendChild(m); m.style.position='absolute'; m.style.zIndex='50'; m.style.left=''; m.style.top=''; m.style.right='0'; m.style.display='none'; } });
-  document.querySelectorAll('[id^="avCardBody-"]').forEach(b=>{ const c=b.parentElement; if(c && c.dataset.avRaised){ c.style.zIndex=''; c.style.position=c.dataset.avRaised==='static'?'':c.dataset.avRaised; delete c.dataset.avRaised; } });
+  // Un menu ouvert est toujours sorti dans le body (avPortalMenu) : on ne regarde que les enfants du body, pas toute la page
+  Array.from(document.body.children).filter(m => m.id && /^av(Ev|Actions)Menu-/.test(m.id)).forEach(m=>{ m.style.display='none'; if(m.parentNode===document.body && m._home){ m._home.parent.appendChild(m); m.style.position='absolute'; m.style.zIndex='50'; m.style.left=''; m.style.top=''; m.style.right='0'; m.style.display='none'; } });
+  const _rs = window._avRaisedCards; if(_rs && _rs.size) Array.from(_rs).forEach(c=>{ _rs.delete(c); if(c && c.dataset.avRaised){ c.style.zIndex=''; c.style.position=c.dataset.avRaised==='static'?'':c.dataset.avRaised; delete c.dataset.avRaised; } });
 }
 // Le menu d'un contrat doit passer au-dessus des cartes suivantes : on remonte la carte tant que le menu est ouvert
 // Le menu est sorti de la carte (rattaché au body, position fixe) : aucune carte voisine ne peut plus le recouvrir
+// Le menu ⋯ est sorti de sa carte puis remis (avPortalMenu) : ces va-et-vient ne changent rien à la page, les observateurs globaux les ignorent
+window.kyfMenuMut = function(ms){
+  try{
+    for(let i = 0; i < ms.length; i++){
+      const m = ms[i], a = m.addedNodes, r = m.removedNodes;
+      for(let j = 0; j < a.length; j++){ const n = a[j]; if(n.nodeType !== 1 || !/^av(Actions|Ev)Menu-/.test(n.id || '')) return false; }
+      for(let j = 0; j < r.length; j++){ const n = r[j]; if(n.nodeType !== 1 || !/^av(Actions|Ev)Menu-/.test(n.id || '')) return false; }
+    }
+    return true;
+  }catch(e){ return false; }
+};
 function avPortalMenu(menu, anchor){
   if(!menu || !anchor) return;
   const r = anchor.getBoundingClientRect();
@@ -118093,12 +118107,14 @@ function avPortalMenu(menu, anchor){
   if(top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 4);
   menu.style.left = left + 'px'; menu.style.top = top + 'px';
 }
-document.addEventListener('mousedown', e => { if(!e.target.closest || e.target.closest('[id^="avActionsMenu-"],[id^="avEvMenu-"]')) return; if(document.querySelector('body > [id^="avActionsMenu-"],body > [id^="avEvMenu-"]') && !e.target.closest('[onclick*="avToggle"]')) avCloseAllMenus(); }, true);
-window.addEventListener('scroll', () => { if(document.querySelector('body > [id^="avActionsMenu-"],body > [id^="avEvMenu-"]')) avCloseAllMenus(); }, true);
+// Un menu ouvert est un enfant direct du body : on regarde ces enfants, pas les 23 000 éléments de la page (le défilement appelait ce test des dizaines de fois par seconde)
+function avMenuOpenInBody(){ const k = document.body.children; for(let i = 0; i < k.length; i++){ const id = k[i].id; if(id && /^av(Actions|Ev)Menu-/.test(id)) return true; } return false; }
+document.addEventListener('mousedown', e => { if(!e.target.closest || e.target.closest('[id^="avActionsMenu-"],[id^="avEvMenu-"]')) return; if(avMenuOpenInBody() && !e.target.closest('[onclick*="avToggle"]')) avCloseAllMenus(); }, true);
+window.addEventListener('scroll', () => { if(avMenuOpenInBody()) avCloseAllMenus(); }, true);
 function avRaiseCard(id){
   const b = document.getElementById('avCardBody-'+id); const c = b && b.parentElement; if(!c) return;
   const pos = getComputedStyle(c).position;
-  c.dataset.avRaised = pos; if(pos==='static') c.style.position='relative';
+  c.dataset.avRaised = pos; (window._avRaisedCards || (window._avRaisedCards = new Set())).add(c); if(pos==='static') c.style.position='relative';
   c.style.zIndex = '60';
 }
 function avToggleEvMenu(id){
@@ -118106,8 +118122,8 @@ function avToggleEvMenu(id){
   const menu = document.getElementById('avEvMenu-'+id);
   const wasOpen = menu && menu.style.display==='block';
   avCloseAllMenus();
-  if(menu) menu.style.display = wasOpen ? 'none' : 'block';
-  if(menu && !wasOpen) avPortalMenu(menu, anchorBtn);
+  if(menu && wasOpen) menu.style.display = 'none';
+  else if(menu) avPortalMenu(menu, anchorBtn);   // avPortalMenu l'affiche lui-même : plus d'affichage intermédiaire dans la carte (un calcul de mise en page de la page entière en moins)
 }
 function avCloseEvMenu(id){
   const menu = document.getElementById('avEvMenu-'+id);
@@ -118152,8 +118168,8 @@ function avToggleActionsMenu(id){
   const menu = document.getElementById('avActionsMenu-'+id);
   const wasOpen = menu && menu.style.display==='block';
   avCloseAllMenus();
-  if(menu) menu.style.display = wasOpen ? 'none' : 'block';
-  if(menu && !wasOpen) avPortalMenu(menu, anchorBtn);
+  if(menu && wasOpen) menu.style.display = 'none';
+  else if(menu) avPortalMenu(menu, anchorBtn);   // avPortalMenu l'affiche lui-même : plus d'affichage intermédiaire dans la carte (un calcul de mise en page de la page entière en moins)
 }
 function avCloseActionsMenu(id){
   const menu = document.getElementById('avActionsMenu-'+id);
@@ -231267,7 +231283,7 @@ export { WorkerMessageHandler };
   function start(){
     enhance(document.body); tagDialogs();
     new MutationObserver(function(ms){
-      ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType === 1) pending.add(n); }); });
+      ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType === 1 && !/^av(Actions|Ev)Menu-/.test(n.id || '')) pending.add(n); }); });   // le menu ⋯ qui va et vient n'est pas une nouvelle fenêtre
       if(pending.size && !tm) tm = setTimeout(flush, 120);
     }).observe(document.body, { childList:true, subtree:true });
   }
@@ -235814,7 +235830,7 @@ document.addEventListener('visibilitychange', function(){ try{ if(!document.hidd
     var kids = document.body ? document.body.children : [];
     for(var i = 0; i < kids.length; i++){
       var el = kids[i];
-      if(!el || el.nodeType !== 1 || (el.id && SKIP_ID.test(el.id)) || /^(SCRIPT|STYLE|LINK)$/.test(el.tagName)) continue;
+      if(!el || el.nodeType !== 1 || (el.id && SKIP_ID.test(el.id)) || /^(SCRIPT|STYLE|LINK)$/.test(el.tagName) || el.style.display === 'none') continue;
       var cs; try{ cs = getComputedStyle(el); }catch(e){ continue; }
       if(cs.position !== 'fixed' || !vis(el)) continue;
       var r = el.getBoundingClientRect();
@@ -235831,6 +235847,7 @@ document.addEventListener('visibilitychange', function(){ try{ if(!document.hidd
     var t = e.target && e.target.closest ? e.target.closest('[onclick]') : null;
     if(!t) return;
     var s = t.getAttribute('onclick') || '';
+    if(/^\s*(event\.stopPropagation\(\);\s*)?avToggle(Actions|Ev)Menu\(/.test(s)) return;   // ouvrir ou fermer un menu ⋯ n'ouvre aucun pop-up
     if(!topPend) topPend = { before: lastTop };
     topPend.s = s; topPend.t = t;
     clearTimeout(topTimer);
