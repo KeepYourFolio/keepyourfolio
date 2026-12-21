@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.20.4.57
+  @version     : Beta 2.20.4.58
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5911,7 +5911,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.20.4.57</div>
+  <div class="kl-ver">Beta 2.20.4.58</div>
 </div>
 <script>
 (function(){
@@ -8796,7 +8796,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.20.4.57</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.20.4.58</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -57097,7 +57097,11 @@ function renderIntradayChart(points){
       c.clip();
 
       // 2.20.4.30 : une seule couleur de dégradé, celle de la dernière valeur (vert si la journée finit au-dessus de zéro, rouge sinon), partout
-      const _dv = chart.data.datasets[0].data, _fin = _dv.length ? _dv[_dv.length - 1] : 0, _rgb = _fin >= 0 ? '0,212,170' : '255,69,96';
+      const _dv = chart.data.datasets[0].data, _fin = _dv.length ? _dv[_dv.length - 1] : 0, _rgb0 = _fin >= 0 ? '0,212,170' : '255,69,96';
+      // 2.20.4.58 : le dégradé suit la couleur de la courbe (même vert que la courbe de valorisation, ou la couleur choisie), plus de vert figé
+      const _bc = String(chart.data.datasets[0].borderColor || ''); let _rgb = _rgb0;
+      if(/^#[0-9a-f]{6}$/i.test(_bc)) _rgb = kyfHexCh(_bc,1,0) + ',' + kyfHexCh(_bc,3,0) + ',' + kyfHexCh(_bc,5,0);
+      else { const _m = _bc.match(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/); if(_m) _rgb = _m[1] + ',' + _m[2] + ',' + _m[3]; }
       // Zone HAUTE (au-dessus de zéro)
       c.save();
       c.beginPath();
@@ -57109,7 +57113,7 @@ function renderIntradayChart(points){
       c.lineTo(xFirst, clampRefY);
       c.closePath();
       const grTop = c.createLinearGradient(0, chartArea.top, 0, clampRefY);
-      grTop.addColorStop(0, kyfSc('rgba(' + _rgb + ',0.35)'));
+      grTop.addColorStop(0, kyfSc('rgba(' + _rgb + ',0.28)'));
       grTop.addColorStop(1, kyfSc('rgba(' + _rgb + ',0.02)'));
       c.fillStyle = grTop;
       c.fill();
@@ -57127,7 +57131,7 @@ function renderIntradayChart(points){
       c.closePath();
       const grBot = c.createLinearGradient(0, clampRefY, 0, chartArea.bottom);
       grBot.addColorStop(0, kyfSc('rgba(' + _rgb + ',0.02)'));
-      grBot.addColorStop(1, kyfSc('rgba(' + _rgb + ',0.35)'));
+      grBot.addColorStop(1, kyfSc('rgba(' + _rgb + ',0.28)'));
       c.fillStyle = grBot;
       c.fill();
       c.restore();
@@ -57290,7 +57294,7 @@ function renderIntradayChart(points){
         data: data,
         borderColor: color,
         backgroundColor: 'transparent',
-        borderWidth: 2,
+        borderWidth: Math.min((typeof chartPrefs !== 'undefined' && chartPrefs.borderWidth !== undefined) ? chartPrefs.borderWidth : 1.5, 1.2),   // 2.20.4.58 : même épaisseur que la courbe de valorisation
         pointRadius: 1,
         pointHoverRadius: 0,   // 2.20.4.29 : un seul repère au survol (l'anneau qui pulse), plus le gros point par-dessus
         pointBackgroundColor: color,
@@ -64265,7 +64269,7 @@ function applyChartPrefs(){ clearTimeout(applyChartPrefs._t); applyChartPrefs._t
     const lineCol = c.kyfViewCol || chartPrefs.lineColor;   // 2.20.2.18 : les vues ETF et Crypto gardent leur couleur
     if(key !== 'intraday') ds.borderColor=lineCol;
     ds.tension=chartPrefs.tension;
-    ds.borderWidth = c.kyfViewCol ? Math.min(chartPrefs.borderWidth, 1.2) : chartPrefs.borderWidth;
+    ds.borderWidth = (c.kyfViewCol || key === 'intraday') ? Math.min(chartPrefs.borderWidth, 1.2) : chartPrefs.borderWidth;
     ds.pointRadius=chartPrefs.pointRadius;
     ds.pointHoverRadius=Math.max(chartPrefs.pointRadius,4);
     // La VALORISATION JOURNALIÈRE garde son fill transparent et sa couleur vert/rouge
@@ -87916,6 +87920,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.58 &middot; 21/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; INTRADAY : dégradé, couleur et épaisseur de la courbe alignés sur la courbe de valorisation</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.57 &middot; 21/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Correction : courbe de valorisation (ETF, Crypto), le dégradé sous une courbe verte ne vire plus au rouge saumon</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.4.56 &middot; 21/12/2026</div>
