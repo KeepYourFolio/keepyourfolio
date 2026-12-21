@@ -51603,14 +51603,29 @@ function atTipPlace_(ch, tip, e){
 }
 function atGrad_(hex){
   const h = hex.replace('#',''), r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+  // Chart.js appelle cette fonction une fois par point de la courbe (plus de 4 000 appels à la création avec 5 ans d'historique) ; chaque appel reparcourait toutes les données.
+  // Mémorisation volontairement très courte : valable seulement dans la tâche JavaScript en cours (effacée dès qu'elle se termine), pour CE tableau de données
+  // (identité + longueur) et CE graphique. Le min/max est réutilisé ; le dégradé n'est réutilisé que si pT, pB et y0 sont strictement identiques.
+  let _m = null;
   return c2 => {
     const ch = c2.chart, ca = ch.chartArea, ys = ch.scales.y; if(!ca) return 'transparent';
-    const v = (c2.dataset.data || []).map(p => p && typeof p === 'object' ? p.y : p).filter(x => typeof x === 'number');
-    if(!v.length) return 'transparent';
-    const pT = ys.getPixelForValue(Math.max(0, ...v)), pB = ys.getPixelForValue(Math.min(0, ...v)), y0 = ys.getPixelForValue(0);
+    const data = c2.dataset.data || [];
+    const yv = p => p && typeof p === 'object' ? p.y : p, n = data.length;
+    let m = _m;
+    // garde-fou supplémentaire : première, médiane et dernière valeur identiques à celles vues lors du calcul (sinon on recalcule)
+    if(!m || m.ch !== ch || m.data !== data || m.len !== n || yv(data[0]) !== m.f0 || yv(data[n >> 1]) !== m.f1 || yv(data[n - 1]) !== m.f2){
+      const v = data.map(yv).filter(x => typeof x === 'number');
+      m = { ch: ch, data: data, len: n, f0: yv(data[0]), f1: yv(data[n >> 1]), f2: yv(data[n - 1]), empty: !v.length, max: v.length ? Math.max(0, ...v) : 0, min: v.length ? Math.min(0, ...v) : 0, gk: null, gr: null };
+      _m = m; Promise.resolve().then(() => { if(_m === m) _m = null; });
+    }
+    if(m.empty) return 'transparent';
+    const pT = ys.getPixelForValue(m.max), pB = ys.getPixelForValue(m.min), y0 = ys.getPixelForValue(0);
     if(pB - pT < 2) return 'transparent';
+    const gk = pT + '|' + pB + '|' + y0;
+    if(m.gr && m.gk === gk) return m.gr;
     const gr = ch.ctx.createLinearGradient(0, pT, 0, pB), z = Math.max(0, Math.min(1, (y0 - pT) / (pB - pT))), A = 'rgba(' + r + ',' + g + ',' + b + ',';
     gr.addColorStop(0, A + (z <= 0 ? '0.02' : '0.34') + ')'); gr.addColorStop(z, A + '0.02)'); gr.addColorStop(1, A + (z >= 1 ? '0.02' : '0.34') + ')');
+    m.gk = gk; m.gr = gr;
     return gr;
   };
 }
@@ -57899,11 +57914,11 @@ applyKpiOrder();
 renderPerfChart();
 
 // Fix flèches select - appliqué au chargement et sur les modals
-function fixSelectArrows(){
+function fixSelectArrows(list){   // sans argument : tous les <select> du document (thème, chargement) ; avec une liste : seulement ceux-là (nœuds ajoutés)
   const theme = document.documentElement.dataset.theme || 'dark';
   const arrowColor = theme === 'light' ? '%232a3e60' : '%23f0b429';
   const svg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='${arrowColor}'/%3E%3C/svg%3E")`;
-  document.querySelectorAll('select').forEach(s=>{
+  (list || document.querySelectorAll('select')).forEach(s=>{
     s.style.backgroundImage    = svg;
     s.style.backgroundRepeat   = 'no-repeat';
     s.style.backgroundPosition = 'right 10px center';
@@ -57917,7 +57932,12 @@ function fixSelectArrows(){
 }
 fixSelectArrows();
 // Observer les nouveaux selects ajoutés dynamiquement (modals)
-new MutationObserver(()=>fixSelectArrows()).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(recs=>{
+  // on ne restyle que les <select> réellement ajoutés (avant : tous les <select> du document à chaque modification de page)
+  const todo = [];
+  for(const r of recs){ for(const n of r.addedNodes){ if(n.nodeType !== 1) continue; if(n.tagName === 'SELECT') todo.push(n); else if(n.firstElementChild) n.querySelectorAll('select').forEach(s => todo.push(s)); } }
+  if(todo.length) fixSelectArrows(todo);
+}).observe(document.body,{childList:true,subtree:true});
 
 renderMensuelMiniChart();
 renderDonut();
@@ -58649,9 +58669,10 @@ function getSnapshotsAll(opts){
 
   // Fallback : scanner toutes les clés kyf-snapshot-* pour ne rien rater
   const allKeys = Object.keys(localStorage).filter(k => k.startsWith('kyf-snapshot-'));
+  const _idxSet = new Set(idx);   // recherche instantanée à la place de idx.includes() (coût quadratique avec un long historique) ; même ordre, mêmes résultats
   allKeys.forEach(k => {
     const date = k.replace('kyf-snapshot-','');
-    if(date.match(/^\d{4}-\d{2}-\d{2}$/) && !idx.includes(date)) idx.push(date);
+    if(date.match(/^\d{4}-\d{2}-\d{2}$/) && !_idxSet.has(date)){ idx.push(date); _idxSet.add(date); }
   });
 
   // Les snapshots reconstitués (rattrapage) ne contenaient que ETF + crypto, alors que le total d'un snapshot du jour
@@ -86118,8 +86139,11 @@ function kyfCashSubMarquee(){
   if(!sub) return;
   const full = sub.dataset.full || sub.textContent;
   // Toujours repartir du texte simple : mesure honnête, et aucun reste d'animation
-  sub.classList.remove('kyf-marquee');
-  sub.textContent = full;
+  // Remise à zéro seulement si nécessaire : réécrire le même texte avant chaque mesure forçait deux mises en page complètes par appel
+  if(sub.classList.contains('kyf-marquee') || !(sub.childNodes.length === 1 && sub.firstChild.nodeType === 3 && sub.firstChild.data === full)){
+    sub.classList.remove('kyf-marquee');
+    sub.textContent = full;
+  }
   if(!sub.offsetParent) return; // page non affichée : rien à mesurer, on reste en texte simple
   const small  = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
   const calm   = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
