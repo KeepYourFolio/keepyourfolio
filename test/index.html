@@ -16189,28 +16189,12 @@ document.addEventListener('keydown', (e)=>{
         <input id="achatFilter" placeholder="Filtrer…" style="background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text);font-family:'Inter',sans-serif;font-size:10px;padding:3px 8px;outline:none;width:100px;border-radius:4px" oninput="filterAchats()">
         <!-- Bouton + ORDRE unifié -->
         <div style="position:relative" id="transOrderBtn">
-          <button onclick="toggleTransMenu()"
+          <button onclick="openAddTransaction('achat')"
             style="font-family:'Inter',sans-serif;font-size:11px;padding:3px 10px;border-radius:4px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--accent);cursor:pointer;letter-spacing:.5px;display:flex;align-items:center;gap:5px"
             onmouseover="this.style.background='#f0b429';this.style.color='#000'"
             onmouseout="this.style.background='var(--btn-secondary-bg)';this.style.color='var(--accent)'">
-            + ORDRE <span style="font-size:9px;opacity:.7">▾</span>
+            + ORDRE
           </button>
-          <div id="transOrderMenu" style="display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:999;
-            background:var(--bg2);border:1px solid var(--border2);border-radius:6px;
-            box-shadow:0 8px 24px rgba(0,0,0,0.3);overflow:hidden;min-width:110px">
-            <div onclick="openAddTransaction('achat');toggleTransMenu()"
-              style="font-family:'Inter',sans-serif;font-size:11px;font-weight:700;padding:8px 14px;cursor:pointer;color:var(--green);letter-spacing:.5px;transition:background .1s"
-              onmouseover="this.style.background=kyfSc('rgba(0,212,170,0.1)')"
-              onmouseout="this.style.background='transparent'">
-              ↗ ACHAT
-            </div>
-            <div onclick="openAddTransaction('vente');toggleTransMenu()"
-              style="font-family:'Inter',sans-serif;font-size:11px;font-weight:700;padding:8px 14px;cursor:pointer;color:var(--red);letter-spacing:.5px;border-top:1px solid var(--border);transition:background .1s"
-              onmouseover="this.style.background=kyfSc('rgba(255,69,96,0.1)')"
-              onmouseout="this.style.background='transparent'">
-              ↘ VENTE
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -17262,6 +17246,14 @@ function kyfBackupNudgeState(){   // { show, never, days, blocked, notPersisted 
   const never = days === null || isNaN(days);
   return { show: blocked || (hasData && (never || days >= 7)), never:never, days:days, blocked:blocked, notPersisted: window._kyfPersisted === false, syncOn: kyfSyncOn() };
 }
+// Pop-up d'accueil (étapes 1 à 3, guide) encore à l'écran : les notifications automatiques attendent le tableau de bord
+function kyfSurAccueil(){
+  return ['kyfSplash','kyfWelcomeModal','modalWelcome','modalOnboardingChoice'].some(id => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; });
+}
+function kyfApresAccueil(fn){
+  if(kyfSurAccueil()) setTimeout(() => kyfApresAccueil(fn), 1500);
+  else fn();
+}
 function kyfBackupNudgeClose(){ document.getElementById('kyfBackupNudge')?.remove(); try{ sessionStorage.setItem('kyf-nudge-off', '1'); }catch(e){} }
 function kyfBackupNudgeNow(){ kyfBackupNudgeClose(); try{ exportConfig({ quick:true }); }catch(e){ kyfQuickToast('Sauvegarde impossible : ' + e.message); } }
 function kyfBackupNudge(){
@@ -17269,6 +17261,7 @@ function kyfBackupNudge(){
     if(window.__kyfDemo || document.getElementById('kyfBackupNudge')) return;
     try{ if(sessionStorage.getItem('kyf-nudge-off') === '1') return; }catch(e){}
     const st = kyfBackupNudgeState(); if(!st.show) return;
+    if(!st.blocked && kyfSurAccueil()){ setTimeout(kyfBackupNudge, 1500); return; }   // stockage bloqué : indispensable, affiché tout de suite
     const b = document.createElement('div'); b.id = 'kyfBackupNudge'; b.setAttribute('role', 'status');
     b.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:100000;width:min(560px,94vw);box-sizing:border-box;background:var(--bg2);border:1px solid #f0b429;border-radius:12px;padding:14px 16px;font-family:Inter,sans-serif;font-size:12px;line-height:1.6;color:var(--text2);box-shadow:0 10px 36px rgba(0,0,0,.35)';
     const head = st.blocked ? 'Votre navigateur bloque le stockage : rien ne sera conservé.' : st.never ? 'Vos données ne sont pas encore sauvegardées.' : 'Dernière sauvegarde il y a ' + st.days + ' jours.';
@@ -53740,6 +53733,7 @@ function kyfVersionBanner(nouvelle){
   try{
     if(document.getElementById('kyfVerBar')) return;
     if(sessionStorage.getItem('kyf-ver-ferme') === nouvelle) return;   // fermée pour cette version : on n'insiste pas dans la session
+    if(kyfSurAccueil()){ setTimeout(() => kyfVersionBanner(nouvelle), 1500); return; }
     const bar = document.createElement('div'); bar.id = 'kyfVerBar'; bar.setAttribute('role', 'status');
     bar.className = 'kyf-glass-notif';
     bar.style.cssText = 'bottom:18px;z-index:2147483000;box-sizing:border-box;width:max-content;max-width:min(460px,92vw)';
@@ -57461,7 +57455,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // une seule fois, sinon l'utilisateur ne voit jamais le message.
     if (localStorage.getItem('kyf-intraday-restored-pending')) {
       localStorage.removeItem('kyf-intraday-restored-pending');
-      setTimeout(() => { if (typeof kyfNotifyIntradayRestored === 'function') kyfNotifyIntradayRestored(); }, 1800);
+      setTimeout(() => kyfApresAccueil(() => { if (typeof kyfNotifyIntradayRestored === 'function') kyfNotifyIntradayRestored(); }), 1800);
     }
   }
 });
@@ -59486,6 +59480,7 @@ function refreshAfterCatchup(){
 }
 
 function showCatchupBanner(days) {
+  if(kyfSurAccueil()) return;   // simple indicateur de progression : inutile sur les pop-up d’accueil
   let el = document.getElementById('_catchupBanner');
   if (!el) {
     el = document.createElement('div');
@@ -59643,7 +59638,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   // kyfPullSnapshotsMissing lit KYF_Snapshots, indépendant de KYF_Data lu par
   // kyfPullOnStartup - lancé en parallèle au lieu d'attendre la fin du pull.
   if(typeof kyfPullSnapshotsMissing==='function') kyfPullSnapshotsMissing();
-  try{ if(sessionStorage.getItem('kyf-pull-reload-toast')){ sessionStorage.removeItem('kyf-pull-reload-toast'); setTimeout(()=>{ if(typeof showToast==='function') showToast('Données mises à jour depuis votre sauvegarde Google'); }, 1200); } }catch(e){}
+  try{ if(sessionStorage.getItem('kyf-pull-reload-toast')){ sessionStorage.removeItem('kyf-pull-reload-toast'); setTimeout(()=>kyfApresAccueil(()=>{ if(typeof showToast==='function') showToast('Données mises à jour depuis votre sauvegarde Google'); }), 1200); } }catch(e){}
   if(typeof kyfPullOnStartup!=='function') kyfStartupPullDone();
   if(typeof kyfPullOnStartup==='function') kyfPullOnStartup().then(()=>{
     console.log('[KYF Sync] Pull démarrage terminé');
@@ -61491,20 +61486,6 @@ function renderHeatmapDistribution(){
 let _transFilter = 'all';
 let _transPage = 0;
 const _transPerPage = 10;
-function toggleTransMenu(){
-  const m = document.getElementById('transOrderMenu');
-  if(!m) return;
-  const open = m.style.display === 'block';
-  m.style.display = open ? 'none' : 'block';
-  if(!open){
-    setTimeout(()=> document.addEventListener('click', function _close(e){
-      if(!document.getElementById('transOrderBtn')?.contains(e.target)){
-        m.style.display='none';
-        document.removeEventListener('click',_close);
-      }
-    }),10);
-  }
-}
 function setTransFilter(type){
   _transFilter = type;
   _transPage = 0; // revenir à la première page à chaque changement de filtre
@@ -64910,7 +64891,9 @@ async function kyfRpAcctRestore(id){
     const mk = (txt, fn, main) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = txt; x.className = 'kyf-draft-btn' + (main ? ' is-main' : ''); x.onclick = fn; return x; };
     b.appendChild(mk('Reprendre', () => { fill(m, pending[m.id] || d); delete pending[m.id]; b.remove(); }, true));
     b.appendChild(mk('Ignorer', () => { const o = load(); delete o[m.id]; save(o); delete pending[m.id]; b.remove(); }));
-    const host = m.querySelector(':scope > [role="dialog"]') || m;   // 2.16.0.145 : la bannière va dans la fenêtre, pas à côté (fond flex)
+    let host = m.querySelector(':scope > [role="dialog"]') || m;
+    if(host === m){ const cs = getComputedStyle(m), k = [...m.children].filter(c => !/^(STYLE|SCRIPT)$/.test(c.tagName));   // fond centré (flex) à une seule fenêtre : le bandeau va dedans
+      if(k.length === 1 && cs.display === 'flex' && cs.flexDirection === 'row') host = k[0]; }   // 2.16.0.145 : la bannière va dans la fenêtre, pas à côté (fond flex)
     try{ if((parseFloat(getComputedStyle(host).paddingLeft) || 0) < 8) b.classList.add('is-flush'); }catch(e){}   // fenêtre sans marge intérieure : le bandeau garde ses propres marges
     host.insertBefore(b, host.firstChild);
   }
@@ -72298,10 +72281,18 @@ function contactDownloadCopy(){
   </div>
 </div>
 <div id="modalAddTransaction" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center">
-  <div style="width:min(440px,94vw);background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:22px;font-family:'Inter',sans-serif;box-shadow:0 12px 48px rgba(0,0,0,0.4)">
+  <div role="dialog" aria-labelledby="transModalTitle" style="width:min(820px,95vw);max-height:90vh;overflow-y:auto;box-sizing:border-box;background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:26px 30px;font-family:'Inter',sans-serif;box-shadow:0 12px 48px rgba(0,0,0,0.4)">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
       <div id="transModalTitle" style="font-size:13px;font-weight:700;color:var(--text);letter-spacing:.5px">+ ACHAT ETF/ACTION</div>
       <button type="button" onclick="closeAddTransaction()" class="kyf-modal-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <style>.kyf-tr2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kyf-tr2>div+div{padding-left:30px;border-left:1px solid var(--border2)}.kyf-tr2>div:first-child{padding-right:30px}.trans-type-pill,.trans-env-pill{transition:background .15s}.trans-type-pill:not(.on):hover,.trans-env-pill:not(.on):hover{background:var(--hov-bg)!important}@media (max-width:760px){.kyf-tr2{grid-template-columns:minmax(0,1fr)}.kyf-tr2>div:first-child{padding-right:0}.kyf-tr2>div+div{padding-left:0;border-left:none}}</style>
+    <div class="kyf-tr2" style="margin-bottom:12px">
+    <div>
+    <input type="text" id="transInputType" value="achat" tabindex="-1" aria-hidden="true" style="display:none" onchange="transSetType(this.value)">
+    <div id="transTypePills" role="group" aria-label="Type d'ordre" style="display:flex;gap:6px;margin-bottom:16px">
+      <button type="button" data-type="achat" onclick="transSetType('achat')" class="trans-env-pill trans-type-pill">↗ ACHAT</button>
+      <button type="button" data-type="vente" onclick="transSetType('vente')" class="trans-env-pill trans-type-pill">↘ VENTE</button>
     </div>
     <!-- Ticker + Nom -->
     <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-bottom:12px;position:relative">
@@ -72346,8 +72337,10 @@ function contactDownloadCopy(){
       <div id="transSourcePills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
       <div style="font-size:9px;color:var(--text3);margin-top:6px;line-height:1.5">Le solde du livret baisse du montant de l'achat, frais compris, et un mouvement est ajouté à son journal. Supprimer l'achat rend la somme.</div>
     </div>
+    </div>
+    <div>
     <!-- Qté + Prix -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px">
       <div>
         <div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:6px">QUANTITÉ</div>
         <div style="display:flex;align-items:stretch;border-radius:8px;border:1px solid var(--border2);overflow:hidden;background:var(--btn-secondary-bg);transition:border-color .15s" id="transQtyWrap">
@@ -72376,7 +72369,7 @@ function contactDownloadCopy(){
       </div>
     </div>
     <!-- Frais + PRU vente -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px">
       <div>
         <div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:6px">FRAIS (€)</div>
         <div style="display:flex;align-items:stretch;border-radius:8px;border:1px solid var(--border2);overflow:hidden;background:var(--btn-secondary-bg);transition:border-color .15s" id="transFraisWrap">
@@ -72408,6 +72401,8 @@ function contactDownloadCopy(){
     <!-- Résumé masqué tant qu'il est vide (#transResume:empty) : les boutons remontent sous les champs -->
     <style>#transResume:empty{display:none}</style>
     <div id="transResume" style="background:rgba(255,255,255,0.04);border-radius:8px;padding:6px 10px;font-size:10px;color:var(--text3);margin-bottom:12px"></div>
+    </div>
+    </div>
     <!-- Boutons -->
     <div style="display:flex;gap:10px;justify-content:flex-end">
       <button onclick="closeAddTransaction()" style="font-family:'Inter',sans-serif;font-size:9px;font-weight:700;padding:8px 18px;border-radius:6px;border:1px solid var(--border2);background:none;color:var(--text3);cursor:pointer;transition:background .15s" onmouseover="this.style.background='var(--hov-bg)'" onmouseout="this.style.background='none'">ANNULER</button>
@@ -74053,16 +74048,28 @@ function loadEtfTransactions(){
 }
 
 // ── Modal ─────────────────────────────────────────────────────
+// Bascule ACHAT / VENTE dans le pop-up : la saisie en cours est conservée
+function transSetType(type, garderEnv){
+  _transType = type === 'vente' ? 'vente' : 'achat';
+  const v = _transType === 'vente';
+  document.getElementById('transInputType').value = _transType;
+  document.querySelectorAll('#transTypePills .trans-type-pill').forEach(b => {
+    const on = b.dataset.type === _transType; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  });
+  document.getElementById('transModalTitle').textContent = v ? '+ VENTE ETF/ACTION' : '+ ACHAT ETF/ACTION';
+  document.getElementById('transPrixLabel').textContent = v ? 'PRIX VENTE (€)' : 'PRIX ACHAT (€)';
+  document.getElementById('transVenteExtra').style.display = v ? 'block' : 'none';
+  document.getElementById('transConfirmBtn').style.background = v ? 'var(--red)' : 'var(--green)';
+  document.getElementById('transConfirmBtn').style.color = v ? '#fff' : '#000';
+  _transSug.type = _transType;
+  if(!garderEnv){ transSetEnv(document.getElementById('transInputEnv').value || 'PEA'); updateTransResume(); }
+}
 function openAddTransaction(type){
   _transType = type;
   const modal = document.getElementById('modalAddTransaction');
   if(!modal) return;
   modal.style.display = 'flex';
-  document.getElementById('transModalTitle').textContent = type === 'achat' ? '+ ACHAT ETF/ACTION' : '+ VENTE ETF/ACTION';
-  document.getElementById('transPrixLabel').textContent = type === 'achat' ? 'PRIX ACHAT (€)' : 'PRIX VENTE (€)';
-  document.getElementById('transVenteExtra').style.display = type === 'vente' ? 'block' : 'none';
-  document.getElementById('transConfirmBtn').style.background = type === 'achat' ? 'var(--green)' : 'var(--red)';
-  document.getElementById('transConfirmBtn').style.color = type === 'achat' ? '#000' : '#fff';
+  transSetType(type, true);
   kyfDateSetValue('transInputDate', (function(){ const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'); })());
   document.getElementById('transInputDateBtn')?.classList.remove('kyf-date-future');
   window._transCpt = '';
@@ -74074,7 +74081,6 @@ function openAddTransaction(type){
   // Liste de résultats KYF (transTickerSuggestions) à la place de la datalist native du navigateur
   tickerInput.removeAttribute('list');
   document.getElementById('transTickerList')?.remove();
-  _transSug.type = type;
   transTickerSugClose();
 
   tickerInput.oninput = function(ev){
@@ -74086,7 +74092,7 @@ function openAddTransaction(type){
     if(pos){
       if(pos.enveloppe){ if(kyfMcEnv(pos.enveloppe)) window._transCpt = kyfCptOf(pos.enveloppe, pos); transSetEnv(pos.enveloppe); }
       document.getElementById('transInputNom').value = pos.name || '';
-      if(type === 'vente'){
+      if(_transType === 'vente'){
         document.getElementById('transInputPRU').value = pos.pru || '';
         // Pré-remplir le prix avec le cours actuel si disponible
         const lp = window._lp || {};
