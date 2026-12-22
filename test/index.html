@@ -9374,10 +9374,13 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
           <button type="button" id="pfr-max" class="pf-tab on" onclick="setPfr('max','MAX')" title="Tout l'historique">MAX</button>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+          <div id="pfEnvWrap" style="position:relative;display:flex">
           <div style="display:flex;gap:2px;border:1px solid var(--border2);border-radius:5px;overflow:hidden">
             <button id="pfv-total"  onclick="setPfView('total')"  title="Tout le patrimoine (comme la carte VALORISATION)" class="pfv-btn kyf-toggle-active" style="font-family:'Inter',sans-serif;font-size:9px;padding:2px 7px;border:none;background:#f0b429;color:#000;cursor:pointer;transition:background .15s,color .15s" onmouseover="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--hov-bg)';this.style.color='var(--text)'}" onmouseout="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text2)'}">TOTAL</button>
-            <button id="pfv-etf"    onclick="setPfView('etf')"    class="pfv-btn" style="font-family:'Inter',sans-serif;font-size:9px;padding:2px 7px;border:none;background:var(--btn-secondary-bg);color:var(--text2);cursor:pointer;transition:background .15s,color .15s" onmouseover="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--hov-bg)';this.style.color='var(--text)'}" onmouseout="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text2)'}">ETF</button>
+            <button id="pfv-etf"    onclick="kyfPfEnvToggle(event)" aria-haspopup="listbox" aria-expanded="false"    class="pfv-btn" style="font-family:'Inter',sans-serif;font-size:9px;padding:2px 7px;border:none;background:var(--btn-secondary-bg);color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .15s,color .15s" onmouseover="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--hov-bg)';this.style.color='var(--text)'}" onmouseout="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text2)'}"><span id="pfvEtfLabel">ETF</span><svg aria-hidden="true" width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
             <button id="pfv-crypto" onclick="setPfView('crypto')" class="pfv-btn" style="font-family:'Inter',sans-serif;font-size:9px;padding:2px 7px;border:none;background:var(--btn-secondary-bg);color:var(--text2);cursor:pointer;transition:background .15s,color .15s" onmouseover="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--hov-bg)';this.style.color='var(--text)'}" onmouseout="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text2)'}">CRYPTO</button>
+          </div>
+          <div id="pfEnvMenu" role="listbox" aria-label="Enveloppe affichée" style="display:none;position:absolute;bottom:calc(100% + 4px);left:0;z-index:999;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:4px;min-width:132px;box-shadow:0 6px 20px rgba(0,0,0,.35)"><button type="button" role="option" class="pfbm-btn" id="pfenv-etf" onclick="kyfPfEnvPick('etf')"><span>ETF / Actions</span><svg class="pfbm-ck" aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg></button><button type="button" role="option" class="pfbm-btn" id="pfenv-pea" onclick="kyfPfEnvPick('pea')"><span>PEA</span><svg class="pfbm-ck" aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg></button><button type="button" role="option" class="pfbm-btn" id="pfenv-cto" onclick="kyfPfEnvPick('cto')"><span>CTO</span><svg class="pfbm-ck" aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg></button></div>
           </div>
           <!-- Benchmark dropdown -->
           <div style="position:relative" id="pfbmWrap">
@@ -37905,6 +37908,65 @@ function kyfViewColor(v){
   if(v === 'crypto') return light ? '#00a070' : '#00e0a8';
   return null;
 }
+// Vues PEA et CTO : même courbe que ETF / Actions, limitée aux titres de l'enveloppe (détail par titre enregistré dans chaque séance, _etfp)
+function kyfPfIsEnv(v){ return v === 'pea' || v === 'cto'; }
+function kyfPfEnvRows(snaps, view){
+  const envs = view === 'pea' ? ['PEA','PEA-PME'] : ['CTO'];
+  const up = t => String(t || '').toUpperCase();
+  const trans = etfTransLoad().filter(t => t && t.ticker && t.date && (t.type === 'achat' || t.type === 'vente'))
+    .map(t => ({ k: up(t.ticker), env: kyfTradeEnv(t), d: kyfTwrIsoDate_(t.date), q: (t.type === 'achat' ? 1 : -1) * (parseFloat(t.qty) || 0) }));
+  const lines = {};
+  ETF.forEach(e => { if(!e.ticker) return; const k = up(e.ticker), o = lines[k] || (lines[k] = {}), en = e.enveloppe || 'PEA'; o[en] = (o[en] || 0) + (parseFloat(e.qty) || 0); });
+  // Part du titre détenue dans l'enveloppe à la date de la séance : quantités actuelles, opérations postérieures défaites
+  const share = (k, date) => {
+    const q = Object.assign({}, lines[k] || {});
+    trans.forEach(t => { if(t.k === k && t.d > date) q[t.env] = (q[t.env] || 0) - t.q; });
+    let tot = 0, mine = 0;
+    Object.keys(q).forEach(en => { const v = Math.max(0, q[en]); tot += v; if(envs.indexOf(en) > -1) mine += v; });
+    if(tot > 1e-9) return mine / tot;
+    const last = trans.filter(t => t.k === k).pop();
+    const en = last ? last.env : (Object.keys(lines[k] || {})[0] || 'PEA');
+    return envs.indexOf(en) > -1 ? 1 : 0;
+  };
+  const rows = []; let prev = null, idx = 1, gain = 0;
+  [...snaps].sort((a, b) => a.ts - b.ts).forEach(s => {
+    if(!s._etfp) return;                     // séance sans détail par titre : on ne devine pas
+    const cur = {}; let val = 0;
+    Object.keys(s._etfp).forEach(t => { const x = s._etfp[t], sh = share(up(t), s.date); if(sh > 0){ cur[t] = { px: x[0], v: x[1] * sh }; val += x[1] * sh; } });
+    if(!rows.length && !(val > 0)) return;
+    // Performance : variation des cours des titres détenus à la séance précédente (achats et apports exclus)
+    if(prev){
+      let dv = 0, base = 0;
+      Object.keys(prev).forEach(t => { const a = prev[t], x = s._etfp[t]; if(!x || !(a.px > 0) || !(x[0] > 0)) return; const r = x[0] / a.px; if(r < 0.5 || r > 2) return; dv += a.v * (r - 1); base += a.v; });
+      if(base > 0){ idx *= 1 + dv / base; gain += dv; }
+    }
+    prev = cur;
+    rows.push([s.ts, val, idx, false, gain]);
+  });
+  return rows;
+}
+function kyfPfViewSync(){
+  const fam = _pfView === 'etf' || kyfPfIsEnv(_pfView);
+  ['total','etf','crypto'].forEach(v => { const btn = document.getElementById('pfv-' + v); if(!btn) return; const active = v === 'etf' ? fam : v === _pfView; btn.classList.toggle('kyf-toggle-active', active); btn.style.background = active ? '#f0b429' : 'var(--btn-secondary-bg)'; btn.style.color = active ? '#000' : 'var(--text2)'; });
+  const lbl = document.getElementById('pfvEtfLabel'); if(lbl) lbl.textContent = kyfPfIsEnv(_pfView) ? _pfView.toUpperCase() : 'ETF';
+  ['etf','pea','cto'].forEach(v => { const b = document.getElementById('pfenv-' + v); if(!b) return; const on = v === _pfView; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+}
+function kyfPfEnvClose(){
+  const m = document.getElementById('pfEnvMenu'), t = document.getElementById('pfv-etf');
+  if(m) m.style.display = 'none'; if(t) t.setAttribute('aria-expanded', 'false');
+  document.removeEventListener('mousedown', kyfPfEnvOutside, true); document.removeEventListener('keydown', kyfPfEnvKey, true);
+}
+function kyfPfEnvOutside(e){ const w = document.getElementById('pfEnvWrap'); if(w && !w.contains(e.target)) kyfPfEnvClose(); }
+function kyfPfEnvKey(e){ if(e.key === 'Escape') kyfPfEnvClose(); }
+function kyfPfEnvToggle(ev){
+  if(ev) ev.stopPropagation();
+  const m = document.getElementById('pfEnvMenu'), t = document.getElementById('pfv-etf'); if(!m) return;
+  if(m.style.display === 'block'){ kyfPfEnvClose(); return; }
+  kyfPfViewSync();
+  m.style.display = 'block'; if(t) t.setAttribute('aria-expanded', 'true');
+  document.addEventListener('mousedown', kyfPfEnvOutside, true); document.addEventListener('keydown', kyfPfEnvKey, true);
+}
+function kyfPfEnvPick(v){ kyfPfEnvClose(); setPfView(v); }
 function setPfView(v){ _pfView=v; localStorage.setItem('kyf-pf-view',v); renderPfFullChart(); }
 function setPfRange(r){ _pfRange=r; localStorage.setItem('kyf-pf-range',r); renderPfFullChart(); }
 
@@ -38304,12 +38366,12 @@ function kyfPfGrey(c, cfg, on){
 function renderPfFullChart(){
   const ctx = document.getElementById('pfFullChart'); if(!ctx) return;
   try{ kyfPfBmSync(); }catch(e){}
-  const _pfGreyCfg = { kind: 'line', msg: _pfView === 'crypto' ? 'Aucune crypto suivie pour l\'instant' : 'Aucune position ETF / action suivie pour l\'instant' };
+  const _pfGreyCfg = { kind: 'line', msg: _pfView === 'crypto' ? 'Aucune crypto suivie pour l\'instant' : kyfPfIsEnv(_pfView) ? 'Pas encore assez de séances pour le ' + _pfView.toUpperCase() : 'Aucune position ETF / action suivie pour l\'instant' };
 
   // Source : les séances (snapshots), lues selon la vue de CE graphique. Avant : si HIST était déjà rempli par une autre
   // page (Historique, Heatmap, Bilan… avec SA vue), la courbe le réutilisait → « Total » et « Crypto » montraient les ETF.
   // Seul un historique venu du Google Sheet (_fromGAS) reste prioritaire.
-  const useSnap = !(HIST && HIST.length > 0 && HIST[0] && HIST[0]._fromGAS);
+  const useSnap = kyfPfIsEnv(_pfView) || !(HIST && HIST.length > 0 && HIST[0] && HIST[0]._fromGAS);
   let rawData;
   let _useCash = false, _partialCash = false, _firstCashDate = null, _estCount = 0, _estFlag = null, _cashOfFn = null;
   // Face à un indice boursier, la courbe est une performance hors versements des placements : les espèces n'y entrent pas
@@ -38326,7 +38388,7 @@ function renderPfFullChart(){
     const _cashSnaps = snaps.filter(s => _cashOf(s) !== undefined);
     _useCash = _pfView === 'total' && _pfCash === 'tot' && !_idxMode && _cashSnaps.length >= 2;
     if(_useCash){ _partialCash = _cashSnaps.length < snaps.length; _firstCashDate = [..._cashSnaps].sort((a, b) => a.ts - b.ts)[0].ts; _estCount = _cashSnaps.filter(s => typeof s.cash !== 'number').length; _estFlag = s => typeof s.cash !== 'number'; _cashOfFn = _cashOf; }
-    rawData = [...(_useCash ? _cashSnaps : snaps)].sort((a,b)=>a.ts-b.ts).map(s => {
+    rawData = kyfPfIsEnv(_pfView) ? kyfPfEnvRows(snaps, _pfView) : [...(_useCash ? _cashSnaps : snaps)].sort((a,b)=>a.ts-b.ts).map(s => {
       if(_prevSnap){ try{ const dl = kyfSnapDelta(_prevSnap, s, _twrMode); if(dl.base > 0 && isFinite(dl.varEur)) _twrIdx *= 1 + dl.varEur / dl.base; if(isFinite(dl.varEur)) _cumGain += dl.varEur; }catch(e){} }
       _prevSnap = s;
       // « Total » = TOUT le patrimoine (ETF, crypto, AV/PER, immobilier, livrets, or, crowdfunding), comme la carte VALORISATION.
@@ -38341,11 +38403,18 @@ function renderPfFullChart(){
     const bmFromSnap = typeof buildBenchmarkFromSnaps === 'function' ? buildBenchmarkFromSnaps(snaps) : {};
     if(typeof mergeBenchmarkFromSnap === 'function') mergeBenchmarkFromSnap(bmFromSnap);
   }
+  kyfPfViewSync();
+  if(kyfPfIsEnv(_pfView) && rawData.length < 2){
+    if(charts.pfFull){ charts.pfFull.destroy(); charts.pfFull = null; }
+    kyfPfEmpty(false); kyfPfGrey(ctx, _pfGreyCfg, true);
+    ['pfHead', 'pfChipRow', 'pfLegend'].forEach(id => { const _h = document.getElementById(id); if(_h) _h.style.display = 'none'; });
+    return;
+  }
   if(!rawData.length){ if(charts.pfFull) charts.pfFull.destroy(); kyfPfGrey(ctx, _pfGreyCfg, false); kyfPfEmpty(true); return; }
   kyfPfEmpty(false);
   if(useSnap && _pfView !== 'total' && rawData.every(h => !(h[1] > 0))){
     if(charts.pfFull){ charts.pfFull.destroy(); charts.pfFull = null; }
-    ['total','etf','crypto'].forEach(v=>{ const btn=document.getElementById('pfv-'+v); if(!btn) return; const active=v===_pfView; btn.classList.toggle('kyf-toggle-active', active); btn.style.background=active?'#f0b429':'var(--btn-secondary-bg)'; btn.style.color=active?'#000':'var(--text2)'; });
+    kyfPfViewSync();
     kyfPfGrey(ctx, _pfGreyCfg, true);
     ['pfHead', 'pfChipRow'].forEach(id => { const _h = document.getElementById(id); if(_h) _h.style.display = 'none'; });
     return;
@@ -38383,17 +38452,17 @@ function renderPfFullChart(){
   if(charts.pfFull) charts.pfFull.destroy();
   const d = chartDefaults();
   // Utilise chartPrefs.lineColor pour TOTAL (évite le flash jaune par défaut avant applyChartPrefs)
-  const viewColDefault = (_pfView==='etf' || _pfView==='crypto') ? kyfViewColor(_pfView) : (typeof chartPrefs !== 'undefined' && chartPrefs.lineColor ? chartPrefs.lineColor : '#f0b429');
+  const viewColDefault = (_pfView==='etf' || _pfView==='crypto' || kyfPfIsEnv(_pfView)) ? kyfViewColor(_pfView==='crypto' ? 'crypto' : 'etf') : (typeof chartPrefs !== 'undefined' && chartPrefs.lineColor ? chartPrefs.lineColor : '#f0b429');
   // 2.20.2.18 : vues ETF et Crypto en vert (plus-value) ou rouge (moins-value) sur la période affichée, achats et apports exclus
   let viewCol = viewColDefault;
-  const _gainView = _pfView === 'etf' || _pfView === 'crypto';
+  const _gainView = _pfView === 'etf' || _pfView === 'crypto' || kyfPfIsEnv(_pfView);
   if(_gainView && data.length){
     const a = data[0], z = data[data.length - 1];
     const up = (useSnap && a[2] > 0 && z[2] > 0) ? z[2] >= a[2] - 1e-9 : z[1] >= a[1];
     const css = String(getCSSVar(up ? '--green' : '--red') || '').trim();
     viewCol = /^#[0-9a-f]{6}$/i.test(css) ? css : (up ? '#00a070' : '#e5484d');
   }
-  const viewLbl = (_pfView==='etf' ? 'ETF/Actions' : _pfView==='crypto' ? 'Crypto' : (_useCash ? 'Total, espèces comprises' : 'Total'))
+  const viewLbl = (kyfPfIsEnv(_pfView) ? _pfView.toUpperCase() : _pfView==='etf' ? 'ETF/Actions' : _pfView==='crypto' ? 'Crypto' : (_useCash ? 'Total, espèces comprises' : 'Total'))
     + ((_pfBenchmark !== 'none' && _pfBenchmark !== 'INFLATION' && BENCHMARK_DATA[_pfBenchmark]?.length > 0) ? ' (hors versements)' : '');
   const r=parseInt(viewCol.slice(1,3),16), g=parseInt(viewCol.slice(3,5),16), b=parseInt(viewCol.slice(5,7),16);
   const labels   = data.map(h => exD(h[0]));
@@ -38466,7 +38535,7 @@ function renderPfFullChart(){
     const _lastOf = arr => { for(let k = arr.length - 1; k >= 0; k--){ if(typeof arr[k] === 'number' && isFinite(arr[k])) return arr[k]; } return NaN; };
     const _bmNames = { SP500:'S&P 500', CAC40:'CAC 40', MSCIWorld:'MSCI World', INFLATION:'Inflation' };
     let _perf = null;
-    if((_pfView === 'etf' || _pfView === 'crypto') && useSnap && data.length){
+    if((_pfView === 'etf' || _pfView === 'crypto' || kyfPfIsEnv(_pfView)) && useSnap && data.length){
       const a = data[0], z = data[data.length - 1], eur = z[4] - a[4];
       if(a[2] > 0 && z[2] > 0 && isFinite(eur)) _perf = { eur: typeof kyfDc === 'function' ? kyfDc(eur) : eur, pct: (z[2] / a[2] - 1) * 100 };
     }
@@ -38476,7 +38545,7 @@ function renderPfFullChart(){
       useCash: _useCash, partial: _partialCash, firstCashDate: _firstCashDate, estCount: _estCount });
   }catch(e){}
   ['5j','15j','30j','6m','1a','max'].forEach(r2=>{ const btn=document.getElementById('pfr-'+r2); if(!btn) return; btn.classList.toggle('on', r2===_pfRange); btn.setAttribute('aria-pressed', r2===_pfRange ? 'true' : 'false'); });
-  ['total','etf','crypto'].forEach(v=>{ const btn=document.getElementById('pfv-'+v); if(!btn) return; const active=v===_pfView; btn.classList.toggle('kyf-toggle-active', active); btn.style.background=active?'#f0b429':'var(--btn-secondary-bg)'; btn.style.color=active?'#000':'var(--text2)'; });
+  kyfPfViewSync();
   ['none','SP500','CAC40','MSCIWorld','INFLATION'].forEach(b=>{ const btn=document.getElementById('pfbm-'+b); if(!btn) return; const active=b===_pfBenchmark; btn.classList.toggle('on', active); btn.setAttribute('aria-pressed', active ? 'true' : 'false'); });
 
   let _pfFullHoveredIdx  = null;
