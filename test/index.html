@@ -786,6 +786,7 @@ body.kyf-kpop-open .kpi{pointer-events:none}
 .pfbm-btn:hover,.pfbm-btn:focus-visible{background:var(--hov-bg);outline:none}
 .pfbm-btn.on{background:rgba(240,180,41,0.14);color:var(--accent)}
 .pfbm-btn.on:hover{background:rgba(240,180,41,0.2)}
+#kyfDcPickDrop .gs-result{box-sizing:border-box}
 #kyfDcPickDrop .gs-result.on:hover,#kyfDcPickDrop .gs-result.on.gs-active{background:rgba(240,180,41,0.2) !important}
 .pfbm-btn .pfbm-ck{opacity:0;flex-shrink:0}
 .pfbm-btn.on .pfbm-ck{opacity:1}
@@ -9295,7 +9296,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
   <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px;align-items:flex-start">
 
     <!-- Courbe de valorisation -->
-    <div class="card" id="courbeValorisationCard" style="flex:0 1 70%;max-width:70%;min-width:0;box-sizing:border-box">
+    <div class="card" id="courbeValorisationCard" style="flex:0 1 calc(68% - 7px);max-width:calc(68% - 7px);min-width:0;box-sizing:border-box">
       <div id="pfTop" style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 20px;margin-bottom:14px">
         <div id="pfTitleRow" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;min-width:0">
           <div class="card-title" style="margin-bottom:0"><span>COURBE DE VALORISATION</span> <span class="kyf-new-badge" data-new="voile" style="display:none;margin-left:6px;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none">NOUVEAU</span></div>
@@ -57409,7 +57410,7 @@ function renderIntradayChart(points){
 }
 
 // Ajuste la largeur de COURBE DE VALORISATION selon la disponibilité d'INTRADAY :
-// 70% (sans grow) quand Intraday est masqué, partage 50/50 avec Intraday quand il est actif
+// Largeur fixe de la courbe (68 %), que l'Intraday soit affiché ou non ; l'Intraday prend le reste
 function updateCourbeWidth(){
   const courbe = document.getElementById('courbeValorisationCard');
   if(!courbe) return;
@@ -57423,8 +57424,8 @@ function updateCourbeWidth(){
     intraday.style.flex = '0 1 calc(32% - 7px)';
     intraday.style.maxWidth = 'calc(32% - 7px)';
   } else {
-    courbe.style.flex = '0 1 70%';
-    courbe.style.maxWidth = '70%';
+    courbe.style.flex = '0 1 calc(68% - 7px)';   // même largeur avec ou sans Intraday : la courbe ne se redessine pas à son arrivée
+    courbe.style.maxWidth = 'calc(68% - 7px)';
   }
 }
 
@@ -83802,7 +83803,7 @@ function kyfDcMenu(){   // menu de choix de la devise, directement sous le bouto
   kyfCSelCloseAll();
   kyfCSelBuildDrop('kyfDcPick', KYF_DC_LIST.map(c => ({ value: c, label: c === 'CHF' ? 'CHF' : c + ' ' + KYF_DC_SYM[c] })));
   const pref = kyfDcPref();
-  d.style.padding = '4px';   // mêmes lignes que les menus INDICE et ETF / PEA / CTO : choix en orange avec coche
+  d.style.padding = '4px'; d.style.boxSizing = 'border-box'; d.style.maxHeight = 'none'; d.style.overflow = 'hidden';   // 4 devises : jamais d'ascenseur   // mêmes lignes que les menus INDICE et ETF / PEA / CTO : choix en orange avec coche
   d.querySelectorAll('.gs-result').forEach(it => { it.removeAttribute('style'); it.classList.add('pfbm-btn'); it.classList.toggle('on', it.dataset.val === pref);
     it.insertAdjacentHTML('beforeend', '<svg class="pfbm-ck" aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>'); });
   if(!d._kyfTip){ d._kyfTip = new MutationObserver(() => { if(d.style.display === 'block') b.removeAttribute('title'); else kyfDcChip(); }); d._kyfTip.observe(d, { attributes:true, attributeFilter:['style'] }); }
