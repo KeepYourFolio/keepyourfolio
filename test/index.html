@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.21.0.01
+  @version     : Beta 2.21.0.02
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5913,7 +5913,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.21.0.01</div>
+  <div class="kl-ver">Beta 2.21.0.02</div>
 </div>
 <script>
 (function(){
@@ -8798,7 +8798,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.21.0.01</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.21.0.02</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -24377,8 +24377,11 @@ function showPage(id,tab,fromPopstate){
   if(id === 'autres'){ try{ kyfAutRender(); }catch(e){} try{ kyfNewBadgeSeen('autres'); }catch(e){} }
   if(id === 'plp'){ try{ kyfNewBadgeSeen('plp'); }catch(e){} }
   if(id === 'or') try{
+    // 2.21.0.02 : cours en cache lus avant le dessin ; second dessin seulement si les cours ont changé
+    const _sig = () => ['or','argent','platine','palladium'].map(k => window._orSpotPrices?.[k] || 0).join('|');
+    const _p = fetchOrSpotPrices(), _avant = _sig();
     renderOr();
-    fetchOrSpotPrices().then(()=>renderOr()).catch(()=>{});
+    _p.then(()=>{ if(_sig() !== _avant) renderOr(); }).catch(()=>{});
   }catch(e){}
   if(id === 'assurance') try{ renderAV(); }catch(e){}
   if(id === 'av-comparateur') try{ avCompRender(); }catch(e){}
@@ -24408,10 +24411,11 @@ function showPage(id,tab,fromPopstate){
   if(id==='heatmap'){try{renderHeatmap();}catch(e){} return;}
   // Toujours re-rendre à chaque visite
   if(id==='portfolio') try{renderMensuelBarChart(); renderStatsBlock();}catch(e){}
+  if(id==='dashboard' && window._pfAPlusTard && renderedPages.has(id)) try{ renderPfFullChart(); }catch(e){}
   if(!renderedPages.has(id)){
     renderedPages.add(id);
     if(id==='dashboard') try{renderPfFullChart(); renderAllocDonut(window._lp||{}); }catch(e){}
-    else if(id==='historique') try{renderHistPage(); renderMensuelBarChart(); renderPfFullChart();}catch(e){}
+    else if(id==='historique') try{ const _n = window._mbN; renderHistPage(); if(window._mbN === _n) renderMensuelBarChart(); renderPfFullChart();}catch(e){}
     else if(id==='alertes') try{renderAlertes();}catch(e){}
     else if(id==='geo') try{renderGeo();}catch(e){}
     else if(id==='transactions') try{
@@ -38381,6 +38385,8 @@ function kyfPfGrey(c, cfg, on){
 }
 function renderPfFullChart(){
   const ctx = document.getElementById('pfFullChart'); if(!ctx) return;
+  // 2.21.0.02 : tableau de bord caché, on ne dessine pas ; la courbe sera dessinée à son prochain affichage
+  { const _pg = ctx.closest('.page'); if(_pg && !_pg.classList.contains('active')){ window._pfAPlusTard = true; return; } window._pfAPlusTard = false; }
   try{ kyfPfBmSync(); }catch(e){}
   // Vue PEA / CTO au tout premier rendu : le journal des opérations est défini plus bas dans le fichier, on dessine dès qu'il est chargé
   if(kyfPfIsEnv(_pfView) && (typeof etfTransLoad !== 'function' || typeof kyfTradeEnv !== 'function')){
@@ -51357,7 +51363,7 @@ function kyfMensuelFit(n){
   if(note) note.style.display = 'none';
   cw.style.height = n === 1 ? '110px' : '180px';
 }
-function renderMensuelBarChart(){
+function renderMensuelBarChart(){ window._mbN = (window._mbN || 0) + 1;
   // Cibler le canvas de la page active
   const id = currentPage === 'portfolio' ? 'mensuelBarChart2' : 'mensuelChart';
   const yearTabsId = currentPage === 'portfolio' ? 'mensuelYearTabs2' : 'mensuelYearTabs';
@@ -68646,7 +68652,7 @@ async function confirmAddCryptoPosition(){
   document.getElementById('addCryptoSearchInput').focus();
 }
 
-function renderCryptoAll(){
+function renderCryptoAll(){ window._cryRendu = (window._cryRendu || 0) + 1;
   try{ kyfCryFetch15(); }catch(_){}
   try{ kyfCryTituSync(); }catch(_){}
   renderCryptoKPIs();
@@ -69996,7 +70002,7 @@ let _cryptoRefreshInterval = null;
 function initCryptoPage(){
   cryptoLoad();
   setTimeout(()=>setCryptoDevise(_cryptoDevise), 50);
-  renderCryptoAll();
+  const _n = window._cryRendu;
   // Ouvrir sur le dernier sous-menu utilisé (PORTEFEUILLE par défaut) - appel direct plutôt que différé via
   // setTimeout(0) : ce délai, même minime, peut être throttlé par le
   // navigateur dans les mêmes conditions que le préchargement des prix
@@ -70006,6 +70012,7 @@ function initCryptoPage(){
   // appel qui ne fait que du DOM déjà prêt à cet instant.
   switchCryptoTab(kyfCryptoTabSaved());
   if(!window._skipFetchCryptoOnInit) fetchCryptoPrices();
+  if(window._cryRendu === _n) renderCryptoAll();   // 2.21.0.02 : déjà dessiné depuis le cache des cours = pas de second dessin
   // Refresh automatique toutes les 60s
   if(_cryptoRefreshInterval) clearInterval(_cryptoRefreshInterval);
   _cryptoRefreshInterval = setInterval(()=>{
@@ -86271,6 +86278,8 @@ function kyfCashSubMarquee(){
   const sub = document.getElementById('kCashSub');
   if(!sub) return;
   const full = sub.dataset.full || sub.textContent;
+  // 2.21.0.02 : même texte, même largeur, défilement déjà en place : rien à refaire
+  if(sub.classList.contains('kyf-marquee') && sub.offsetParent && sub.dataset.mq === full + '|' + sub.clientWidth && sub.firstChild?.firstChild?.textContent === full && !sub.closest('.kpi-row--fan')) return;
   // Toujours repartir du texte simple : mesure honnête, et aucun reste d'animation
   // Remise à zéro seulement si nécessaire : réécrire le même texte avant chaque mesure forçait deux mises en page complètes par appel
   if(sub.classList.contains('kyf-marquee') || !(sub.childNodes.length === 1 && sub.firstChild.nodeType === 3 && sub.firstChild.data === full)){
@@ -86286,6 +86295,7 @@ function kyfCashSubMarquee(){
   const esc = (typeof escapeHtml === 'function') ? escapeHtml(full) : full.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   sub.innerHTML = '<span class="kyf-marquee-track"><span>' + esc + '</span><span aria-hidden="true">' + esc + '</span></span>';
   sub.classList.add('kyf-marquee');
+  sub.dataset.mq = full + '|' + sub.clientWidth;
   const track = sub.firstChild;
   const loop   = track.scrollWidth / 2;          // largeur d'un passage complet
   const travel = Math.max(8, loop / 30);          // ~30 px/s, lisible
@@ -88039,6 +88049,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.0.02 &middot; 22/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Affichage plus rapide : moins de graphiques redessinés pour rien</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.0.01 &middot; 22/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Sauvegarde : gros fichiers chiffrés restaurables, SCPI favorites, ordre des cartes et réglages inclus</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.0.00 &middot; 22/12/2026</div>
