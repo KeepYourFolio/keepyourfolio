@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.21.0.00
+  @version     : Beta 2.21.0.01
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5913,7 +5913,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.21.0.00</div>
+  <div class="kl-ver">Beta 2.21.0.01</div>
 </div>
 <script>
 (function(){
@@ -8798,7 +8798,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.21.0.00</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.21.0.01</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -21321,6 +21321,7 @@ function confirmRecoveryKey(){
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     _pendingCgxBlob = null;
+    try{ localStorage.setItem('kyf-last-backup', new Date().toISOString()); kyfBackupDotRefresh(); }catch(e){}
     addLog('infos', 'Export sécurisé réussi : fichier .cgx généré', 'io', 'lock');
     toggleIOPanel();
   }
@@ -21334,7 +21335,7 @@ function confirmRecoveryKey(){
 // Les données exportées (en octets UTF-8) sont limitées à 2 Mo ; le fichier .cgx contient deux copies chiffrées
 // en base64 (environ 2,7 fois la taille des données). L'import accepte donc jusqu'à 8 Mo : tout export accepté se réimporte.
 const KYF_IO_MAX_DATA_BYTES = 7 * 1024 * 1024;   // 2.8.7.06 : était 2 Mo, alors que l'import accepte 8 Mo (un gros historique ne pouvait plus être sauvegardé)
-const KYF_IO_MAX_FILE_BYTES = 8 * 1024 * 1024;
+const KYF_IO_MAX_FILE_BYTES = 24 * 1024 * 1024;   // 2.21.0.01 : un fichier chiffré pèse environ 2,7 fois les données (7 Mo donnent 19 Mo)
 function kyfByteLen(str){ return new Blob([str]).size; }
 // Date du jour dans le fuseau de l'appareil (toISOString donne la date UTC : décalée d'un jour entre minuit et 1h/2h en France)
 function kyfYmdLocal(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
@@ -21472,7 +21473,7 @@ function importConfig(input){
 
   // Vérification taille max 2MB
   if(file.size > KYF_IO_MAX_FILE_BYTES){
-    alert('Fichier trop volumineux (max 8 Mo)'); resetImportFileName();
+    alert('Fichier trop volumineux (max 24 Mo)'); resetImportFileName();
     return;
   }
 
@@ -66258,7 +66259,10 @@ const KYF_STORAGE_KEYS = [
 // KYF_WATCHED_PREFIXES plus haut (historique de patrimoine + journal
 // quotidien des alertes déclenchées). Sans ça, seul l'INDEX des snapshots
 // serait exporté/synchronisé, jamais leur contenu réel.
-const KYF_STORAGE_PREFIXES = ['kyf-snapshot-', 'kyf-alerts-'];
+const KYF_STORAGE_PREFIXES = ['kyf-snapshot-', 'kyf-alerts-', 'pea-kpi-order-'];
+// 2.21.0.01 : réglages d'affichage, sauvegardés dans les fichiers mais propres à chaque appareil (pas de synchro Google Sheets).
+const KYF_PREFS_APPAREIL = ['kyf-hide-crumb','kyf-entete-fige','kyf-or-papier-masque','kyf-env-solo','kyf-pf-cash','kyf-new-off','kyf-calm','kyf-noveil','kyf-notif-anim','kyfMobBtnHide'];
+KYF_STORAGE_KEYS.push('kyf-scpi-fav', ...KYF_PREFS_APPAREIL);
 // Filtre: n'exporte que les clés connues. Volontairement absentes : tout ce
 // qui est cache (kyf-*-cache*), consentement (pea-analytics-*), état UI
 // éphémère (kyf-*-collapsed, kyf-*-card-open-*), ou sensible
@@ -66420,7 +66424,8 @@ function kyfRestoreAtomic(data, opts){
   if(replace){
     const incoming = new Set(toWrite.map(e => e[0]));
     Object.keys(localStorage).forEach(k => {
-      if(kyfAllowedKey(k) && !incoming.has(k) && !KYF_RESTORE_KEEP_KEYS.includes(k)) toRemove.push(k);
+      // 2.21.0.01 : une ancienne sauvegarde ne contient pas ces réglages, ceux de l'appareil sont alors conservés
+      if(kyfAllowedKey(k) && !incoming.has(k) && !KYF_RESTORE_KEEP_KEYS.includes(k) && !KYF_PREFS_APPAREIL.includes(k) && k !== 'kyf-scpi-fav' && !k.startsWith('pea-kpi-order-')) toRemove.push(k);
     });
   }
   const backup = {};
@@ -66457,7 +66462,7 @@ function kyfRestoreFailMsg(err){
 // (KYF_STORAGE_KEYS) avaient dérivé. Des clés (Calendrier financier, transactions, cash...) partaient vers
 // Sheets mais n'étaient jamais restaurées, d'autres ne partaient pas. On aligne tout sur l'union des trois
 // listes, sauf l'état propre à chaque appareil (rattrapage de snapshots, drapeau de migration).
-const KYF_SYNC_DEVICE_ONLY = new Set(['kyf-placements-prives-logo','kyf-autres-img','kyf-autres-doc','kyf-last-snapshot','kyf-catchup-checked-date','kyf-catchup-target-pending','kyf-cash-migrated-v2','kyf-pee-ath-repair-done','kyf-snap-bak-pee','kyf-sync-suspended']);
+const KYF_SYNC_DEVICE_ONLY = new Set(['kyf-placements-prives-logo','kyf-autres-img','kyf-autres-doc','kyf-last-snapshot','kyf-catchup-checked-date','kyf-catchup-target-pending','kyf-cash-migrated-v2','kyf-pee-ath-repair-done','kyf-snap-bak-pee','kyf-sync-suspended', ...KYF_PREFS_APPAREIL]);
 (function(){
   const all = new Set([...SHEETS_SYNC_KEYS, ...KYF_WATCHED_KEYS, ...KYF_STORAGE_KEYS]);
   all.forEach(k => {
@@ -88034,6 +88039,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.0.01 &middot; 22/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Sauvegarde : gros fichiers chiffrés restaurables, SCPI favorites, ordre des cartes et réglages inclus</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.0.00 &middot; 22/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Tableau de bord, courbe de valorisation : ajout du suivi PEA et CTO</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.20.5.60 &middot; 22/12/2026</div>
