@@ -770,8 +770,8 @@ body.kyf-kpop-open .kpi{pointer-events:none}
 .pf-hv-off{cursor:default;pointer-events:none}
 .pf-ibtn:hover{background:var(--hov-bg);color:var(--accent)}
 /* 2.19.0.16 : un (i) collé à un bouton forme un seul cadre : au survol de l'un OU de l'autre, tout le cadre passe à la couleur d'accent, et le (i) a le même survol partout */
-#pfChipRow:hover .pf-cash-btn:not(.off),#pfChipRow:hover .pf-ibtn,#pfChipRow:has([aria-expanded="true"]) .pf-cash-btn,#pfChipRow:has([aria-expanded="true"]) .pf-ibtn,#kyfDcGroup:hover .kyf-dc-chip,#kyfDcGroup:hover .kyf-dc-info,#kyfDcGroup:has([aria-expanded="true"]) .kyf-dc-chip,#kyfDcGroup:has([aria-expanded="true"]) .kyf-dc-info{border-color:var(--accent) !important}
-.kyf-dc-info:hover{background:var(--hov-bg) !important;color:var(--accent) !important}
+#pfChipRow:hover .pf-cash-btn:not(.off),#pfChipRow:hover .pf-ibtn,#pfChipRow:has([aria-expanded="true"]) .pf-cash-btn,#pfChipRow:has([aria-expanded="true"]) .pf-ibtn{border-color:var(--accent) !important}
+.kyf-dc-info:hover{background:var(--hov-bg) !important;color:var(--text) !important}
 .pf-ibtn[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
 #pfFoot .pfv-btn,#pfFoot .pfh-btn{padding:5px 10px !important;font-size:9px !important;line-height:1.3 !important}
 #pfFoot #pfbmTrigger,#pfFoot #kyfDcChip{padding:5px 12px !important;font-size:9px !important;line-height:1.3 !important}
@@ -37925,7 +37925,7 @@ function kyfPfEnvRows(snaps, view){
     Object.keys(q).forEach(en => { const v = Math.max(0, q[en]); tot += v; if(envs.indexOf(en) > -1) mine += v; });
     if(tot > 1e-9) return mine / tot;
     const last = trans.filter(t => t.k === k).pop();
-    const en = last ? last.env : (Object.keys(lines[k] || {})[0] || 'PEA');
+    const en = last ? last.env : Object.keys(lines[k] || {})[0];   // ligne disparue sans opération au journal : enveloppe inconnue, ni PEA ni CTO
     return envs.indexOf(en) > -1 ? 1 : 0;
   };
   const rows = []; let prev = null, idx = 1, gain = 0;
@@ -62519,7 +62519,7 @@ body.kyf-reorg [data-kyf-key]:not(.kyf-card-chosen):not(.sortable-drag){animatio
 .kyf-toggle-thumb { position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,0.35);transition:transform .18s;pointer-events:none; }
 .kyf-toggle input:checked ~ .kyf-toggle-thumb { transform:translateX(16px); }
 .kyf-dc-chip{transition:border-color .15s,color .15s,background .15s}
-.kyf-dc-chip:hover{color:var(--accent) !important;border-color:var(--accent) !important}
+.kyf-dc-chip:hover{background:var(--hov-bg) !important;color:var(--text) !important}
 .kyf-grp-row td{background:rgba(240,180,41,.07)}
 .kyf-grp-sub td{background:rgba(128,128,128,.07)}
 .kyf-grp-sub td:first-child{padding-left:24px}
@@ -83788,7 +83788,9 @@ function kyfDcMenu(){   // menu de choix de la devise, directement sous le bouto
   kyfCSelCloseAll();
   kyfCSelBuildDrop('kyfDcPick', KYF_DC_LIST.map(c => ({ value: c, label: c === 'CHF' ? 'CHF' : c + ' ' + KYF_DC_SYM[c] })));
   const pref = kyfDcPref();
-  d.querySelectorAll('.gs-result').forEach(it => { if(it.dataset.val === pref){ it.style.color = '#f0b429'; it.style.fontWeight = '700'; } });
+  d.querySelectorAll('.gs-result').forEach(it => { if(it.dataset.val === pref){ it.style.background = 'var(--btn-secondary-bg)'; it.style.fontWeight = '700'; } });
+  if(!d._kyfTip){ d._kyfTip = new MutationObserver(() => { if(d.style.display === 'block') b.removeAttribute('title'); else kyfDcChip(); }); d._kyfTip.observe(d, { attributes:true, attributeFilter:['style'] }); }
+  b.removeAttribute('title');
   const r = b.getBoundingClientRect(), w = Math.max(r.width, 104);
   d.style.width = w + 'px'; d.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
   d.style.top = (r.bottom + 2) + 'px'; d.style.bottom = ''; d.style.display = 'block';
