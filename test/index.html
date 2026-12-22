@@ -4514,8 +4514,8 @@ table.etf-tbl.kyf-s3 td:last-child button{padding-left:2px!important;padding-rig
    et léger effet d'enfoncement au clic. !important pour passer devant les styles inline. */
 :root { --kyf-spin-hover: rgba(255,255,255,0.14); --kyf-spin-active: rgba(255,255,255,0.24); }
 [data-theme="light"] { --kyf-spin-hover: rgba(20,30,60,0.10); --kyf-spin-active: rgba(20,30,60,0.20); }
-button[onmousedown*="kyfSpinStart"] { transition: background .15s, color .15s, transform .12s ease; }
-button[onmousedown*="kyfSpinStart"]:hover { background: var(--kyf-spin-hover) !important; color: var(--text) !important; }
+button[onmousedown*="kyfSpinStart"], .kyf-spin-btns button { background: var(--kyf-spin-hover) !important; transition: background .15s, color .15s, transform .12s ease; }
+button[onmousedown*="kyfSpinStart"]:hover, .kyf-spin-btns button:hover { background: var(--kyf-spin-active) !important; color: var(--text) !important; }
 button[onmousedown*="kyfSpinStart"]:active { background: var(--kyf-spin-active) !important; color: var(--text) !important; transform: scale(0.82); }
 
 /* ── TRANSITIONS ── */
@@ -56316,6 +56316,9 @@ function makeRangePlugin(chartId){
             const pB = intradayPts[idxTo].pct;
             const raw = pB - pA;
             diffPct = Math.abs(raw) < 1 ? raw * 100 : raw;
+          } else if(chartId === 'cryptoIntraday'){
+            // La courbe montre un gain en montant : le % se calcule sur la valeur du portefeuille au début des 24 h, pas sur le gain du point A
+            diffPct = window._kyfCryRef ? diff / window._kyfCryRef * 100 : 0;
           } else {
             diffPct = valA !== 0 ? (diff / Math.abs(valA) * 100) : 0;
           }
@@ -56344,7 +56347,8 @@ function makeRangePlugin(chartId){
                   if(p.length>=2) return parseInt(p[0])*60 + parseInt(p[1]);
                   return 0;
                 };
-                const mins = Math.abs(toMin(lblB) - toMin(lblA));
+                const g = chartId==='cryptoIntraday' ? window._kyfCryGrid : null;   // vraies heures : la fenêtre passe minuit (« hier »)
+                const mins = g ? Math.round((g[idxTo] - g[idxFrom]) / 60000) : Math.abs(toMin(lblB) - toMin(lblA));
                 if(mins === 0) return '-';
                 return mins < 60 ? mins+'min' : Math.floor(mins/60)+'h'+(mins%60?String(mins%60).padStart(2,'0'):'');
               })()
@@ -68646,6 +68650,7 @@ function renderCryptoIntradayChart(){
     });
   }
   window._kyfCryGrid = grid;
+  window._kyfCryRef = portValues.length ? convertToDevise(portValues[0]) : 0;
 
   if(portValues.length < 2){ showMsg('Pas encore assez de données aujourd\'hui, réessayez dans quelques minutes.'); return; }
 
@@ -68733,14 +68738,8 @@ function renderCryptoIntradayChart(){
       borderColor: col,
       borderWidth: 2,
       fill: true,
-      backgroundColor:(ctx2)=>{
-        const{ctx:c,chartArea}=ctx2.chart;
-        if(!chartArea) return 'transparent';
-        const g=c.createLinearGradient(0,chartArea.top,0,chartArea.bottom);
-        if(isPos){ g.addColorStop(0,'rgba(0,212,170,0.35)'); g.addColorStop(0.6,'rgba(0,212,170,0.08)'); g.addColorStop(1,'rgba(0,212,170,0.00)'); }
-        else      { g.addColorStop(0,'rgba(255,69,96,0.00)');  g.addColorStop(0.4,'rgba(255,69,96,0.08)');  g.addColorStop(1,'rgba(255,69,96,0.35)'); }
-        return g;
-      },
+      // Même dégradé que les autres courbes : marqué côté courbe, clair vers l'axe zéro, que la courbe soit au-dessus ou en dessous
+      backgroundColor:atGrad_(/^#[0-9a-f]{6}$/i.test(col.trim()) ? col.trim() : (isPos ? '#00d4aa' : '#ff4560')),
       tension: 0.3,
       pointRadius: 0,
       pointHoverRadius: 4,
