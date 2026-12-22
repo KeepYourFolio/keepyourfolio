@@ -38381,6 +38381,11 @@ function kyfPfGrey(c, cfg, on){
 function renderPfFullChart(){
   const ctx = document.getElementById('pfFullChart'); if(!ctx) return;
   try{ kyfPfBmSync(); }catch(e){}
+  // Vue PEA / CTO au tout premier rendu : le journal des opérations est défini plus bas dans le fichier, on dessine dès qu'il est chargé
+  if(kyfPfIsEnv(_pfView) && (typeof etfTransLoad !== 'function' || typeof kyfTradeEnv !== 'function')){
+    document.addEventListener('DOMContentLoaded', renderPfFullChart, { once:true });
+    return;
+  }
   const _pfGreyCfg = { kind: 'line', msg: _pfView === 'crypto' ? 'Aucune crypto suivie pour l\'instant' : kyfPfIsEnv(_pfView) ? 'Pas encore assez de séances pour le ' + _pfView.toUpperCase() : 'Aucune position ETF / action suivie pour l\'instant' };
 
   // Source : les séances (snapshots), lues selon la vue de CE graphique. Avant : si HIST était déjà rempli par une autre
