@@ -72286,8 +72286,8 @@ function contactDownloadCopy(){
       <div id="transModalTitle" style="font-size:13px;font-weight:700;color:var(--text);letter-spacing:.5px">+ ACHAT ETF/ACTION</div>
       <button type="button" onclick="closeAddTransaction()" class="kyf-modal-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
-    <style>.kyf-tr2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kyf-tr2>div+div{padding-left:30px;border-left:1px solid var(--border2)}.kyf-tr2>div:first-child{padding-right:30px}.trans-type-pill,.trans-env-pill{transition:background .15s}.trans-type-pill:not(.on):hover,.trans-env-pill:not(.on):hover{background:var(--hov-bg)!important}@media (max-width:760px){.kyf-tr2{grid-template-columns:minmax(0,1fr)}.kyf-tr2>div:first-child{padding-right:0}.kyf-tr2>div+div{padding-left:0;border-left:none}}</style>
-    <div class="kyf-tr2" style="margin-bottom:12px">
+    <style>#transTypePills .trans-type-pill[data-type=achat]{color:var(--green)}#transTypePills .trans-type-pill[data-type=achat]:not(.on):hover{background:rgba(0,168,132,0.14)!important}#transTypePills .trans-type-pill[data-type=achat].on{color:var(--green);border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent)}#transTypePills .trans-type-pill[data-type=vente]{color:var(--red)}#transTypePills .trans-type-pill[data-type=vente]:not(.on):hover{background:rgba(224,48,80,0.14)!important}#transTypePills .trans-type-pill[data-type=vente].on{color:var(--red);border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}.kyf-tr2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kyf-tr2>div+div{padding-left:30px;border-left:1px solid var(--border2)}.kyf-tr2>div:first-child{padding-right:30px}.trans-type-pill,.trans-env-pill{transition:background .15s}.trans-type-pill:not(.on):hover,.trans-env-pill:not(.on):hover{background:var(--hov-bg)!important}@media (max-width:760px){.kyf-tr2{grid-template-columns:minmax(0,1fr)}.kyf-tr2>div:first-child{padding-right:0}.kyf-tr2>div+div{padding-left:0;border-left:none}}</style>
+    <div class="kyf-tr2" id="transGrid" style="margin-bottom:12px">
     <div>
     <input type="text" id="transInputType" value="achat" tabindex="-1" aria-hidden="true" style="display:none" onchange="transSetType(this.value)">
     <div id="transTypePills" role="group" aria-label="Type d'ordre" style="display:flex;gap:6px;margin-bottom:16px">
@@ -74049,6 +74049,19 @@ function loadEtfTransactions(){
 
 // ── Modal ─────────────────────────────────────────────────────
 // Bascule ACHAT / VENTE dans le pop-up : la saisie en cours est conservée
+// La fenêtre ne rapetisse jamais tant qu'elle est ouverte : on garde la hauteur de l'état le plus haut (achat ↔ vente, enveloppes)
+let _transGridRO = null;
+function transFigerHauteur(){
+  const g = document.getElementById('transGrid'); if(!g || !window.ResizeObserver) return;
+  if(_transGridRO) _transGridRO.disconnect();
+  g.style.minHeight = ''; let large = 0;
+  _transGridRO = new ResizeObserver(() => {
+    const w = g.offsetWidth, h = g.offsetHeight; if(!w) return;
+    if(w !== large){ large = w; if(g.style.minHeight){ g.style.minHeight = ''; return; } }   // fenêtre redimensionnée : on remesure
+    if(h > (parseFloat(g.style.minHeight) || 0)) g.style.minHeight = h + 'px';
+  });
+  _transGridRO.observe(g);
+}
 function transSetType(type, garderEnv){
   _transType = type === 'vente' ? 'vente' : 'achat';
   const v = _transType === 'vente';
@@ -74060,7 +74073,7 @@ function transSetType(type, garderEnv){
   document.getElementById('transPrixLabel').textContent = v ? 'PRIX VENTE (€)' : 'PRIX ACHAT (€)';
   document.getElementById('transVenteExtra').style.display = v ? 'block' : 'none';
   document.getElementById('transConfirmBtn').style.background = v ? 'var(--red)' : 'var(--green)';
-  document.getElementById('transConfirmBtn').style.color = v ? '#fff' : '#000';
+  document.getElementById('transConfirmBtn').style.color = '#fff';
   _transSug.type = _transType;
   if(!garderEnv){ transSetEnv(document.getElementById('transInputEnv').value || 'PEA'); updateTransResume(); }
 }
@@ -74070,6 +74083,7 @@ function openAddTransaction(type){
   if(!modal) return;
   modal.style.display = 'flex';
   transSetType(type, true);
+  transFigerHauteur();
   kyfDateSetValue('transInputDate', (function(){ const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'); })());
   document.getElementById('transInputDateBtn')?.classList.remove('kyf-date-future');
   window._transCpt = '';
