@@ -786,6 +786,7 @@ body.kyf-kpop-open .kpi{pointer-events:none}
 .pfbm-btn:hover,.pfbm-btn:focus-visible{background:var(--hov-bg);outline:none}
 .pfbm-btn.on{background:rgba(240,180,41,0.14);color:var(--accent)}
 .pfbm-btn.on:hover{background:rgba(240,180,41,0.2)}
+#kyfDcPickDrop .gs-result.on:hover,#kyfDcPickDrop .gs-result.on.gs-active{background:rgba(240,180,41,0.2) !important}
 .pfbm-btn .pfbm-ck{opacity:0;flex-shrink:0}
 .pfbm-btn.on .pfbm-ck{opacity:1}
 .pf-cash-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;font-family:'Inter',sans-serif;padding:9px 11px;border:none;border-radius:6px;background:none;color:var(--text);cursor:pointer;transition:background .15s}
@@ -38049,6 +38050,19 @@ function toggleBmMenu(){
   const open = m.style.display === 'block';
   m.style.display = open ? 'none' : 'block';
 }
+// Courbe de valorisation : un seul menu ou bulle ouvert à la fois (un clic sur un autre bouton, ou ailleurs, ferme les autres)
+function kyfPfMenusOutside(e){
+  const inside = (...ids) => ids.some(id => { const el = document.getElementById(id); return el && el.contains(e.target); });
+  const shown = id => { const el = document.getElementById(id); return el && el.style.display === 'block'; };
+  if(shown('pfbmMenu') && !inside('pfbmWrap')) document.getElementById('pfbmMenu').style.display = 'none';
+  if(shown('pfEnvMenu') && !inside('pfEnvWrap')) kyfPfEnvClose();
+  if(shown('pfCashMenu') && !inside('pfCashWrap')) kyfPfCashClose();
+  if(shown('pfInfoPop') && !inside('pfInfoBtn', 'pfInfoPop')) kyfPfInfoClose();
+  if(shown('kyfDcPickDrop') && !inside('kyfDcChip', 'kyfDcPickDrop')) document.getElementById('kyfDcPickDrop').style.display = 'none';
+  if(shown('kyfDcInfoPop') && !inside('kyfDcInfo', 'kyfDcInfoPop')) kyfDcInfoClose();
+}
+document.addEventListener('mousedown', kyfPfMenusOutside, true);
+document.addEventListener('click', kyfPfMenusOutside, true);   // ouverture au clavier
 function togglePfrMenu(){
   const m = document.getElementById('pfrMenu');
   if(!m) return;
@@ -83774,8 +83788,8 @@ function kyfDcInfoToggle(ev){   // bulle d'explication de la devise d'affichage,
   if(!p){ p = document.createElement('div'); p.id = 'kyfDcInfoPop'; p.setAttribute('role', 'dialog'); p.style.cssText = "display:none;position:fixed;z-index:10000000;width:250px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:11px 13px;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:'Inter',sans-serif;font-size:10px;line-height:1.6;color:var(--text2)"; document.body.appendChild(p); }
   p.innerHTML = '<div style="font-size:9px;font-weight:700;letter-spacing:1px;color:var(--text3);margin-bottom:4px">DEVISE D\'AFFICHAGE</div>Convertit les montants du tableau de bord (KPI, courbe, allocation) et de Mes Projets au dernier taux de change connu. Vos données et vos saisies restent en euros.';
   const r = b.getBoundingClientRect(), w = 250;
-  p.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px'; p.style.top = (r.bottom + 4) + 'px'; p.style.bottom = ''; p.style.display = 'block';
-  if(window.innerHeight - r.bottom < p.offsetHeight + 8){ p.style.top = ''; p.style.bottom = (window.innerHeight - r.top + 4) + 'px'; }
+  p.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px'; p.style.top = ''; p.style.bottom = (window.innerHeight - r.top + 4) + 'px'; p.style.display = 'block';
+  if(r.top < p.offsetHeight + 8){ p.style.bottom = ''; p.style.top = (r.bottom + 4) + 'px'; }
   b.setAttribute('aria-expanded', 'true');
   document.addEventListener('mousedown', kyfDcInfoOut, true); document.addEventListener('keydown', kyfDcInfoKey, true);
 }
@@ -83788,13 +83802,15 @@ function kyfDcMenu(){   // menu de choix de la devise, directement sous le bouto
   kyfCSelCloseAll();
   kyfCSelBuildDrop('kyfDcPick', KYF_DC_LIST.map(c => ({ value: c, label: c === 'CHF' ? 'CHF' : c + ' ' + KYF_DC_SYM[c] })));
   const pref = kyfDcPref();
-  d.querySelectorAll('.gs-result').forEach(it => { if(it.dataset.val === pref){ it.style.background = 'var(--btn-secondary-bg)'; it.style.fontWeight = '700'; } });
+  d.style.padding = '4px';   // mêmes lignes que les menus INDICE et ETF / PEA / CTO : choix en orange avec coche
+  d.querySelectorAll('.gs-result').forEach(it => { it.removeAttribute('style'); it.classList.add('pfbm-btn'); it.classList.toggle('on', it.dataset.val === pref);
+    it.insertAdjacentHTML('beforeend', '<svg class="pfbm-ck" aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>'); });
   if(!d._kyfTip){ d._kyfTip = new MutationObserver(() => { if(d.style.display === 'block') b.removeAttribute('title'); else kyfDcChip(); }); d._kyfTip.observe(d, { attributes:true, attributeFilter:['style'] }); }
   b.removeAttribute('title');
-  const r = b.getBoundingClientRect(), w = Math.max(r.width, 104);
+  const r = b.getBoundingClientRect(), w = Math.max(r.width, 118);
   d.style.width = w + 'px'; d.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
-  d.style.top = (r.bottom + 2) + 'px'; d.style.bottom = ''; d.style.display = 'block';
-  if(window.innerHeight - r.bottom < d.offsetHeight && r.top > window.innerHeight - r.bottom){ d.style.top = ''; d.style.bottom = (window.innerHeight - r.top + 2) + 'px'; }
+  d.style.top = ''; d.style.bottom = (window.innerHeight - r.top + 4) + 'px'; d.style.display = 'block';   // vers le haut, comme les autres menus sous la courbe
+  if(r.top < d.offsetHeight + 8){ d.style.bottom = ''; d.style.top = (r.bottom + 4) + 'px'; }
 }
 function kyfDcMsg(t, bad){ const m = document.getElementById('kyfDcMsg'); if(m){ m.textContent = t || ''; m.style.color = bad ? 'var(--red)' : 'var(--text3)'; } }
 function kyfDcRender(){
