@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.21.0.02
+  @version     : Beta 2.21.0.03
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5913,7 +5913,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.21.0.02</div>
+  <div class="kl-ver">Beta 2.21.0.03</div>
 </div>
 <script>
 (function(){
@@ -8798,7 +8798,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.21.0.02</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.21.0.03</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -36098,6 +36098,67 @@ function kyfContactBackFromDiag_(){
   const bg = document.getElementById('contactContextBadge'); if(bg) bg.style.display = m.classList.contains('imp-win') ? 'none' : 'flex';
   document.body.style.overflow = 'hidden';
 }
+// ── 2.21.0.03 : mesure des lenteurs (Diagnostic). Rien n'est envoyé ; ni montants, ni textes affichés, ni adresses complètes ──
+let _kyfMes = null;
+function kyfMesStart(){
+  if(_kyfMes) return;
+  kyfDiagClose();
+  const M = _kyfMes = { t0: performance.now(), clics: [], fn: {}, repos: {}, bloc: [], net: {}, lect: 0, orig: [], obs: [], fin: 0 };
+  Object.keys(window).forEach(k => {
+    if(!/^(render|kyf|update|refresh|fetch|load|build|calc|draw|show|toggle|open|close|set|av|etf|immo|scpi|cry)/i.test(k) || /^kyfMes/.test(k)) return;
+    const d = Object.getOwnPropertyDescriptor(window, k); if(!d || !d.writable || typeof d.value !== 'function') return;
+    const f = d.value; if(/^class/.test(String(f)) || /\[native code\]/.test(String(f))) return;
+    const w = function(...a){
+      const t = performance.now();
+      try{ return new.target ? Reflect.construct(f, a, new.target) : f.apply(this, a); }
+      finally{ const o = performance.now() < M.fin ? M.fn : M.repos, c = o[k] || (o[k] = [0, 0]); c[0]++; c[1] += performance.now() - t; }
+    };
+    Object.assign(w, f); w.prototype = f.prototype; window[k] = w; M.orig.push([k, f, w]);
+  });
+  M.get = Storage.prototype.getItem; Storage.prototype.getItem = function(k){ M.lect++; return M.get.call(this, k); };
+  const obs = (type, cb) => { try{ const o = new PerformanceObserver(l => l.getEntries().forEach(cb)); o.observe({ type }); M.obs.push(o); }catch(e){} };
+  obs('longtask', e => M.bloc.push([e.startTime, e.duration]));
+  obs('resource', e => { if(!/^(fetch|xmlhttprequest|script)$/.test(e.initiatorType)) return; try{ const u = new URL(e.name), a = u.searchParams.get('action'); const k = u.hostname + (a ? ' (' + a.replace(/[^a-z_]/gi, '').slice(0, 20) + ')' : ''); const n = M.net[k] || (M.net[k] = [0, 0]); n[0]++; n[1] += e.duration; }catch(x){} });
+  document.addEventListener('click', kyfMesClic, true);
+  const bar = document.createElement('div'); bar.id = 'kyfMesBar';
+  bar.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483000';
+  bar.innerHTML = kyfLkBtn_('Arrêter la mesure', 'kyfMesStop()', true);
+  document.body.appendChild(bar);
+}
+// Nom du bouton cliqué : identifiant ou nom de la fonction appelée, jamais le texte affiché ni les valeurs
+function kyfMesNom(el){
+  const c = el.closest('button,a,select,input,[onclick],[role="menuitem"],[role="option"],[id]') || el;
+  const fn = ((c.getAttribute('onclick') || '').match(/[A-Za-z_$][\w$]*(?=\()/) || [''])[0];
+  const id = (c.id || '').replace(/\d+/g, '#').slice(0, 30);
+  return c.tagName.toLowerCase() + (id ? ' #' + id : '') + (fn ? ' ' + fn + '()' : '') + (!id && !fn && c.classList[0] ? ' .' + c.classList[0] : '');
+}
+function kyfMesClic(e){
+  const M = _kyfMes; if(!M || M.clics.length >= 150 || e.target.closest('#kyfMesBar')) return;
+  const t = performance.now(), avant = M.lect;
+  M.fn = {}; M.fin = t + 600;
+  const x = { page: typeof currentPage === 'string' ? currentPage : '', nom: kyfMesNom(e.target), ms: null };
+  M.clics.push(x);
+  const fn = M.fn;
+  requestAnimationFrame(() => requestAnimationFrame(() => { x.ms = Math.round(performance.now() - t); }));
+  setTimeout(() => { x.fn = fn; x.lect = M.lect - avant; x.bloc = Math.round(M.bloc.filter(b => b[0] + b[1] > t && b[0] < t + 600).reduce((s, b) => s + b[1], 0)); }, 650);
+}
+function kyfMesStop(){
+  const M = _kyfMes; if(!M) return; _kyfMes = null;
+  document.removeEventListener('click', kyfMesClic, true);
+  M.orig.forEach(([k, f, w]) => { if(window[k] === w) window[k] = f; });
+  Storage.prototype.getItem = M.get;
+  M.obs.forEach(o => o.disconnect());
+  document.getElementById('kyfMesBar')?.remove();
+  const liste = (o, n) => Object.entries(o || {}).sort((a, b) => b[1][1] - a[1][1] || b[1][0] - a[1][0]).slice(0, n).map(([k, v]) => k + ' x' + v[0] + ' (' + Math.round(v[1]) + ' ms)').join(', ');
+  const L = ['Mesure des lenteurs Keep Your Folio ' + kyfGetVersion(), 'Durée ' + Math.round((performance.now() - M.t0) / 1000) + ' s, écran ' + innerWidth + 'x' + innerHeight + ', mode ' + (window._kyfPricesStale ? 'hors ligne' : 'prix à jour'), '', 'CLICS (délai avant affichage)'];
+  M.clics.forEach((c, i) => L.push((i + 1) + '. [' + c.page + '] ' + c.nom + ' : ' + (c.ms === null ? '?' : c.ms) + ' ms, blocage ' + (c.bloc || 0) + ' ms, lectures ' + (c.lect || 0), '   appels : ' + (liste(c.fn, 6) || 'aucun')));
+  L.push('', 'EN ARRIÈRE-PLAN (hors clics)', liste(M.repos, 15) || 'aucun', '', 'APPELS INTERNET', liste(M.net, 10) || 'aucun');
+  kyfDiagOpen();
+  const t = document.getElementById('kyfMesTxt'); t.value = L.join('\n'); document.getElementById('kyfMesRes').style.display = 'block'; t.scrollIntoView({ block: 'nearest' });
+  document.getElementById('kyfMesBtns').innerHTML = kyfLkBtn_('Copier', 'kyfMesCopy()', true) + kyfLkBtn_('Télécharger (.txt)', 'kyfMesSave()', false);
+}
+function kyfMesCopy(){ const t = document.getElementById('kyfMesTxt'); navigator.clipboard.writeText(t.value).then(() => kyfQuickToast('Rapport copié')).catch(() => { t.select(); document.execCommand('copy'); }); }
+function kyfMesSave(){ const u = URL.createObjectURL(new Blob([document.getElementById('kyfMesTxt').value], { type: 'text/plain' })), a = document.createElement('a'); a.href = u; a.download = 'keep-your-folio-lenteurs-' + kyfYmdLocal() + '.txt'; a.click(); URL.revokeObjectURL(u); }
 function kyfDiagOpen(){
   kyfInfoPanelClose_();
   try{ const bt = document.getElementById('kyfDiagBackTxt'); if(bt) bt.textContent = window._kyfDiagFromContact ? 'CONTACT' : 'INFORMATIONS'; }catch(e){}
@@ -84832,9 +84893,10 @@ document.addEventListener('DOMContentLoaded', function(){
 // Pour annoncer une nouveauté : AJOUTER EN TÊTE de KYF_NOUVEAUTES.annonces une annonce { id, date (AAAA-MM-JJ), items }. Pas d'annonce = rien d'affiché, quel que soit le nombre de pushes.
 // Chaque utilisateur voit une seule fois les annonces qu'il n'a pas encore vues (les plus récentes d'abord, 5 au plus, 7 jours au plus). Un nouvel utilisateur (écran de bienvenue pas encore vu) ne voit rien : tout est nouveau pour lui.
 const KYF_NOUVEAUTES = {
-  badge: ['avfraisfonds', 'avdivfe', 'avposnav', 'objpru', 'voileoff', 'voile', 'calm', 'fraismandat', 'plp', 'veillephoto', 'divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
+  badge: ['mesure', 'avfraisfonds', 'avdivfe', 'avposnav', 'objpru', 'voileoff', 'voile', 'calm', 'fraismandat', 'plp', 'veillephoto', 'divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
     { id: 'a-2026-12-22', date: '2026-12-22', items: [
+      { titre: 'Mesurer les lenteurs', version: '2.21.0.03', texte: 'Fen\u00eatre Informations, puis Diagnostic : mesurez vos clics quand la page rame.' },
       { titre: 'Suivi PEA et CTO sur la courbe de valorisation', version: '2.21.0.00', important: true, texte: 'Dans le tableau de bord, le bouton \u00ab ETF \u00bb de la courbe de valorisation ouvre un menu pour suivre votre PEA ou votre CTO s\u00e9par\u00e9ment.' }
     ] },
     { id: 'a-2026-12-19e', date: '2026-12-19', items: [
@@ -85397,7 +85459,7 @@ function kyfAvisPromoOn_(){
 // Une pastille NOUVEAU ne vit que 48 heures après la date de sortie de sa fonction (ou jusqu'à ce qu'on ouvre le bouton concerné).
 // Chaque clé de KYF_NOUVEAUTES.badge DOIT avoir sa date ici ; sans date, la pastille est éteinte (un utilisateur ne doit jamais voir un arc-en-ciel de NOUVEAU).
 const KYF_NEW_BADGE_HOURS = 48;
-const KYF_NEW_BADGE_DATES = { avposnav:'2026-12-19', objpru:'2026-12-19', voileoff:'2026-12-17', voile:'2026-12-17', calm:'2026-12-17', fraismandat:'2026-12-16', plp:'2026-12-15', veillephoto:'2026-12-12', divav:'2026-12-12', cryptend:'2026-12-12', tendsize:'2026-12-12', cashmvtpme:'2026-12-12', cashpme:'2026-12-12', tendlong:'2026-12-11', avrepeur:'2026-12-11', avrepjrn:'2026-12-11', vuedouble:'2026-12-09', ptscompte:'2026-12-09', shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
+const KYF_NEW_BADGE_DATES = { mesure:'2026-12-22', avposnav:'2026-12-19', objpru:'2026-12-19', voileoff:'2026-12-17', voile:'2026-12-17', calm:'2026-12-17', fraismandat:'2026-12-16', plp:'2026-12-15', veillephoto:'2026-12-12', divav:'2026-12-12', cryptend:'2026-12-12', tendsize:'2026-12-12', cashmvtpme:'2026-12-12', cashpme:'2026-12-12', tendlong:'2026-12-11', avrepeur:'2026-12-11', avrepjrn:'2026-12-11', vuedouble:'2026-12-09', ptscompte:'2026-12-09', shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
 function kyfNewBadgesExpire_(){
   try{
     const now = Date.now();
@@ -88049,6 +88111,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.0.03 &middot; 22/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Diagnostic : mesure des lenteurs (clics, appels, activité en arrière-plan)</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.0.02 &middot; 22/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Affichage plus rapide : moins de graphiques redessinés pour rien</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.0.01 &middot; 22/12/2026</div>
@@ -96645,7 +96709,7 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       <span style="font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>DIAGNOSTIC DE L'HISTORIQUE</span>
       <span style="display:flex;align-items:center;gap:10px"><button type="button" onclick="kyfBackToInfo('diag')" class="kyf-back-info" aria-label="Revenir à la fenêtre Informations"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg><span id="kyfDiagBackTxt">INFORMATIONS</span></button><button type="button" onclick="kyfDiagClose()" class="kyf-modal-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></span>
     </div>
-    <div style="padding:22px 28px 26px;overflow-y:auto;overscroll-behavior:contain;min-height:0"><div id="kyfDiagHistUi"></div></div>
+    <div style="padding:22px 28px 26px;overflow-y:auto;overscroll-behavior:contain;min-height:0"><div id="kyfDiagHistUi"></div><div style="margin-top:18px;border-top:1px solid var(--border);padding-top:16px;font-family:'Inter',sans-serif"><div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px">La page rame ?<span class="kyf-new-badge" data-new="mesure" style="display:none;margin-left:8px;font-size:8px">NOUVEAU</span></div><div style="font-size:12px;color:var(--text3);margin-bottom:10px">Lancez la mesure, cliquez là où ça accroche, puis arrêtez.</div><button type="button" class="kyf-icon-btn" onclick="kyfMesStart()" style="font-family:'Inter',sans-serif;font-size:11px;font-weight:700;padding:8px 14px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--text);cursor:pointer">Mesurer les lenteurs</button><div id="kyfMesRes" style="display:none;margin-top:12px"><textarea id="kyfMesTxt" readonly style="width:100%;box-sizing:border-box;height:clamp(110px,22vh,260px);font-family:monospace;font-size:11px;color:var(--text2);background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:8px"></textarea><div id="kyfMesBtns" style="display:flex;gap:10px;margin-top:10px"></div></div></div></div>
   </div>
   <div id="kyfVarJOverlay" onclick="kyfVarJClose()" oncontextmenu="kyfVarJClose();return false" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999999"></div>
   <div id="kyfVarJModal" oncontextmenu="return false" role="dialog" aria-modal="true" aria-label="Détail de la variation du jour" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(860px,94vw);max-height:92vh;z-index:10000000;background:var(--bg2);border:1px solid var(--border2);border-radius:16px;overflow:hidden;flex-direction:column;font-family:'Inter',sans-serif">
