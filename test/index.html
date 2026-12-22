@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.21.0.06
+  @version     : Beta 2.21.0.07
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5913,7 +5913,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.21.0.06</div>
+  <div class="kl-ver">Beta 2.21.0.07</div>
 </div>
 <script>
 (function(){
@@ -8798,7 +8798,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.21.0.06</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.21.0.07</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -36137,7 +36137,11 @@ function kyfMesStart(){
     };
     Object.assign(w, f); w.prototype = f.prototype; window[k] = w; M.orig.push([k, f, w]);
   });
-  M.get = Storage.prototype.getItem; Storage.prototype.getItem = function(k){ M.lect++; return M.get.call(this, k); };
+  M.get = Storage.prototype.getItem; Storage.prototype.getItem = function(k){ M.lect++; const v = M.get.call(this, k); if(v) M.lu += v.length; return v; };
+  // 2.21.0.07 : poids des données (nombre de Ko seulement, jamais le contenu) : écrites, envoyées, reçues
+  M.lu = 0; M.ec = 0; M.env = 0; M.rec = 0;
+  M.set = localStorage.setItem; M.set2 = function(k, v){ M.ec += String(v).length; return M.set.apply(this, arguments); }; localStorage.setItem = M.set2;
+  M.fetch = window.fetch; M.fetch2 = function(u, o){ const b = o && o.body; if(b) M.env += b.length || b.size || b.byteLength || 0; return M.fetch.apply(this, arguments).then(r => { try{ r.clone().arrayBuffer().then(x => { M.rec += x.byteLength; }).catch(() => {}); }catch(e){} return r; }); }; window.fetch = M.fetch2;
   const obs = (type, cb) => { try{ const o = new PerformanceObserver(l => l.getEntries().forEach(cb)); o.observe({ type }); M.obs.push(o); }catch(e){} };
   obs('longtask', e => M.bloc.push([e.startTime, e.duration]));
   // 2.21.0.04 : images longues : quel script (même anonyme) et combien de temps de mise en page
@@ -36163,25 +36167,28 @@ function kyfMesNom(el){
 }
 function kyfMesClic(e){
   const M = _kyfMes; if(!M || M.clics.length >= 150 || e.target.closest('#kyfMesBar')) return;
-  const t = performance.now(), avant = M.lect;
+  const t = performance.now(), avant = M.lect, p0 = [M.lu, M.ec, M.env, M.rec];
   M.fn = {}; M.fin = t + 600;
   const x = { t, page: typeof currentPage === 'string' ? currentPage : '', nom: kyfMesNom(e.target), ms: null };
   M.clics.push(x);
   const fn = M.fn;
   requestAnimationFrame(() => requestAnimationFrame(() => { x.ms = Math.round(performance.now() - t); }));
-  setTimeout(() => { x.fn = fn; x.lect = M.lect - avant; x.bloc = Math.round(M.bloc.filter(b => b[0] + b[1] > t && b[0] < t + 600).reduce((s, b) => s + b[1], 0)); }, 650);
+  setTimeout(() => { x.fn = fn; x.lect = M.lect - avant; x.ko = [M.lu, M.ec, M.env, M.rec].map((v, i) => Math.round((v - p0[i]) / 1024)); x.bloc = Math.round(M.bloc.filter(b => b[0] + b[1] > t && b[0] < t + 600).reduce((s, b) => s + b[1], 0)); }, 650);
 }
 function kyfMesStop(){
   const M = _kyfMes; if(!M) return; _kyfMes = null;
   document.removeEventListener('click', kyfMesClic, true);
   M.orig.forEach(([k, f, w]) => { if(window[k] === w) window[k] = f; });
   Storage.prototype.getItem = M.get;
+  if(localStorage.setItem === M.set2) localStorage.setItem = M.set;
+  if(window.fetch === M.fetch2) window.fetch = M.fetch;
   M.obs.forEach(o => o.disconnect());
   document.getElementById('kyfMesBar')?.remove();
   const liste = (o, n) => Object.entries(o || {}).sort((a, b) => b[1][1] - a[1][1] || b[1][0] - a[1][0]).slice(0, n).map(([k, v]) => k + ' x' + v[0] + ' (' + Math.round(v[1]) + ' ms)').join(', ');
   const L = ['Mesure des lenteurs Keep Your Folio ' + kyfGetVersion(), 'Durée ' + Math.round((performance.now() - M.t0) / 1000) + ' s, écran ' + innerWidth + 'x' + innerHeight + ', mode ' + (window._kyfPricesStale ? 'hors ligne' : 'prix à jour'), 'Carte graphique : ' + kyfMesCarte(), ...kyfMesEtat(), 'Effets de verre : ' + (document.getElementById('kyfMesPlatCss') ? 'coupés (essai)' : 'actifs') + ', animations niveau ' + kyfCalmLevel(), '', 'CLICS (délai avant affichage)'];
-  M.clics.forEach((c, i) => L.push((i + 1) + '. [' + c.page + '] ' + c.nom + ' : ' + (c.ms === null ? '?' : c.ms) + ' ms, blocage ' + (c.bloc || 0) + ' ms, lectures ' + (c.lect || 0), '   appels : ' + (liste(c.fn, 6) || 'aucun')));
+  M.clics.forEach((c, i) => L.push((i + 1) + '. [' + c.page + '] ' + c.nom + ' : ' + (c.ms === null ? '?' : c.ms) + ' ms, blocage ' + (c.bloc || 0) + ' ms, lectures ' + (c.lect || 0), '   données : lues ' + (c.ko ? c.ko[0] : '?') + ' Ko, écrites ' + (c.ko ? c.ko[1] : '?') + ' Ko, envoyées ' + (c.ko ? c.ko[2] : '?') + ' Ko, reçues ' + (c.ko ? c.ko[3] : '?') + ' Ko', '   appels : ' + (liste(c.fn, 6) || 'aucun')));
   const gel = M.loaf.filter(f => f.d >= 80).sort((a, b) => b.d - a.d).slice(0, 25);
+  L.push('', 'POIDS TOTAL PENDANT LA MESURE', 'lues ' + Math.round(M.lu / 1024) + ' Ko, écrites ' + Math.round(M.ec / 1024) + ' Ko, envoyées ' + Math.round(M.env / 1024) + ' Ko, reçues ' + Math.round(M.rec / 1024) + ' Ko');
   L.push('', 'DÉLAI RÉEL JUSQU\'À L\'IMAGE (mesuré par le navigateur)');
   M.clics.forEach((c, i) => { const e = (M.ev || []).find(v => Math.abs(v.t - c.t) < 60); if(e) L.push((i + 1) + '. total ' + Math.round(e.tot) + ' ms : attente ' + Math.round(e.att) + ', code ' + Math.round(e.js) + ', affichage ' + Math.round(e.tot - e.att - e.js)); });
   L.push('', 'FLUIDITÉ HORS CLICS', M.img.n + ' images, ' + M.img.lent + ' de plus de 50 ms, ' + M.img.tresLent + ' de plus de 200 ms, la pire ' + Math.round(M.img.max) + ' ms');
@@ -88148,6 +88155,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.0.07 &middot; 22/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Mesure des lenteurs : poids des données à chaque clic</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.0.06 &middot; 22/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Mesure des lenteurs : machine, poids de la page, animations, délai jusqu'à l'image</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.0.05 &middot; 22/12/2026</div>
