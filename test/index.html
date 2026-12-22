@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.21.0.03
+  @version     : Beta 2.21.0.04
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5913,7 +5913,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.21.0.03</div>
+  <div class="kl-ver">Beta 2.21.0.04</div>
 </div>
 <script>
 (function(){
@@ -8798,7 +8798,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.21.0.03</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.21.0.04</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -36103,7 +36103,7 @@ let _kyfMes = null;
 function kyfMesStart(){
   if(_kyfMes) return;
   kyfDiagClose();
-  const M = _kyfMes = { t0: performance.now(), clics: [], fn: {}, repos: {}, bloc: [], net: {}, lect: 0, orig: [], obs: [], fin: 0 };
+  const M = _kyfMes = { t0: performance.now(), clics: [], fn: {}, repos: {}, bloc: [], loaf: [], net: {}, lect: 0, orig: [], obs: [], fin: 0 };
   Object.keys(window).forEach(k => {
     if(!/^(render|kyf|update|refresh|fetch|load|build|calc|draw|show|toggle|open|close|set|av|etf|immo|scpi|cry)/i.test(k) || /^kyfMes/.test(k)) return;
     const d = Object.getOwnPropertyDescriptor(window, k); if(!d || !d.writable || typeof d.value !== 'function') return;
@@ -36118,7 +36118,10 @@ function kyfMesStart(){
   M.get = Storage.prototype.getItem; Storage.prototype.getItem = function(k){ M.lect++; return M.get.call(this, k); };
   const obs = (type, cb) => { try{ const o = new PerformanceObserver(l => l.getEntries().forEach(cb)); o.observe({ type }); M.obs.push(o); }catch(e){} };
   obs('longtask', e => M.bloc.push([e.startTime, e.duration]));
-  obs('resource', e => { if(!/^(fetch|xmlhttprequest|script)$/.test(e.initiatorType)) return; try{ const u = new URL(e.name), a = u.searchParams.get('action'); const k = u.hostname + (a ? ' (' + a.replace(/[^a-z_]/gi, '').slice(0, 20) + ')' : ''); const n = M.net[k] || (M.net[k] = [0, 0]); n[0]++; n[1] += e.duration; }catch(x){} });
+  // 2.21.0.04 : images longues : quel script (même anonyme) et combien de temps de mise en page
+  obs('long-animation-frame', e => M.loaf.push({ t: e.startTime, d: e.duration, page: e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0,
+    scripts: (e.scripts || []).map(c => ({ d: c.duration, f: c.forcedStyleAndLayoutDuration || 0, n: (c.invokerType || '') + ' ' + String(c.invoker || '').replace(/(https?|file|blob):[^ ]*/g, 'fichier').replace(/\d{3,}/g, '#').slice(0, 60) + (c.sourceFunctionName ? ' ' + c.sourceFunctionName : '') + ' @' + c.sourceCharPosition })) }));
+  obs('resource', e => { if(!/^(fetch|xmlhttprequest|script)$/.test(e.initiatorType)) return; try{ const u = new URL(e.name), a = u.searchParams.get('action'); const g = /googleapis/.test(u.hostname) ? (u.pathname.match(/:(batch[A-Za-z]+|append|clear)|\/values\b|\/files\b/) || [''])[0] : ''; const k = u.hostname + (g ? ' ' + g : '') + (a ? ' (' + a.replace(/[^a-z_]/gi, '').slice(0, 20) + ')' : ''); const n = M.net[k] || (M.net[k] = [0, 0]); n[0]++; n[1] += e.duration; }catch(x){} });
   document.addEventListener('click', kyfMesClic, true);
   const bar = document.createElement('div'); bar.id = 'kyfMesBar';
   bar.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483000';
@@ -36136,7 +36139,7 @@ function kyfMesClic(e){
   const M = _kyfMes; if(!M || M.clics.length >= 150 || e.target.closest('#kyfMesBar')) return;
   const t = performance.now(), avant = M.lect;
   M.fn = {}; M.fin = t + 600;
-  const x = { page: typeof currentPage === 'string' ? currentPage : '', nom: kyfMesNom(e.target), ms: null };
+  const x = { t, page: typeof currentPage === 'string' ? currentPage : '', nom: kyfMesNom(e.target), ms: null };
   M.clics.push(x);
   const fn = M.fn;
   requestAnimationFrame(() => requestAnimationFrame(() => { x.ms = Math.round(performance.now() - t); }));
@@ -36152,6 +36155,11 @@ function kyfMesStop(){
   const liste = (o, n) => Object.entries(o || {}).sort((a, b) => b[1][1] - a[1][1] || b[1][0] - a[1][0]).slice(0, n).map(([k, v]) => k + ' x' + v[0] + ' (' + Math.round(v[1]) + ' ms)').join(', ');
   const L = ['Mesure des lenteurs Keep Your Folio ' + kyfGetVersion(), 'Durée ' + Math.round((performance.now() - M.t0) / 1000) + ' s, écran ' + innerWidth + 'x' + innerHeight + ', mode ' + (window._kyfPricesStale ? 'hors ligne' : 'prix à jour'), '', 'CLICS (délai avant affichage)'];
   M.clics.forEach((c, i) => L.push((i + 1) + '. [' + c.page + '] ' + c.nom + ' : ' + (c.ms === null ? '?' : c.ms) + ' ms, blocage ' + (c.bloc || 0) + ' ms, lectures ' + (c.lect || 0), '   appels : ' + (liste(c.fn, 6) || 'aucun')));
+  const gel = M.loaf.filter(f => f.d >= 80).sort((a, b) => b.d - a.d).slice(0, 25);
+  L.push('', 'FIGEMENTS (80 ms et plus)');
+  if(!M.loaf.length) L.push('aucun relevé (navigateur sans cette mesure)');
+  gel.forEach(f => { const i = M.clics.findIndex(c => c.t <= f.t + f.d && c.t + 600 >= f.t);
+    L.push(Math.round(f.d) + ' ms (mise en page ' + Math.round(f.page) + ' ms)' + (i >= 0 ? ', clic ' + (i + 1) : ', hors clic') + ' : ' + (f.scripts.sort((a, b) => b.d - a.d).slice(0, 3).map(c => c.n + ' ' + Math.round(c.d) + ' ms' + (c.f >= 10 ? ' dont ' + Math.round(c.f) + ' forcés' : '')).join(' ; ') || 'aucun script, affichage seul')); });
   L.push('', 'EN ARRIÈRE-PLAN (hors clics)', liste(M.repos, 15) || 'aucun', '', 'APPELS INTERNET', liste(M.net, 10) || 'aucun');
   kyfDiagOpen();
   const t = document.getElementById('kyfMesTxt'); t.value = L.join('\n'); document.getElementById('kyfMesRes').style.display = 'block'; t.scrollIntoView({ block: 'nearest' });
@@ -88111,6 +88119,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.0.04 &middot; 22/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Mesure des lenteurs : ajout des figements de la page</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.0.03 &middot; 22/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Diagnostic : mesure des lenteurs (clics, appels, activité en arrière-plan)</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.0.02 &middot; 22/12/2026</div>
