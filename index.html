@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.21.4.00
+  @version     : Beta 2.21.4.01
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5933,7 +5933,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.21.4.00</div>
+  <div class="kl-ver">Beta 2.21.4.01</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8844,7 +8844,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.21.4.00</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.21.4.01</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -54751,6 +54751,11 @@ function kyfGsStorage(tab){
   if(tab) storageMainTab(tab);
 }
 // ouvre la page puis l'onglet, et surligne l'élément : ne clique jamais sur un bouton d'action
+function kyfGsFrais(id){   // ouvre la fenêtre du contrat et entoure la case de rappel
+  closeGlobalSearch(); showPage('assurance', null);
+  if(!id) return;
+  setTimeout(() => { avFraisOpen(id); setTimeout(() => { const el = (document.getElementById('avFraisRap') || {}).closest ? document.getElementById('avFraisRap').closest('div') : null; if(!el) return; el.style.outline = '3px solid var(--accent)'; el.style.outlineOffset = '6px'; el.style.borderRadius = '6px'; setTimeout(() => { el.style.outline = ''; el.style.outlineOffset = ''; }, 2400); }, 250); }, 150);
+}
 function kyfGsGo(page, tab, sel){
   closeGlobalSearch(); showPage(page, null);
   setTimeout(() => {
@@ -54784,6 +54789,14 @@ function kyfBuildSearchIndex(){
     }
   } catch(err){}
   KYF_GS_CATALOGUE.forEach(c => items.push({ type:'fonction', label:c[0], sub:c[1], kw:kyfSearchNormalize(c[5]), page:c[2], tab:c[3], sel:c[4], action: () => kyfGsGo(c[2], c[3], c[4]) }));
+  // 2.21.4.00 : « rappel » ou « frais » ouvre directement la fenêtre « Frais prélevés » du contrat
+  try{
+    const kw = 'rappel frais preleves prelevement gestion saisir montant reel cloche echeance calendrier assurance vie per';
+    const lst = avLoad().filter(c => c && c.id && c.type !== 'pee' && !/^pee/i.test(String(c.id)));
+    lst.forEach(c => { const nom = c.contratNom || c.assureur || 'Contrat';
+      items.push({ type:'fonction', label:'Rappel des frais : ' + nom, sub:'Ass. Vie / PER → Frais prélevés', kw:kw, action: () => kyfGsFrais(c.id) }); });
+    if(!lst.length) items.push({ type:'fonction', label:'Rappel des frais à saisir', sub:'Ass. Vie / PER → menu ⋯ du contrat → Frais prélevés', kw:kw, action: () => kyfGsFrais('') });
+  }catch(err){}
   // Portefeuille ETF/Actions
   try {
     const list = (typeof ETF !== 'undefined' && Array.isArray(ETF) && ETF.length) ? ETF : (typeof etfLoad === 'function' ? etfLoad() || ETF : []);
@@ -76660,7 +76673,7 @@ const GUIDE_PAGES = [
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-bottom:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Frais prélevés : calendrier et historique</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9">Votre assureur prélève ses frais de gestion à son rythme : par trimestre sur beaucoup d'assurances vie, chaque mois sur certains PER. Menu <strong style="color:var(--text)">⋯</strong> du contrat puis <strong style="color:var(--text)">Frais prélevés</strong> : choisissez la fréquence (mensuel, trimestriel ou annuel) et la date du premier prélèvement. À chaque échéance échue, Keep Your Folio inscrit une ligne <strong style="color:var(--text)">Estimation</strong> : taux de gestion de la fiche du contrat (plus pilotage) multiplié par la valeur du contrat, divisé par le nombre de prélèvements par an. Le crayon permet de saisir le montant réel de votre relevé : la ligne devient <strong style="color:var(--text)">Réel</strong>. Si votre assureur prélève en retirant des parts (SCPI en assurance vie, par exemple), choisissez dans le même crayon la ligne et le <strong style="color:var(--text)">nombre de parts retirées</strong> lu sur le relevé : la ligne baisse au prorata, le PRU ne change pas, et retirer le prélèvement rend les parts. Keep Your Folio ne devine jamais la ligne ni le nombre de parts. Le même crayon permet de corriger la <strong style="color:var(--text)">date réelle</strong> du prélèvement (week-end, changement d'année) : l'échéance du calendrier n'est pas réinscrite. Le cumul est affiché dans la fenêtre. Limites : Keep Your Folio n'a pas la valeur du contrat aux dates passées, l'estimation utilise donc la valeur connue le jour de l'inscription ; si le taux ou la valeur est inconnu (ou si le contrat a deux taux de gestion), aucune ligne n'est inscrite et la fenêtre l'indique. Keep Your Folio ne prélève rien et ne modifie jamais la valeur du contrat. Le bouton <strong style="color:var(--text)">Tous les contrats, par année</strong> (ou un clic sur la tuile FRAIS / AN) affiche un tableau année par année, contrat par contrat, avec le cumul : « ≈ » indique au moins une ligne estimée, « - » aucun frais inscrit (jamais un zéro). Sont comptés les frais de gestion et de pilotage saisis dans la fiche du contrat ; les frais internes des fonds (par exemple la moyenne des frais des ETF et FCPR sous-jacents d'un PER) sont déjà compris dans leur cours et ne sont pas comptés en plus. Exemple d'un PER en gestion pilotée : saisissez 0,50 % en frais de gestion et 0,37 % en frais de pilotage (allocation), soit 0,87 % par an. Quand la notice annonce un taux « maximum », l'estimation est un plafond : remplacez-la par le montant réel de votre relevé.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9">Votre assureur prélève ses frais de gestion à son rythme : par trimestre sur beaucoup d'assurances vie, chaque mois sur certains PER. Menu <strong style="color:var(--text)">⋯</strong> du contrat puis <strong style="color:var(--text)">Frais prélevés</strong> : choisissez la fréquence (mensuel, trimestriel ou annuel) et la date du premier prélèvement. À chaque échéance échue, Keep Your Folio inscrit une ligne <strong style="color:var(--text)">Estimation</strong> : taux de gestion de la fiche du contrat (plus pilotage) multiplié par la valeur du contrat, divisé par le nombre de prélèvements par an. Le crayon permet de saisir le montant réel de votre relevé : la ligne devient <strong style="color:var(--text)">Réel</strong>. Si votre assureur prélève en retirant des parts (SCPI en assurance vie, par exemple), choisissez dans le même crayon la ligne et le <strong style="color:var(--text)">nombre de parts retirées</strong> lu sur le relevé : la ligne baisse au prorata, le PRU ne change pas, et retirer le prélèvement rend les parts. Keep Your Folio ne devine jamais la ligne ni le nombre de parts. Le même crayon permet de corriger la <strong style="color:var(--text)">date réelle</strong> du prélèvement (week-end, changement d'année) : l'échéance du calendrier n'est pas réinscrite. Le cumul est affiché dans la fenêtre. Limites : Keep Your Folio n'a pas la valeur du contrat aux dates passées, l'estimation utilise donc la valeur connue le jour de l'inscription ; si le taux ou la valeur est inconnu (ou si le contrat a deux taux de gestion), aucune ligne n'est inscrite et la fenêtre l'indique. Keep Your Folio ne prélève rien et ne modifie jamais la valeur du contrat. Le bouton <strong style="color:var(--text)">Tous les contrats, par année</strong> (ou un clic sur la tuile FRAIS / AN) affiche un tableau année par année, contrat par contrat, avec le cumul : « ≈ » indique au moins une ligne estimée, « - » aucun frais inscrit (jamais un zéro). Sont comptés les frais de gestion et de pilotage saisis dans la fiche du contrat ; les frais internes des fonds (par exemple la moyenne des frais des ETF et FCPR sous-jacents d'un PER) sont déjà compris dans leur cours et ne sont pas comptés en plus. Exemple d'un PER en gestion pilotée : saisissez 0,50 % en frais de gestion et 0,37 % en frais de pilotage (allocation), soit 0,87 % par an. Quand la notice annonce un taux « maximum », l'estimation est un plafond : remplacez-la par le montant réel de votre relevé.<br><br><strong style="color:var(--text)">Me rappeler de saisir le montant réel</strong> : case à cocher dans la même fenêtre, décochée au départ, contrat par contrat. À chaque échéance, la cloche affiche « Frais à saisir » dans l’onglet Rappels. <strong style="color:var(--text)">Saisir le montant</strong> ouvre la ligne à remplir ; <strong style="color:var(--text)">Plus tard</strong> la cache 7 jours. Le rappel s’éteint quand le montant du relevé est saisi.</div>
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Page Frais (menu Mon Historique)</div>
@@ -88605,6 +88618,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.4.01 &middot; 23/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Guide et recherche : « rappel » ouvre directement « Frais prélevés » du contrat.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.4.00 &middot; 23/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Assurance vie et PER : rappel des frais à saisir, contrat par contrat (menu ⋯, « Frais prélevés »).</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.3.07 &middot; 23/12/2026</div>
@@ -103121,7 +103136,7 @@ function avFraisOpen(id){
     + '<div style="position:relative;display:flex;align-items:center;gap:10px;margin-bottom:24px;font-size:10px;color:var(--text)">'
     +   '<label class="kyf-toggle" style="flex:none"><input type="checkbox" id="avFraisRap" onchange="avFraisRappelToggle(this.checked)" aria-label="Me rappeler de saisir le montant réel"' + (c.fraisRappel ? ' checked' : '') + '><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></label>'
     +   '<span>Me rappeler de saisir le montant réel</span>'
-    +   '<span class="kyf-new-badge" data-new="fraisrap" style="display:none;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000">NOUVEAU</span>'
+    +   '<span class="kyf-new-badge" data-new="fraisrap" style="display:none;position:absolute;left:0;top:-18px;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000">NOUVEAU</span>'
     +   '<button type="button" class="av-info-btn" onclick="avGrInfoToggle(event,\'avFraisRapPop\')" title="Comment marche le rappel" aria-label="Comment marche le rappel" aria-expanded="false" style="width:22px;height:22px;flex:none">' + INFO + '</button>'
     +   '<div id="avFraisRapPop" class="av-gr-pop" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:11px 14px;box-shadow:0 10px 32px rgba(0,0,0,.35);font-size:10px;line-height:1.65;color:var(--text2)">À chaque date de prélèvement, un rappel apparaît dans la cloche tant que le montant du relevé n\'est pas saisi.</div>'
     + '</div>'
