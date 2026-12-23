@@ -101349,6 +101349,9 @@ function avFraisRappelItems(){
       const dues = avFraisDueDates(c.fraisSched, today), due = dues[dues.length - 1]; if(!due || snz[c.id] > today) return null;
       const prev = dues[dues.length - 2] || '', mine = hist.filter(x => x.c === c.id);
       if(mine.some(x => x.statut !== 'estimation' && (x.due ? x.due === due : (x.date === due || (x.date > prev && x.date <= today))))) return null;
+      // saisie fonds par fonds (journal du contrat) : elle vaut montant saisi
+      let parFonds = false; try{ parFonds = avArbLoadAll().some(a => a && a.isFrais && a.contratId === c.id && String(a.date || '').slice(0, 10) > prev && String(a.date || '').slice(0, 10) <= today); }catch(e){}
+      if(parFonds) return null;
       const est = mine.find(x => x.statut === 'estimation' && x.date === due);
       return { id:c.id, nom:c.contratNom || c.assureur || 'Contrat', due:due, ligne:est ? est.id : null, montant:est ? est.montant : null };
     }).filter(Boolean);
@@ -101378,6 +101381,8 @@ function avFraisRappelSnooze(id){
 function avFraisRappelSaisir(id){
   const it = avFraisRappelItems().find(x => x.id === id);
   try{ const p = document.getElementById('notifPanel'); if(p && p.style.display !== 'none') toggleNotifPanel(); }catch(e){}
+  // sans ligne estimée (taux inconnu ou double taux), la saisie se fait fonds par fonds
+  if(it && !it.ligne && avPosLoad(id).some(p => p && (parseFloat(p.valeur) || 0) > 0)){ avFraisFondsOpen(id); return; }
   avFraisOpen(id);
   if(it && it.ligne) avFraisEditStart(it.ligne);
 }
@@ -103003,6 +103008,7 @@ function avFraisFondsSave(){
   });
   avPosSave(id, positions);
   try{ etfSave(); }catch(e){}
+  setTimeout(() => { try{ avFraisRappelRefresh(); }catch(e){} }, 0);
   todo.forEach(({ p, mt }) => avArbSaveEntry({ date:iso, dateSeule:true, contratId:id, contratNom:contrat ? (contrat.contratNom || contrat.assureur) : '-', sourceNom:p.nom || p.ticker, sourceType:p.type, destNom:null, destType:null, montant:mt, frais:mt, isFrais:true }));
   try{ addLog('infos', 'Frais par fonds : ' + todo.length + ' ligne(s), ' + fmt(todo.reduce((a, x) => a + x.mt, 0), 2) + ' € (' + (contrat ? (contrat.contratNom || contrat.assureur) : '') + ')', 'AV'); }catch(e){}
   avFraisFondsClose();
