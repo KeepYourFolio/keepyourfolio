@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.21.3.07
+  @version     : Beta 2.21.4.00
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5933,7 +5933,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.21.3.07</div>
+  <div class="kl-ver">Beta 2.21.4.00</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8844,7 +8844,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.21.3.07</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.21.4.00</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -53643,6 +53643,7 @@ function updateNotifBadge(){
   const autoCount = logs.auto.length;
   const anomalyCount = (typeof kyfDetectAnomalies === 'function') ? kyfDetectAnomalies().length : 0;
   let rappelCount = 0; try{ rappelCount = kyfGeoRappelItems().length; }catch(_){}
+  let fraisRap = 0; try{ fraisRap = avFraisRappelItems().length; rappelCount += fraisRap; }catch(_){}
   const warnReal = logs.warnings.length;   // l'onglet AUTO ne déclenche pas la pastille
   const total   = logs.errors.length + warnReal + ioInfos + anomalyCount + rappelCount;
   const badge   = document.getElementById('notifBadge');
@@ -53688,7 +53689,7 @@ function updateNotifBadge(){
   try{
     const rapEl = document.getElementById('nbadge-rappels'), rapTab = document.getElementById('ntab-rappels');
     if(rapEl) rapEl.textContent = rappelCount > 0 ? ' ('+rappelCount+')' : '';
-    if(rapTab) rapTab.style.display = kyfGeoRappelCfg().on ? 'flex' : 'none';
+    if(rapTab) rapTab.style.display = (kyfGeoRappelCfg().on || fraisRap > 0) ? 'flex' : 'none';
   }catch(_){}
   try{ kyfNotifFitTabs(); }catch(_){}
 }
@@ -56037,7 +56038,7 @@ function toggleNotifPanel(){
     const priorityTab = logs.errors.length > 0 ? 'errors'
                       : logs.warnings.length > 0 ? 'warnings'
                       : _nAnom > 0 ? 'anomalies'
-                      : (typeof kyfGeoRappelItems === 'function' && kyfGeoRappelItems().length > 0) ? 'rappels'
+                      : ((typeof kyfGeoRappelItems === 'function' && kyfGeoRappelItems().length > 0) || (typeof avFraisRappelItems === 'function' && avFraisRappelItems().length > 0)) ? 'rappels'
                       : (logs.infos.length === 0 && logs.auto.length > 0) ? 'auto'
                       : 'infos';
     // Même mise à jour que le clic sur un onglet : le soulignement (classe active) suit l'onglet ouvert.
@@ -65447,6 +65448,7 @@ async function kyfRpAcctRestore(id){
   function onEdit(ev){
     if(ev.isTrusted === false) return;   // 2.13.0.36 : seule une vraie saisie compte (les remplissages automatiques à l'ouverture créaient de fausses saisies interrompues)
     const t = ev.target; if(!t || !t.matches || !t.matches('input,select,textarea')) return;
+    if(t.id === 'avFraisRap') return;   // 2.21.4.00 : case enregistrée aussitôt, ce n'est pas une saisie en cours
     const m = modalOfEl(t); if(!m) return;
     if(SKIP_FIELD.test((t.id || '') + ' ' + (t.name || '') + ' ' + (t.placeholder || '')) || t.type === 'password') return;
     seen.add(m.id);
@@ -72854,7 +72856,7 @@ function contactDownloadCopy(){
     <button class="notif-tab kyf-ul active" id="ntab-errors"   onclick="showNotifTab('errors',this)"   style="flex:1;font-family:'Inter',sans-serif;font-size:11px;padding:8px 4px;background:none;border:none;border-bottom:0;color:var(--red);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> ERREURS <span id="nbadge-errors"></span></button>
     <button class="notif-tab kyf-ul"        id="ntab-warnings" onclick="showNotifTab('warnings',this)" style="flex:1;font-family:'Inter',sans-serif;font-size:11px;padding:8px 4px;background:none;border:none;border-bottom:0;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#f0b429" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> WARNINGS <span id="nbadge-warnings"></span></button>
     <button class="notif-tab kyf-ul"        id="ntab-anomalies" onclick="showNotifTab('anomalies',this)" style="flex:1;font-family:'Inter',sans-serif;font-size:11px;padding:8px 4px;background:none;border:none;border-bottom:0;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#9b6dff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M12 2 3 7v6c0 5 4 9 9 9s9-4 9-9V7l-9-5z"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> ANOMALIES <span id="nbadge-anomalies"></span></button>
-    <button class="notif-tab kyf-ul"        id="ntab-rappels" onclick="showNotifTab('rappels',this)" title="Rappels : répartitions à revoir" style="display:none;flex:1;font-family:'Inter',sans-serif;font-size:11px;padding:8px 4px;background:none;border:none;border-bottom:0;color:var(--text3);cursor:pointer;align-items:center;justify-content:center;gap:3px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg> RAPPELS <span id="nbadge-rappels"></span></button>
+    <button class="notif-tab kyf-ul"        id="ntab-rappels" onclick="showNotifTab('rappels',this)" title="Rappels à traiter" style="display:none;flex:1;font-family:'Inter',sans-serif;font-size:11px;padding:8px 4px;background:none;border:none;border-bottom:0;color:var(--text3);cursor:pointer;align-items:center;justify-content:center;gap:3px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg> RAPPELS <span id="nbadge-rappels"></span></button>
     <button class="notif-tab kyf-ul"        id="ntab-infos"    onclick="showNotifTab('infos',this)"    style="flex:1;font-family:'Inter',sans-serif;font-size:11px;padding:8px 4px;background:none;border:none;border-bottom:0;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#4d9fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg> INFOS <span id="nbadge-infos"></span></button>
     <button class="notif-tab kyf-ul"        id="ntab-auto"     onclick="showNotifTab('auto',this)"     title="Protections automatiques de Keep Your Folio : rien à faire" style="flex:1;font-family:'Inter',sans-serif;font-size:11px;padding:8px 4px;background:none;border:none;border-bottom:0;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#2e9e7a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><polyline points="9 12 11 14 15 10"/></svg> AUTO <span id="nbadge-auto"></span></button>
   
@@ -82310,13 +82312,20 @@ function kyfGeoRappelSync(){
 }
 function renderRappelsTab(el){
   const items = kyfGeoRappelItems(), cfg = kyfGeoRappelCfg();
+  const clk = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
+  let fr = []; try{ fr = avFraisRappelItems(); }catch(e){}
+  const frais = fr.map(x => '<div style="margin-bottom:6px;border-radius:0 6px 6px 0;border-left:2px solid #fb923c;padding:10px 12px;background:rgba(251,146,60,0.12);border-top:1px solid #fb923c22;border-bottom:1px solid #fb923c22;border-right:1px solid #fb923c22">'
+    + '<div style="display:flex;gap:8px;align-items:flex-start">' + clk + '<div style="min-width:0;flex:1"><div style="font-family:Inter,sans-serif;font-size:12px;font-weight:700;color:var(--text)">Frais à saisir : ' + escapeHtml(x.nom) + '</div>'
+    + '<div style="font-family:Inter,sans-serif;font-size:11px;color:var(--text3);line-height:1.6;margin-top:3px">Prélèvement du ' + x.due.split('-').reverse().join('/') + (x.montant != null ? ', estimé à ' + fmt(x.montant, 2) + ' €' : '') + '.</div></div></div>'
+    + '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="kyf-gd-pill on" onclick="avFraisRappelSaisir(\'' + escapeHtml(x.id) + '\')">SAISIR LE MONTANT</button><button type="button" class="kyf-gd-pill" onclick="avFraisRappelSnooze(\'' + escapeHtml(x.id) + '\')">PLUS TARD</button></div></div>').join('');
   if(!cfg.on || !items.length){
+    if(frais){ el.innerHTML = frais; return; }
     el.innerHTML = '<div style="font-family:\'Inter\',sans-serif;font-size:9px;color:var(--text3);text-align:center;padding:24px;display:flex;align-items:center;justify-content:center;gap:5px">' + (cfg.on ? 'Aucune répartition à revoir' : 'Rappels désactivés (Paramètres, Affichage)') + '</div>';
     return;
   }
   const n = items.length, ico = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
   const names = items.slice(0, 8).map(x => '<div style="display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--text2);padding:2px 0"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(x.name) + '</span><span style="flex-shrink:0;color:var(--text3)">' + x.m + ' mois</span></div>').join('') + (n > 8 ? '<div style="font-size:10px;color:var(--text3);padding-top:2px">et ' + (n - 8) + ' autre' + (n - 8 > 1 ? 's' : '') + '</div>' : '');
-  el.innerHTML = '<div style="margin-bottom:6px;border-radius:0 6px 6px 0;border-left:2px solid #fb923c;padding:10px 12px;background:rgba(251,146,60,0.12);border-top:1px solid #fb923c22;border-bottom:1px solid #fb923c22;border-right:1px solid #fb923c22">'
+  el.innerHTML = frais + '<div style="margin-bottom:6px;border-radius:0 6px 6px 0;border-left:2px solid #fb923c;padding:10px 12px;background:rgba(251,146,60,0.12);border-top:1px solid #fb923c22;border-bottom:1px solid #fb923c22;border-right:1px solid #fb923c22">'
     + '<div style="display:flex;gap:8px;align-items:flex-start">' + ico + '<div style="min-width:0;flex:1"><div style="font-family:\'Inter\',sans-serif;font-size:12px;font-weight:700;color:var(--text)">' + n + ' répartition' + (n > 1 ? 's' : '') + ' à revoir</div>'
     + '<div style="font-family:\'Inter\',sans-serif;font-size:11px;color:var(--text3);line-height:1.6;margin:3px 0 8px">Pays et secteurs n’ont pas été revus depuis ' + (cfg.mois === 24 ? '2 ans' : cfg.mois === 12 ? '1 an' : '6 mois') + ' ou plus. La répartition d’un fonds évolue avec sa gestion.</div>' + names + '</div></div>'
     + '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="kyf-gd-pill on" onclick="kyfGeoRappelVoir()">VOIR LES ' + n + ' FONDS</button><button type="button" class="kyf-gd-pill" onclick="kyfGeoRappelSnooze()">RAPPELER DANS 6 MOIS</button></div></div>';
@@ -85335,8 +85344,11 @@ document.addEventListener('DOMContentLoaded', function(){
 // Pour annoncer une nouveauté : AJOUTER EN TÊTE de KYF_NOUVEAUTES.annonces une annonce { id, date (AAAA-MM-JJ), items }. Pas d'annonce = rien d'affiché, quel que soit le nombre de pushes.
 // Chaque utilisateur voit une seule fois les annonces qu'il n'a pas encore vues (les plus récentes d'abord, 5 au plus, 7 jours au plus). Un nouvel utilisateur (écran de bienvenue pas encore vu) ne voit rien : tout est nouveau pour lui.
 const KYF_NOUVEAUTES = {
-  badge: ['divdest', 'selfx', 'objclair', 'recherche', 'decor', 'avplus', 'mesure', 'avfraisfonds', 'avdivfe', 'avposnav', 'objpru', 'voileoff', 'voile', 'calm', 'fraismandat', 'plp', 'veillephoto', 'divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
+  badge: ['fraisrap', 'divdest', 'selfx', 'objclair', 'recherche', 'decor', 'avplus', 'mesure', 'avfraisfonds', 'avdivfe', 'avposnav', 'objpru', 'voileoff', 'voile', 'calm', 'fraismandat', 'plp', 'veillephoto', 'divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-23h', date: '2026-12-23', items: [
+      { titre: 'Rappel des frais à saisir', version: '2.21.4.00', texte: 'Page Assurance vie, menu ⋯ du contrat, « Frais prélevés » : case à cocher.' }
+    ] },
     { id: 'a-2026-12-23g', date: '2026-12-23', items: [
       { titre: 'Dividende : fonds euros ou même ligne', version: '2.21.3.00', texte: 'Page Assurance vie, journal du contrat, « Dividende reçu » ou « Loyer SCPI reçu ».' }
     ] },
@@ -85928,7 +85940,7 @@ function kyfAvisPromoOn_(){
 // Une pastille NOUVEAU ne vit que 48 heures après la date de sortie de sa fonction (ou jusqu'à ce qu'on ouvre le bouton concerné).
 // Chaque clé de KYF_NOUVEAUTES.badge DOIT avoir sa date ici ; sans date, la pastille est éteinte (un utilisateur ne doit jamais voir un arc-en-ciel de NOUVEAU).
 const KYF_NEW_BADGE_HOURS = 48;
-const KYF_NEW_BADGE_DATES = { divdest:'2026-12-23', selfx:'2026-12-23', objclair:'2026-12-23', recherche:'2026-12-23', decor:'2026-12-23', avplus:'2026-12-22', mesure:'2026-12-22', avposnav:'2026-12-19', objpru:'2026-12-19', voileoff:'2026-12-17', voile:'2026-12-17', calm:'2026-12-17', fraismandat:'2026-12-16', plp:'2026-12-15', veillephoto:'2026-12-12', divav:'2026-12-12', cryptend:'2026-12-12', tendsize:'2026-12-12', cashmvtpme:'2026-12-12', cashpme:'2026-12-12', tendlong:'2026-12-11', avrepeur:'2026-12-11', avrepjrn:'2026-12-11', vuedouble:'2026-12-09', ptscompte:'2026-12-09', shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
+const KYF_NEW_BADGE_DATES = { fraisrap:'2026-12-23', divdest:'2026-12-23', selfx:'2026-12-23', objclair:'2026-12-23', recherche:'2026-12-23', decor:'2026-12-23', avplus:'2026-12-22', mesure:'2026-12-22', avposnav:'2026-12-19', objpru:'2026-12-19', voileoff:'2026-12-17', voile:'2026-12-17', calm:'2026-12-17', fraismandat:'2026-12-16', plp:'2026-12-15', veillephoto:'2026-12-12', divav:'2026-12-12', cryptend:'2026-12-12', tendsize:'2026-12-12', cashmvtpme:'2026-12-12', cashpme:'2026-12-12', tendlong:'2026-12-11', avrepeur:'2026-12-11', avrepjrn:'2026-12-11', vuedouble:'2026-12-09', ptscompte:'2026-12-09', shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
 function kyfNewBadgesExpire_(){
   try{
     const now = Date.now();
@@ -88593,6 +88605,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.4.00 &middot; 23/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Assurance vie et PER : rappel des frais à saisir, contrat par contrat (menu ⋯, « Frais prélevés »).</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.3.07 &middot; 23/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Mobile sans Google : les données préparées pour le téléphone sont complètes (SCPI, PEE, espèces, contrats, immobilier).</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.3.06 &middot; 23/12/2026</div>
@@ -101325,6 +101339,49 @@ function avFraisRun(){   // renvoie le nombre de lignes inscrites
 }
 setTimeout(() => { try{ if(avFraisRun() && typeof renderAV === 'function') renderAV(); }catch(e){} }, 7000);
 let _avFraisId = null, _avFraisEdit = null;
+// 2.21.4.00 : rappel des frais à saisir (case par contrat, idée d'un utilisateur). Seule la dernière échéance est rappelée ; « Plus tard » : 7 jours.
+const KYF_FRAIS_RAP_SNZ = 'kyf-frais-rap-snz';
+function avFraisRappelItems(){
+  try{
+    const today = avDcaYmd(new Date()), hist = avFraisHistLoad(); let snz = {};
+    try{ snz = JSON.parse(localStorage.getItem(KYF_FRAIS_RAP_SNZ) || '{}') || {}; }catch(e){}
+    return avLoad().filter(c => c && c.fraisRappel && c.fraisSched).map(c => {
+      const dues = avFraisDueDates(c.fraisSched, today), due = dues[dues.length - 1]; if(!due || snz[c.id] > today) return null;
+      const prev = dues[dues.length - 2] || '', mine = hist.filter(x => x.c === c.id);
+      if(mine.some(x => x.statut !== 'estimation' && (x.due ? x.due === due : (x.date === due || (x.date > prev && x.date <= today))))) return null;
+      const est = mine.find(x => x.statut === 'estimation' && x.date === due);
+      return { id:c.id, nom:c.contratNom || c.assureur || 'Contrat', due:due, ligne:est ? est.id : null, montant:est ? est.montant : null };
+    }).filter(Boolean);
+  }catch(e){ return []; }
+}
+function avFraisRappelRefresh(){
+  try{ updateNotifBadge(); }catch(e){}
+  try{ const p = document.getElementById('notifPanel'); if(p && p.style.display !== 'none') renderNotifContent(); }catch(e){}
+}
+function avFraisRappelToggle(on){
+  const all = avLoad(), c = all.find(x => x.id === _avFraisId); if(!c) return;
+  try{ kyfNewBadgeSeen('fraisrap'); }catch(e){}
+  if(on) c.fraisRappel = true; else delete c.fraisRappel;
+  avSave(all);
+  try{ const sn = JSON.parse(localStorage.getItem(KYF_FRAIS_RAP_SNZ) || '{}'); delete sn[c.id]; localStorage.setItem(KYF_FRAIS_RAP_SNZ, JSON.stringify(sn)); }catch(e){}
+  try{ if(typeof kyfSaveAll === 'function') kyfSaveAll(); }catch(e){}
+  const msg = document.getElementById('avFraisMsg');
+  if(msg){ msg.textContent = on && !c.fraisSched ? 'Enregistrez le calendrier pour activer le rappel.' : ''; msg.style.color = 'var(--accent)'; }
+  avFraisRappelRefresh();
+}
+function avFraisRappelSnooze(id){
+  let sn = {}; try{ sn = JSON.parse(localStorage.getItem(KYF_FRAIS_RAP_SNZ) || '{}') || {}; }catch(e){}
+  const d = new Date(); d.setDate(d.getDate() + 7); sn[id] = avDcaYmd(d);
+  try{ localStorage.setItem(KYF_FRAIS_RAP_SNZ, JSON.stringify(sn)); }catch(e){}
+  avFraisRappelRefresh();
+}
+function avFraisRappelSaisir(id){
+  const it = avFraisRappelItems().find(x => x.id === id);
+  try{ const p = document.getElementById('notifPanel'); if(p && p.style.display !== 'none') toggleNotifPanel(); }catch(e){}
+  avFraisOpen(id);
+  if(it && it.ligne) avFraisEditStart(it.ligne);
+}
+setTimeout(() => { try{ updateNotifBadge(); }catch(e){} }, 7500);
 function avFraisClose(){
   try{ if(typeof _kyfPg !== 'undefined' && _kyfPg.open && /^avFraisFreq/.test(_kyfPg.open.id || '')) kyfPgClose(false); }catch(e){}
   document.querySelectorAll('[id^="avFraisFreq"][id$="KDrop"]').forEach(e => e.remove());
@@ -103041,20 +103098,27 @@ function avFraisOpen(id){
   const sched = c.fraisSched || {};
   m.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;flex:none;padding:14px 18px;border-bottom:1px solid var(--border)"><span style="font-weight:700;font-size:13px;color:var(--text);display:flex;align-items:center;gap:6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="15.5" y1="8.5" x2="8.5" y2="15.5"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/></svg>FRAIS PRÉLEVÉS <span id="avFraisTitre" style="font-weight:600;color:var(--text3);font-size:11px;margin-left:6px"></span></span>'
     + '<button type="button" onclick="avFraisClose()" class="kyf-modal-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>'
-    + '<style>@media(max-width:760px){#avFraisBody{flex-direction:column;overflow-y:auto}#avFraisSide{width:auto!important;border-right:none!important;border-bottom:1px solid var(--border)}}</style>'
-    + '<div id="avFraisBody" style="display:flex;flex:1;min-height:0"><div id="avFraisSide" style="width:300px;flex:none;box-sizing:border-box;border-right:1px solid var(--border);background:var(--bg);padding:16px 18px">'
-    + '<div style="position:relative;display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text2);margin-bottom:12px"><span>Keep Your Folio note les frais que votre assureur prélève, il n\'en prélève aucun.</span>'
+    + '<style>@media(max-height:640px){#avFraisSide{padding-top:16px!important;overflow-y:auto}}@media(max-width:760px){#avFraisBody{flex-direction:column;overflow-y:auto}#avFraisSide{width:auto!important;border-right:none!important;border-bottom:1px solid var(--border)}}</style>'
+    + '<div id="avFraisBody" style="display:flex;flex:1;min-height:0"><div id="avFraisSide" style="width:340px;flex:none;box-sizing:border-box;border-right:1px solid var(--border);background:var(--bg);padding:26px 26px">'
+    + '<div style="position:relative;display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text2);margin-bottom:24px"><span>Keep Your Folio note les frais que votre assureur prélève, il n\'en prélève aucun.</span>'
     + '<button type="button" class="av-info-btn" onclick="avGrInfoToggle(event,\'avFraisPop\')" title="Comment sont calculés les montants" aria-label="Comment sont calculés les montants" aria-expanded="false" style="width:22px;height:22px">' + INFO + '</button>'
     + '<div id="avFraisPop" class="av-gr-pop" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:11px 14px;box-shadow:0 10px 32px rgba(0,0,0,.35);font-size:10px;line-height:1.65;color:var(--text2)">'
     + '<div style="margin-bottom:4px">Estimation : taux de gestion (plus pilotage) de la fiche du contrat x valeur du contrat connue le jour de l\'inscription, divisé par le nombre de prélèvements par an (12, 4 ou 1).</div>'
     + '<div style="margin-bottom:4px">Elle n\'est pas exacte : Keep Your Folio n\'a pas la valeur du contrat aux dates passées. Remplacez-la par le montant de votre relevé (crayon) : la ligne devient « Réel ».</div>'
     + '<div>Si la notice de votre contrat indique un taux « maximum » (c\'est le cas de beaucoup d\'annexes de frais), l\'estimation est un plafond.</div><div>Taux ou valeur inconnus : aucune ligne n\'est inscrite. La valeur du contrat n\'est jamais modifiée.</div></div></div>'
-    + '<div style="font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.5px;margin-bottom:8px">CALENDRIER DES PRÉLÈVEMENTS</div>'
-    + '<div style="display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:8px">'
-    +   '<div><div style="font-size:10px;color:var(--text2);margin-bottom:4px">Fréquence</div><select id="avFraisFreq" data-kyf-pg-look="field" onchange="try{kyfPgLabel(this)}catch(e){}" style="width:100%;font-size:11px"><option value="">Aucun calendrier</option><option value="m">Mensuel (ex. PER)</option><option value="t">Trimestriel (ex. assurance vie)</option><option value="a">Annuel</option></select></div>'
-    +   '<div><div style="font-size:10px;color:var(--text2);margin-bottom:4px">Premier prélèvement</div><input type="hidden" id="avFraisFirst" value="' + escapeHtml(String(sched.first || '')) + '"><button type="button" id="avFraisFirstBtn" class="kyf-csel-btn" data-kyf-date="avFraisFirst" aria-haspopup="dialog" aria-expanded="false"><span id="avFraisFirstBtnLabel">JJ/MM/AAAA</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>'
+    + '<div style="font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.5px;margin-bottom:18px">CALENDRIER DES PRÉLÈVEMENTS</div>'
+    + '<div style="display:grid;grid-template-columns:1fr;gap:18px;margin-bottom:18px">'
+    +   '<div><div style="font-size:10px;color:var(--text2);margin-bottom:7px">Fréquence</div><select id="avFraisFreq" data-kyf-pg-look="field" onchange="try{kyfPgLabel(this)}catch(e){}" style="width:100%;font-size:11px"><option value="">Aucun calendrier</option><option value="m">Mensuel (ex. PER)</option><option value="t">Trimestriel (ex. assurance vie)</option><option value="a">Annuel</option></select></div>'
+    +   '<div><div style="font-size:10px;color:var(--text2);margin-bottom:7px">Premier prélèvement</div><input type="hidden" id="avFraisFirst" value="' + escapeHtml(String(sched.first || '')) + '"><button type="button" id="avFraisFirstBtn" class="kyf-csel-btn" data-kyf-date="avFraisFirst" aria-haspopup="dialog" aria-expanded="false"><span id="avFraisFirstBtnLabel">JJ/MM/AAAA</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>'
     + '</div>'
-    + '<div id="avFraisTaux" style="font-size:10px;line-height:1.6;margin-bottom:8px"></div>'
+    + '<div id="avFraisTaux" style="font-size:10px;line-height:1.8;margin-bottom:24px"></div>'
+    + '<div style="position:relative;display:flex;align-items:center;gap:10px;margin-bottom:24px;font-size:10px;color:var(--text)">'
+    +   '<label class="kyf-toggle" style="flex:none"><input type="checkbox" id="avFraisRap" onchange="avFraisRappelToggle(this.checked)" aria-label="Me rappeler de saisir le montant réel"' + (c.fraisRappel ? ' checked' : '') + '><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></label>'
+    +   '<span>Me rappeler de saisir le montant réel</span>'
+    +   '<span class="kyf-new-badge" data-new="fraisrap" style="display:none;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000">NOUVEAU</span>'
+    +   '<button type="button" class="av-info-btn" onclick="avGrInfoToggle(event,\'avFraisRapPop\')" title="Comment marche le rappel" aria-label="Comment marche le rappel" aria-expanded="false" style="width:22px;height:22px;flex:none">' + INFO + '</button>'
+    +   '<div id="avFraisRapPop" class="av-gr-pop" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:11px 14px;box-shadow:0 10px 32px rgba(0,0,0,.35);font-size:10px;line-height:1.65;color:var(--text2)">À chaque date de prélèvement, un rappel apparaît dans la cloche tant que le montant du relevé n\'est pas saisi.</div>'
+    + '</div>'
     + '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" id="avFraisSave" onclick="avFraisSaveSched()" style="font-size:10px;font-weight:700;padding:7px 16px;border-radius:7px;border:1px solid var(--accent);background:none;color:var(--accent);cursor:pointer">ENREGISTRER LE CALENDRIER</button><span id="avFraisMsg" style="font-size:10px;line-height:1.5"></span></div>'
     + '</div><div style="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;padding:16px 20px">'
     + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px"><span style="font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.5px">FRAIS INSCRITS</span><button type="button" id="avFraisTblBtn" onclick="avFraisTableOpen()" style="font-size:9px;font-weight:700;padding:5px 12px;border-radius:7px;border:1px solid var(--border2);background:none;color:var(--text2);cursor:pointer">TOUS LES CONTRATS, PAR ANNÉE</button></div><div id="avFraisList" style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;padding-right:6px"></div></div></div>';
@@ -103064,9 +103128,11 @@ function avFraisOpen(id){
   try{ if(typeof kyfPgInit === 'function'){ kyfPgInit(sel); kyfPgLabel(sel); } }catch(e){}
   try{ kyfDateSetValue('avFraisFirst', String(sched.first || ''), 'JJ/MM/AAAA'); }catch(e){}
   avFraisRender();
+  try{ kyfNewBadgesRefresh(); }catch(e){}
 }
 function avFraisRender(){
   const c = avLoad().find(x => x.id === _avFraisId); if(!c) return;
+  try{ updateNotifBadge(); }catch(e){}
   const tx = document.getElementById('avFraisTaux'), b = avFraisBase(c);
   if(tx) tx.innerHTML = b.ok
     ? '<span style="color:var(--text2)">Estimation avec un taux de <strong style="color:var(--text)">' + String(Math.round(b.taux * 1000) / 1000).replace('.', ',') + ' %</strong> par an et une valeur de <strong style="color:var(--text)">' + fmt(b.val, 0) + ' €</strong>.</span>'
