@@ -1271,7 +1271,7 @@ document.addEventListener("click",function(e){try{var t=e.target&&e.target.close
 var KBT=0,_kv=null;try{_kv=navigator.vibrate?navigator.vibrate.bind(navigator):null;if(_kv)navigator.vibrate=function(p){return Date.now()-KBT<350?false:_kv(p)}}catch(e){}
 function kBackTick(){if(Date.now()-KBT<350)return;try{if(_kv)_kv(5)}catch(e){}KBT=Date.now()}
 document.addEventListener("click",function(e){try{if(e.target&&e.target.closest&&e.target.closest("#bk,button.bk"))kBackTick()}catch(x){}},true);
-var VER="3.114.1.97", K={ops:"kyfm-ops",phrase:"kyfm-phrase",tick:"kyfm-tickers",last:"kyfm-last",frais:"kyfm-frais",fam:"kyfm-fam",pour:"kyfm-pour",theme:"kyfm-theme",rec:"kyfm-rec",base:"kyfm-base",lastc:"kyfm-lastc",cpt:"kyfm-comptes",delay:"kyfm-delay",voice:"kyfm-voice",noms:"kyfm-noms",act:"kyfm-actifs",sent:"kyfm-envois",famon:"kyfm-famon"};
+var VER="3.114.1.98", K={ops:"kyfm-ops",phrase:"kyfm-phrase",tick:"kyfm-tickers",last:"kyfm-last",frais:"kyfm-frais",fam:"kyfm-fam",pour:"kyfm-pour",theme:"kyfm-theme",rec:"kyfm-rec",base:"kyfm-base",lastc:"kyfm-lastc",cpt:"kyfm-comptes",delay:"kyfm-delay",voice:"kyfm-voice",noms:"kyfm-noms",act:"kyfm-actifs",sent:"kyfm-envois",famon:"kyfm-famon"};
 var TYPES=[["position_corr","Correction de position"],["plan_prog","Plan progressif"],["ticker_chg","Changement de cotation"],["groupe_projet","Projet"],["perecol_fonds","Fonds PERECOL"],["alerte_seuils","Seuils d’alerte"],["alerte_cible","Objectif de prix"],["achat","Acheter"],["vente","Vendre"],["dividende","Dividende"],["versement","Versement"],["retrait","Retrait"],["crypto_achat","Achat crypto"],["crypto_vente","Vente crypto"],["livret_depot","Dépôt livret"],["livret_retrait","Retrait livret"],["livret_virement","Virement entre livrets"],["arbitrage","Arbitrage"],["frais_av","Frais AV"],["av_versement","Versement AV ou PER"],["av_programme","Versement programmé"],["av_rachat","Rachat"],["av_valeur","Valeur du contrat"],["av_dividende","Dividende reçu"],["av_ligne_valeur","Valeur d’une ligne"],["av_ligne_creation","Nouvelle ligne ETF, action, SCPI"],["av_ligne_achat","Achat sur une ligne"],["av_ligne_nouvelle","Nouvelle ligne manuelle"],["livret_interets","Intérêts livret"],["actif_nouveau","Nouvel actif"],["renommage","Renommage"],["livret_taux","Taux du livret"],["fe_releve","Relevé du fonds en euros"],["livret_precaution","Épargne de précaution"],["actif_valeur","Valeur d’un actif"],["etranger_nouveau","Avoir à l’étranger"],["etranger_valeur","Valeur d’un avoir à l’étranger"],["crypto_swap","Swap crypto"],["crypto_transfert","Transfert crypto"],["crypto_frais","Frais crypto"],["immo_valeur","Valeur d’un bien"],["immo_loyer","Loyer d’un bien"],["or_achat","Achat d’or ou de métal"],["or_vente","Vente d’or ou de métal"],["crowd_projet","Nouveau projet"],["crowd_maj","Mise à jour d’un projet"],["pe_placement","Nouveau placement"],["pe_maj","Mise à jour d’un placement"],["scpi_achat","Achat de parts de SCPI"],["scpi_vente","Vente de parts de SCPI"],["scpi_dividende","Dividende de SCPI"],["scpi_maj","Mise à jour d’une SCPI"],["flux_recurrent","Flux récurrent"],["pee_versement","Versement PEE"],["pee_retrait","Retrait PEE"],["dca_plan","Plan DCA"],["cash_maj","Solde de liquidités"],["livret_dca","Versement programmé livret"],["solde_corr","Corriger le solde"],["plp_new","Nouveau placement privé"],["plp_op","Opération d’un placement privé"],["plp_opmod","Opération modifiée (placement privé)"],["plp_opdel","Opération supprimée (placement privé)"],["plp_set","Réglages d’un placement privé"]];
 var CRP=[["BTC","Bitcoin"],["ETH","Ethereum"],["SOL","Solana"],["USDC","USD Coin"],["USDT","Tether"],["DAI","Dai"],["EURC","Euro Coin"],["BNB","BNB"],["XRP","XRP"],["ADA","Cardano"],["DOGE","Dogecoin"],["LINK","Chainlink"],["DOT","Polkadot"],["AVAX","Avalanche"],["LTC","Litecoin"],["TRX","Tron"],["XLM","Stellar"],["ATOM","Cosmos"],["UNI","Uniswap"],["NEAR","Near"],["SHIB","Shiba Inu"],["XMR","Monero"]].map(function(a){return{ticker:a[0],isin:"",nom:a[1]}});
 var AVEC_TITRE=["achat","vente","dividende","crypto_achat","crypto_vente"];
@@ -2232,13 +2232,26 @@ async function gRenouv(){var r=ld("grefresh",null);if(!r)return false;
   try{var d=await gProxy({action:"refreshToken",refresh_token:r});if(!d||!d.access_token)return false;GTOK=d.access_token;GEXP=Date.now()+(d.expires_in||3600)*1000;gProfil();return true}catch(e){return false}}
 async function gToken(){if(GTOK&&Date.now()<GEXP-60000)return GTOK;if(await gRenouv())return GTOK;await gConnect();return GTOK}
 /* 3.111.2.62 : recherche du classeur de sauvegarde alignée sur le PC : tout classeur dont le nom contient « Folio » ou « KYF » (le PC a pu en créer un sous un autre nom). S'il y en a plusieurs, on prend le plus rempli (le plus de lignes de données), résultat gardé 5 min. */
-var GSH_C={t:0,id:""};
+var GSH_C={t:0,id:""},GSH_P=null;
+/* 3.114.1.98 : utilisateur sans Keep Your Folio PC : aucun classeur à son compte, le téléphone le crée (même nom et mêmes onglets que le PC, qui le reprendra). Seulement après une recherche réussie et vide. */
+function gCreer(){
+  if(!GSH_P)GSH_P=(async function(){
+    var k=null;try{k=JSON.parse(localStorage.getItem("kyfm-gneuf"))}catch(e){}if(k&&k.id&&Date.now()-k.t<6e5)return k.id;
+    var api="https://sheets.googleapis.com/v4/spreadsheets",r=await gSend("POST",api,{properties:{title:"Keep Your Folio - Keep Your Folio"},sheets:["KYF_Data","KYF_Snapshots","KYF_Intraday","QUOTAS_GAS"].map(function(n,i){return{properties:{title:n,sheetId:i,index:i}}})}),id=r&&r.spreadsheetId;
+    if(!id||!/^[A-Za-z0-9_-]{20,100}$/.test(id))throw new Error("g:nosheet");
+    try{localStorage.setItem("kyfm-gneuf",JSON.stringify({id:id,t:Date.now()}))}catch(e){}
+    try{await gSend("POST",api+"/"+id+"/values:batchUpdate",{valueInputOption:"RAW",data:[{range:"KYF_Data!A1:D1",values:[["CLE","JSON","TIMESTAMP","APPAREIL"]]},{range:"KYF_Snapshots!A1:E1",values:[["Date","Valorisation","Total","JSON","Timestamp"]]},{range:"KYF_Intraday!A1:F1",values:[["Date","Heure","Valorisation","Prix","Source","Timestamp"]]},{range:"QUOTAS_GAS!A1:H1",values:[["DATE","HEURE","TYPE","OBJETS","DUREE_MS","TAILLE_KO","STATUT","MESSAGE"]]}]})}catch(e){}
+    try{klog("google : classeur créé par le téléphone")}catch(e){}
+    try{kNtf({k:"info",t:"Classeur Google créé",s:"Sur ordinateur aussi ? Vérifiez que c’est le même compte",dur:6000})}catch(e){}
+    return id})().finally(function(){GSH_P=null});
+  return GSH_P}
 async function gGet(url,retry){
   var srch=url.indexOf("drive/v3/files?q=")>-1&&decodeURIComponent(url).indexOf("name='"+G_SHEET+"'")>-1;
   if(srch){if(GSH_C.id&&Date.now()-GSH_C.t<3e5)return{files:[{id:GSH_C.id}]};url="https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent("(name contains 'Folio' or name contains 'KYF') and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false")+"&orderBy=createdTime&fields=files(id)&spaces=drive"}
   var t=await gToken(),r=await fetch(url,{headers:{Authorization:"Bearer "+t},signal:AbortSignal.timeout(25000)});
   if(r.status===401&&!retry){GTOK=null;GEXP=0;return gGet(url,true)}if(!r.ok)throw new Error("HTTP "+r.status);var j=await r.json();
   if(srch&&j&&j.files&&j.files.length>1){var best=j.files[0].id,bn=-1;for(var i=0;i<j.files.length;i++){var n=0;try{var d=await gGet("https://sheets.googleapis.com/v4/spreadsheets/"+j.files[i].id+"/values/KYF_Data!A:A");n=((d&&d.values)||[]).length}catch(e){}if(n>bn){bn=n;best=j.files[i].id}}j={files:[{id:best}]}}
+  if(srch&&j&&Array.isArray(j.files)&&!j.files.length)j={files:[{id:await gCreer()}]};
   if(srch&&j&&j.files&&j.files[0]){GSH_C={t:Date.now(),id:j.files[0].id}}return j}
 var G_TAB="KYF_Mobile_Paquets";
 async function gSend(method,url,body,retry){var t=await gToken(),r=await fetch(url,{method:method,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(30000)});
@@ -2262,6 +2275,7 @@ async function gLire(){
   var f=await gGet("https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent("name='"+G_SHEET+"' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false")+"&fields=files(id)&spaces=drive");
   var id=f.files&&f.files[0]&&f.files[0].id;if(!id||!/^[A-Za-z0-9_-]{20,100}$/.test(id))throw new Error("g:nosheet");
   var d=await gGet("https://sheets.googleapis.com/v4/spreadsheets/"+id+"/values/KYF_Data!A:B"),D={},SN={},AA={};
+  if((d.values||[]).length<2)return null;
   (d.values||[]).slice(1).forEach(function(row){var k=row&&row[0],sn=typeof k==="string"&&/^kyf-snapshot-\d{4}-\d{2}-\d{2}$/.test(k),an=typeof k==="string"&&/^kyf-alerts-\d{4}-\d{2}-\d{2}$/.test(k);if(!sn&&!an&&G_KEYS.indexOf(k)<0||typeof row[1]!=="string")return;
     var s=row[1];if(s.indexOf("LZS1:")===0){try{s=LZString.decompressFromBase64(s.slice(5))}catch(e){s=null}}
     if(!s||s.length>2e6)return;try{if(sn)SN[k]=JSON.parse(s);else if(an)AA[k]=JSON.parse(s);else D[k]=JSON.parse(s)}catch(e){if(!sn&&!an)D[k]=s}});
@@ -2615,7 +2629,7 @@ function pcApply(a){var nm={};comptes().forEach(function(c){if(c.kyf)nm[c.kyf]=c
 /* 3.105.180 : « actualiser » (tirer l’écran, icône ↻) relit aussi les lignes de Keep Your Folio PC (changement de ticker, quantités) au lieu d’attendre 15 minutes ; les cours sont ensuite relus pour les nouveaux tickers */
 function pcForce(){if(!gLie()||gBusy)return Promise.resolve();S._pcauto=0;try{sv("pcsync",0)}catch(e){}return pcAuto()}
 async function pcAuto(m){if(!gLie()||gBusy||S._pcauto===S.v)return;S._pcauto=S.v;var t=ld("pcsync",0);if(Date.now()-t<(m||2)*6e4&&ld("pcver","")===VER)return;/* 3.111.2.64 : relecture en fond au plus toutes les 2 min (15 avant) : une modification faite sur le PC arrive sans actualiser à la main */
-  try{if(!(GTOK&&Date.now()<GEXP-60000)&&!(await gRenouv()))return;var o=await gLire();gBusy=false;var s00=pcSnap();pcApply(o);pcSyncRec(s00);if(S.v==="pat"||S.v==="cpt"||S.v==="cptd"||S.v==="ops")render()}catch(e){klog("pcAuto "+String(e&&e.message||e).slice(0,80))}}
+  try{if(!(GTOK&&Date.now()<GEXP-60000)&&!(await gRenouv()))return;var o=await gLire();gBusy=false;if(!o)return;var s00=pcSnap();pcApply(o);pcSyncRec(s00);if(S.v==="pat"||S.v==="cpt"||S.v==="cptd"||S.v==="ops")render()}catch(e){klog("pcAuto "+String(e&&e.message||e).slice(0,80))}}
 function lvmClean(a){if(!Array.isArray(a))return[];var out=[];a.forEach(function(t){if(!t||typeof t!=="object")return;var d=String(t.date||"").slice(0,10),m=+t.amount;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!isFinite(m)||!m||!t.compteId)return;out.push({c:String(t.compteId).slice(0,60),d:d,l:String(t.label||"").replace(/[<>]/g,"").slice(0,60),a:Math.round(m*100)/100})});out.sort(function(x,y){return x.d<y.d?1:x.d>y.d?-1:0});return out.slice(0,600)}
 function lvmRows(ac){var c=comptes().filter(function(y){return y.nom===ac&&y.type==="Livret"})[0];if(!c||!c.kyf)return[];return(ld("lvm",[])||[]).filter(function(t){return t&&String(t.c)===String(c.kyf)})}
 function gListe(D){
@@ -2682,7 +2696,7 @@ function syncHash(){var h={},J=function(k){try{return JSON.stringify(ld(k,null))
   h["Transactions"]=J("txs");h["Ventes"]=J("hsg");h["SCPI"]=J("kyfm-scpil");h["Groupes"]=J("grp");h["Alertes"]=J("alpc2");h["Livrets"]=J("lvm");h["Or"]=J("orx");h["Avoirs à l’étranger"]=J("etrpc");h["Géographie"]=J("kyfm-geo");try{Object.defineProperty(h,"__d",{value:syncDet(),enumerable:false})}catch(e){}return h}
 function syncNote(B){try{var A=syncHash(),L=syncLine(B,A);kNtf({k:"sync",t:"Synchronisé",s:L.length?L.slice(0,3).join(" · ")+(L.length>3?" · +"+(L.length-3):""):"Déjà à jour, rien de nouveau",dur:3600})}catch(e){}}
 async function gGo(){if(gBusy){for(var w=0;w<60&&gBusy;w++)await new Promise(function(r){setTimeout(r,250)});if(gBusy){kNtf({k:"err",t:"Synchronisation en cours",s:"Réessayez dans un instant",dur:3600});return}}gBusy=true;msg="";msgOk=false;var b=$("goo");if(b){b.disabled=true;var s=b.querySelector("b");if(s)s.textContent="Connexion à Google…"}
-  try{var o=await gLire();gBusy=false;var SB=syncHash();await chargerListe(o);syncNote(SB)}
+  try{var o=await gLire();gBusy=false;if(!o){render();return}var SB=syncHash();await chargerListe(o);syncNote(SB)}
   catch(e){gBusy=false;msg=gErr(e);msgOk=false;render();try{kNtf({k:"err",t:"Synchronisation impossible",s:String(msg||"").slice(0,90),dur:4000})}catch(_){}}}
 function gOff(){GTOK=null;GEXP=0;sv("grefresh",null);msg="Déconnecté de Google. Les comptes déjà chargés sont conservés.";msgOk=true;render()}
 /* ===== GitHub (Gist chiffré) et WebDAV : même sauvegarde que KYF PC, lue en lecture seule (1.18)
