@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.21.1.09
+  @version     : Beta 2.21.2.00
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5926,7 +5926,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.21.1.09</div>
+  <div class="kl-ver">Beta 2.21.2.00</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8837,7 +8837,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.21.1.09</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.21.2.00</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -38846,7 +38846,7 @@ function renderPfFullChart(){
           return;
         }
         if(e.type!=='mousemove') return;
-        if(chart._rangeOverlay||chart._dragging){ tip.style.display='none'; _pfFullHoveredIdx=null; stopPfFullPulse(); chart.draw(); return; }
+        if(chart._rangeOverlay||chart._dragging){ tip.style.display='none'; const had = _pfFullHoveredIdx !== null; _pfFullHoveredIdx=null; stopPfFullPulse(); if(had) chart.draw(); return; }
         let pts=chart.getElementsAtEventForMode(e.native,'index',{intersect:false},false);
         // 2.20.2.17 : à gauche ou à droite de la courbe, la bulle reste sur le premier ou le dernier point
         const ca=chart.chartArea;
@@ -56651,6 +56651,55 @@ console.warn = function(...args){
 
 
 // ══ RANGE SELECTION PLUGIN ═══════════════════════════════════════
+/* 2.21.2.00 : sélection entre deux points : la période passe en vert ou rouge, le reste de la courbe pâlit. Réglage de cet appareil. */
+function kyfSelFxOn(){ return !document.documentElement.classList.contains('kyf-noselfx'); }
+function kyfSelFxSet(on){
+  try{ if(on) localStorage.removeItem('kyf-noselfx'); else localStorage.setItem('kyf-noselfx', '1'); }catch(e){}
+  document.documentElement.classList.toggle('kyf-noselfx', !on);
+  kyfSelFxSync();
+  try{ kyfNewBadgeSeen('selfx'); }catch(e){}
+}
+function kyfSelFxSync(){ try{ document.querySelectorAll('#kyfSelFxBox [data-selfx]').forEach(b => b.classList.toggle('on', (b.getAttribute('data-selfx') === '1') === kyfSelFxOn())); }catch(e){} }
+try{ if(localStorage.getItem('kyf-noselfx') === '1') document.documentElement.classList.add('kyf-noselfx'); }catch(e){}
+window.addEventListener('load', kyfSelFxSync);
+function kyfSelFxDraw(chart, pts, x1, x2, col, k){
+  const c = chart.ctx, a = chart.chartArea, top = a.top - 8, h = a.bottom + 4 - top;
+  let alone = 0; chart.data.datasets.forEach((d, i) => { if(chart.isDatasetVisible(i)) alone++; });
+  const path = () => {
+    let prev = null; c.beginPath();
+    pts.forEach(p => {
+      if(!isFinite(p.x) || !isFinite(p.y) || p.skip) return;
+      if(!prev) c.moveTo(p.x, p.y);
+      else if(isFinite(prev.cp2x) && isFinite(p.cp1x)) c.bezierCurveTo(prev.cp2x, prev.cp2y, p.cp1x, p.cp1y, p.x, p.y);
+      else c.lineTo(p.x, p.y);
+      prev = p;
+    });
+    return prev;
+  };
+  // 1. le reste pâlit ; sous la sélection (une seule courbe), la couleur d'origine est retirée au profit du vert ou du rouge
+  const erase = (x, w, alpha) => {
+    if(w <= 0) return;
+    c.save(); c.beginPath(); c.rect(x, top, w, h); c.clip();
+    c.globalCompositeOperation = 'destination-out'; c.fillStyle = 'rgba(0,0,0,' + alpha + ')'; c.fillRect(x, top, w, h);
+    c.globalCompositeOperation = 'destination-over';
+    try{ Object.values(chart.scales).forEach(sc => { if(typeof sc.drawGrid === 'function') sc.drawGrid(a); if(sc.isHorizontal() && typeof sc.drawBorder === 'function') sc.drawBorder(); }); }catch(e){}
+    c.restore();
+  };
+  erase(a.left - 8, x1 - (a.left - 8), .75 * k);
+  erase(x2, a.right + 8 - x2, .75 * k);
+  if(alone === 1) erase(x1, x2 - x1, k);
+  // 2. la période choisie
+  c.save(); c.globalAlpha = k;
+  const last = path(); if(!last){ c.restore(); return; }
+  c.lineTo(last.x, a.bottom); c.lineTo(pts[0].x, a.bottom); c.closePath();
+  c.fillStyle = col; c.globalAlpha = .2 * k; c.fill();
+  c.globalAlpha = k; path(); c.strokeStyle = col; c.lineWidth = 3; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
+  c.setLineDash([4, 3]); c.lineWidth = 1.5;
+  [x1, x2].forEach(x => { c.beginPath(); c.moveTo(x, a.top); c.lineTo(x, a.bottom); c.stroke(); });
+  c.setLineDash([]); c.lineWidth = 3; c.fillStyle = '#fff';
+  [pts[0], pts[pts.length - 1]].forEach(p => { if(!isFinite(p.y)) return; c.beginPath(); c.arc(p.x, p.y, 4.5, 0, Math.PI * 2); c.fill(); c.stroke(); });
+  c.restore();
+}
 function makeRangePlugin(chartId){
   let ptA = null;   // index du point A
   let dragging = false;
@@ -56659,6 +56708,7 @@ function makeRangePlugin(chartId){
   let _canvas = null;
   let _onMousedown = null;
   let _onClick = null;
+  let _raf = 0, _ev = null, _last = null, _fadeT0 = 0;   // 2.21.2.00 : un seul calcul par image écran, et rien à redessiner si le point n'a pas changé
 
   return {
     id: 'rangeSelect_' + chartId,
@@ -56676,9 +56726,15 @@ function makeRangePlugin(chartId){
         chart._dragging = true;
         canvas.style.cursor = 'crosshair';
 
+        _last = null;
         // Tracker sur document pour ne pas perdre le drag hors canvas
-        function onDocMove(e){
-          if(isDestroyed || !dragging || ptA === null) return;
+        function onDocMove(ev){
+          _ev = ev;
+          if(!_raf) _raf = requestAnimationFrame(moveNow);
+        }
+        function moveNow(){
+          _raf = 0; const e = _ev;
+          if(isDestroyed || !dragging || ptA === null || !e) return;
           // Convertir position souris en index le plus proche
           const rect = canvas.getBoundingClientRect();
           const x = Math.max(rect.left, Math.min(rect.right, e.clientX));
@@ -56696,6 +56752,8 @@ function makeRangePlugin(chartId){
           }
           const ptB = closestIdx;
           if(ptB === ptA) return;
+          if(ptB === _last && chart._rangeOverlay){ showRangeTooltip(e, chart._rangeOverlay.tip); return; }   // même point : la bulle suit la souris, rien d'autre
+          _last = ptB;
 
           const ds   = chart.data.datasets[0];
           const lbls = chart.data.labels;
@@ -56733,7 +56791,6 @@ function makeRangePlugin(chartId){
           const colLine = diff >= 0 ? getCSSVar('--green') : getCSSVar('--red');
 
           chart._rangeOverlay = { ptA: idxFrom, ptB: idxTo, lblA, lblB, diff, diffPct, days, xA, xB, col, colLine };
-          chart.update('none');
           chart.options.plugins.tooltip.enabled = false;
 
           const duration = (chartId==='intraday'||chartId==='cryptoIntraday')
@@ -56759,10 +56816,17 @@ function makeRangePlugin(chartId){
             : days < 264 ? Math.round(days/22) + ' mois'
             : (days/264).toFixed(1) + ' ans';
 
-          showRangeTooltip(e, { lblA, lblB, diff, diffPct, durationStr: duration, colLine, canvas, noPct: chartId === 'intraday' });   // INTRADAY : la courbe est un gain en euros depuis l'ouverture, un pourcentage entre deux points n'a pas de sens (ex. 92 %)
+          chart._rangeOverlay.tip = { lblA, lblB, diff, diffPct, durationStr: duration, colLine, canvas, noPct: chartId === 'intraday' };
+          showRangeTooltip(e, chart._rangeOverlay.tip);
+          if(!_fadeT0){ _fadeT0 = performance.now(); if(kyfSelFxOn() && !document.documentElement.classList.contains('kyf-calm')) fade(); else chart.draw(); }
+          else chart.draw();   // INTRADAY : la courbe est un gain en euros depuis l'ouverture, un pourcentage entre deux points n'a pas de sens (ex. 92 %)
         }
 
+        function fade(){ if(isDestroyed || !chart._rangeOverlay) return; chart.draw(); if(performance.now() - _fadeT0 < 180) requestAnimationFrame(fade); }
+
         function onDocUp(ev){
+          if(_raf){ cancelAnimationFrame(_raf); _raf = 0; }
+          _ev = null; _last = null; _fadeT0 = 0;
           dragging = false;
           ptA = null;
           chart._dragging = false;
@@ -56774,7 +56838,7 @@ function makeRangePlugin(chartId){
           // Relâché HORS du graphique (à côté du cadre, hors de la fenêtre) : aucun « click » n'arrive sur le canvas, donc rien n'effaçait la zone
           // sélectionnée et les barres pointillées restaient. On l'efface ici ; relâché sur le graphique, le « click » s'en charge comme avant.
           if(!ev || ev.type === 'blur' || ev.target !== canvas){
-            if(chart._rangeOverlay && !isDestroyed){ chart._rangeOverlay = null; try{ chart.update('none'); }catch(_){} }
+            if(chart._rangeOverlay && !isDestroyed){ chart._rangeOverlay = null; try{ chart.draw(); }catch(_){} }
           }
           // Après le drag, le tooltip custom pourra se réafficher au prochain mousemove
         }
@@ -56791,7 +56855,7 @@ function makeRangePlugin(chartId){
           chart._rangeOverlay = null;
           hideRangeTooltip();
           chart.options.plugins.tooltip.enabled = false;
-          chart.update('none');
+          chart.draw();
           setTimeout(() => {
             if(isDestroyed) return;
             canvas.dispatchEvent(new MouseEvent('mousemove', {
@@ -56808,6 +56872,7 @@ function makeRangePlugin(chartId){
     // lors des changements répétés de filtre 5J/15J/30J/6M/1A/MAX)
     afterDestroy(){
       isDestroyed = true;
+      if(_raf){ cancelAnimationFrame(_raf); _raf = 0; }
       if(_canvas){
         if(_onMousedown) _canvas.removeEventListener('mousedown', _onMousedown);
         if(_onClick) _canvas.removeEventListener('click', _onClick);
@@ -56822,6 +56887,14 @@ function makeRangePlugin(chartId){
       const x2 = Math.max(ov.xA, ov.xB);
       const idxA = Math.min(ov.ptA, ov.ptB);
       const idxB = Math.max(ov.ptA, ov.ptB);
+      if(kyfSelFxOn()){
+        const cur = chart.getDatasetMeta(0)?.data;
+        if(cur && cur.length > idxB && idxB > idxA){
+          const k = document.documentElement.classList.contains('kyf-calm') ? 1 : Math.min(1, (performance.now() - _fadeT0) / 180);
+          kyfSelFxDraw(chart, cur.slice(idxA, idxB + 1), x1, x2, ov.colLine, _fadeT0 ? k : 1);
+          return;
+        }
+      }
 
       // Fill suivant la courbe - tracé exact via les pixels Chart.js (lineTo + bezier avec cp)
       const meta = chart.getDatasetMeta(0);
@@ -66647,7 +66720,7 @@ const KYF_STORAGE_KEYS = [
 // serait exporté/synchronisé, jamais leur contenu réel.
 const KYF_STORAGE_PREFIXES = ['kyf-snapshot-', 'kyf-alerts-', 'pea-kpi-order-'];
 // 2.21.0.01 : réglages d'affichage, sauvegardés dans les fichiers mais propres à chaque appareil (pas de synchro Google Sheets).
-const KYF_PREFS_APPAREIL = ['kyf-hide-crumb','kyf-entete-fige','kyf-or-papier-masque','kyf-env-solo','kyf-pf-cash','kyf-new-off','kyf-calm','kyf-noveil','kyf-notif-anim','kyfMobBtnHide'];
+const KYF_PREFS_APPAREIL = ['kyf-hide-crumb','kyf-entete-fige','kyf-or-papier-masque','kyf-env-solo','kyf-pf-cash','kyf-new-off','kyf-calm','kyf-noveil','kyf-noselfx','kyf-notif-anim','kyfMobBtnHide'];
 KYF_STORAGE_KEYS.push('kyf-scpi-fav', ...KYF_PREFS_APPAREIL);
 // Filtre: n'exporte que les clés connues. Volontairement absentes : tout ce
 // qui est cache (kyf-*-cache*), consentement (pea-analytics-*), état UI
@@ -85227,8 +85300,11 @@ document.addEventListener('DOMContentLoaded', function(){
 // Pour annoncer une nouveauté : AJOUTER EN TÊTE de KYF_NOUVEAUTES.annonces une annonce { id, date (AAAA-MM-JJ), items }. Pas d'annonce = rien d'affiché, quel que soit le nombre de pushes.
 // Chaque utilisateur voit une seule fois les annonces qu'il n'a pas encore vues (les plus récentes d'abord, 5 au plus, 7 jours au plus). Un nouvel utilisateur (écran de bienvenue pas encore vu) ne voit rien : tout est nouveau pour lui.
 const KYF_NOUVEAUTES = {
-  badge: ['objclair', 'recherche', 'decor', 'avplus', 'mesure', 'avfraisfonds', 'avdivfe', 'avposnav', 'objpru', 'voileoff', 'voile', 'calm', 'fraismandat', 'plp', 'veillephoto', 'divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
+  badge: ['selfx', 'objclair', 'recherche', 'decor', 'avplus', 'mesure', 'avfraisfonds', 'avdivfe', 'avposnav', 'objpru', 'voileoff', 'voile', 'calm', 'fraismandat', 'plp', 'veillephoto', 'divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-23f', date: '2026-12-23', items: [
+      { titre: 'La période choisie ressort', version: '2.21.2.00', texte: 'Glissez entre deux points d\u2019une courbe. Pour couper l\u2019effet : Paramètres, Affichage.' }
+    ] },
     { id: 'a-2026-12-23e', date: '2026-12-23', items: [
       { titre: 'Objectifs de prix plus clairs', version: '2.21.1.00', texte: 'Page Alertes : un objectif saisi en valeur de ligne reste en valeur. Un ancien objectif est à ressaisir pour l\u2019afficher ainsi.' }
     ] },
@@ -85814,7 +85890,7 @@ function kyfAvisPromoOn_(){
 // Une pastille NOUVEAU ne vit que 48 heures après la date de sortie de sa fonction (ou jusqu'à ce qu'on ouvre le bouton concerné).
 // Chaque clé de KYF_NOUVEAUTES.badge DOIT avoir sa date ici ; sans date, la pastille est éteinte (un utilisateur ne doit jamais voir un arc-en-ciel de NOUVEAU).
 const KYF_NEW_BADGE_HOURS = 48;
-const KYF_NEW_BADGE_DATES = { objclair:'2026-12-23', recherche:'2026-12-23', decor:'2026-12-23', avplus:'2026-12-22', mesure:'2026-12-22', avposnav:'2026-12-19', objpru:'2026-12-19', voileoff:'2026-12-17', voile:'2026-12-17', calm:'2026-12-17', fraismandat:'2026-12-16', plp:'2026-12-15', veillephoto:'2026-12-12', divav:'2026-12-12', cryptend:'2026-12-12', tendsize:'2026-12-12', cashmvtpme:'2026-12-12', cashpme:'2026-12-12', tendlong:'2026-12-11', avrepeur:'2026-12-11', avrepjrn:'2026-12-11', vuedouble:'2026-12-09', ptscompte:'2026-12-09', shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
+const KYF_NEW_BADGE_DATES = { selfx:'2026-12-23', objclair:'2026-12-23', recherche:'2026-12-23', decor:'2026-12-23', avplus:'2026-12-22', mesure:'2026-12-22', avposnav:'2026-12-19', objpru:'2026-12-19', voileoff:'2026-12-17', voile:'2026-12-17', calm:'2026-12-17', fraismandat:'2026-12-16', plp:'2026-12-15', veillephoto:'2026-12-12', divav:'2026-12-12', cryptend:'2026-12-12', tendsize:'2026-12-12', cashmvtpme:'2026-12-12', cashpme:'2026-12-12', tendlong:'2026-12-11', avrepeur:'2026-12-11', avrepjrn:'2026-12-11', vuedouble:'2026-12-09', ptscompte:'2026-12-09', shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
 function kyfNewBadgesExpire_(){
   try{
     const now = Date.now();
@@ -87872,6 +87948,13 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
         </div>
         <div id="kyfVeilTxt" style="font-size:10px;color:var(--text3);line-height:1.6;margin-top:6px"></div>
       </div>
+      <div id="kyfSelFxBox" style="max-width:520px;margin-top:14px">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:8px">Mise en avant de la sélection sur les courbes <span class="kyf-new-badge" data-new="selfx" style="display:none;margin-left:6px;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000">NOUVEAU</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="kyf-gd-pill" data-selfx="1" onclick="kyfSelFxSet(true)">ACTIVÉ</button>
+          <button type="button" class="kyf-gd-pill" data-selfx="0" onclick="kyfSelFxSet(false)">DÉSACTIVÉ</button>
+        </div>
+      </div>
       <div style="position:relative;margin-top:22px">
         <div class="ed-section" style="margin-top:0;display:flex;align-items:center;gap:8px">BARRE DU HAUT <button type="button" class="pf-ibtn" onclick="kyfSetInfo(event,'kyfInfoTopbar')" aria-expanded="false" aria-controls="kyfInfoTopbar" aria-label="Plus d'informations" title="Plus d'informations" style="align-self:center;margin:0;width:20px;height:20px;padding:0;border-radius:50%"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button></div>
         <div id="kyfInfoTopbar" class="kyf-set-info" role="note" style="display:none;position:absolute;left:0;top:calc(100% - 6px);z-index:50;max-width:420px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:11px;line-height:1.6;color:var(--text2)">Les boutons Sauvegarder et Restaurer sont masqués par défaut. Vous pouvez toujours sauvegarder et restaurer depuis Mon compte, Export / Import avancé (avec mot de passe si vous le souhaitez). Un avertissement s'affiche quand vous les activez.</div>
@@ -88472,6 +88555,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.2.00 &middot; 23/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Courbes : la période sélectionnée passe en vert ou rouge, le reste pâlit (Paramètres, Affichage) ; sélection plus fluide</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.1.09 &middot; 23/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Courbe de valorisation : un seul point au survol, même au bord</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.1.08 &middot; 23/12/2026</div>
