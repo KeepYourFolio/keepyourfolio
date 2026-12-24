@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.21.5.11
+  @version     : Beta 2.21.5.12
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5933,7 +5933,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.21.5.11</div>
+  <div class="kl-ver">Beta 2.21.5.12</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8849,7 +8849,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.21.5.11</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.21.5.12</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -72146,17 +72146,19 @@ function kyfBuildTechReport(){
 }
 function kyfDiagWrapRefresh(reset){
   const w = document.getElementById('contactDiagWrap'); if(!w) return;
+  // 2.21.5.12 : Contact simplifié (accueil, import) : ni mesure de lenteur ni diagnostic de l'historique
+  const accueil = !!((_contactState && _contactState.simple) || document.documentElement.classList.contains('kyf-first'));
   w.style.display = (_contactState && (_contactState.categorie === 'bug' || _contactState.simple)) ? 'block' : 'none';
   try{
     const dh = document.getElementById('contactDiagHist');
     if(dh){
-      dh.style.display = (_contactState && (_contactState.categorie === 'bug' || _contactState.simple)) ? 'block' : 'none';
+      dh.style.display = (!accueil && _contactState && (_contactState.categorie === 'bug' || _contactState.simple)) ? 'block' : 'none';
       const sub = document.getElementById('contactDiagHistSub');
       if(sub) sub.textContent = kyfLockCfg() ? 'Repère les trous et les anomalies. Protégé par votre mot de passe.' : 'Demande d\'activer d\'abord le verrouillage (montants inclus).';
     }
   }catch(e){}
-  { const lw = document.getElementById('contactLentWrap'); if(lw) lw.style.display = (window._kyfMesRapport && _contactState && (_contactState.categorie === 'bug' || _contactState.simple)) ? 'block' : 'none'; }
-  { const lg = document.getElementById('contactLentGo'); if(lg) lg.style.display = (!window._kyfMesRapport && _contactState && (_contactState.categorie === 'bug' || _contactState.simple)) ? 'block' : 'none'; }
+  { const lw = document.getElementById('contactLentWrap'); if(lw) lw.style.display = (!accueil && window._kyfMesRapport && _contactState && (_contactState.categorie === 'bug' || _contactState.simple)) ? 'block' : 'none'; }
+  { const lg = document.getElementById('contactLentGo'); if(lg) lg.style.display = (!accueil && !window._kyfMesRapport && _contactState && (_contactState.categorie === 'bug' || _contactState.simple)) ? 'block' : 'none'; }
   if(reset){
     { const lc = document.getElementById('contactLentCheck'); if(lc) lc.checked = false; const le = document.getElementById('contactLentExt'); if(le) le.value = ''; }
     const c = document.getElementById('contactDiagCheck'); if(c) c.checked = true;
@@ -72369,10 +72371,12 @@ function kyfContactCols_(on){
   }
 }
 function openContactImport(){
+  { const m0 = document.getElementById('modalContact'); if(m0 && m0.style.display === 'flex') return; }   // 2.21.5.12 : déjà ouverte, on ne vide pas le message tapé
   window._kyfContactWin = true;
   const _imp = (() => { const m = document.getElementById('importRelevéModal'); return !!(m && m.style.display !== 'none'); })();
   openContactForm(_imp ? 'import' : 'question', _imp ? 'Import : ' + ((window._finaRecap) ? 'Finary' : 'relevé') : 'Démarrage', '');
   _contactState.simple = true;
+  kyfDiagWrapRefresh(false);
   const modal = document.getElementById('modalContact'); if(modal){ modal.classList.remove('ct-2'); modal.classList.add('imp-win'); }
   kyfContactCols_(true);
   { const bg = document.getElementById('contactContextBadge'); if(bg) bg.style.display = 'none'; }   // pas de pastille « Contactez-nous » en haut à gauche : la fenêtre se suffit
@@ -88720,6 +88724,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.5.12 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Accueil : fenêtre Contact allégée.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.5.11 &middot; 24/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Historique des mouvements : une carte par prélèvement, avec pages.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.5.10 &middot; 24/12/2026</div>
