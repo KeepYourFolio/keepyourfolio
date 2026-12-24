@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.50.4.00
+  @version     : Beta 2.50.4.01
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5938,7 +5938,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.50.4.00</div>
+  <div class="kl-ver">Beta 2.50.4.01</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8855,7 +8855,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.50.4.00</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.50.4.01</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -37334,17 +37334,19 @@ async function kyfFlushGAS(queue){
   function kyfNotifLayoutNow(){
     const root = document.documentElement;
     groups().forEach(g => {
-      let y = g.base + (window.kyfFenNotifBas ? window.kyfFenNotifBas() : 0), pileDone = false;
+      const fenBas = window.kyfFenNotifBas ? window.kyfFenNotifBas(g.ids.indexOf('kyfDemoBar') > -1) : 0;
+      let y = g.base + fenBas, pileDone = false;
       const stackOne = id => {
         const el = document.getElementById(id); if(!el) return;
         watch(el);
         if(!on[id](el)) return;
-        let yy = y;   // 2.10.1.09 : une notification sous la souris ne descend pas quand celle du dessous disparaît (sinon elle fuirait sous le curseur et se rangerait) ; les autres s'empilent au-dessus d'elle
+        let yy = id === 'kyfDemoBar' ? y - fenBas : y;   // la barre des fenêtres se pose au-dessus de la bande démo : celle-ci ne doit pas monter
+        // 2.10.1.09 : une notification sous la souris ne descend pas quand celle du dessous disparaît (sinon elle fuirait sous le curseur et se rangerait) ; les autres s'empilent au-dessus d'elle
         try{ if(window.kyfNotifHovered && window.kyfNotifHovered(el)){ const cur = parseFloat(el.style.getPropertyValue('bottom')); if(cur > yy) yy = cur; } }catch(e){}
         const v = yy + 'px';
         if(el.style.getPropertyValue('bottom') !== v || el.style.getPropertyPriority('bottom') !== 'important') el.style.setProperty('bottom', v, 'important');
         if(el.style.getPropertyValue('--stack-offset') !== '0px') el.style.setProperty('--stack-offset', '0px');
-        y = yy + el.offsetHeight + GAP;
+        y = Math.max(id === 'kyfDemoBar' ? y : 0, yy + el.offsetHeight + GAP);
       };
       g.ids.forEach(id => {
         if(PILE.indexOf(id) < 0){ stackOne(id); return; }
@@ -88865,6 +88867,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.4.01 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres : plus de fausse alerte apr&egrave;s enregistrement, limite de cinq et messages mieux g&eacute;r&eacute;s.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.4.00 &middot; 24/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; R&eacute;duction : plan DCA, revenu, Nous contacter.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.3.00 &middot; 24/12/2026</div>
@@ -238638,8 +238642,13 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     { id:'revenuModal', ids:['revenuModal', 'revenuOverlay'], nom:function(){ return 'Revenu'; }, titre:'Revenu', ic:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>', ouvrir:function(){ openAddRevenu(); } },
     { id:'modalContact', ids:['modalContact'], carte:function(e){ return e.firstElementChild; }, nom:function(){ return 'Nous contacter'; }, titre:'Nous contacter', ic:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', ouvrir:function(){ openContactForm(); } }
   ];
+  var DEPART = new Map();
+  function val(el){ return el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value; }
+  function noter(el){ if(el && !DEPART.has(el) && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== 'hidden') DEPART.set(el, val(el)); }
+  function touchee(m){ var oui = false; DEPART.forEach(function(v, el){ if(m.contains(el) && val(el) !== v) oui = true; }); return oui; }
+  function oublierSaisie(id){ var m = document.getElementById(id); DEPART.forEach(function(v, el){ if(!el.isConnected || (m && m.contains(el))) DEPART.delete(el); }); }
   var CLES = {}, LOT = ['divModal','avModal','avPosModal','avArbitrageModal','avDCAModal','peeModal','cfModal','venteModal','immoModal','scpiModal','sciModal','creditModal','creditRenegModal','livretModal','cashEditModal','orModal','venteOrModal','autModal','etrModal','prvModal','plpNModal','dcaAddModal','revenuModal','modalContact'], MAX = 5;
-  F.forEach(function(f){ if(LOT.indexOf(f.id) > -1) f.saisi = function(){ var e = document.getElementById(f.id); return !!e && e.hasAttribute('data-kyf-saisi'); }; });
+  F.forEach(function(f){ if(LOT.indexOf(f.id) > -1) f.saisi = function(){ var e = document.getElementById(f.id); return !!e && touchee(e); }; });
   var R = {}, ordre = [], tmr = 0, barre = null, placee = 0, vuesAvant = '', lu = 0, epVues = '';
   function svg(p, n){ return '<svg viewBox="0 0 24 24" width="' + n + '" height="' + n + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
   function def(id){ return F.filter(function(f){ return f.id === id; })[0]; }
@@ -238766,7 +238775,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     var f = def(id); delete R[id];
     f.ids.forEach(function(i){ var e = document.getElementById(i); if(e) e.removeAttribute('data-kyf-reduit'); });
   }
-  function oublier(id){ montrer(id); var el = document.getElementById(id); if(el) el.removeAttribute('data-kyf-saisi'); delete CLES[id]; ordre = ordre.filter(function(i){ return i !== id; }); }
+  function oublier(id){ montrer(id); oublierSaisie(id); delete CLES[id]; ordre = ordre.filter(function(i){ return i !== id; }); }
   function rouvrir(id, anim){
     var r = R[id]; if(!r) return false;
     var ic = icone(id), place = ic && ic.getBoundingClientRect();
@@ -238783,8 +238792,11 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   function basculer(id){
     var f = def(id);
     if(!R[id] && ouverte(f)){ reduire(id); return; }
-    F.forEach(function(o){ if(o.id !== id && !R[o.id] && ouverte(o)) reduire(o.id); });
-    if(R[id]) rouvrir(id, true); else f.ouvrir();
+    var autres = F.filter(function(o){ return o.id !== id && !R[o.id] && ouverte(o); });
+    if(!R[id] && autres.length && Object.keys(R).length + autres.length > MAX){ try{ showToast(MAX + ' fenêtres réduites au maximum : fermez-en une.'); }catch(x){} return; }
+    if(R[id]) rouvrir(id, true);
+    autres.forEach(function(o){ reduire(o.id); });
+    if(!R[id] && !ouverte(f)) f.ouvrir();
   }
   function fermer(id){
     var f = def(id);
@@ -238842,7 +238854,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     placer(); try{ kyfNotifLayout(); }catch(e){}
   }
   // les notifications restent en bas à droite ; elles passent au-dessus seulement si la barre les atteint
-  window.kyfFenNotifBas = function(){ if(!barre) return 0; var r = barre.getBoundingClientRect(); return r.right > innerWidth - 390 ? Math.round(innerHeight - r.top) + 8 : 0; };
+  window.kyfFenNotifBas = function(centre){ if(!barre) return 0; var r = barre.getBoundingClientRect(); return centre || r.right > innerWidth - 390 ? Math.round(innerHeight - r.top) + 8 : 0; };
   function suivre(){
     tmr = 0;
     var change = false, ferme = false;
@@ -238866,7 +238878,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
         var c = carte(def(id)), e = { id:id, reduit:!!R[id] };
         if(id === 'modalAddTransaction' && c){ e.v = champs(c); e.cpt = window._transCpt || ''; }
         if(id === 'importRelevéModal'){ try{ e.origine = _importOrigin || ''; }catch(x){} }
-        if(LOT.indexOf(id) > -1 && c && CLES[id]){ e.fn = CLES[id].fn; e.args = CLES[id].args; e.v = champs(c); e.saisi = document.getElementById(id).hasAttribute('data-kyf-saisi'); }
+        if(LOT.indexOf(id) > -1 && c && CLES[id]){ e.fn = CLES[id].fn; e.args = CLES[id].args; e.v = champs(c); e.saisi = touchee(document.getElementById(id)); }
         return e;
       });
       if(l.length) sessionStorage.setItem(CLE, JSON.stringify(l)); else sessionStorage.removeItem(CLE);
@@ -238889,9 +238901,9 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     else if(e.id === 'cfImpModal'){ cfImpOpen(); }
     else if(LOT.indexOf(e.id) > -1 && e.fn && typeof window[e.fn] === 'function'){
       window[e.fn].apply(null, e.args || []);
-      if(e.saisi){ Object.keys(e.v || {}).forEach(function(i){ var el = document.getElementById(i); if(!el || el.type === 'hidden' || /Date/.test(i)) return; if(el.type === 'checkbox' || el.type === 'radio') el.checked = e.v[i]; else el.value = e.v[i]; });
+      if(e.saisi){ Object.keys(e.v || {}).forEach(function(i){ var el = document.getElementById(i); if(!el || el.type === 'hidden' || /Date/.test(i)) return; noter(el); if(el.type === 'checkbox' || el.type === 'radio') el.checked = e.v[i]; else el.value = e.v[i]; });
         Object.keys(e.v || {}).forEach(function(i){ if(/Date/.test(i) && e.v[i] && document.getElementById(i)) try{ kyfDateSetValue(i, e.v[i]); }catch(x){} });
-        var m = document.getElementById(e.id); if(m) m.setAttribute('data-kyf-saisi', '1'); }
+      }
     }
   }
   function reprendre(essais){
@@ -238907,9 +238919,9 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
       setTimeout(function(){ var f = def(e.id); if(ouverte(f)){ boutons(f); reduire(e.id, true); } suite(); }, 250);
     })();
   }
-  ['input','change'].forEach(function(t){ document.addEventListener(t, function(ev){
-    if(!ev.isTrusted || !ev.target.closest) return;
-    var e = ev.target.closest('#' + LOT.join(',#')); if(e) e.setAttribute('data-kyf-saisi', '1');
+  // la valeur de départ d'un champ est notée avant la première frappe
+  ['focusin','pointerdown'].forEach(function(t){ document.addEventListener(t, function(ev){
+    if(ev.target.closest && ev.target.closest('#' + LOT.join(',#'))) noter(ev.target);
   }, true); });
   var profondeur = {};
   function proteger(nom, id){
@@ -238921,7 +238933,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
       function ouvrirNeuf(){
         if(R[id]) oublier(id);
         profondeur[id] = 1;
-        try{ var el = document.getElementById(id); if(el) el.removeAttribute('data-kyf-saisi'); CLES[id] = { fn:nom, args:args, cle:cle }; return origine.apply(moi, args); }
+        try{ oublierSaisie(id); CLES[id] = { fn:nom, args:args, cle:cle }; return origine.apply(moi, args); }
         finally{ profondeur[id] = 0; }
       }
       if(!R[id]) return ouvrirNeuf();
