@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.22.0.10
+  @version     : Beta 2.22.1.00
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5938,7 +5938,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.22.0.10</div>
+  <div class="kl-ver">Beta 2.22.1.00</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8854,7 +8854,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.22.0.10</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.22.1.00</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -53997,40 +53997,52 @@ async function kyfVersionManuel(){
     msg.style.color = ton === 'ok' ? (clair ? '#15803d' : '#4ade80') : (ton === 'maj' ? (clair ? '#a16207' : '#f0b429') : 'var(--text-hi)');
     if(ton === 'ok') msg.insertAdjacentHTML('afterbegin', ok);
   };
-  const card = document.getElementById('verCard'), cmp = document.getElementById('verCmp');
+  const card = document.getElementById('verCard'), cmp = document.getElementById('verCmp'), ic = btn.querySelector('svg'), panneau = document.getElementById('infoPanel');
+  // 2.22.1.00 : un clic lance la recherche pendant 2 minutes (un essai toutes les 10 s) ; elle s'arrête si une version est trouvée, si le panneau est fermé ou sur un second clic
+  if(btn._tourne){ btn._tourne.stop = true; return; }
+  const fin = () => { btn._tourne = null; if(ic) ic.style.animation = ''; msg.style.opacity = '1'; lbl.textContent = 'CHERCHER UNE MISE À JOUR'; };
   try{
     if(kyfAnalyticsEstLocal() || /\[kyfDemo:/.test(window.name || '')){ say('Vérification possible seulement depuis keepyourfolio.fr.'); return; }
     if(navigator.onLine === false){ say('Vérification impossible : vous êtes hors ligne.'); return; }
     const mine = (document.getElementById('versionBadge')?.textContent || '').replace(/[^0-9.]/g, '').replace(/^\.+|\.+$/g, '');
     if(!mine){ say('Version actuelle introuvable.'); return; }
-    btn.dataset.busy = '1'; const _t0 = Date.now(), _ic = btn.querySelector('svg');
-    // Retour visuel à chaque clic sans rien déplacer : l'icône tourne, le libellé devient RECHERCHE… et le message précédent s'estompe (largeur du bouton et hauteur du message fixes)
-    btn.style.cursor = 'default'; lbl.textContent = 'RECHERCHE…'; if(_ic) _ic.style.animation = 'kyfVerSpin .8s linear infinite'; msg.style.transition = 'opacity .2s'; msg.style.opacity = '.25';
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
-    let last = null;
-    try{
-      const r = await fetch(location.origin + location.pathname + '?kyfv=' + Date.now(), { cache:'no-store', signal:ctl.signal });
-      if(r.ok && r.body){
-        const rd = r.body.getReader(), dec = new TextDecoder(); let txt = '', m = null;
-        while(!m && txt.length < 20000){ const c = await rd.read(); if(c.done) break; txt += dec.decode(c.value, { stream:true }); m = /@version\s*:\s*Beta\s+([0-9.]+)/.exec(txt); }
-        try{ rd.cancel(); }catch(e){}
-        if(m) last = m[1];
+    try{ kyfNewBadgeSeen('vercont'); }catch(e){}
+    const moi = btn._tourne = { stop:false }, t0 = Date.now(), DUREE = 120000, PAS_ = 10000;
+    const fermee = () => moi.stop || !panneau || panneau.style.display === 'none';
+    if(ic) ic.style.animation = 'kyfVerSpin .8s linear infinite'; msg.dataset.say = ''; say('Recherche en cours…');
+    const compte = () => { const r = Math.max(0, Math.ceil((DUREE - (Date.now() - t0)) / 1000)); lbl.textContent = 'ARRÊTER · ' + Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0'); };
+    let last = null, essai = -PAS_;
+    while(Date.now() - t0 < DUREE && !fermee()){
+      compte();
+      if(Date.now() - t0 - essai >= PAS_){
+        essai = Date.now() - t0;
+        const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
+        try{
+          const r = await fetch(location.origin + location.pathname + '?kyfv=' + Date.now(), { cache:'no-store', signal:ctl.signal });
+          if(r.ok && r.body){
+            const rd = r.body.getReader(), dec = new TextDecoder(); let txt = '', m = null;
+            while(!m && txt.length < 20000){ const c = await rd.read(); if(c.done) break; txt += dec.decode(c.value, { stream:true }); m = /@version\s*:\s*Beta\s+([0-9.]+)/.exec(txt); }
+            try{ rd.cancel(); }catch(e){}
+            if(m){ last = m[1]; try{ localStorage.setItem('kyf-ver-check', String(Date.now())); }catch(e){} }
+          }
+        }catch(e){}
+        clearTimeout(to);
+        if(last && last !== mine) break;
+        if(last && !fermee()) say('Dernière version pour l’instant, je continue à chercher…');
       }
-    }catch(e){}
-    clearTimeout(to);
-    { const rest = 900 - (Date.now() - _t0); if(rest > 0) await new Promise(r => setTimeout(r, rest)); }   // la recherche reste visible au moins 0,9 s, même si la réponse est immédiate
-    if(_ic) _ic.style.animation = ''; msg.style.opacity = '1';
-    try{ localStorage.setItem('kyf-ver-check', String(Date.now())); }catch(e){}
-    btn.dataset.busy = '0'; btn.style.opacity = '1'; btn.style.cursor = 'pointer';
-    if(!last){ lbl.textContent = 'CHERCHER UNE MISE À JOUR'; say('Vérification impossible pour le moment, réessayez plus tard.'); return; }
-    if(last !== mine){
+      await new Promise(r => setTimeout(r, 500));
+    }
+    fin();
+    if(last && last !== mine){
       lbl.textContent = 'ACTUALISER'; btn.dataset.maj = '1';
       document.getElementById('verCmpOld').textContent = 'Beta ' + mine; document.getElementById('verCmpNew').textContent = 'Beta ' + last;
       if(cmp) cmp.style.display = 'flex'; if(card) card.style.outline = '2px solid #f0b429';
       say('Actualisez la page pour installer la nouvelle version.', 'maj');
       { const cl = document.getElementById('verCmpLbl'); if(cl) cl.style.color = msg.style.color; }   // DISPONIBLE : même couleur que le message (jaune plus foncé sur thème clair)
-    } else { lbl.textContent = 'CHERCHER UNE MISE À JOUR'; say('Vous avez la dernière version', 'ok'); }
-  }catch(e){ btn.dataset.busy = '0'; btn.style.opacity = '1'; btn.style.cursor = 'pointer'; lbl.textContent = 'CHERCHER UNE MISE À JOUR'; msg.style.opacity = '1'; try{ const ic = btn.querySelector('svg'); if(ic) ic.style.animation = ''; }catch(_){} say('Vérification impossible pour le moment.'); }
+    } else if(last) say('Vous avez la dernière version', 'ok');
+    else if(moi.stop || fermee()) say('Recherche arrêtée.');
+    else say('Vérification impossible pour le moment, réessayez plus tard.');
+  }catch(e){ fin(); say('Vérification impossible pour le moment.'); }
 }
 // Bandeau « Recharger » sobre : un simple correctif (seul le dernier chiffre change) n'affiche rien, il se charge à la prochaine ouverture.
 // Un ajout (3e chiffre ou avant) l'affiche une fois par jour au plus. En-tête « @urgent : oui » : affiché tout de suite, sans limite de jour.
@@ -85478,8 +85490,11 @@ document.addEventListener('DOMContentLoaded', function(){
 // Pour annoncer une nouveauté : AJOUTER EN TÊTE de KYF_NOUVEAUTES.annonces une annonce { id, date (AAAA-MM-JJ), items }. Pas d'annonce = rien d'affiché, quel que soit le nombre de pushes.
 // Chaque utilisateur voit une seule fois les annonces qu'il n'a pas encore vues (les plus récentes d'abord, 5 au plus, 7 jours au plus). Un nouvel utilisateur (écran de bienvenue pas encore vu) ne voit rien : tout est nouveau pour lui.
 const KYF_NOUVEAUTES = {
-  badge: ['fraishist', 'fraisnet', 'fraisparts', 'cfcash', 'fraisrap', 'divdest', 'selfx', 'objclair', 'recherche', 'decor', 'avplus', 'mesure', 'avfraisfonds', 'avdivfe', 'avposnav', 'objpru', 'voileoff', 'voile', 'calm', 'fraismandat', 'plp', 'veillephoto', 'divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
+  badge: ['vercont', 'fraishist', 'fraisnet', 'fraisparts', 'cfcash', 'fraisrap', 'divdest', 'selfx', 'objclair', 'recherche', 'decor', 'avplus', 'mesure', 'avfraisfonds', 'avdivfe', 'avposnav', 'objpru', 'voileoff', 'voile', 'calm', 'fraismandat', 'plp', 'veillephoto', 'divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-24d', date: '2026-12-24', items: [
+      { titre: 'Recherche de mise à jour en continu', version: '2.22.1.00', texte: 'Informations, « Chercher une mise à jour » : un clic cherche pendant 2 minutes.' }
+    ] },
     { id: 'a-2026-12-24c', date: '2026-12-24', items: [
       { titre: 'Ajouter l’historique des frais', version: '2.22.0.00', texte: 'Menu ⋯ du contrat, « Frais prélevés » : onglet « Importer mon historique ».' }
     ] },
@@ -86086,7 +86101,7 @@ function kyfAvisPromoOn_(){
 // Une pastille NOUVEAU ne vit que 48 heures après la date de sortie de sa fonction (ou jusqu'à ce qu'on ouvre le bouton concerné).
 // Chaque clé de KYF_NOUVEAUTES.badge DOIT avoir sa date ici ; sans date, la pastille est éteinte (un utilisateur ne doit jamais voir un arc-en-ciel de NOUVEAU).
 const KYF_NEW_BADGE_HOURS = 48;
-const KYF_NEW_BADGE_DATES = { fraishist:'2026-12-24', fraisnet:'2026-12-24', fraisparts:'2026-12-24', cfcash:'2026-12-24', fraisrap:'2026-12-23', divdest:'2026-12-23', selfx:'2026-12-23', objclair:'2026-12-23', recherche:'2026-12-23', decor:'2026-12-23', avplus:'2026-12-22', mesure:'2026-12-22', avposnav:'2026-12-19', objpru:'2026-12-19', voileoff:'2026-12-17', voile:'2026-12-17', calm:'2026-12-17', fraismandat:'2026-12-16', plp:'2026-12-15', veillephoto:'2026-12-12', divav:'2026-12-12', cryptend:'2026-12-12', tendsize:'2026-12-12', cashmvtpme:'2026-12-12', cashpme:'2026-12-12', tendlong:'2026-12-11', avrepeur:'2026-12-11', avrepjrn:'2026-12-11', vuedouble:'2026-12-09', ptscompte:'2026-12-09', shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
+const KYF_NEW_BADGE_DATES = { vercont:'2026-12-24', fraishist:'2026-12-24', fraisnet:'2026-12-24', fraisparts:'2026-12-24', cfcash:'2026-12-24', fraisrap:'2026-12-23', divdest:'2026-12-23', selfx:'2026-12-23', objclair:'2026-12-23', recherche:'2026-12-23', decor:'2026-12-23', avplus:'2026-12-22', mesure:'2026-12-22', avposnav:'2026-12-19', objpru:'2026-12-19', voileoff:'2026-12-17', voile:'2026-12-17', calm:'2026-12-17', fraismandat:'2026-12-16', plp:'2026-12-15', veillephoto:'2026-12-12', divav:'2026-12-12', cryptend:'2026-12-12', tendsize:'2026-12-12', cashmvtpme:'2026-12-12', cashpme:'2026-12-12', tendlong:'2026-12-11', avrepeur:'2026-12-11', avrepjrn:'2026-12-11', vuedouble:'2026-12-09', ptscompte:'2026-12-09', shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
 function kyfNewBadgesExpire_(){
   try{
     const now = Date.now();
@@ -88626,6 +88641,7 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
     </div>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;flex-direction:column;align-items:stretch">
       <span id="verCheckMsg" role="status" style="flex:1 1 auto;min-width:0;min-height:15px;font-size:10px;line-height:1.5;font-weight:800;color:var(--text-hi)"></span>
+      <span class="kyf-new-badge" data-new="vercont" style="display:none;align-self:flex-end;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none">NOUVEAU</span>
       <button type="button" id="verCheckBtn" onclick="kyfVersionManuel()" style="flex:0 0 auto;align-self:flex-end;min-width:150px;justify-content:center;box-sizing:border-box;white-space:nowrap;font-family:'Inter',sans-serif;font-size:8px;font-weight:700;padding:4px 9px;border-radius:6px;border:none;background:#f0b429;color:#000;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:opacity .15s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><polyline points="21 3 21 8 16 8"/><polyline points="3 21 3 16 8 16"/></svg><span id="verCheckLbl">CHERCHER UNE MISE À JOUR</span></button>
     </div>
   </div>
@@ -88753,6 +88769,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.1.00 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; CHERCHER UNE MISE À JOUR : un clic cherche pendant 2 minutes. Neige : celle de la barre latérale tombe quand on la ferme.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.0.10 &middot; 24/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Fenêtre Mobile : les frais passés tiennent sur une ligne « Import historique des frais ».</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.0.09 &middot; 24/12/2026</div>
@@ -237764,6 +237782,29 @@ document.addEventListener('visibilitychange', function(){ try{ if(!document.hidd
     });
     Array.prototype.forEach.call(layer.children, function(n){ if(!vus.has(n)) n.style.display = 'none'; });
   }
+  // 2.22.1.00 : la barre latérale qu'on ferme ou rouvre secoue sa neige : elle tombe en petits paquets au lieu de disparaître d'un coup
+  var chutes = [], sbObs = null, sbW = 0, sbT = 0;
+  function tomber(c){
+    var rec = c.rec; if(!rec || !rec.h) return;
+    for(var i = 0; i < rec.h.length; i++){
+      var h = rec.h[i]; if(h < 0.8) continue;
+      chutes.push({ x:c.r.left + i * PAS + (Math.random() - 0.5) * 4, y:c.r.top + bord(i * PAS, c.r.width, c.rad) - h * Math.random(), r:1.2 + Math.random() * Math.min(3.5, 1 + h / 4), vx:(Math.random() - 0.5) * 0.7, v:Math.random() * 0.9 });
+    }
+    rec.h.fill(0); rec.sale = true; if(rec.svg) rec.svg.style.display = 'none';
+  }
+  function surveillerBarre(){
+    var sb = document.getElementById('sidebar'); if(!sb || !window.ResizeObserver) return;
+    sbW = sb.getBoundingClientRect().width;
+    sbObs = new ResizeObserver(function(){
+      var w = sb.getBoundingClientRect().width;
+      if(Math.abs(w - sbW) > 4){
+        rects = rects.filter(function(c){ if(c.el !== sb) return true; tomber(c); return false; });
+        sbW = w; clearTimeout(sbT); sbT = setTimeout(planif, 450);
+      }
+      planif();
+    });
+    sbObs.observe(sb); var m = document.getElementById('mainContent'); if(m) sbObs.observe(m);
+  }
   function planif(){ if(tmr) return; tmr = requestAnimationFrame(function(){ tmr = 0; if(on) dessiner(); }); }
   function balayer(e){
     if(!on) return; var x = e.clientX, y = e.clientY;
@@ -237815,6 +237856,10 @@ document.addEventListener('visibilitychange', function(){ try{ if(!document.hidd
         else { cx.save(); cx.translate(p.x, p.y); cx.rotate(p.d * (p.d0 > 3 ? 0.45 : -0.45)); cx.scale(1, 0.72 + 0.28 * Math.abs(Math.cos(p.d * 0.7 + p.d0))); cx.drawImage(sprite(cl2, ty), -taillef / 2, -taillef / 2, taillef, taillef); cx.restore(); }
       }
       cx.globalAlpha = 1;
+      if(chutes.length){
+        cx.fillStyle = '#ffffff'; cx.strokeStyle = 'rgba(120,160,215,.55)'; cx.lineWidth = 0.8;
+        chutes = chutes.filter(function(g){ g.v += 0.22 * dt; g.y += g.v * dt; g.x += g.vx * dt; cx.beginPath(); cx.arc(g.x, g.y, g.r, 0, 6.3); cx.fill(); if(cl2) cx.stroke(); return g.y < H + 8; });
+      }
       if((img = (img + 1) % 12) === 0) rects.forEach(function(c){ if(c.rec && c.rec.sale) tracer(c, c.rec); });   // seulement les cadres qui ont changé
     }
     raf = requestAnimationFrame(boucle);
@@ -237825,11 +237870,12 @@ document.addEventListener('visibilitychange', function(){ try{ if(!document.hidd
     cv = document.createElement('canvas'); cv.id = 'kyfSnowCv'; cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:150'; document.body.appendChild(cv); cx = cv.getContext('2d');
     layer = document.createElement('div'); layer.id = 'kyfSnowLayer'; layer.setAttribute('aria-hidden', 'true'); layer.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;overflow-x:clip;overflow-y:visible;pointer-events:none;z-index:151'; document.body.appendChild(layer);
     taille(); window.addEventListener('resize', taille); document.addEventListener('scroll', planif, true); document.addEventListener('click', balayer, true);
-    raf = requestAnimationFrame(boucle); dessiner(); window._kyfSnowTimer = setInterval(function(){ if(on && !document.hidden) dessiner(); }, 1500);
+    raf = requestAnimationFrame(boucle); dessiner(); surveillerBarre(); window._kyfSnowTimer = setInterval(function(){ if(on && !document.hidden) dessiner(); }, 1500);
   }
   function arreter(){
     if(!on) return; on = false; cancelAnimationFrame(raf); clearInterval(window._kyfSnowTimer);
     window.removeEventListener('resize', taille); document.removeEventListener('scroll', planif, true); document.removeEventListener('click', balayer, true);
+    if(sbObs){ sbObs.disconnect(); sbObs = null; } clearTimeout(sbT); chutes = [];
     if(cv) cv.remove(); if(layer) layer.remove(); cv = layer = null; fl = []; caps = new WeakMap();
   }
   // 2.16.1.20 : la même neige de fête (mêmes jours, même réglage de la barre latérale) tombe aussi sur l'écran de veille : flocons seuls, sans neige posée.
