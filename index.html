@@ -234998,8 +234998,13 @@ function jrnVue(RC){
     zb.appendChild(btn('CONFIRMER', 'kyf-ia-pri', function(){ repartirZero(); })); zb.appendChild(btn('ANNULER', 'kyf-ia-sec', function(){ _jz = false; rendu(); }));
     zc.appendChild(zb); wrap.appendChild(zc);
   }
-  var pages = Math.max(1, Math.ceil(F.length / _jpp)); if(_jp >= pages) _jp = pages - 1;
-  var sl = F.slice(_jp * _jpp, _jp * _jpp + _jpp);
+  // une journée n'est jamais coupée entre deux pages : la page s'arrête avant, ou dépasse un peu si la journée est à elle seule plus longue
+  var PG = [], cur = [];
+  for(var i0 = 0; i0 < F.length;){ var k0 = (F[i0].d || '').slice(0, 10), i1 = i0 + 1; while(i1 < F.length && (F[i1].d || '').slice(0, 10) === k0) i1++;
+    if(cur.length && cur.length + (i1 - i0) > _jpp){ PG.push(cur); cur = []; } cur = cur.concat(F.slice(i0, i1)); i0 = i1; }
+  if(cur.length) PG.push(cur);
+  var pages = Math.max(1, PG.length); if(_jp >= pages) _jp = pages - 1;
+  var sl = PG[_jp] || [];
   // lignes masquées : une pastille discrète au bout du premier titre de mois (sans lignes affichées : seule sur sa ligne)
   var nbM = jrnOps().length - all.length, pm = null;
   if(nbM > 0){
@@ -238088,6 +238093,18 @@ document.addEventListener('visibilitychange', function(){ try{ if(!document.hidd
       out.push({ el: el, r: r, kind: el.classList.contains('kpi') ? 'kpi' : 'card', dy: 0 });
     });
     if(STY === 'C') out = out.filter(function(c){ return c.kind === 'kpi'; });
+    // KPI en éventail : la neige s'arrête là où la carte passe derrière sa voisine (ou sort de la rangée)
+    var rangs = new Map();
+    out.forEach(function(c){ if(c.kind !== 'kpi') return; var rg = c.el.closest('.kpi-row'); if(!rg) return; if(!rangs.has(rg)) rangs.set(rg, []); c.z = parseInt(getComputedStyle(c.el).zIndex, 10) || 0; rangs.get(rg).push(c); });
+    rangs.forEach(function(l, rg){
+      var rr = rg.getBoundingClientRect(), fan = rg.classList.contains('kpi-row--fan');
+      l.forEach(function(c, i){
+        var g = c.r.left, d = c.r.right;
+        if(fan){ g = Math.max(g, rr.left); d = Math.min(d, rr.right);
+          l.forEach(function(o, j){ if(j === i || !(o.z > c.z || (o.z === c.z && j > i))) return; if(j > i) d = Math.min(d, o.r.left); else g = Math.max(g, o.r.right); }); }
+        c.fan = fan; c.vg = Math.max(0, g - c.r.left); c.vd = Math.max(0, c.r.right - d);
+      });
+    });
     out.forEach(function(c){ var v = 0; try{ v = parseFloat(getComputedStyle(c.el).borderTopLeftRadius) || 0; }catch(_){} c.rad = Math.min(v, c.r.width / 3, c.r.height / 2); });
     return out;
   }
@@ -238161,12 +238178,19 @@ document.addEventListener('visibilitychange', function(){ try{ if(!document.hidd
       if(!rec.svg){ rec.svg = document.createElementNS(NS, 'svg'); rec.p = document.createElementNS(NS, 'path'); rec.l = document.createElementNS(NS, 'path'); rec.svg.appendChild(rec.p); rec.svg.appendChild(rec.l); rec.svg.style.cssText = 'pointer-events:none;overflow:visible'; layer.appendChild(rec.svg); }
       c.rec = rec;
       var w = c.r.width, ht = 30 + c.rad + 12;
+      // 2.22.3.03 : les KPI qui passent de l'éventail aux cartes larges (ou l'inverse) secouent leur neige : elle tombe au lieu de se déformer
+      if(c.kind === 'kpi'){
+        if(rec.geo && (rec.fan !== c.fan || Math.abs(w - rec.wref) > rec.wref * 0.08)){ tomber({ rec: rec, r: rec.geo, rad: rec.grad }); rec.wref = w; }
+        if(!rec.wref) rec.wref = w;
+        rec.fan = c.fan; rec.geo = c.r; rec.grad = c.rad;
+      }
       rec.svg.setAttribute('viewBox', '0 0 ' + w + ' ' + ht); rec.svg.style.width = w + 'px'; rec.svg.style.height = ht + 'px'; // posée dans la page (et non par-dessus l'écran) : le défilement la déplace en même temps que le cadre. La barre latérale et le sol, fixes, restent fixes.
       var fixe = c.kind === 'sol' || c.el.id === 'sidebar';
       rec.svg.style.position = fixe ? 'fixed' : 'absolute'; rec.svg.style.left = (c.r.left - (fixe ? 0 : lr.left)) + 'px'; rec.svg.style.top = (c.r.top - 30 - (fixe ? 0 : lr.top)) + 'px'; rec.svg.style.display = '';
       rec.p.setAttribute('fill', 'url(#kyfNg)'); rec.l.setAttribute('fill', 'none'); rec.l.setAttribute('stroke', css ? 'rgba(120,160,215,.55)' : 'none'); rec.l.setAttribute('stroke-width', '0.8'); rec.l.setAttribute('stroke-linejoin', 'round');
       rec.svg.style.filter = css ? 'drop-shadow(0 2px 2px rgba(50,90,150,.35))' : 'drop-shadow(0 2px 3px rgba(0,0,0,.35))';
       if(rec.sale || rec.dw !== w + '/' + c.rad){ tracer(c, rec); rec.dw = w + '/' + c.rad; }
+      rec.svg.style.clipPath = c.vg > 0.5 || c.vd > 0.5 ? 'inset(-30px ' + (c.vd > 0.5 ? c.vd : -8) + 'px -30px ' + (c.vg > 0.5 ? c.vg : -8) + 'px)' : '';
       vus.add(rec.svg);
     });
     Array.prototype.forEach.call(layer.children, function(n){ if(!vus.has(n)) n.style.display = 'none'; });
@@ -238194,6 +238218,8 @@ document.addEventListener('visibilitychange', function(){ try{ if(!document.hidd
     });
     sbObs.observe(sb); var m = document.getElementById('mainContent'); if(m) sbObs.observe(m);
   }
+  var suivi = 0;   // au survol d'un KPI, la carte bouge : la neige la suit image par image le temps du mouvement
+  function survolKpi(e){ if(e.target && e.target.closest && e.target.closest('.kpi')) suivi = Date.now() + 450; }
   function planif(){ if(tmr) return; tmr = requestAnimationFrame(function(){ tmr = 0; if(on) dessiner(); }); }
   function balayer(e){
     if(!on) return; var x = e.clientX, y = e.clientY;
@@ -238229,13 +238255,14 @@ document.addEventListener('visibilitychange', function(){ try{ if(!document.hidd
     if(!on) return;
     var dt = avantT ? Math.min(3, Math.max(0, (t - avantT) / 16.67)) : 1; avantT = t || 0;   // même vitesse sur un écran 60 ou 120 Hz
     if(!document.hidden){
+      if(Date.now() < suivi) dessiner();
       var cl2 = clair(), vent = Math.sin((t || 0) / 7000) * 0.22; cx.clearRect(0, 0, W, H);
       for(var j = 0; j < fl.length; j++){ var p = fl[j]; if(p.d0 === undefined) p.d0 = p.d;
         var avant = p.y; p.y += p.v * (0.45 + p.r / 3) * dt; p.d += (0.008 + (p.d0 % 1) * 0.016) * dt; p.x += (Math.sin(p.d) * (0.2 + p.r * 0.12) + vent * (p.r / 2.9)) * dt;
         if(p.y > H + 12){ p.y = -12; p.x = Math.random() * W; avant = p.y; }
         if(p.x < -12) p.x = W + 10; else if(p.x > W + 12) p.x = -10;
         for(var q = 0; q < rects.length; q++){
-          var c = rects[q], rec = c.rec, rx = p.x - c.r.left; if(!rec || rx <= 1 || rx >= c.r.width - 1 || (c.kind !== 'sol' && c.el.id !== 'sidebar' && c.r.top < minHaut)) continue;
+          var c = rects[q], rec = c.rec, rx = p.x - c.r.left; if(!rec || rx <= 1 + (c.vg || 0) || rx >= c.r.width - 1 - (c.vd || 0) || (c.kind !== 'sol' && c.el.id !== 'sidebar' && c.r.top < minHaut)) continue;
           var sol = c.r.top + bord(rx, c.r.width, c.rad) - (rec.h ? rec.h[Math.round(rx / PAS)] || 0 : 0);
           if(avant < sol && p.y >= sol && (c.kind === 'sol' || Math.random() < 0.7)){ deposer(c, rec, rx, p.r); p.y = -12; p.x = Math.random() * W; break; }   // posé : le flocon disparaît et la neige monte ici
         }
@@ -238259,11 +238286,13 @@ document.addEventListener('visibilitychange', function(){ try{ if(!document.hidd
     cv = document.createElement('canvas'); cv.id = 'kyfSnowCv'; cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:150'; document.body.appendChild(cv); cx = cv.getContext('2d');
     layer = document.createElement('div'); layer.id = 'kyfSnowLayer'; layer.setAttribute('aria-hidden', 'true'); layer.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;overflow-x:clip;overflow-y:visible;pointer-events:none;z-index:151'; document.body.appendChild(layer);
     taille(); window.addEventListener('resize', taille); document.addEventListener('scroll', planif, true); document.addEventListener('click', balayer, true);
+    document.addEventListener('mouseover', survolKpi, true); document.addEventListener('mouseout', survolKpi, true);
     raf = requestAnimationFrame(boucle); dessiner(); surveillerBarre(); window._kyfSnowTimer = setInterval(function(){ if(on && !document.hidden) dessiner(); }, 1500);
   }
   function arreter(){
     if(!on) return; on = false; cancelAnimationFrame(raf); clearInterval(window._kyfSnowTimer);
     window.removeEventListener('resize', taille); document.removeEventListener('scroll', planif, true); document.removeEventListener('click', balayer, true);
+    document.removeEventListener('mouseover', survolKpi, true); document.removeEventListener('mouseout', survolKpi, true);
     if(sbObs){ sbObs.disconnect(); sbObs = null; } clearTimeout(sbT); chutes = [];
     if(cv) cv.remove(); if(layer) layer.remove(); cv = layer = null; fl = []; caps = new WeakMap();
   }
