@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.22.3.01
+  @version     : Beta 2.22.3.02
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5938,7 +5938,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.22.3.01</div>
+  <div class="kl-ver">Beta 2.22.3.02</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8854,7 +8854,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.22.3.01</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.22.3.02</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -88777,6 +88777,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.02 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Journal : aussi pour les achats partis avec la suppression d’une ligne entière.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.01 &middot; 24/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Journal : une saisie du PC supprimée est marquée « supprimée » et quitte la liste du téléphone.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.00 &middot; 24/12/2026</div>
@@ -234528,9 +234530,14 @@ function jrnPcRattraper(){
     var st = {}; _jr.rows.slice().sort(function(a, b){ return a.t - b.t; }).forEach(function(r){ if(/^PC-/.test(r.id)) st[r.id] = r; });
     var la = {}; [etfTransLoad(), divLoad(), kyfCashMvts()].forEach(function(l){ (l || []).forEach(function(x){ if(x && x.id != null) la[kyfJrnPcId(x.id)] = 1; }); });
     var deja = {}; (ld(JRN_FILE, []) || []).forEach(function(a){ if(a && a[2] === 'supprimee') deja[a[1]] = 1; });
+    var otes = [];   // corbeille : transaction, dividende ou mouvement seul, ou achats partis avec la ligne entière
     kyfCorbeilleLoad().forEach(function(c){
-      if(!c || ['etfTransLoad','divLoad','cashMvt'].indexOf(c.storeKey) < 0) return;
-      var id = kyfJrnPcId(c.itemId), r = st[id]; if(!r || r.e !== 'validee' || la[id] || deja[id]) return;
+      if(!c) return;
+      if(['etfTransLoad','divLoad','cashMvt'].indexOf(c.storeKey) > -1) otes.push(c.itemId);
+      else if(c.storeKey === 'etfPosition') (((c.item || {}).cleanup || {}).txs || []).forEach(function(t){ if(t) otes.push(t.id); });
+    });
+    otes.forEach(function(x){
+      var id = kyfJrnPcId(x), r = st[id]; if(!r || r.e !== 'validee' || la[id] || deja[id]) return;
       deja[id] = 1; jrnPush(id, 'supprimee', 'Supprimée sur le PC', { nom:'', montant_c:r.m !== '' ? Math.round(r.m * 100) : 0, date:r.d, compte:r.c, type:'' });
       var q = ld(JRN_FILE, []); if(q.length){ q[q.length - 1][3] = r.l; sv(JRN_FILE, q); }
     });
