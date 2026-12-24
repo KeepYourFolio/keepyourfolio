@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.21.5.12
+  @version     : Beta 2.21.5.13
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5933,7 +5933,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.21.5.12</div>
+  <div class="kl-ver">Beta 2.21.5.13</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8849,7 +8849,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.21.5.12</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.21.5.13</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -39938,6 +39938,8 @@ const _kyfResolveMemo = new Map();
 // Avant, fiResolveTicker puis fiSearchFromLabel interrogeaient le serveur deux fois de suite pour la même ligne.
 const _kyfResolveFailed = new Set();
 function kyfResolveByISIN(isin, nom, fresh){
+  // Confidentialité : seul un code ISIN part au serveur, jamais la ligne du relevé (quantité, montant)
+  if(isin){ const m = String(isin).toUpperCase().replace(/[\s-]/g,'').match(/^[A-Z]{2}[A-Z0-9]{9}\d(?![A-Z0-9])/); isin = m ? m[0] : ''; }
   if(!KYF_IDX_URL || (!isin && !nom)) return Promise.resolve(null);
   const key = (isin||'') + '|' + (nom||'');
   // fresh : saisie manuelle dans la recherche, un échec mémorisé (30 s, anti-rafale des imports) ne doit pas bloquer un nouvel essai
@@ -50093,9 +50095,9 @@ function kyfBourseRender(){
       + '<clipPath id="kbCa"><rect x="0" y="0" width="' + W + '" height="' + y0.toFixed(1) + '"/></clipPath><clipPath id="kbCb"><rect x="0" y="' + y0.toFixed(1) + '" width="' + W + '" height="' + HT + '"/></clipPath></defs>';
     [mx - pd, (mx + mn) / 2, mn + pd].forEach(v => { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="var(--border)" stroke-width="1"/><text x="' + (L - 8) + '" y="' + (Y(v) + 3).toFixed(1) + '" text-anchor="end" font-size="10" fill="var(--text3)">' + nf(v) + '</text>'; });
     [0, 0.5, 1].forEach((f, i) => { const d = new Date(t0 + f * dt).toISOString().slice(0, 10); g += '<text x="' + (L + f * iw).toFixed(1) + '" y="' + (HT - 8) + '" text-anchor="' + (i === 0 ? 'start' : i === 2 ? 'end' : 'middle') + '" font-size="10" fill="var(--text3)">' + fr(d) + '</text>'; });
-    g += '<path d="' + area + '" fill="url(#kbA)" clip-path="url(#kbCa)"/><path d="' + area + '" fill="url(#kbB)" clip-path="url(#kbCb)"/>'
+    g += '<path d="' + area + '" fill="url(#kbA)" clip-path="url(#kbCa)" class="kbC"/><path d="' + area + '" fill="url(#kbB)" clip-path="url(#kbCb)" class="kbC"/>'
       + '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" stroke="var(--text3)" stroke-width=".9" stroke-dasharray="3 4"/>'
-      + '<path d="' + line + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+      + '<path class="kbC" d="' + line + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
     if(pru) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(pru).toFixed(1) + '" y2="' + Y(pru).toFixed(1) + '" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="6 4"/>' + (() => {
       // 2.19.1.00 : l'étiquette PRU cherche la place qui cache le moins la courbe et les repères d'achat / de vente (droite, gauche ou milieu, au-dessus ou au-dessous du trait)
       const lb = 'PRU ' + nf(pru), w = lb.length * 6.4 + 12, hh = 16, yy = Y(pru);
@@ -50172,8 +50174,11 @@ function kyfBourseTipPlace(tip, ev, dx){
   x = Math.max(lo, Math.min(x, hi));
   tip.style.left = x + 'px'; tip.style.top = Math.max(r.top + 6, ev.clientY - h - 12) + 'px';
 }
+// 2.21.5.13 : comme sur la courbe de valorisation, le reste de la courbe pâlit pendant la sélection (même réglage)
+function kyfBourseDim(svg, on){ if(svg) svg.querySelectorAll('.kbC').forEach(p => p.style.opacity = on ? '.22' : ''); }
 function kyfBourseRangeClear(){
   const svg = document.getElementById('kyfBourseSvg'); const o = svg && svg.querySelector('#kbRange'); if(o) o.remove();
+  kyfBourseDim(svg, false);
   hideRangeTooltip();
   _kbR = null;
 }
@@ -50182,11 +50187,13 @@ function kyfBourseRangeMove(ev){
   const a = _kbR.a, b = G.idxAt(ev.clientX), lo = Math.min(a, b), hi = Math.max(a, b);
   let o = G.svg.querySelector('#kbRange'); if(o) o.remove();
   const hov = G.svg.querySelector('#kbHov'); if(hov) hov.style.display = 'none';
-  if(lo === hi){ hideRangeTooltip(); return; }
+  if(lo === hi){ kyfBourseDim(G.svg, false); hideRangeTooltip(); return; }
   const pa = G.pts[lo], pb = G.pts[hi], d = pb[1] - pa[1], pc = pa[1] > 0 ? d / pa[1] * 100 : null, up = d >= 0, col = up ? 'var(--green)' : 'var(--red)';
   const xa = G.X(pa[0]).toFixed(1), xb = G.X(pb[0]).toFixed(1), ya = G.Y(pa[1]).toFixed(1), yb = G.Y(pb[1]).toFixed(1);
   o = document.createElementNS('http://www.w3.org/2000/svg', 'g'); o.id = 'kbRange'; o.setAttribute('style', 'pointer-events:none');
-  o.innerHTML = '<rect x="' + xa + '" y="' + G.T + '" width="' + (xb - xa).toFixed(1) + '" height="' + (G.HT - G.B - G.T) + '" fill="' + col + '" opacity=".13"/>'
+  const fx = kyfSelFxOn(), seg = G.pts.slice(lo, hi + 1).map((x, i) => (i ? 'L' : 'M') + G.X(x[0]).toFixed(1) + ' ' + G.Y(x[1]).toFixed(1)).join('');
+  kyfBourseDim(G.svg, fx);
+  o.innerHTML = (fx ? '<path d="' + seg + 'L' + xb + ' ' + (G.HT - G.B) + 'L' + xa + ' ' + (G.HT - G.B) + 'Z" fill="' + col + '" opacity=".2"/><path d="' + seg + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' : '') + '<rect x="' + xa + '" y="' + G.T + '" width="' + (xb - xa).toFixed(1) + '" height="' + (G.HT - G.B - G.T) + '" fill="' + col + '" opacity=".13"/>'
     + '<line x1="' + xa + '" x2="' + xa + '" y1="' + G.T + '" y2="' + (G.HT - G.B) + '" stroke="' + col + '" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="' + xb + '" x2="' + xb + '" y1="' + G.T + '" y2="' + (G.HT - G.B) + '" stroke="' + col + '" stroke-width="1.2" stroke-dasharray="4 3"/>'
     + '<circle cx="' + xa + '" cy="' + ya + '" r="3.5" fill="var(--bg2)" stroke="' + col + '" stroke-width="2"/><circle cx="' + xb + '" cy="' + yb + '" r="3.5" fill="var(--bg2)" stroke="' + col + '" stroke-width="2"/>';
   G.svg.insertBefore(o, hov || null);
@@ -50195,7 +50202,9 @@ function kyfBourseRangeMove(ev){
   const dur = days < 14 ? days + ' j' : days < 60 ? Math.round(days / 7) + ' sem.' : days < 730 ? Math.round(days / 30.4) + ' mois' : (days / 365).toFixed(1).replace('.', ',') + ' ans';
   // Même bulle que COURBE DE VALORISATION et l'intraday (sans devise : celle du titre n'est pas toujours connue), gardée dans la fenêtre Bourse
   const mdl = document.getElementById('kyfBourseModal');
-  showRangeTooltip(ev, { lblA: fr(pa[0]), lblB: fr(pb[0]), diff: d, diffPct: pc == null ? 0 : pc, durationStr: dur, colLine: getCSSVar(up ? '--green' : '--red'), unit: '', bounds: mdl ? mdl.getBoundingClientRect() : null });
+  const rc = G.svg.getBoundingClientRect(), sx = v => rc.left + v / 700 * rc.width, sy = v => rc.top + v / G.HT * rc.height;
+  const avoid = { cx: (sx(+xa) + sx(+xb)) / 2, pts: G.pts.map(x => [sx(G.X(x[0])), sy(G.Y(x[1]))]) };
+  showRangeTooltip(ev, { avoid: avoid, lblA: fr(pa[0]), lblB: fr(pb[0]), diff: d, diffPct: pc == null ? 0 : pc, durationStr: dur, colLine: getCSSVar(up ? '--green' : '--red'), unit: '', bounds: mdl ? mdl.getBoundingClientRect() : null });
 }
 document.addEventListener('mousedown', ev => {
   if(ev.button !== 0 || !(ev.target.closest && ev.target.closest('#kyfBourseSvg'))) return;
@@ -57003,7 +57012,7 @@ function showRangeTooltip(e, data){
   }
   // Même fond, bordure et arrondi que les autres infobulles (réglages Thèmes > Tooltip)
   _rangeTip.style.background   = (typeof getTipBg === 'function') ? getTipBg() : 'rgba(8,12,20,0.88)';
-  _rangeTip.style.border       = '1px solid ' + ((typeof getTipBorderColor === 'function') ? getTipBorderColor() : 'var(--accent)');
+  _rangeTip.style.border       = '1px solid ' + data.colLine;   // 2.21.5.13 : bordure, dates et durée dans la couleur de la sélection
   _rangeTip.style.borderRadius = (((typeof tooltipPrefs !== 'undefined') && tooltipPrefs.radius) || 14) + 'px';
   const sign = data.diff >= 0 ? '+' : '';
   const col  = data.colLine;
@@ -57012,9 +57021,9 @@ function showRangeTooltip(e, data){
     ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>'
     : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="3" y1="11" x2="21" y2="11"/></svg>';
   const dur = (data.durationStr && data.durationStr !== '-')
-    ? '<span style="font-size:10px;font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(240,180,41,0.18);color:var(--accent);letter-spacing:.3px">' + data.durationStr + '</span>' : '';
+    ? '<span style="font-size:10px;font-weight:800;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,' + data.colLine + ' 16%,transparent);color:' + data.colLine + ';letter-spacing:.3px">' + data.durationStr + '</span>' : '';
   _rangeTip.innerHTML =
-    '<div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;color:var(--accent)">' + icon
+    '<div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;color:' + col + '">' + icon
       + '<span style="font-size:12px;font-weight:800;letter-spacing:.3px">' + data.lblA + (isTime ? ' à ' : ' au ') + data.lblB + '</span>' + dur + '</div>'+
     '<div style="font-size:14px;font-weight:800;color:'+col+';margin-bottom:2px">'+sign+fmt(data.diff,2)+(data.unit == null ? ' €' : data.unit)+'</div>'+
     (data.noPct ? '' : '<div style="font-size:11px;font-weight:700;color:'+col+'">'+(data.diffPct>=0?'+':'')+data.diffPct.toFixed(2)+' %</div>');
@@ -57048,6 +57057,12 @@ function showRangeTooltip(e, data){
       const up = q.top + lo - 14 - tipH, down = q.top + hi + 14;
       y = up >= T ? up : (down + tipH <= B ? down : T);
     }
+  }
+  if(data.avoid){   // courbe dessinée en SVG (fenêtre Bourse) : même règle, au-dessus de la courbe, sinon en dessous
+    const L = bnd ? bnd.left + 8 : 8, R = bnd ? bnd.right - 8 : window.innerWidth - 8, T = bnd ? bnd.top + 6 : 6, B = bnd ? bnd.bottom - 8 : window.innerHeight - 6;
+    x = Math.max(L, Math.min(data.avoid.cx - tipW / 2, R - tipW));
+    const ys = data.avoid.pts.filter(p => p[0] >= x && p[0] <= x + tipW).map(p => p[1]);
+    if(ys.length){ const up = Math.min(...ys) - 14 - tipH, down = Math.max(...ys) + 14; y = up >= T ? up : (down + tipH <= B ? down : T); }
   }
   _rangeTip.style.left = x + 'px';
   _rangeTip.style.top  = y + 'px';
@@ -78454,7 +78469,7 @@ const GUIDE_PAGES = [
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-bottom:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">La licence du code</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9">Code source public sous licence <strong style="color:var(--text)">PolyForm Noncommercial 1.0.0</strong>. Tout usage commercial demande l’accord préalable de l’éditeur. Le nom « Keep Your Folio » et le logo restent à l’éditeur. Les données que vous saisissez vous appartiennent.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9">Code source public sous licence <strong style="color:var(--text)">PolyForm Noncommercial 1.0.0</strong>. Tout usage commercial demande l’accord préalable de l’éditeur. Le nom « Keep Your Folio » et le logo restent à l’éditeur. La base de correspondance des titres ne peut pas être extraite ni réutilisée sans autorisation. Les données que vous saisissez vous appartiennent.</div>
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-bottom:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Responsabilité</div>
@@ -88724,6 +88739,9 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.5.13 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Recherche de titre : seul le code ISIN part au serveur, jamais une ligne de relevé avec quantités ou montants. Conditions, confidentialité et guide complétés sur la base des titres.</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fenêtre Bourse : le reste de la courbe pâlit entre deux points ; bulle en vert ou rouge.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.5.12 &middot; 24/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Accueil : fenêtre Contact allégée.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.21.5.11 &middot; 24/12/2026</div>
