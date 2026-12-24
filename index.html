@@ -234943,6 +234943,13 @@ function jrnVue(RC){
   }
   var pages = Math.max(1, Math.ceil(F.length / _jpp)); if(_jp >= pages) _jp = pages - 1;
   var sl = F.slice(_jp * _jpp, _jp * _jpp + _jpp);
+  // lignes masquées : une pastille discrète au bout du premier titre de mois (sans lignes affichées : seule sur sa ligne)
+  var nbM = jrnOps().length - all.length, pm = null;
+  if(nbM > 0){
+    pm = el('button', 'display:inline-flex;align-items:center;gap:6px;border-radius:999px;text-transform:none'); pm.type = 'button'; pm.id = 'kyfJrnMasq'; pm.className = 'kyf-mini-btn'; pm.title = 'Faire revenir les lignes masquées';
+    pm.innerHTML = SVG('<path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>', 12) + '<span>' + nbM + (nbM > 1 ? ' masquées' : ' masquée') + ' · <b style="color:var(--accent)">Restaurer</b></span>';
+    pm.onclick = function(){ jrnRestaurerMasques(); _jp = 0; rendu(); };
+  }
   if(_jr.err) wrap.appendChild(el('div', 'font-size:11px;color:var(--red)', 'Lecture du journal impossible pour l’instant. Réessayez dans un moment.'));
   if(!sl.length){
     wrap.appendChild(el('div', 'padding:26px 16px;border:1px dashed var(--border2);border-radius:12px;text-align:center;color:var(--text3);font-size:12px;line-height:1.6', shOk() ? (_jr.busy && !_jr.t ? 'Lecture du journal…' : 'Aucune opération ici pour l’instant.') : 'Reliez le classeur Google pour retrouver l’historique des opérations du téléphone.'));
@@ -234954,7 +234961,7 @@ function jrnVue(RC){
     sl.forEach(function(o){
       var m = (o.d || '').slice(0, 7);
       if(m !== mois){
-        mois = m; var dm = m ? new Date(m + '-15T12:00:00') : null, ma = el('tr'), mc = el('td', 'padding:16px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--border)', dm ? dm.toLocaleDateString('fr-FR', { month:'long', year:'numeric' }) : 'Sans date'); mc.colSpan = 4; ma.appendChild(mc); tb.appendChild(ma);
+        mois = m; var dm = m ? new Date(m + '-15T12:00:00') : null, ma = el('tr'), mc = el('td', 'padding:16px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--border)', dm ? dm.toLocaleDateString('fr-FR', { month:'long', year:'numeric' }) : 'Sans date'); mc.colSpan = 4; if(pm && !pm.parentNode){ pm.style.cssText += ';float:right;margin-top:-5px;letter-spacing:.3px'; mc.appendChild(pm); } ma.appendChild(mc); tb.appendChild(ma);
       }
       var kj = (o.d || '').slice(0, 10), debut = kj !== jour, premier = !tb.lastChild || tb.lastChild.firstChild.colSpan === 4;   // premier jour sous le titre du mois : pas de grand vide
       if(debut){
@@ -235017,25 +235024,22 @@ function jrnVue(RC){
     });
     pp.appendChild(gp); pg.appendChild(pv); pg.appendChild(mid); pg.appendChild(nx); pg.appendChild(pp); wrap.appendChild(pg);
   }
-  var nbM = jrnOps().length - all.length;
-  if(nbM > 0){
-    var rm = el('div', 'display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:11px;color:var(--text3)');
-    rm.appendChild(el('span', '', nbM + ' ligne' + (nbM > 1 ? 's masquées' : ' masquée')));
-    var rb = btn('RESTAURER', 'kyf-ia-sec', function(){ jrnRestaurerMasques(); _jp = 0; rendu(); }); rb.type = 'button'; rm.appendChild(rb); wrap.appendChild(rm);
-  }
+  if(pm && !pm.parentNode){ pm.style.alignSelf = 'flex-end'; wrap.appendChild(pm); }
   // bilan replié
   var bl = el('div', 'border-top:1px solid var(--border);padding-top:4px');
   var bh = el('button', 'all:unset;box-sizing:border-box;width:100%;min-height:40px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:12px;font-weight:600;color:var(--text)'); bh.type = 'button';
-  bh.appendChild(el('span', '', 'Bilan des 12 derniers mois · ' + cnt.t + ' opération' + (cnt.t > 1 ? 's' : ''))); var ch = el('span', 'display:inline-flex;color:var(--text3)'); ch.innerHTML = SVG(_jbil ? '<polyline points="6 9 12 15 18 9"/>' : '<polyline points="9 6 15 12 9 18"/>', 14); bh.appendChild(ch);
-  bh.onclick = function(){ _jbil = !_jbil; rendu(); }; bl.appendChild(bh);
-  if(_jbil){
+  bh.appendChild(el('span', '', 'Bilan des 12 derniers mois · ' + cnt.t + ' opération' + (cnt.t > 1 ? 's' : ''))); var ch = el('span', 'display:inline-flex;color:var(--text3)'), chv = function(){ ch.innerHTML = SVG(_jbil ? '<polyline points="6 9 12 15 18 9"/>' : '<polyline points="9 6 15 12 9 18"/>', 14); }; chv(); bh.appendChild(ch);
+  bh.setAttribute('aria-expanded', _jbil ? 'true' : 'false'); bl.appendChild(bh);
+  {
     var gr = el('div', 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;padding:8px 0 4px');
     [['v', 'Validées', '#008060,#5fe0b8'], ['a', 'En attente', '#b45309,#f0b429'], ['b', 'Bloquées', '#d9701a,#ffd1a1'], ['s', 'Supprimées ou annulées', '#d94848,#ffb3b3']].forEach(function(c){
       var w = cnt.t ? Math.max(cnt[c[0]] ? 3 : 0, Math.round(100 * cnt[c[0]] / cnt.t)) : 0, bx = el('div');
       var hh = el('div', 'display:flex;justify-content:space-between;font-size:12px;color:var(--text)'); hh.appendChild(el('span', '', c[1])); hh.appendChild(el('b', '', String(cnt[c[0]]))); bx.appendChild(hh);
       var tr2 = el('div', 'height:6px;border-radius:3px;background:var(--border);margin-top:6px'); tr2.appendChild(el('div', 'width:' + w + '%;height:100%;border-radius:3px;background:linear-gradient(90deg,' + c[2] + ')')); bx.appendChild(tr2); gr.appendChild(bx);
     });
-    bl.appendChild(gr);
+    bl.appendChild(gr); if(!_jbil) gr.style.display = 'none';
+    // ouvert ou fermé sur place, sans redessiner la fenêtre : la vue ne repart plus en haut
+    bh.onclick = function(){ _jbil = !_jbil; gr.style.display = _jbil ? 'grid' : 'none'; chv(); bh.setAttribute('aria-expanded', _jbil ? 'true' : 'false'); if(_jbil) bl.scrollIntoView({ block:'nearest' }); };
   }
   wrap.appendChild(bl); RC.appendChild(wrap);
 }
