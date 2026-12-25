@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.22.3.04
+  @version     : Beta 2.22.3.05
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5938,7 +5938,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.22.3.04</div>
+  <div class="kl-ver">Beta 2.22.3.05</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8855,7 +8855,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.22.3.04</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.22.3.05</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -74153,7 +74153,7 @@ const KYF_RPT_LIST = [
   { id:'jrn', t:'Journal assurance vie et PER', d:'Pour chaque contrat : valeur, total versé, rendement annuel et dernières opérations' },
   { id:'fis', t:'Fiscalité et objectifs',      d:'Gains latents, dividendes, frais, réglages fiscaux, liberté financière' }
 ];
-const KYF_RPT_COL = { etf:'#4d9fff', cry:'#a78bfa', liv:'#00d4aa', or:'#f0b429', av:'#fb923c', imm:'#e5484d', scpi:'#ec4899', sci:'#84cc16', stb:'#14b8a6', cf:'#f472b6', plp:'#db2777', cash:'#94a3b8' };
+const KYF_RPT_COL = { etf:'#4d9fff', cry:'#a78bfa', liv:'#00d4aa', or:'#f0b429', av:'#fb923c', imm:'#e5484d', scpi:'#ec4899', sci:'#84cc16', stb:'#14b8a6', cf:'#f472b6', plp:'#db2777', pe:'#be185d', aut:'#e8590c', cash:'#94a3b8' };
 function kyfRptVar(n, d){ const v = getComputedStyle(document.body).getPropertyValue(n).trim(); return v || d; }
 function kyfRptE(v, d){ return fmt(v, d == null ? 0 : d) + ' €'; }
 function kyfRptP(v){ return (isFinite(v) ? (v >= 0 ? '+' : '') + fmt(v, 1) : '-') + ' %'; }
@@ -74220,13 +74220,21 @@ function kyfRptTotalsContrats(){
   const items = kyfGrpItems(), k = kyfRptContrats(), moins = {};
   k.claimed.forEach(e => { if(e.qty > 0) moins['etf:' + e.ticker] = (moins['etf:' + e.ticker] || 0) + k.val(e); });
   const out = [], byC = {}; let total = 0;
+  let pee = [], peeOn = false, peeHors = 0; try{ pee = peeLoad(); peeOn = kyfPeeCompte(); }catch(_){}
   items.forEach(it => {
     let v = it.val;
     if(it.c === 'etf' && (it.k in moins)){ if(!ETF.some(e => 'etf:' + e.ticker === it.k && e.qty > 0 && !k.claimed.has(e))) return; v -= moins[it.k]; }
-    else if(it.c === 'av'){ const c = k.by[it.k.slice(3)]; if(c) v = c.v; }
+    else if(it.c === 'av'){
+      const c = k.by[it.k.slice(3)]; if(c) v = c.v;
+      const pl = pee.find(x => 'av:' + x.id === it.k);   // PEE : compté seulement si le réglage est activé, comme sur le tableau de bord
+      if(pl){ if(!peeOn){ peeHors += parseFloat(pl.valeur) || 0; return; } v = parseFloat(pl.valeur) || 0; if(c) c.v = v; }
+    }
     out.push({ k:it.k, c:it.c, name:it.name, val:v }); byC[it.c] = (byC[it.c] || 0) + v; total += v;
   });
-  return { items:out, byC:byC, total:total, contrats:k };
+  try{   // Autres actifs : mêmes règles que le tableau de bord (interrupteur général et case de chaque bien)
+    if(kyfAutInclOn()) kyfAutLoadBase().forEach((d, i) => { const v = d.inclus === false ? 0 : kyfAutNum(d.valeur); if(!(v > 0)) return; out.push({ k:'aut:' + (d.id || i), c:'aut', name:String(d.nom || 'Autre actif'), val:v }); byC.aut = (byC.aut || 0) + v; total += v; });
+  }catch(_){}
+  return { items:out, byC:byC, total:total, contrats:k, peeHors:peeHors };
 }
 function kyfRptHead(title, sub){
   const nom = (localStorage.getItem('kyf-profil-nom') || '').trim();
@@ -74266,12 +74274,13 @@ function kyfRptJrn(){
   return h;
 }
 function kyfRptSyn(){
-  const { items, byC, total } = kyfRptTotalsContrats(), st = kyfGrpLoad();
+  const { items, byC, total, peeHors } = kyfRptTotalsContrats(), st = kyfGrpLoad();
   const parts = Object.keys(KYF_GRP_CLS).filter(c => byC[c] > 0).map(c => ({ n:KYF_GRP_CLS[c], c:KYF_RPT_COL[c], v:byC[c] }));
   let h = kyfRptHead('Synthèse du patrimoine', 'Montants en euros, valeurs du jour');
   h += '<div class="kp"><div><span>PATRIMOINE TOTAL</span><b>' + kyfRptE(total) + '</b></div><div><span>LIGNES SUIVIES</span><b>' + items.length + '</b></div><div><span>DONT LIQUIDITÉS</span><b>' + kyfRptE((typeof getCashTotal === 'function') ? getCashTotal().total : 0) + '</b></div></div>';
   if(!(total > 0)) return h + '<p class="mu">Aucune donnée dans le patrimoine pour le moment.</p>';
   h += '<p class="mu">Ce total compte toutes les classes suivies, espèces et stablecoins compris. Le montant de la courbe de valorisation, sur le tableau de bord, compte aussi les espèces des comptes.</p>';
+  if(peeHors > 0) h += '<p class="mu">PEE non compté (' + kyfRptE(peeHors) + ') : le réglage « Compter le PEE » est désactivé.</p>';
   h += '<h2>Répartition par classe d\'actifs</h2><div class="row"><div>' + kyfRptDonut(parts) + '</div><div class="fx">'
     + kyfRptTable(['Classe', 'Valeur', 'Part'], parts.map(x => ['<i style="background:' + x.c + '"></i>' + escapeHtml(x.n), kyfRptE(x.v), fmt(x.v / total * 100, 1) + ' %']).concat([['<b>Total</b>', '<b>' + kyfRptE(total) + '</b>', '100 %']]), [1, 2]) + '</div></div>';
   try{
@@ -84138,7 +84147,7 @@ document.addEventListener('keydown', e => {
 // ══════════════════════════════════════════════════════════════
 const KYF_GRP_KEY = 'kyf-groups-v1', KYF_GRP_MAX = 20;
 const KYF_GRP_COLORS = ['#f0b429','#4d9fff','#00d4aa','#ff4560','#a78bfa','#fb923c','#ec4899','#84cc16'];
-const KYF_GRP_CLS = { etf:'ETF / ACTIONS', cry:'CRYPTO', stb:'STABLECOINS', liv:"LIVRETS", or:'OR & MÉTAUX', av:'AV / PER', imm:'IMMOBILIER', scpi:'SCPI', sci:'SCI', cf:'CROWDFUNDING', pe:'PRIVATE EQUITY', plp:'INVESTISSEMENTS PRIVÉS', cash:'ESPÈCES' };
+const KYF_GRP_CLS = { etf:'ETF / ACTIONS', cry:'CRYPTO', stb:'STABLECOINS', liv:"LIVRETS", or:'OR & MÉTAUX', aut:'AUTRES ACTIFS', av:'AV / PER', imm:'IMMOBILIER', scpi:'SCPI', sci:'SCI', cf:'CROWDFUNDING', pe:'PRIVATE EQUITY', plp:'INVESTISSEMENTS PRIVÉS', cash:'ESPÈCES' };
 function kyfGrpClean(o){
   if(!kyfApPlain(o)) return null;
   const g = [], ids = new Set();
@@ -88875,6 +88884,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.05 &middot; 26/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Rapports PDF : Autres actifs ajoutés, PEE selon le réglage, couleur Private Equity.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.04 &middot; 25/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Rapports PDF : valeur complète de chaque contrat AV/PER.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.03 &middot; 24/12/2026</div>
