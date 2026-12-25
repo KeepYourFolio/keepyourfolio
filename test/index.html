@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.52.2.02
+  @version     : Beta 2.52.2.04
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5968,7 +5968,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.52.2.02</div>
+  <div class="kl-ver">Beta 2.52.2.04</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8888,7 +8888,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.52.2.02</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.52.2.04</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -41347,6 +41347,7 @@ function kyfImpCatsOff(){ const nav = document.getElementById('importCatNav'); i
     const m = document.getElementById('importRelevéModal');
     if(!m || m.style.display === 'none' || m.hasAttribute('data-kyf-reduit')) return;
     if(e.target && e.target.closest && e.target.closest('#finaryTutoModal,#finaryLightboxOverlay')) return;   // popups ouverts depuis l'import : leur propre défilement
+    if(window._kyfDuo && e.target && e.target.closest && e.target.closest('[data-kyf-actif],[data-kyf-inactif],#kyfDuoMenu')) return;   // 2.52.2.03 : la fenêtre d'à côté défile aussi
     if(m.contains(e.target)){
       // dans le popup : on laisse défiler son contenu, mais on ne chaîne jamais vers la page
       let el = e.target, scrollable = false;
@@ -41365,7 +41366,7 @@ function kyfImpCatsOff(){ const nav = document.getElementById('importCatNav'); i
   document.addEventListener('wheel', guard, {passive:false});
   document.addEventListener('touchmove', e => {
     const m = document.getElementById('importRelevéModal');
-    if(m && m.style.display !== 'none' && !m.hasAttribute('data-kyf-reduit') && !m.contains(e.target) && !(e.target.closest && e.target.closest('#finaryTutoModal,#finaryLightboxOverlay'))) e.preventDefault();
+    if(m && m.style.display !== 'none' && !m.hasAttribute('data-kyf-reduit') && !m.contains(e.target) && !(e.target.closest && e.target.closest('#finaryTutoModal,#finaryLightboxOverlay,[data-kyf-actif],[data-kyf-inactif],#kyfDuoMenu'))) e.preventDefault();
   }, {passive:false});
 })();
 async function closeImportRelevé(){
@@ -89129,6 +89130,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.2.04 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Deux fen&ecirc;tres : colonnes empil&eacute;es si &eacute;troit, hauts align&eacute;s, &laquo; Annuler &raquo; referme la troisi&egrave;me, sous 1100 px la seconde passe en ic&ocirc;ne.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.2.03 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Deux fen&ecirc;tres : le d&eacute;filement fonctionne des deux c&ocirc;t&eacute;s, l&rsquo;enveloppe Contact est masqu&eacute;e. Premi&egrave;res pages : contact sans boutons de fen&ecirc;tre.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.2.02 &middot; 25/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; C&ocirc;te &agrave; c&ocirc;te : nouveau menu en deux volets, avec aper&ccedil;u de l&rsquo;&eacute;cran.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.2.01 &middot; 25/12/2026</div>
@@ -239080,6 +239085,12 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     + '[data-kyf-actif] .kyf-fen-coin{background:color-mix(in srgb,var(--text) 9%,var(--bg2))}'
     + '[data-kyf-inactif]{filter:brightness(.8);transition:filter .15s}'
     + '#kyfFenBar .kyf-fen-t.actif .kyf-fen-ic{background:rgba(240,180,41,.24);transition:background .15s}[data-theme="dark"] #kyfFenBar .kyf-fen-t.actif .kyf-fen-ic{background:rgba(251,146,60,.26)}'
+    + 'body.kyf-duo-on #impContactBtn{display:none!important}body.kyf-debut #modalContact .kyf-fen-grp>:not(.kyf-modal-close){display:none!important}'
+    // 2.52.2.04 : à deux, une fenêtre trop étroite met ses colonnes l'une sous l'autre (jamais de partie coupée)
+    + '[data-kyf-etroit] .av-body,[data-kyf-etroit] .kyf-cash-body,[data-kyf-etroit] #kyfMobCorps{flex-direction:column!important;overflow-x:hidden!important;overflow-y:auto!important}'
+    + '[data-kyf-etroit] .av-side,[data-kyf-etroit] .av-main,[data-kyf-etroit] .kyf-cash-left,[data-kyf-etroit] .kyf-cash-right,[data-kyf-etroit] #kyfMobCorps>div{width:auto!important;max-width:none!important;flex:none!important;border-right:0!important}'
+    + '[data-kyf-etroit] .av-side,[data-kyf-etroit] .av-main,[data-kyf-etroit] #kyfMobCorps>div{overflow:visible!important;overscroll-behavior:auto!important;height:auto!important;min-height:0!important}[data-kyf-etroit] .av-side,[data-kyf-etroit] .kyf-cash-left{border-bottom:1px solid var(--border)}[data-kyf-etroit] .av-body div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}[data-kyf-etroit] .av-body div[style*="grid-template-columns"]>*,[data-kyf-etroit] .av-body input{min-width:0!important}'
+    + '[data-kyf-actif] #immoTabBar,[data-kyf-inactif] #immoTabBar{flex-wrap:wrap}'
     + 'body.kyf-fen-on footer{padding-bottom:calc(var(--kyf-fen-h,60px) + 24px)!important}';
   document.head.appendChild(st);
   function carte(f){ var e = document.getElementById(f.id); return e && f.carte ? f.carte(e) : e; }
@@ -239152,6 +239163,12 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   var bulle = null, occupe = false, DK = 'kyf-fen-duo';
   function place(){ try{ return JSON.parse(localStorage.getItem(DK) || '{}') || {}; }catch(x){ return {}; } }
   function retenir(){ try{ var o = place(); o.forme = duo.forme; o.cote = o.cote || {}; o.cote[duo.ids[0]] = 0; o.cote[duo.ids[1]] = 1; localStorage.setItem(DK, JSON.stringify(o)); }catch(x){} }
+  function etroits(){
+    if(!duo) return;
+    duo.ids.forEach(function(id){ var c = parties(def(id)).c; if(c.hasAttribute('data-kyf-etroit')) return;
+      var coupe = [].some.call(c.querySelectorAll('.av-main,.av-side,.av-body,.kyf-cash-body,.kyf-cash-right,#kyfMobCorps,#kyfMobCorps>div'), function(e){ return e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 8; });
+      if(coupe || (id === 'kyfMobModal' && c.offsetWidth < 760)) c.setAttribute('data-kyf-etroit', '1'); });
+  }
   function marquer(){ if(!duo) return; duo.ids.forEach(function(id){ var c = parties(def(id)).c, a = id === duo.actif; c.toggleAttribute('data-kyf-actif', a); c.toggleAttribute('data-kyf-inactif', !a); }); dockActif(); }
   function dockActif(){ if(!barre) return; [].forEach.call(barre.querySelectorAll('.kyf-fen-t'), function(t){ t.classList.toggle('actif', !!duo && t.getAttribute('data-id') === duo.actif); }); }
   function demarquer(){ [].forEach.call(document.querySelectorAll('[data-kyf-actif],[data-kyf-inactif]'), function(e){ e.removeAttribute('data-kyf-actif'); e.removeAttribute('data-kyf-inactif'); }); if(barre) [].forEach.call(barre.querySelectorAll('.kyf-fen-t.actif'), function(t){ t.classList.remove('actif'); }); }
@@ -239169,11 +239186,17 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     var demo = document.querySelector('body > #kyfDemoBar'); if(!barre && demo && demo.offsetHeight) bas = Math.round(innerHeight - demo.getBoundingClientRect().top) + 8;
     bulle.style.bottom = (bas + 12) + 'px';
   }
-  function troisieme(nid){
+  // neuve : elle vient d'être ouverte, « Annuler » la referme ; une fenêtre déjà réduite reste dans le dock
+  function annuler(){
+    var b = bulle; if(!b) return; var nid = b._nid, neuve = b._neuve; fermerBulle(); if(!neuve) return;
+    oublier(nid); var x = carte(def(nid)).querySelector('.kyf-modal-close'); if(x) x.click();
+    dessiner(); setTimeout(function(){ if(duo) poser(); }, 120);
+  }
+  function troisieme(nid, neuve){
     fermerBulle(); fermerMenu(); if(!duo) return;
     var actif = duo.actif, autre = duo.ids.filter(function(i){ return i !== actif; })[0];
     var aide0 = document.getElementById('kyfFenAide'); if(aide0) aide0.remove();
-    bulle = document.createElement('div'); bulle.id = 'kyfTroisBulle'; bulle.setAttribute('role', 'dialog'); bulle.setAttribute('aria-label', 'Deux fenêtres sont déjà affichées');
+    bulle = document.createElement('div'); bulle.id = 'kyfTroisBulle'; bulle._nid = nid; bulle._neuve = !!neuve; bulle.setAttribute('role', 'dialog'); bulle.setAttribute('aria-label', 'Deux fenêtres sont déjà affichées');
     var t = document.createElement('span'); t.className = 'kyf-trois-t'; t.textContent = 'Ouvrir '; var g = document.createElement('b'); g.textContent = court(nid); t.appendChild(g); bulle.appendChild(t);
     function b(cls, ic, txt, fn){ var e = document.createElement('button'); e.type = 'button'; e.className = cls; e.setAttribute('data-enter-skip', '1'); e.innerHTML = svg(ic, 15) + '<span></span>'; e.lastChild.textContent = txt; e.onclick = fn; bulle.appendChild(e); return e; }
     var pri = b('kyf-trois-pri', '<path d="M5 19h14M12 4v10M8 10l4 4 4-4"/>', 'Réduire ' + court(autre), function(){ fermerBulle(); echanger(autre, nid, false); });
@@ -239182,7 +239205,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
       if(f.saisi && f.saisi()) kyfAsk('Remplacer cette fenêtre ?\nCe que vous avez saisi sera perdu.', { kind:'confirm', ok:'Remplacer' }).then(function(oui){ if(oui) echanger(actif, nid, true); });
       else echanger(actif, nid, true);
     });
-    b('', '<path d="M6 6l12 12M18 6L6 18"/>', 'Annuler', fermerBulle);
+    b('', '<path d="M6 6l12 12M18 6L6 18"/>', 'Annuler', annuler);
     document.body.appendChild(bulle); placerBulle(); try{ pri.focus(); }catch(e){} try{ kyfNotifLayout(); }catch(e){}
   }
   function ouvrirId(id){ if(R[id]) rouvrir(id); else if(!ouverte(def(id))){ try{ def(id).ouvrir(); }catch(x){} } }
@@ -239210,6 +239233,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   function styler(el, o){ Object.keys(o).forEach(function(k){ duo.memo.push([el, k, el.style.getPropertyValue(k), el.style.getPropertyPriority(k)]); el.style.setProperty(k, o[k], 'important'); }); }
   function defaire(){
     if(!duo) return;
+    [].forEach.call(document.querySelectorAll('[data-kyf-etroit]'), function(e){ e.removeAttribute('data-kyf-etroit'); });
     duo.memo.reverse().forEach(function(m){ if(m[2]) m[0].style.setProperty(m[1], m[2], m[3]); else m[0].style.removeProperty(m[1]); });
     duo.memo = []; if(duo.fond){ duo.fond.remove(); duo.fond = null; }
   }
@@ -239234,6 +239258,9 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     });
     duo.fond = document.createElement('div'); duo.fond.id = 'kyfDuoFond'; duo.fond.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:' + (z - 1);
     document.body.appendChild(duo.fond);
+    etroits();
+    var haut = Math.round(Math.min.apply(null, P.map(function(p){ return p.c.getBoundingClientRect().top; })));
+    P.forEach(function(p){ styler(p.c, { 'margin':'0', 'top':haut + 'px', 'bottom':'auto', 'max-height':'calc(100vh - ' + (haut + bas) + 'px)' }); });
     aLiberer = true; marquer(); retenir(); placerBulle();
     try{ kyfUnlockBodyScroll(); }catch(e){} try{ kyfBgGuard(false); }catch(e){} document.body.style.overflow = 'hidden';
   }
@@ -239290,14 +239317,14 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   }
   // Échap ne ferme que la fenêtre où l'on écrit, jamais celle d'à côté (une confirmation ouverte garde son Échap)
   document.addEventListener('keydown', function(e){
-    if(bulle && e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); fermerBulle(); return; }
+    if(bulle && e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); annuler(); return; }
     if(!duo || menu || e.key !== 'Escape') return;
     var q = document.getElementById('kyfConfirmOverlay'); if(q && getComputedStyle(q).display !== 'none' || document.getElementById('kyfDlgOv')) return;
     e.preventDefault(); e.stopImmediatePropagation();
     var a = document.activeElement, id = duo.ids.filter(function(i){ var m = document.getElementById(i); return m && m.contains(a); })[0];
     if(id){ var x = carte(def(id)).querySelector('.kyf-modal-close'); if(x) x.click(); }
   }, true);
-  addEventListener('resize', function(){ fermerMenu(); placerBulle(); if(!duo) return; if(innerWidth < DUO_MIN) finDuo(); else poser(); });
+  addEventListener('resize', function(){ fermerMenu(); placerBulle(); if(!duo) return; if(innerWidth < DUO_MIN){ var dernier = duo.ids.filter(function(i){ return i !== duo.actif; })[0]; finDuo(); reduire(dernier, true); dessiner(); } else poser(); });
   function reduire(id, sansAnim){
     var f = def(id); if(!f || !ouverte(f) || R[id]) return;
     fermerMenu(); if(duo && duo.ids.indexOf(id) > -1) finDuo();
@@ -239444,7 +239471,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     var change = false, ferme = false;
     if(!duo){ var vieux = document.getElementById('kyfDuoFond'); if(vieux) vieux.remove(); }
     if(duo && duo.ids.some(function(id){ return R[id] || !ouverte(def(id)); })){ finDuo(); fermerMenu(); ferme = true; }
-    if(duo && !occupe){ var enPlus = visibles().filter(function(i){ return duo.ids.indexOf(i) < 0; })[0]; if(enPlus){ boutons(def(enPlus)); reduire(enPlus, true); document.body.style.overflow = 'hidden'; troisieme(enPlus); } }
+    if(duo && !occupe){ var enPlus = visibles().filter(function(i){ return duo.ids.indexOf(i) < 0; })[0]; if(enPlus){ var neuve = ordre.indexOf(enPlus) < 0; boutons(def(enPlus)); reduire(enPlus, true); document.body.style.overflow = 'hidden'; troisieme(enPlus, neuve); } }
     if(Date.now() - lu > 1000){ lu = Date.now(); var ep = epingles().join(); if(ep !== epVues){ epVues = ep; change = true; } }
     // une icône gardée qu’on rouvre redevient une fenêtre ordinaire : la fermer l’enlève du dock
     gardees.slice().forEach(function(id){ if(ouverte(def(id))){ garderIcone(id, false); if(ordre.indexOf(id) < 0) ordre.push(id); change = true; } });
@@ -239453,9 +239480,12 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     if(ferme) setTimeout(liberer, 80);
     var vues = F.filter(function(f){ return !R[f.id] && ouverte(f); }).map(function(f){ return f.id; }).join();
     if(!vues && aLiberer){ aLiberer = false; setTimeout(liberer, 80); }
+    etroits();
     F.forEach(function(f){ if(!R[f.id] && ouverte(f)) coin(f); });
     if(window.kyfSnowPause) kyfSnowPause(!!duo || visibles().length > 1);
     if(!vues){ if(figes.length) decors(false); } else if(vues !== vuesAvant || Date.now() - vuDecor > 1500){ vuDecor = Date.now(); decors(true); }
+    document.body.classList.toggle('kyf-duo-on', !!duo);
+    document.body.classList.toggle('kyf-debut', ouverte(def('modalContact')) && ['kyfSplash','kyfWelcomeModal','modalOnboardingChoice','kyfLock'].some(function(i){ var e = document.getElementById(i); return !!e && getComputedStyle(e).display !== 'none'; }));
     document.body.classList.toggle('kyf-fen-ouverte', !!vues);   // la notification « Quoi de neuf » attend que les fenêtres soient fermées
     if(change || (barre && vues !== vuesAvant)) dessiner(); else if(barre && Date.now() - placee > 500) placer();
     vuesAvant = vues;   // pas à chaque image : la neige la ferait recalculer sans arrêt
