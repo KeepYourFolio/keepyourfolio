@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.52.0.01
+  @version     : Beta 2.52.0.03
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5938,7 +5938,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.52.0.01</div>
+  <div class="kl-ver">Beta 2.52.0.03</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8858,7 +8858,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.52.0.01</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.52.0.03</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -87415,6 +87415,8 @@ function openCashEdit(){
   kyfFormatAmountInput(fCcp);
   if(fPme) kyfFormatAmountInput(fPme);
   try{ kyfCashLinkedRender(); }catch(e){}
+  // 2.52.0.02 : on retient ce qui était affiché ; à l'enregistrement, seule une case modifiée est écrite (les espèces ont pu changer entre-temps dans une autre fenêtre)
+  [fPea, fCto, fCcp, fPme].forEach(f => { if(f) f.dataset.init = parseNum(f.value) || 0; });
   { const w = document.getElementById('cashEditCcpWarn'), d = kyfCashCcpDoublon();
     if(w){ if(d){ w.textContent = 'Doublon possible : vous avez déjà ' + d.comptes.length + ' compte(s) courant(s) liquide(s) dans Livrets (' + d.comptes.map(x=>x.banque||'?').join(', ') + '). Ils sont déjà comptés dans le cash : mettez ce champ à 0 si ce compte est le même, sinon gardez-le.'; w.style.display = 'block'; } else { w.textContent = ''; w.style.display = 'none'; } } }
   const stableDisplay = document.getElementById('cashEditStableDisplay');
@@ -87940,10 +87942,11 @@ function saveCashEdit(){
   const pea = parseNum(document.getElementById('cashEditPea').value);
   const cto = parseNum(document.getElementById('cashEditCto').value);
   const ccp = parseNum(document.getElementById('cashEditCcp').value);
-  setCashPea(pea);
-  { const _fp = document.getElementById('cashEditPme'); if(_fp) setCashPme(parseNum(_fp.value)); }
-  setCashCto(cto);
-  setCashCcp(ccp);
+  const change = id => { const f = document.getElementById(id); return !!f && (f.dataset.init === undefined || (parseNum(f.value) || 0) !== Number(f.dataset.init)); };
+  if(change('cashEditPea')) setCashPea(pea);
+  if(change('cashEditPme')) setCashPme(parseNum(document.getElementById('cashEditPme').value));
+  if(change('cashEditCto')) setCashCto(cto);
+  if(change('cashEditCcp')) setCashCcp(ccp);
   renderCashKPI();
   closeCashEdit();
 }
@@ -89088,6 +89091,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.0.03 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Deux fen&ecirc;tres : fermeture et &Eacute;chap corrig&eacute;es ; Esp&egrave;ces et Livret n'&eacute;crasent plus un solde chang&eacute; entre-temps.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.0.01 &middot; 25/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; La notification &laquo; Quoi de neuf &raquo; ne passe plus sur les fen&ecirc;tres ouvertes.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.0.00 &middot; 25/12/2026</div>
@@ -99043,6 +99048,8 @@ function saveLivret(){
     const idx = data.findIndex(d=>d.id===editId);
     if(idx>=0){
       item.tauxHistory = data[idx].tauxHistory || [];
+      // 2.52.0.02 : solde non touché = on garde le solde actuel (une autre fenêtre a pu le changer)
+      { const _i = document.getElementById('livSolde').dataset.init; if(_i !== undefined && solde === Number(_i)) item.solde = data[idx].solde; }
       if(dateWrapVisible && dateEffet){
         item.tauxHistory.push({ date: dateEffet, taux, plafond });
         item.tauxHistory.sort((a,b)=>a.date.localeCompare(b.date));
@@ -100327,6 +100334,7 @@ function editLivret(id){
   try{ kyfLivTiFill(item.titulaire); }catch(_){}
   livTypeSetValue(item.type);
   document.getElementById('livSolde').value    = item.solde;
+  document.getElementById('livSolde').dataset.init = parseNum(document.getElementById('livSolde').value) || 0;
   { const pi = document.getElementById('livPart'); if(pi) pi.value = item.type === 'Compte joint' ? Math.round(livPart(item)*100) : ''; }
   document.getElementById('livTaux').value     = item.taux;
   document.getElementById('livPlafond').value  = item.plafond||'';
@@ -239016,8 +239024,8 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     var g = document.createElement('span'); g.className = 'kyf-fen-grp';
     x.parentNode.insertBefore(g, x);
     function b(lbl, ic, fn){ var e = document.createElement('button'); e.type = 'button'; e.className = 'kyf-fen-btn'; e.setAttribute('aria-label', lbl); e.setAttribute('data-enter-skip', '1'); e.innerHTML = svg(ic, 14); e.onclick = function(ev){ ev.stopPropagation(); fn(); }; g.appendChild(e); }
-    b('Côte à côte', ICD.moitie, function(){ choisir(f.id, g.querySelector('.kyf-duo-btn')); });
-    g.lastChild.className += ' kyf-duo-btn'; g.lastChild.setAttribute('title', 'Côte à côte');
+    if(f.id !== 'modalContact'){ b('Côte à côte', ICD.moitie, function(){ choisir(f.id, g.querySelector('.kyf-duo-btn')); });
+    g.lastChild.className += ' kyf-duo-btn'; g.lastChild.setAttribute('title', 'Côte à côte'); }
     b('Réduire', '<path d="M5 12h14"/>', function(){ reduire(f.id); });
     var nv = document.createElement('span'); nv.className = 'kyf-new-badge'; nv.setAttribute('data-new', 'multifen'); nv.textContent = 'NOUVEAU';
     nv.style.cssText = 'display:none;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none';
@@ -239053,7 +239061,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     setTimeout(function(){ document.addEventListener('mousedown', oter, true); document.addEventListener('contextmenu', oter, true); }, 0);
   }
   // 2.52.0.00 : deux fenêtres côte à côte (ordinateur, 1100 px de large au moins). Rien n'est enregistré : c'est seulement la place à l'écran.
-  var duo = null, menu = null, DUO_MIN = 1100;
+  var duo = null, menu = null, DUO_MIN = 1100, aLiberer = false;
   var ICD = { moitie:'<rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/>', grande:'<rect x="3" y="4" width="11" height="16" rx="1.5"/><rect x="16" y="4" width="5" height="16" rx="1.5"/>' };
   function styler(el, o){ Object.keys(o).forEach(function(k){ duo.memo.push([el, k, el.style.getPropertyValue(k), el.style.getPropertyPriority(k)]); el.style.setProperty(k, o[k], 'important'); }); }
   function defaire(){
@@ -239082,7 +239090,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     });
     duo.fond = document.createElement('div'); duo.fond.id = 'kyfDuoFond'; duo.fond.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:' + (z - 1);
     document.body.appendChild(duo.fond);
-    duo.w = innerWidth; duo.h = innerHeight;
+    aLiberer = true;
     try{ kyfUnlockBodyScroll(); }catch(e){} try{ kyfBgGuard(false); }catch(e){} document.body.style.overflow = 'hidden';
   }
   // la touche Entrée ne doit valider que la fenêtre où l'on écrit, jamais l'autre
@@ -239092,6 +239100,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     if(R[b]) rouvrir(b); else if(!ouverte(def(b))){ try{ def(b).ouvrir(); }catch(x){} }
     setTimeout(function(){
       if(!ouverte(def(a)) || !ouverte(def(b))){ try{ showToast('Cette fenêtre ne peut pas s’ouvrir pour le moment.'); }catch(x){} return; }
+      finDuo();   // jamais deux mises côte à côte empilées
       duo = { ids:[a, b], forme:forme, memo:[], fond:null }; window._kyfDuo = cible;
       dessiner(); poser();
     }, 220);
@@ -239117,8 +239126,8 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
       var g = document.createElement('div'); g.className = 'kyf-duo-l'; menu.appendChild(g);
       l.forEach(function(f){ var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-id', f.id); b.innerHTML = svg(f.ic, 15) + '<span></span>'; b.lastChild.textContent = f.court || f.titre; b.onclick = function(){ fermerMenu(); mettre(id, f.id, forme); }; g.appendChild(b); });
     }
-    groupe('Avec une fenêtre réduite', F.filter(function(f){ return R[f.id] && f.id !== id; }));
-    groupe('Ou en ouvrir une', F.filter(function(f){ return !R[f.id] && f.id !== id && f.id !== autre && f.ouvrir && !ouverte(f); }));
+    groupe('Avec une fenêtre réduite', F.filter(function(f){ return R[f.id] && f.id !== id && f.id !== 'modalContact'; }));
+    groupe('Ou en ouvrir une', F.filter(function(f){ return !R[f.id] && f.id !== id && f.id !== autre && f.id !== 'modalContact' && f.ouvrir && !ouverte(f); }));
     if(duo){ var fin = document.createElement('button'); fin.type = 'button'; fin.className = 'kyf-duo-fin'; fin.textContent = 'Revenir à une seule fenêtre'; fin.onclick = function(){ fermerMenu(); var a = duo.ids.filter(function(i){ return i !== id; })[0]; finDuo(); reduire(a, true); dessiner(); }; menu.appendChild(fin); }
     document.body.appendChild(menu);
     var r = bouton.getBoundingClientRect();
@@ -239126,6 +239135,14 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     menu.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - menu.offsetHeight - 8)) + 'px';
     document.addEventListener('mousedown', hors, true); document.addEventListener('keydown', echap, true);
   }
+  // Échap ne ferme que la fenêtre où l'on écrit, jamais celle d'à côté (une confirmation ouverte garde son Échap)
+  document.addEventListener('keydown', function(e){
+    if(!duo || menu || e.key !== 'Escape') return;
+    var q = document.getElementById('kyfConfirmOverlay'); if(q && getComputedStyle(q).display !== 'none') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var a = document.activeElement, id = duo.ids.filter(function(i){ var m = document.getElementById(i); return m && m.contains(a); })[0];
+    if(id){ var x = carte(def(id)).querySelector('.kyf-modal-close'); if(x) x.click(); }
+  }, true);
   addEventListener('resize', function(){ fermerMenu(); if(!duo) return; if(innerWidth < DUO_MIN) finDuo(); else poser(); });
   function reduire(id, sansAnim){
     var f = def(id); if(!f || !ouverte(f) || R[id]) return;
@@ -239241,6 +239258,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   function suivre(){
     tmr = 0;
     var change = false, ferme = false;
+    if(!duo){ var vieux = document.getElementById('kyfDuoFond'); if(vieux) vieux.remove(); }
     if(duo && duo.ids.some(function(id){ return R[id] || !ouverte(def(id)); })){ finDuo(); fermerMenu(); ferme = true; }
     if(Date.now() - lu > 1000){ lu = Date.now(); var ep = epingles().join(); if(ep !== epVues){ epVues = ep; change = true; } }
     // une icône gardée qu’on rouvre redevient une fenêtre ordinaire : la fermer l’enlève du dock
@@ -239249,6 +239267,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     F.forEach(function(f){ if(ouverte(f)) boutons(f); });
     if(ferme) setTimeout(liberer, 80);
     var vues = F.filter(function(f){ return !R[f.id] && ouverte(f); }).map(function(f){ return f.id; }).join();
+    if(!vues && aLiberer){ aLiberer = false; setTimeout(liberer, 80); }
     document.body.classList.toggle('kyf-fen-ouverte', !!vues);   // la notification « Quoi de neuf » attend que les fenêtres soient fermées
     if(change || (barre && vues !== vuesAvant)) dessiner(); else if(barre && Date.now() - placee > 500) placer();
     vuesAvant = vues;   // pas à chaque image : la neige la ferait recalculer sans arrêt
