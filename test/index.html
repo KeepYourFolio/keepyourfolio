@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.52.1.00
+  @version     : Beta 2.52.1.01
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -263,15 +263,31 @@ button,[role="button"],a,summary,label,select,input,tr,td,th,.card,.kyf-pl-tile,
       st.textContent = '#kyfDemoBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);padding:9px 10px 9px 18px;border-radius:999px;background:#f0b429;color:#1b1304;font:600 13px/1.3 Inter,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.4)}' +
         '#kyfDemoBar button{font:700 12px Inter,system-ui,sans-serif;padding:8px 16px;border-radius:999px;border:0;background:#1b1304;color:#f0b429;cursor:pointer;white-space:nowrap}' +
         '#kyfDemoBar button:hover,#kyfDemoBar button:focus-visible{background:#000;outline:2px solid #1b1304;outline-offset:2px}' +
-        '@media (max-width:600px){#kyfDemoBar{flex-direction:column;border-radius:16px;padding:10px 14px;text-align:center;gap:8px}}';
+        '@media (max-width:600px){#kyfDemoBar{flex-direction:column;border-radius:16px;padding:10px 14px;text-align:center;gap:8px}}' +
+        // 2.52.1.01 : sur ordinateur, la démo se range dans la barre du haut et ne cache plus la page
+        '#kyfDemoBar .kdb-h{display:none}' +
+        '.topbar #kyfDemoBar{position:static;transform:none;flex-shrink:0;margin:0 auto 0 16px;height:32px;box-sizing:border-box;padding:0 4px 0 11px;gap:8px;background:var(--bg2);color:var(--text);border:1px solid var(--border2);box-shadow:none;font-size:11px;white-space:nowrap}' +
+        '.topbar #kyfDemoBar .kdb-b{display:none}.topbar #kyfDemoBar .kdb-h{display:inline-flex;align-items:center;gap:7px}.topbar #kyfDemoBar svg{color:#f0b429;flex-shrink:0}' +
+        '.topbar #kyfDemoBar button{padding:5px 12px;font-size:11px;background:#f0b429;color:#14213d;transition:filter .15s}' +
+        '.topbar #kyfDemoBar button:hover,.topbar #kyfDemoBar button:focus-visible{background:#f0b429;outline:none;filter:brightness(1.08)}' +
+        '[data-theme="dark"] .topbar #kyfDemoBar svg{color:#fb923c}[data-theme="dark"] .topbar #kyfDemoBar button{background:#fb923c}' +
+        'body.kyf-th-dock .topbar #kyfDemoBar .kdb-l{display:none}@media (max-width:1400px){.topbar #kyfDemoBar .kdb-l{display:none}}';
       document.head.appendChild(st);
       var bar = document.createElement('div'); bar.id = 'kyfDemoBar'; bar.setAttribute('role', 'status');
-      var tx = document.createElement('span'); tx.textContent = 'Mode démo : données fictives, rien n’est enregistré.';
+      var tx = document.createElement('span'); tx.className = 'kdb-b'; tx.textContent = 'Mode démo : données fictives, rien n’est enregistré.';
+      var th = document.createElement('span'); th.className = 'kdb-h'; th.title = 'Données fictives, rien n’est enregistré.';
+      th.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg><span><b>Mode démo</b><span class="kdb-l"> · données fictives</span></span>';
       var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'Quitter la démo'; bt.onclick = function(){ window.kyfDemoExit(); };
       var mb = /\[kyfBack:(\d)\]/.exec(window.name || '');
-      bar.appendChild(tx);
+      bar.appendChild(tx); bar.appendChild(th);
       if(mb){ var bb = document.createElement('button'); bb.type = 'button'; bb.textContent = '\u2190 Retour à l\u2019étape ' + mb[1]; bb.onclick = function(){ window.kyfDemoExit(true); }; bar.appendChild(bb); }   // retour au pop-up d'où l'on est parti
       bar.appendChild(bt); document.body.appendChild(bar);
+      var placerDemo = function(){
+        var tb = document.querySelector('.topbar'), mid = tb && tb.querySelector('.tb-mid');
+        if(mid && window.innerWidth > 760){ if(bar.parentNode !== tb){ bar.style.removeProperty('bottom'); tb.insertBefore(bar, mid); } }
+        else if(bar.parentNode !== document.body) document.body.appendChild(bar);
+      };
+      placerDemo(); window.addEventListener('resize', placerDemo);
     });
   }catch(e){}
 })();
@@ -5952,7 +5968,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.52.1.00</div>
+  <div class="kl-ver">Beta 2.52.1.01</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8872,7 +8888,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.52.1.00</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.52.1.01</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -37198,7 +37214,7 @@ async function kyfFlushGAS(queue){
 (function(){
   const GAP = 10;
   const on = {
-    kyfDemoBar: el => el.style.display !== 'none',
+    kyfDemoBar: el => el.style.display !== 'none' && el.parentNode === document.body,
     kyfUndoToast: el => el.classList.contains('kyf-toast-visible'),
     kyfPullBanner: el => el.classList.contains('kpb-in'),
     kyfSyncToast: el => el.classList.contains('kyf-toast-visible'),
@@ -52841,7 +52857,8 @@ setInterval(function(){
         const titre = ((brut && brut.textContent) || 'Annonce').trim().split('\n')[0];
         const logo = boite('.topbar .logo', { right:200 }), live = boite('#livePill', { left:milieu - 100 });
         const avis = boite('.topbar .kyf-avis-wrap', { right:0 });   // note des avis et tag À VOUS, à droite du logo : l'annonce se pose après eux (sinon elle passe dessus)
-        poser(pa, Math.max(logo.right, avis.right) - x0, live.left - x0 - 16, mega + '<span>' + escapeHtml(titre) + '</span>');
+        const demoC = boite('.topbar #kyfDemoBar', { right:0 });
+        poser(pa, Math.max(logo.right, avis.right, demoC.right) - x0, live.left - x0 - 16, mega + '<span>' + escapeHtml(titre) + '</span>');
         if(!pa.title) pa.title = 'Lire l\'annonce';
         pa.onclick = e => { e.stopPropagation(); annFly(); document.body.classList.toggle('kyf-ann-ouvert'); };
       } else { ranger(pa); document.body.classList.remove('kyf-ann-ouvert'); }
@@ -89109,6 +89126,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.1.01 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; D&eacute;mo : la barre passe en haut et ne cache plus la page.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.1.00 &middot; 25/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres : deux visibles au plus, choix &agrave; la troisi&egrave;me, contour sur la fen&ecirc;tre active, plus de limite de fen&ecirc;tres r&eacute;duites.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.0.05 &middot; 25/12/2026</div>
@@ -239113,7 +239132,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   function placerBulle(){
     if(!bulle) return;
     var bas = barre ? (parseInt(document.documentElement.style.getPropertyValue('--kyf-fen-h'), 10) || 74) : 12;
-    var demo = document.getElementById('kyfDemoBar'); if(!barre && demo && demo.offsetHeight) bas = Math.round(innerHeight - demo.getBoundingClientRect().top) + 8;
+    var demo = document.querySelector('body > #kyfDemoBar'); if(!barre && demo && demo.offsetHeight) bas = Math.round(innerHeight - demo.getBoundingClientRect().top) + 8;
     bulle.style.bottom = (bas + 12) + 'px';
   }
   function troisieme(nid){
@@ -239167,7 +239186,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   function poser(){
     defaire();
     var bas = barre ? (parseInt(document.documentElement.style.getPropertyValue('--kyf-fen-h'), 10) || 74) : 12;
-    var demo = document.getElementById('kyfDemoBar'); if(!barre && demo && demo.offsetHeight) bas = Math.round(innerHeight - demo.getBoundingClientRect().top) + 8;
+    var demo = document.querySelector('body > #kyfDemoBar'); if(!barre && demo && demo.offsetHeight) bas = Math.round(innerHeight - demo.getBoundingClientRect().top) + 8;
     var libre = innerWidth - 36, gauche = duo.forme === 'grande' ? Math.round(libre * .64) : Math.round(libre / 2);
     var places = [[12, gauche], [24 + gauche, libre - gauche]], z = 1e9;
     var P = duo.ids.map(function(id){ var p = parties(def(id)); p.nat = p.c.offsetWidth; [p.c].concat(p.voiles).forEach(function(e){ var k = parseInt(getComputedStyle(e).zIndex, 10); if(k > 0 && k < z) z = k; }); return p; });
@@ -239314,7 +239333,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     if(!barre) return;
     defile(); placerBulle();
     placee = Date.now();
-    var demo = document.getElementById('kyfDemoBar'), bas = 10;
+    var demo = document.querySelector('body > #kyfDemoBar'), bas = 10;
     if(demo && demo.offsetHeight) bas = Math.round(innerHeight - demo.getBoundingClientRect().top) + 8;
     barre.style.bottom = bas + 'px';
     var z = 8000, ouvertes = false;
