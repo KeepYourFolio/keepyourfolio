@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.50.4.03
+  @version     : Beta 2.50.4.04
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5938,7 +5938,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.50.4.03</div>
+  <div class="kl-ver">Beta 2.50.4.04</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8855,7 +8855,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.50.4.03</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.50.4.04</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -14162,7 +14162,7 @@ function ctToggle(env, voir){
 // Boutons du compte affiché : ouvrent l'import de relevé ou l'ajout d'une ligne avec CE compte déjà choisi (PEA, PEA-PME ou CTO).
 function ctVersPf(){ try{ showPage('portfolio', null); }catch(e){} }
 function ctImporter(){
-  openImportRelevé('etf'); window._ctImportEnv = KYF_CT_META[ctTabGet()].tag; window._importCpt = ctCptSel(ctTabGet()) || '';
+  openImportRelevé('etf', { env: KYF_CT_META[ctTabGet()].tag, cpt: ctCptSel(ctTabGet()) || '' });
 }
 function ctAjouterLigne(){
   openAddETF(); try{ window._etfCpt = ctCptSel(ctTabGet()) || ''; setEnveloppe(KYF_CT_META[ctTabGet()].tag); }catch(e){}
@@ -41245,9 +41245,20 @@ async function kyfIaCopy(){
   b.textContent = ok ? 'COPIÉ' : 'COPIE IMPOSSIBLE : SÉLECTIONNEZ LE TEXTE';
   setTimeout(() => { const x = document.getElementById('kyfIaCopy'); if(x) x.textContent = 'COPIER LA CONSIGNE'; }, 2500);
 }
-async function openImportRelevé(origin){
-  // fenêtre d'import réduite : on la rouvre telle quelle, sauf si une autre page demande sa propre liste et qu'aucun relevé n'est en cours
-  if(window.kyfFenRouvrir && kyfFenRouvrir('importRelevéModal')){ const _s1 = document.getElementById('importStep1'); if((origin || null) === _importOrigin || !_s1 || _s1.style.display === 'none') return; }
+async function openImportRelevé(origin, ctx){
+  // fenêtre d'import réduite : on la rouvre telle quelle. Un import en cours n'est jamais mélangé avec un autre
+  // (autre page, autre compte) : on demande d'abord. Renvoie false quand l'import en attente est gardé.
+  if(window.kyfFenRouvrir && kyfFenRouvrir('importRelevéModal')){
+    const _s1 = document.getElementById('importStep1');
+    const force = !!(ctx && ctx.neuf);
+    const autre = force || (origin || null) !== _importOrigin || !!(ctx && ctx.env !== undefined && (ctx.env !== window._ctImportEnv || (ctx.cpt || '') !== (window._importCpt || '')));
+    if(!autre) return false;
+    if(_s1 && _s1.style.display === 'none'){
+      const nom = { etf:'Actions et ETF', crypto:'crypto', or:'or et métaux', av:'assurance vie', per:'PER' }[_importType];
+      const oui = await kyfAsk('Un import ' + (nom ? nom + ' ' : '') + 'est déjà en attente.\nL’abandonner pour en commencer un nouveau ?', { kind:'confirm', ok:'Nouvel import' });
+      if(!oui) return false;
+    }
+  }
   window._importCpt = '';
   window._ctImportEnv = null;   // posé ensuite par la page Comptes titres quand l'import vient d'elle
   try{ if(origin === 'av-per') kyfNewBadgeSeen('arb'); }catch(e){}
@@ -41277,6 +41288,8 @@ async function openImportRelevé(origin){
   });
   // Toutes les sortes d'import (aucune page d'origine) : onglets par catégorie, comme dans Paramètres
   if(!visibles) kyfImpCatsRender(); else kyfImpCatsOff();
+  if(ctx && ctx.env !== undefined){ window._ctImportEnv = ctx.env; window._importCpt = ctx.cpt || ''; }
+  return true;
 }
 const KYF_IMP_CATS = [
   { id:'bourse', lbl:'Bourse', ids:['importTypeBtnEtf','importTypeBtnEtfMaison','importTypeBtnPP'], svg:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 8,11 13,14 21,5"/><polyline points="17,5 21,5 21,9"/></svg>' },
@@ -42509,7 +42522,7 @@ function kyfFinaRestoreLine_(item){
   try{ const cm = document.getElementById('corbeilleModal'); if(cm && cm.style.display !== 'none') toggleCorbeillePanel(); }catch(e){}
   (async () => {
     try{
-      await openImportRelevé('etf'); importGoToStep2Finary();
+      if(await openImportRelevé('etf', { neuf:true }) === false) return; importGoToStep2Finary();
       const R2 = window._finaRecap = { name: 'Lignes rétablies', rows: [item.head.slice(), item.row.slice()], X: kyfFinaCols_(item.head.map(c => String(c || '').trim())), del: {}, open: {}, edit: null, done: {} };
       kyfFinaBuild_(R2); kyfFinaRecapRender();
     }catch(e){ console.warn('[KYF] rétablir une ligne Finary :', e); }
@@ -42621,7 +42634,7 @@ async function kyfFinaNext(){
         window._finaClosed = false;
         R.done[from] = true;
         try{ if(window.kyfImpDraftDebug) await window.kyfImpDraftDebug.clear(); }catch(e){}   // l'import est terminé : pas de « reprise » proposée à la réouverture
-        await openImportRelevé(origin);
+        if(await openImportRelevé(origin, { neuf:true }) === false) return r;
         try{ document.querySelectorAll('#importRelevéModal .kyf-impdraft-banner, #importRelevéModal .kyf-draft-banner').forEach(x => x.remove()); }catch(e){}   // bandeau posé pendant l'import, devenu faux
         window._finaRecap = R;
         importGoToStep2Finary();
@@ -65634,7 +65647,7 @@ async function kyfRpAcctRestore(id){
   async function resume(){
     let rec; try{ rec = await tx('readonly', s => s.get('cur')); }catch(e){}
     if(!rec || !rec.file){ await clear(); return false; }
-    await openImportRelevé(rec.origin);
+    if(await openImportRelevé(rec.origin, { neuf:true }) === false) return false;
     if(rec.maison && typeof importGoToStep2Maison === 'function') importGoToStep2Maison(rec.maison); else importGoToStep2(rec.type);
     window._importCpt = rec.cpt || '';
     if(typeof rec.env === 'string') window._ctImportEnv = rec.env;
@@ -65729,7 +65742,7 @@ async function kyfRpAcctRestore(id){
   async function resume(){
     let rec; try{ rec = await tx('readonly', s => s.get('cur')); }catch(e){}
     if(!rec || !rec.rows || !rec.rows.length){ await clear(); return false; }
-    await openImportRelevé(rec.origin || 'etf');
+    if(await openImportRelevé(rec.origin || 'etf', { neuf:true }) === false) return false;
     importGoToStep2Finary();
     const R = window._finaRecap = { name: rec.name, rows: rec.rows, X: kyfFinaCols_(rec.rows[0].map(c => String(c || '').trim())), del: rec.del || {}, ign: rec.ign || {}, done: rec.done || {},
       plx: rec.plx && rec.plx.pee ? rec.plx : { pee:{}, percol:{} }, isinOv: rec.isinOv || {}, scpiDest: rec.scpiDest || undefined, open: {}, edit: null };
@@ -88867,6 +88880,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.4.04 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Import r&eacute;duit : un import d'une autre page demande avant de remplacer celui en attente.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.4.03 &middot; 25/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres r&eacute;duites : nom sous chaque ic&ocirc;ne, croix &agrave; droite, &eacute;pingle visible et message au clic droit.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.4.02 &middot; 25/12/2026</div>
@@ -119148,14 +119163,14 @@ async function deleteAV(id){
 
 // Bouton PRÉCÉDENT du pop up contrat : revient à la recherche de contrat (efface la sélection ou quitte la saisie manuelle)
 // Depuis « Modifier le contrat » : enregistre les modifications puis ouvre l'import avec ce contrat déjà choisi
-function avEditImport(){
+async function avEditImport(){
   const id = (document.getElementById('avEditId')||{}).value;
   if(!id) return;
   saveAV();
   const c = avLoad().find(x => x.id === id);
   if(!c) return;
   const type = c.type === 'av' ? 'av' : 'per';
-  openImportRelevé('av-per');
+  if(await openImportRelevé('av-per', { neuf:true }) === false) return;
   importGoToStep2(type);
   setTimeout(() => {
     const d = document.getElementById('importDest');
@@ -119724,10 +119739,10 @@ function kyfAvAskImport(c){
   ov.addEventListener('click', e => { if(e.target === ov) close(); });
   ov.addEventListener('keydown', e => { if(e.key === 'Escape'){ e.stopPropagation(); close(); } });
   document.getElementById('kyfAvAskNo').onclick = close;
-  document.getElementById('kyfAvAskYes').onclick = () => {
+  document.getElementById('kyfAvAskYes').onclick = async () => {
     close();
     const type = c.type === 'av' ? 'av' : 'per';
-    openImportRelevé('av-per');
+    if(await openImportRelevé('av-per', { neuf:true }) === false) return;
     importGoToStep2(type);
     setTimeout(() => {
       const d = document.getElementById('importDest');
