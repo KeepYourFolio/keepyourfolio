@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.22.3.03
+  @version     : Beta 2.52.2.04
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -263,15 +263,31 @@ button,[role="button"],a,summary,label,select,input,tr,td,th,.card,.kyf-pl-tile,
       st.textContent = '#kyfDemoBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);padding:9px 10px 9px 18px;border-radius:999px;background:#f0b429;color:#1b1304;font:600 13px/1.3 Inter,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.4)}' +
         '#kyfDemoBar button{font:700 12px Inter,system-ui,sans-serif;padding:8px 16px;border-radius:999px;border:0;background:#1b1304;color:#f0b429;cursor:pointer;white-space:nowrap}' +
         '#kyfDemoBar button:hover,#kyfDemoBar button:focus-visible{background:#000;outline:2px solid #1b1304;outline-offset:2px}' +
-        '@media (max-width:600px){#kyfDemoBar{flex-direction:column;border-radius:16px;padding:10px 14px;text-align:center;gap:8px}}';
+        '@media (max-width:600px){#kyfDemoBar{flex-direction:column;border-radius:16px;padding:10px 14px;text-align:center;gap:8px}}' +
+        // 2.52.1.01 : sur ordinateur, la démo se range dans la barre du haut et ne cache plus la page
+        '#kyfDemoBar .kdb-h{display:none}' +
+        '.topbar #kyfDemoBar{position:static;transform:none;flex-shrink:0;margin:0 auto 0 16px;height:32px;box-sizing:border-box;padding:0 4px 0 11px;gap:8px;background:var(--bg2);color:var(--text);border:1px solid var(--border2);box-shadow:none;font-size:11px;white-space:nowrap}' +
+        '.topbar #kyfDemoBar .kdb-b{display:none}.topbar #kyfDemoBar .kdb-h{display:inline-flex;align-items:center;gap:7px}.topbar #kyfDemoBar svg{color:#f0b429;flex-shrink:0}' +
+        '.topbar #kyfDemoBar button{padding:5px 12px;font-size:11px;background:#f0b429;color:#14213d;transition:filter .15s}' +
+        '.topbar #kyfDemoBar button:hover,.topbar #kyfDemoBar button:focus-visible{background:#f0b429;outline:none;filter:brightness(1.08)}' +
+        '[data-theme="dark"] .topbar #kyfDemoBar svg{color:#fb923c}[data-theme="dark"] .topbar #kyfDemoBar button{background:#fb923c}' +
+        'body.kyf-th-dock .topbar #kyfDemoBar .kdb-l{display:none}@media (max-width:1400px){.topbar #kyfDemoBar .kdb-l{display:none}}';
       document.head.appendChild(st);
       var bar = document.createElement('div'); bar.id = 'kyfDemoBar'; bar.setAttribute('role', 'status');
-      var tx = document.createElement('span'); tx.textContent = 'Mode démo : données fictives, rien n’est enregistré.';
+      var tx = document.createElement('span'); tx.className = 'kdb-b'; tx.textContent = 'Mode démo : données fictives, rien n’est enregistré.';
+      var th = document.createElement('span'); th.className = 'kdb-h'; th.title = 'Données fictives, rien n’est enregistré.';
+      th.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg><span><b>Mode démo</b><span class="kdb-l"> · données fictives</span></span>';
       var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'Quitter la démo'; bt.onclick = function(){ window.kyfDemoExit(); };
       var mb = /\[kyfBack:(\d)\]/.exec(window.name || '');
-      bar.appendChild(tx);
+      bar.appendChild(tx); bar.appendChild(th);
       if(mb){ var bb = document.createElement('button'); bb.type = 'button'; bb.textContent = '\u2190 Retour à l\u2019étape ' + mb[1]; bb.onclick = function(){ window.kyfDemoExit(true); }; bar.appendChild(bb); }   // retour au pop-up d'où l'on est parti
       bar.appendChild(bt); document.body.appendChild(bar);
+      var placerDemo = function(){
+        var tb = document.querySelector('.topbar'), mid = tb && tb.querySelector('.tb-mid');
+        if(mid && window.innerWidth > 760){ if(bar.parentNode !== tb){ bar.style.removeProperty('bottom'); tb.insertBefore(bar, mid); } }
+        else if(bar.parentNode !== document.body) document.body.appendChild(bar);
+      };
+      placerDemo(); window.addEventListener('resize', placerDemo);
     });
   }catch(e){}
 })();
@@ -537,6 +553,20 @@ function kyfParisWall(d){
 </script>
 <!-- ══ FIN DE LA ZONE ANNONCE - ne pas modifier en dessous ═══════════ -->
 <meta charset="UTF-8">
+<script>
+// 2.52.0.04 : page arrivée à moitié (réveil après veille, réseau coupé) : on recharge une fois, puis on le dit. Le repère est tout à la fin du fichier.
+document.addEventListener('DOMContentLoaded', function(){
+  var CLE = 'kyf-page-incomplete';
+  if(window._kyfEntiere){ try{ sessionStorage.removeItem(CLE); }catch(e){} return; }
+  try{ if(Date.now() - (+sessionStorage.getItem(CLE) || 0) > 60000){ sessionStorage.setItem(CLE, String(Date.now())); location.reload(); return; } }catch(e){}
+  var sombre = false; try{ sombre = document.documentElement.getAttribute('data-theme') === 'dark'; }catch(e){}
+  var d = document.createElement('div'); d.id = 'kyfIncomplet'; d.setAttribute('role', 'alertdialog');
+  d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-family:system-ui,sans-serif';
+  d.innerHTML = '<style>#kyfIncomplet button:hover{filter:brightness(1.1)}</style><div style="background:' + (sombre ? '#171a21;color:#fff' : '#fff;color:#111') + ';border-radius:12px;padding:28px 32px;max-width:420px;text-align:center;line-height:1.6"><b>La page de Keep Your Folio n’est pas arrivée en entier.</b><p>Vérifiez votre connexion, puis rechargez.</p><button type="button" style="cursor:pointer;border:0;border-radius:8px;padding:9px 20px;font-weight:700;color:#111;background:' + (sombre ? '#f97316' : '#f0b429') + '">Recharger</button></div>';
+  d.querySelector('button').onclick = function(){ location.reload(); };
+  document.body.appendChild(d);
+});
+</script>
 <link rel="icon" type="image/png" sizes="192x192" href="https://keepyourfolio.fr/favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Keep Your Folio : suivi de patrimoine gratuit et privé</title>
@@ -5938,7 +5968,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.22.3.03</div>
+  <div class="kl-ver">Beta 2.52.2.04</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -6279,6 +6309,9 @@ html.kyf-first #modalOnboardingChoice{animation:kspFade .45s cubic-bezier(.16,1,
 @media (max-height:860px){#kyfSplash .ksp-tile{flex-direction:row;align-items:center;gap:12px;padding:clamp(10px,1.8vh,16px) 16px}#kyfSplash .ksp-tile>span>span:last-child{margin-top:3px !important;font-size:11px !important;line-height:1.45 !important}#kyfSplash .ksp-c3-sub{display:none}}
 @media (max-height:760px){#kyfSplash .ksp-c3-sub br{display:none}#kyfSplash .ksp-tile span span:last-child br{display:none}}
 @media (max-width:720px){#kyfSplash .ksp-c3{padding:28px 22px}#kyfSplash .ksp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#kyfSplash .ksp-grid .ksp-tile,#kyfSplash .ksp-grid .ksp-tile:nth-child(n+4){grid-column:span 1}#kyfSplash .ksp-hero{flex-wrap:wrap}}
+/* 2.51.1.02 : étape 3 sans défilement sur les écrans de portable et de bureau */
+@media (min-width:721px) and (max-height:1100px){#kyfSplash .ksp-c3{gap:clamp(10px,1.7vh,20px);padding-top:clamp(14px,2.6vh,32px);padding-bottom:clamp(14px,2.6vh,32px)}#kyfSplash .ksp-tours{margin-top:0}#kyfSplash .ksp-imp{flex-shrink:0}}
+@media (min-width:721px) and (max-height:700px){#kyfSplash .ksp-c3{gap:9px;padding-top:12px;padding-bottom:12px}#kyfSplash .ksp-c3 h2{font-size:24px;letter-spacing:-1px}#kyfSplash .ksp-c3 h2 br{display:none}#kyfSplash .ksp-imp{padding-top:7px !important;padding-bottom:7px !important}#kyfSplash .ksp-grid,#kyfSplash .ksp-tours{gap:9px}#kyfSplash .ksp-tour{padding-top:8px;padding-bottom:8px}#kyfSplash .ksp-tile{padding-top:8px;padding-bottom:8px}#kyfSplash .ksp-c3-foot{padding-top:8px}}
 @media (prefers-reduced-motion:reduce){#kyfSplash .ksp-c3{animation:none}}
 #kyfSplash .ksp-priv-ico{width:40px;height:40px;border-radius:12px;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
 #kyfSplash .ksp-priv-eye{font-size:9px;letter-spacing:.8px;color:var(--accent);font-weight:700}
@@ -6416,7 +6449,7 @@ html.kyf-first #modalOnboardingChoice{animation:kspFade .45s cubic-bezier(.16,1,
       <div style="display:flex;align-items:center;gap:8px"><span style="width:28px;height:4px;border-radius:2px;background:#f0b429"></span><span style="width:28px;height:4px;border-radius:2px;background:#f0b429"></span><span style="width:28px;height:4px;border-radius:2px;background:#f0b429"></span><span style="margin-left:8px;font-size:10px;font-weight:800;letter-spacing:1.3px;color:var(--text2)">ÉTAPE 3 SUR 3</span></div>
     </div>
     <div>
-      <h2>C'est parti.<br><span>Par quoi voulez-vous démarrer ?</span></h2>
+      <h2>C'est parti.<br> <span>Par quoi voulez-vous démarrer ?</span></h2>
       <p class="ksp-c3-sub">Choisissez une action.<br>Vous pourrez toujours faire le reste plus tard depuis le tableau de bord.</p>
     </div>
 <button type="button" class="ksp-imp" onclick="kyfInfosImp()" style="display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:11px 16px;border-radius:12px;border:1px solid var(--accent);background:var(--bg3);color:var(--text-hi);font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:700;text-align:left;cursor:pointer" onmouseover="this.style.background='var(--bg4)'" onmouseout="this.style.background='var(--bg3)'"><span style="display:inline-flex;color:var(--accent)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span style="flex:1">Lire les infos importantes <span style="font-weight:400;color:var(--text3)">· 1 min</span></span><span style="display:inline-flex;color:var(--accent)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></span></button>
@@ -8855,7 +8888,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.22.3.03</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.52.2.04</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -14162,7 +14195,7 @@ function ctToggle(env, voir){
 // Boutons du compte affiché : ouvrent l'import de relevé ou l'ajout d'une ligne avec CE compte déjà choisi (PEA, PEA-PME ou CTO).
 function ctVersPf(){ try{ showPage('portfolio', null); }catch(e){} }
 function ctImporter(){
-  openImportRelevé('etf'); window._ctImportEnv = KYF_CT_META[ctTabGet()].tag; window._importCpt = ctCptSel(ctTabGet()) || '';
+  openImportRelevé('etf', { env: KYF_CT_META[ctTabGet()].tag, cpt: ctCptSel(ctTabGet()) || '' });
 }
 function ctAjouterLigne(){
   openAddETF(); try{ window._etfCpt = ctCptSel(ctTabGet()) || ''; setEnveloppe(KYF_CT_META[ctTabGet()].tag); }catch(e){}
@@ -24433,6 +24466,7 @@ function showPage(id,tab,fromPopstate){
   document.querySelectorAll('[id*="Modal"],[id*="Overlay"],[id*="modal"],[id*="overlay"],[id*="Tuto"]').forEach(el=>{
     if(el.id === 'edOverlay' || el.id === 'edPanel') return;
     if(el.id.endsWith('Title')) return; // ex: etfModalTitle, avModalTitle - ce sont des titres, pas des popups
+    if(el.hasAttribute('data-kyf-reduit')) return; // fenêtre réduite : on la garde au changement de menu
     if(el.style && el.style.display !== 'none') el.style.display='none';
   });
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -37180,7 +37214,7 @@ async function kyfFlushGAS(queue){
 (function(){
   const GAP = 10;
   const on = {
-    kyfDemoBar: el => el.style.display !== 'none',
+    kyfDemoBar: el => el.style.display !== 'none' && el.parentNode === document.body,
     kyfUndoToast: el => el.classList.contains('kyf-toast-visible'),
     kyfPullBanner: el => el.classList.contains('kpb-in'),
     kyfSyncToast: el => el.classList.contains('kyf-toast-visible'),
@@ -37333,17 +37367,19 @@ async function kyfFlushGAS(queue){
   function kyfNotifLayoutNow(){
     const root = document.documentElement;
     groups().forEach(g => {
-      let y = g.base, pileDone = false;
+      const fenBas = window.kyfFenNotifBas ? window.kyfFenNotifBas(g.ids.indexOf('kyfDemoBar') > -1) : 0;
+      let y = g.base + fenBas, pileDone = false;
       const stackOne = id => {
         const el = document.getElementById(id); if(!el) return;
         watch(el);
         if(!on[id](el)) return;
-        let yy = y;   // 2.10.1.09 : une notification sous la souris ne descend pas quand celle du dessous disparaît (sinon elle fuirait sous le curseur et se rangerait) ; les autres s'empilent au-dessus d'elle
+        let yy = id === 'kyfDemoBar' ? y - fenBas : y;   // la barre des fenêtres se pose au-dessus de la bande démo : celle-ci ne doit pas monter
+        // 2.10.1.09 : une notification sous la souris ne descend pas quand celle du dessous disparaît (sinon elle fuirait sous le curseur et se rangerait) ; les autres s'empilent au-dessus d'elle
         try{ if(window.kyfNotifHovered && window.kyfNotifHovered(el)){ const cur = parseFloat(el.style.getPropertyValue('bottom')); if(cur > yy) yy = cur; } }catch(e){}
         const v = yy + 'px';
         if(el.style.getPropertyValue('bottom') !== v || el.style.getPropertyPriority('bottom') !== 'important') el.style.setProperty('bottom', v, 'important');
         if(el.style.getPropertyValue('--stack-offset') !== '0px') el.style.setProperty('--stack-offset', '0px');
-        y = yy + el.offsetHeight + GAP;
+        y = Math.max(id === 'kyfDemoBar' ? y : 0, yy + el.offsetHeight + GAP);
       };
       g.ids.forEach(id => {
         if(PILE.indexOf(id) < 0){ stackOne(id); return; }
@@ -41242,7 +41278,20 @@ async function kyfIaCopy(){
   b.textContent = ok ? 'COPIÉ' : 'COPIE IMPOSSIBLE : SÉLECTIONNEZ LE TEXTE';
   setTimeout(() => { const x = document.getElementById('kyfIaCopy'); if(x) x.textContent = 'COPIER LA CONSIGNE'; }, 2500);
 }
-async function openImportRelevé(origin){
+async function openImportRelevé(origin, ctx){
+  // fenêtre d'import réduite : on la rouvre telle quelle. Un import en cours n'est jamais mélangé avec un autre
+  // (autre page, autre compte) : on demande d'abord. Renvoie false quand l'import en attente est gardé.
+  if(window.kyfFenRouvrir && kyfFenRouvrir('importRelevéModal')){
+    const _s1 = document.getElementById('importStep1');
+    const force = !!(ctx && ctx.neuf);
+    const autre = force || (origin || null) !== _importOrigin || !!(ctx && ctx.env !== undefined && (ctx.env !== window._ctImportEnv || (ctx.cpt || '') !== (window._importCpt || '')));
+    if(!autre) return false;
+    if(_s1 && _s1.style.display === 'none'){
+      const nom = { etf:'Actions et ETF', crypto:'crypto', or:'or et métaux', av:'assurance vie', per:'PER' }[_importType];
+      const oui = await kyfAsk('Un import ' + (nom ? nom + ' ' : '') + 'est déjà en attente.\nL’abandonner pour en commencer un nouveau ?', { kind:'confirm', ok:'Nouvel import' });
+      if(!oui) return false;
+    }
+  }
   window._importCpt = '';
   window._ctImportEnv = null;   // posé ensuite par la page Comptes titres quand l'import vient d'elle
   try{ if(origin === 'av-per') kyfNewBadgeSeen('arb'); }catch(e){}
@@ -41272,6 +41321,8 @@ async function openImportRelevé(origin){
   });
   // Toutes les sortes d'import (aucune page d'origine) : onglets par catégorie, comme dans Paramètres
   if(!visibles) kyfImpCatsRender(); else kyfImpCatsOff();
+  if(ctx && ctx.env !== undefined){ window._ctImportEnv = ctx.env; window._importCpt = ctx.cpt || ''; }
+  return true;
 }
 const KYF_IMP_CATS = [
   { id:'bourse', lbl:'Bourse', ids:['importTypeBtnEtf','importTypeBtnEtfMaison','importTypeBtnPP'], svg:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 8,11 13,14 21,5"/><polyline points="17,5 21,5 21,9"/></svg>' },
@@ -41294,8 +41345,9 @@ function kyfImpCatsOff(){ const nav = document.getElementById('importCatNav'); i
 (function(){
   const guard = e => {
     const m = document.getElementById('importRelevéModal');
-    if(!m || m.style.display === 'none') return;
+    if(!m || m.style.display === 'none' || m.hasAttribute('data-kyf-reduit')) return;
     if(e.target && e.target.closest && e.target.closest('#finaryTutoModal,#finaryLightboxOverlay')) return;   // popups ouverts depuis l'import : leur propre défilement
+    if(window._kyfDuo && e.target && e.target.closest && e.target.closest('[data-kyf-actif],[data-kyf-inactif],#kyfDuoMenu')) return;   // 2.52.2.03 : la fenêtre d'à côté défile aussi
     if(m.contains(e.target)){
       // dans le popup : on laisse défiler son contenu, mais on ne chaîne jamais vers la page
       let el = e.target, scrollable = false;
@@ -41314,7 +41366,7 @@ function kyfImpCatsOff(){ const nav = document.getElementById('importCatNav'); i
   document.addEventListener('wheel', guard, {passive:false});
   document.addEventListener('touchmove', e => {
     const m = document.getElementById('importRelevéModal');
-    if(m && m.style.display !== 'none' && !m.contains(e.target) && !(e.target.closest && e.target.closest('#finaryTutoModal,#finaryLightboxOverlay'))) e.preventDefault();
+    if(m && m.style.display !== 'none' && !m.hasAttribute('data-kyf-reduit') && !m.contains(e.target) && !(e.target.closest && e.target.closest('#finaryTutoModal,#finaryLightboxOverlay,[data-kyf-actif],[data-kyf-inactif],#kyfDuoMenu'))) e.preventDefault();
   }, {passive:false});
 })();
 async function closeImportRelevé(){
@@ -42504,7 +42556,7 @@ function kyfFinaRestoreLine_(item){
   try{ const cm = document.getElementById('corbeilleModal'); if(cm && cm.style.display !== 'none') toggleCorbeillePanel(); }catch(e){}
   (async () => {
     try{
-      await openImportRelevé('etf'); importGoToStep2Finary();
+      if(await openImportRelevé('etf', { neuf:true }) === false) return; importGoToStep2Finary();
       const R2 = window._finaRecap = { name: 'Lignes rétablies', rows: [item.head.slice(), item.row.slice()], X: kyfFinaCols_(item.head.map(c => String(c || '').trim())), del: {}, open: {}, edit: null, done: {} };
       kyfFinaBuild_(R2); kyfFinaRecapRender();
     }catch(e){ console.warn('[KYF] rétablir une ligne Finary :', e); }
@@ -42616,7 +42668,7 @@ async function kyfFinaNext(){
         window._finaClosed = false;
         R.done[from] = true;
         try{ if(window.kyfImpDraftDebug) await window.kyfImpDraftDebug.clear(); }catch(e){}   // l'import est terminé : pas de « reprise » proposée à la réouverture
-        await openImportRelevé(origin);
+        if(await openImportRelevé(origin, { neuf:true }) === false) return r;
         try{ document.querySelectorAll('#importRelevéModal .kyf-impdraft-banner, #importRelevéModal .kyf-draft-banner').forEach(x => x.remove()); }catch(e){}   // bandeau posé pendant l'import, devenu faux
         window._finaRecap = R;
         importGoToStep2Finary();
@@ -49831,6 +49883,8 @@ function kyfTipSetParts_(tip, parts){
   const pal = light ? [['#D5F3E3', '#064E2E', 'rgba(6,78,46,.35)'], ['#FBDDE3', '#8E0E24', 'rgba(142,14,36,.35)'], ['#FCEFC4', '#6B4500', 'rgba(107,69,0,.35)']][k] : [['#10382C', '#6EF0C0', 'rgba(110,240,192,.45)'], ['#3D1824', '#FF9AAB', 'rgba(255,154,171,.45)'], ['#3A2E0C', '#F7C948', 'rgba(247,201,72,.45)']][k];
   const sp = document.createElement('span'); sp.textContent = e;
   sp.style.cssText = 'background:' + pal[0] + ';box-shadow:inset 0 0 0 1px ' + pal[2] + ';color:' + pal[1] + ';border-radius:999px;padding:3px 11px;font-size:11.5px;font-weight:800';
+  // 2.51.1.01 : sur fond sombre, hausse et baisse en pastille pleine, texte blanc
+  if(!light && k < 2){ sp.style.background = k ? '#E5263F' : '#0F8A4B'; sp.style.boxShadow = 'none'; sp.style.color = '#FFFFFF'; sp.style.borderRadius = '5px'; sp.style.padding = '2px 8px'; }
   tip.appendChild(sp);
 }
 function kyfTipSetText(tip, txt){
@@ -49858,7 +49912,8 @@ function kyfTipPreset(tip, style, txt, parts, arrow){
     if(sa) pill.appendChild(kyfSaisonIcon(sa.ic, fg)); else pill.appendChild(mk('span', 'width:9px;height:9px;border-radius:50%;background:' + fg + ';box-shadow:0 0 0 3px rgba(255,255,255,.5);flex-shrink:0'));
     if(parts){
       pill.appendChild(mk('span', 'font-weight:600;opacity:.75', parts.d)); pill.appendChild(mk('span', '', parts.v));
-      if(parts.e) pill.appendChild(mk('span', 'background:#1A2540;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:' + (/^\+/.test(parts.e) ? '#6EF0C0' : /^[-\u2212]/.test(parts.e) ? '#FF9AAB' : '#F7C948') + ';border-radius:999px;padding:3px 11px;font-size:' + px(11.5), parts.e));
+      if(parts.e){ const up = /^\+/.test(parts.e), dn = /^[-\u2212]/.test(parts.e);
+        pill.appendChild(mk('span', dark && (up || dn) ? 'background:' + (dn ? '#E5263F' : '#0F8A4B') + ';color:#FFFFFF;border-radius:5px;padding:2px 8px;font-size:' + px(11.5) : 'background:#1A2540;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:' + (up ? '#6EF0C0' : dn ? '#FF9AAB' : '#F7C948') + ';border-radius:999px;padding:3px 11px;font-size:' + px(11.5), parts.e)); }
     } else pill.appendChild(mk('span', '', txt));
     tip.appendChild(pill);
     if(arrow){ const m = sa ? '#E9892B' : tail; tip.appendChild(mk('div', 'width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:9px solid ' + (sa ? 'rgba(120,120,120,.85)' : m) + ';margin:-1px 0 0 26px')); }
@@ -49927,6 +49982,189 @@ function kyfBourseFav(){
   if(s.bourseFav === per) delete s.bourseFav; else s.bourseFav = per;
   try{ localStorage.setItem(ETF_SETTINGS_KEY, JSON.stringify(s)); }catch(e){}
   kyfBourseRender();
+}
+// ── 2.51.0.00 : PRU dans la fenêtre Bourse : historique (rejoué à partir des vraies opérations) et calcul (simulation). Lecture seule : rien n'est enregistré. ──
+let _kbTab = 'cours', _kbP = null;
+function kyfPruState(){ return { line: 0, sel: null, mode: 'q', q: null, px: null, fr: '', t: null, dp: null, dq: null }; }
+// Lignes détenues pour ce titre (une par compte) : quantité et PRU tels qu'affichés ailleurs dans Keep Your Folio
+function kyfPruLines(t){
+  if(String(t).indexOf('cry:') === 0){
+    const p = kyfCryBoursePos(t), q = p ? parseFloat(p.qte) : 0, pru = p ? parseFloat(p.pru) : 0;
+    return q > 0 && pru > 0 ? [{ lbl: '', q, pru, p }] : [];
+  }
+  const L = ETF.filter(e => e && e.ticker === t && !e.contratId && parseFloat(e.pru) > 0 && parseFloat(e.qty) > 0);
+  return L.map(e => ({ lbl: String(e.enveloppe || 'PEA') + (e.compte && L.filter(x => (x.enveloppe || 'PEA') === (e.enveloppe || 'PEA')).length > 1 ? ' · ' + e.compte : ''), q: parseFloat(e.qty), pru: parseFloat(e.pru), e, n: L.length, same: L.filter(x => (x.enveloppe || 'PEA') === (e.enveloppe || 'PEA')).length }));
+}
+function kyfPruEur(t){ if(String(t).indexOf('cry:') === 0) return true; try{ return getTickerCurrency(t, (window._lp || {})[t]) === 'EUR'; }catch(e){ return false; } }
+// Cours actuel en euros (sinon null : jamais de conversion inventée)
+function kyfPruPrice(t, line){
+  let v = 0;
+  if(String(t).indexOf('cry:') === 0) v = ((typeof cryptoPrices !== 'undefined' && cryptoPrices[line.p.ticker]) || {}).eur;
+  else if(kyfPruEur(t)) v = ((window._lp || {})[t] || {}).price;
+  if(!(v > 0) && kyfPruEur(t)){ const P = (_kyfBourseH[t] || {}).pts; if(P && P.length) v = P[P.length - 1][1]; }
+  return v > 0 ? +v : null;
+}
+function kyfPruReplayEtf(t, line){
+  const env = line.e.enveloppe || 'PEA', k = String(t).toUpperCase();
+  const L = etfTransLoad().filter(x => x && String(x.ticker || '').toUpperCase() === k && (x.type === 'achat' || x.type === 'vente') && (x.enveloppe || env) === env && (line.same < 2 || String(x.compte || '') === String(line.e.compte || '')))
+    .map(x => ({ x, d: kyfCryptoOpDateISO(x.date) })).filter(o => /^\d{4}-\d{2}-\d{2}$/.test(o.d))
+    .sort((a, b) => a.d.localeCompare(b.d) || ((a.x.type === 'achat' ? 0 : 1) - (b.x.type === 'achat' ? 0 : 1)));
+  let q = 0, pru = 0, bad = false, pts = [], n = 0;
+  L.forEach(o => {
+    const f = kyfSplitFactor(o.x.ticker, o.x.enveloppe || env, o.d), qo = (parseFloat(o.x.qty) || 0) * f; if(!(qo > 0)) return; n++;
+    if(o.x.type === 'achat'){
+      const fr = parseFloat(o.x.frais) || 0, cost = parseFloat(o.x.net) > 0 ? parseFloat(o.x.net) : (parseFloat(o.x.prix) || 0) * (parseFloat(o.x.qty) || 0) + fr;
+      if(!(cost > 0)){ bad = true; return; }
+      const old = q > 0 ? pru : null; pru = (q * pru + cost) / (q + qo); q += qo;
+      pts.push({ d: o.d, q: qo, p: cost / qo, tot: cost, fr, old, pru });
+    } else { if(qo > q + 1e-6) bad = true; q -= qo; if(q <= 1e-9){ q = 0; pru = 0; pts = []; } }
+  });
+  return { pts, q, pru, bad, n };
+}
+// Cryptos : mêmes règles que le tableau (achat au montant payé, une vente ne change pas le PRU, un swap transmet le coût)
+function kyfPruReplayCry(line){
+  const U = v => String(v == null ? '' : v).toUpperCase(), sym = U(line.p.ticker || line.p.nom);
+  const H = {}, h = k => H[k] || (H[k] = { q: 0, p: 0 }), rate = window._fxRates?.USD || 0.92;
+  let pts = [], bad = false, n = 0;
+  const ops = kyfCryOpsSort(((typeof cryptoState !== 'undefined' && cryptoState && cryptoState.operations) || []).filter(o => o && !o.historique && parseFloat(o.qte) > 0));
+  const ids = new Set(ops.map(o => String(o.id || '')));
+  const sub = (k, q) => { const x = h(k), c = x.p * Math.min(q, x.q); if(k === sym && q > x.q + 1e-6) bad = true; x.q -= q; if(x.q < 1e-9){ x.q = 0; x.p = 0; if(k === sym) pts = []; } return c; };
+  const add = (k, q, c, d, fr, from) => { const x = h(k), old = x.q > 0 ? x.p : null; x.p = (x.q * x.p + c) / (x.q + q); x.q += q; if(k === sym) pts.push({ d, q, p: c / q, tot: c, fr: fr || 0, old, pru: x.p, sw: from }); };
+  ops.forEach(o => {
+    const id = String(o.id || '');
+    if(o.type === 'transfert' && (/_inv$/.test(id) ? ids.has(id.replace(/_inv$/, '')) : ids.has(id + '_inv'))) return;   // déplacement entre deux plateformes
+    const k = U(o.ticker || o.nom), k2 = U(o.ticker2 || o.nom2), q = parseFloat(o.qte), d = kyfCryptoOpDateISO(o.date);
+    if(k === sym || (o.type === 'swap' && k2 === sym)) n++;
+    if(o.type === 'achat'){ const c = Number(o.montant) > 0 ? Number(o.montant) : (Number(o.cours) || 0) * q; if(c > 0) add(k, q, c, d, Number(o.frais)); else if(k === sym) bad = true; }
+    else if(o.type === 'vente'){ if(!(kyfIsStableSymbol(k) && !H[k])) sub(k, q); }
+    else if(o.type === 'swap'){
+      const st = kyfIsStableSymbol(k) && !(H[k] && H[k].q > 0), c = st ? (Number(o.valeur) > 0 ? Number(o.valeur) : q * rate) : sub(k, q), q2 = parseFloat(o.qte2) || 0;
+      if(k2 && !kyfIsStableSymbol(k2) && q2 > 0){ const cc = c > 0 ? c : Number(o.valeur) || 0; if(cc > 0) add(k2, q2, cc, d, 0, o.nom || k); else if(k2 === sym) bad = true; }
+    } else if(o.type === 'transfert'){
+      if(o.sens === 'sortant') sub(k, q); else if(o.sens === 'entrant'){ if(Number(o.valeur) > 0) add(k, q, Number(o.valeur), d, 0); else if(k === sym) bad = true; }
+    }
+  });
+  const x = h(sym);
+  return { pts, q: x.q, pru: x.p, bad, n };
+}
+function kyfPruReplay(t, line){
+  const cry = String(t).indexOf('cry:') === 0, R = cry ? kyfPruReplayCry(line) : kyfPruReplayEtf(t, line);
+  R.full = !R.bad && R.pts.length > 0 && Math.abs(R.q - line.q) <= (cry ? Math.max(1e-6, line.q * 1e-3) : Math.max(1e-4, line.q * 1e-4));
+  R.ecart = R.full && Math.abs(R.pru - line.pru) > Math.max(line.pru < 1 ? line.pru * .001 : .01, line.pru * .001);
+  return R;
+}
+function kyfPruE(v){ if(v === null || !isFinite(v)) return '-'; const a = Math.abs(v); return (a && a < 1 ? String(+v.toPrecision(4)).replace('.', ',') : fmt(v, 2)) + ' €'; }
+function kyfPruQ(q){ return (Math.round(q * 1e8) / 1e8).toLocaleString('fr-FR', { maximumFractionDigits: 8 }); }
+function kyfPruD(d){ return d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(2, 4); }
+function kyfPruUnit(t, line, q){ return String(t).indexOf('cry:') === 0 ? String(line.p.symbol || line.p.nom || '') : (q > 1 ? 'titres' : 'titre'); }
+function kyfPruTabs(t){
+  if(!_kbP || !kyfPruLines(t).length) return '';
+  const b = (k, l, badge) => '<span style="position:relative;display:inline-flex"><button type="button" role="tab" aria-selected="' + (_kbTab === k) + '"' + (_kbTab === k ? ' class="kyf-toggle-active"' : '') + ' onclick="kyfPruTab(\'' + k + '\')">' + l + '</button>' + (badge ? '<span class="kyf-new-badge" data-new="prucourbe" style="display:none;position:absolute;top:-9px;right:-8px;font-size:7px;font-weight:800;letter-spacing:.4px;padding:1px 4px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.3)">NOUVEAU</span>' : '') + '</span>';
+  return '<div class="kyf-tabseg" role="tablist" aria-label="Contenu de la fenêtre" style="margin-bottom:20px">' + b('cours', 'COURS') + b('hist', 'HISTORIQUE DU PRU', 1) + b('calc', 'CALCULER LE PRU') + '</div>';
+}
+function kyfPruTab(k){ _kbTab = k; if(k !== 'cours'){ try{ kyfNewBadgeSeen('prucourbe'); }catch(e){} } const tip = document.getElementById('kyfBourseTip'); if(tip) tip.style.display = 'none'; kyfBourseRender(); }
+function kyfPruLineSeg(L){
+  return L.length > 1 ? '<div class="kyf-tabseg" role="group" aria-label="Compte" style="margin:0 0 18px 0;display:flex;width:max-content;max-width:100%">' + L.map((l, i) => '<button type="button"' + (i === _kbP.line ? ' class="kyf-toggle-active"' : '') + ' onclick="kyfPruLine(' + i + ')">' + escapeHtml(l.lbl) + '</button>').join('') + '</div>' : '';
+}
+function kyfPruLine(i){ const m = _kbP.mode; _kbP = kyfPruState(); _kbP.line = i; _kbP.mode = m; kyfBourseRender(); }
+function kyfPruSel(i){ _kbP.sel = i; kyfBourseRender(); }
+function kyfPruKpi(l, v, c){ return '<div><div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:5px">' + l + '</div><div style="font-size:15px;font-weight:700;' + (c ? 'color:' + c : '') + '">' + v + '</div></div>'; }
+function kyfPruHistHtml(t){
+  const L = kyfPruLines(t); if(_kbP.line >= L.length) _kbP.line = 0;
+  const line = L[_kbP.line], R = kyfPruReplay(t, line), cur = kyfPruPrice(t, line);
+  let h = kyfPruLineSeg(L);
+  if(!R.full){
+    const why = !R.n ? 'Aucun achat connu pour ' + (String(t).indexOf('cry:') === 0 ? 'cette crypto' : 'ce titre') + '. Ajoutez vos achats dans le journal des transactions.'
+      : 'Les opérations connues donnent ' + kyfPruQ(R.q) + ' ' + escapeHtml(kyfPruUnit(t, line, R.q)) + ', la ligne en compte ' + kyfPruQ(line.q) + '. Pas de courbe, pour ne rien inventer.';
+    return h + '<div style="padding:54px 20px;text-align:center"><div style="font-size:13px;font-weight:700;margin-bottom:10px">Historique incomplet</div><div style="font-size:12px;color:var(--text2);line-height:1.7;max-width:460px;margin:0 auto">' + why + '</div></div>';
+  }
+  const P = R.pts, n = P.length, gain = cur ? (cur / line.pru - 1) * 100 : null;
+  const sel = _kbP.sel === null || _kbP.sel >= n ? n - 1 : _kbP.sel;
+  let bas = 0, haut = 0; P.forEach(x => { if(x.old === null) return; if(x.pru < x.old - 1e-9) bas++; else if(x.pru > x.old + 1e-9) haut++; });
+  h += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px">' + kyfPruKpi('VOTRE PRU', kyfPruE(line.pru)) + kyfPruKpi('GAIN SUR LE PRU', gain === null ? '-' : (gain >= 0 ? '+' : '') + fmt(gain, 2) + ' %', gain === null ? '' : gain >= 0 ? 'var(--green)' : 'var(--red)') + kyfPruKpi('PRU DE DÉPART', kyfPruE(P[0].pru)) + kyfPruKpi('RENFORCEMENTS', (n - 1) + (n > 1 ? '<span style="font-size:10px;font-weight:600;color:var(--text3)"> · ' + bas + ' à la baisse, ' + haut + ' à la hausse</span>' : '')) + '</div>';
+  const today = kyfParisNow().date, T0 = d => Date.parse(d + 'T12:00:00Z');
+  const t0 = T0(P[0].d), t1 = Math.max(T0(today), T0(P[n - 1].d)), dt = (t1 - t0) || 1;
+  const mk = kyfPruEur(t) ? kyfHistClean((_kyfBourseH[t] || { pts: [] }).pts).filter(x => x[0] >= P[0].d && x[0] <= today) : [];
+  const vals = P.map(x => x.pru).concat(mk.map(x => x[1])); let mn = Math.min(...vals), mx = Math.max(...vals); const pd = (mx - mn || mx * .04) * .12; mn -= pd; mx += pd;
+  const W = 700, HT = 230, Lm = 62, Rm = 14, Tp = 10, B = 26, X = d => Lm + (T0(d) - t0) / dt * (W - Lm - Rm), Y = v => Tp + (1 - (v - mn) / (mx - mn)) * (HT - Tp - B);
+  const lab = v => Math.abs(v) < 1 ? String(+v.toPrecision(3)).replace('.', ',') : fmt(v, v >= 1000 ? 0 : 2);
+  let g = '';
+  [mx - pd, (mx + mn) / 2, mn + pd].forEach(v => { g += '<line x1="' + Lm + '" x2="' + (W - Rm) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="var(--border)"/><text x="' + (Lm - 8) + '" y="' + (Y(v) + 3).toFixed(1) + '" text-anchor="end" font-size="10" fill="var(--text3)">' + lab(v) + '</text>'; });
+  if(mk.length > 1) g += '<path d="' + mk.map((x, i) => (i ? 'L' : 'M') + X(x[0]).toFixed(1) + ' ' + Y(x[1]).toFixed(1)).join('') + '" fill="none" stroke="var(--text3)" stroke-width="1.5" stroke-linejoin="round"/>';
+  let st = ''; P.forEach((x, i) => { st += (i ? 'L' : 'M') + X(x.d).toFixed(1) + ' ' + Y(x.pru).toFixed(1) + 'L' + (i < n - 1 ? X(P[i + 1].d) : W - Rm).toFixed(1) + ' ' + Y(x.pru).toFixed(1); });
+  g += '<path d="' + st + '" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/>';
+  P.forEach((x, i) => { g += '<g role="button" tabindex="0" aria-label="Achat du ' + kyfPruD(x.d) + '" style="cursor:pointer" onclick="kyfPruSel(' + i + ')" onkeydown="if(event.key===\'Enter\')kyfPruSel(' + i + ')"><circle cx="' + X(x.d).toFixed(1) + '" cy="' + Y(x.pru).toFixed(1) + '" r="11" fill="transparent"/><circle cx="' + X(x.d).toFixed(1) + '" cy="' + Y(x.pru).toFixed(1) + '" r="' + (i === sel ? 6.5 : 4.5) + '" fill="' + (i === sel ? 'var(--accent)' : 'var(--bg2)') + '" stroke="var(--accent)" stroke-width="2.2"/></g>'; });
+  g += '<text x="' + Lm + '" y="' + (HT - 6) + '" font-size="10" fill="var(--text3)">' + kyfPruD(P[0].d) + '</text><text x="' + (W - Rm) + '" y="' + (HT - 6) + '" font-size="10" fill="var(--text3)" text-anchor="end">' + kyfPruD(new Date(t1).toISOString().slice(0, 10)) + '</text>';
+  h += '<svg id="kyfPruSvg" viewBox="0 0 ' + W + ' ' + HT + '" width="100%" role="img" aria-label="Évolution du PRU achat après achat" style="display:block;overflow:visible">' + g + '</svg>';
+  h += '<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:10px;color:var(--text3)"><span style="color:var(--accent);font-weight:600">Votre PRU, achat après achat</span>' + (mk.length > 1 ? '<span>Cours</span>' : '') + '<span>Cliquez un point pour le détail</span></div>';
+  const x = P[sel], d = x.old === null ? null : x.pru - x.old, col = d === null || Math.abs(d) < 1e-9 ? 'var(--text2)' : d < 0 ? 'var(--green)' : 'var(--red)';
+  h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px 18px;flex-wrap:wrap;margin-top:16px;padding:12px 16px;border:1px solid var(--border);border-radius:10px;font-size:11px"><span><b>' + kyfPruD(x.d) + '</b> · ' + (x.sw ? 'Swap ' + escapeHtml(x.sw) + ' → ' : '') + kyfPruQ(x.q) + ' × ' + kyfPruE(x.p) + ' = ' + kyfPruE(x.tot) + (x.fr > 0 ? ' <span style="color:var(--text3)">(frais ' + kyfPruE(x.fr) + ' compris)</span>' : '') + '</span><span>' + (d === null ? 'Premier achat, PRU <b>' + kyfPruE(x.pru) + '</b>' : 'PRU ' + kyfPruE(x.old) + ' → <b>' + kyfPruE(x.pru) + '</b> <b style="color:' + col + '">' + (d > 0 ? '+' : d < 0 ? '−' : '') + kyfPruE(Math.abs(d)) + ' (' + (d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(x.pru / x.old - 1) * 100, 2) + ' %)</b>') + '</span></div>';
+  if(R.ecart) h += '<div style="font-size:10px;color:var(--text3);margin-top:10px">Le PRU rejoué (' + kyfPruE(R.pru) + ') diffère de celui de la ligne (' + kyfPruE(line.pru) + ') : la ligne a pu être corrigée à la main.</div>';
+  return h;
+}
+// ── Calculer le PRU : simulation seulement ──
+const kyfPruNum = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[\s\u00a0\u202f]/g, '').replace(',', '.')); return isFinite(n) && n > 0 ? n : 0; };
+const kyfPruTxt = v => !(v > 0) ? '' : String(+v.toFixed(v < 1 ? 8 : 2)).replace('.', ',');
+function kyfPruCalcBase(t){
+  const L = kyfPruLines(t); if(_kbP.line >= L.length) _kbP.line = 0;
+  const line = L[_kbP.line], cur = kyfPruPrice(t, line), S = _kbP, cry = String(t).indexOf('cry:') === 0;
+  if(S.px === null) S.px = kyfPruTxt(cur || line.pru);
+  if(S.dp === null) S.dp = kyfPruTxt(line.pru);
+  if(S.dq === null) S.dq = kyfPruQ(line.q).replace(/[\s\u00a0\u202f]/g, '');
+  if(S.q === null) S.q = cry ? String(+(line.q / 10).toPrecision(2)).replace('.', ',') : String(Math.max(1, Math.round(line.q / 10)));
+  const free = S.mode === 'f', Q = free ? kyfPruNum(S.dq) : line.q, P = free ? kyfPruNum(S.dp) : line.pru;
+  return { L, line, cur, cry, Q, P, C: Q * P, px: kyfPruNum(S.px), fr: kyfPruNum(S.fr), qMax: Math.max(cry ? line.q : 20, cry ? line.q : Math.ceil(line.q * 2)) };
+}
+function kyfPruRange(B){ const p = B.px, P = B.P; return !p || !P || Math.abs(p - P) < (P < 1 ? P * .002 : .005) ? null : p < P ? [P - (P - p) * .05, p + (P - p) * .1] : [P + (p - P) * .05, p - (p - P) * .1]; }
+function kyfPruCalcHtml(t){
+  const B = kyfPruCalcBase(t), S = _kbP, goal = S.mode === 'p', free = S.mode === 'f';
+  const fld = (id, l, v, u) => '<label style="display:block;font-size:10px;color:var(--text3);margin-bottom:14px">' + l + '<span style="display:flex;align-items:center;gap:8px;margin-top:6px;border:1px solid var(--border2);border-radius:8px;padding:0 12px;background:var(--bg)"><input type="text" inputmode="decimal" id="kbp_' + id + '" value="' + escapeHtml(v) + '" autocomplete="off" oninput="kyfPruInput(\'' + id + '\',this.value)" style="flex:1;min-width:0;background:none;border:none;outline:none;color:var(--text);font:600 13px Inter,sans-serif;padding:10px 0"><span style="color:var(--text3);font-size:12px">' + u + '</span></span></label>';
+  const unit = escapeHtml(kyfPruUnit(t, B.line, 2));
+  const mb = (k, l) => '<button type="button"' + (S.mode === k ? ' class="kyf-toggle-active"' : '') + ' onclick="kyfPruMode(\'' + k + '\')">' + l + '</button>';
+  let form = '';
+  if(free) form += fld('dp', 'PRU de départ', S.dp, '€') + fld('dq', 'Quantité détenue', S.dq, unit);
+  form += goal ? fld('t', 'PRU visé', S.t === null ? '' : S.t, '€') : fld('q', 'Quantité en plus', S.q, unit);
+  form += fld('px', 'Prix d’achat' + (B.cur && S.px === kyfPruTxt(B.cur) ? ' (cours actuel)' : ''), S.px, '€') + fld('fr', 'Frais (facultatif)', S.fr, '€');
+  return kyfPruLineSeg(B.L)
+    + '<div><div class="kyf-tabseg" role="group" aria-label="Type de calcul">' + mb('q', 'J’ACHÈTE') + mb('p', 'PRU VISÉ') + mb('f', 'LIBRE') + '</div></div>'
+    + '<div style="display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;margin-top:20px;align-items:center"><div><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px">' + form + '</div>'
+    + '<input type="range" id="kbp_sl" min="0" max="1000" step="1" oninput="kyfPruSlide(this.value)" aria-label="' + (goal ? 'PRU visé' : 'Quantité en plus') + '" style="width:100%;accent-color:var(--accent);margin:2px 0 0"></div>'
+    + '<div style="text-align:center"><div style="font-size:10px;color:var(--text3);letter-spacing:.5px" id="kbpLbl"></div><div id="kbpBig" aria-live="polite" style="font-size:30px;font-weight:800;margin:8px 0"></div><div id="kbpSub" style="font-size:12px;color:var(--text2);line-height:1.7"></div><div id="kbpMore" style="font-size:11px;color:var(--text3);line-height:1.9;margin-top:14px"></div></div></div>'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border)"><span style="font-size:10px;color:var(--text3)">Simulation seulement, rien n’est enregistré.</span><div class="kyf-tabseg"><button type="button" onclick="kyfPruReset()">RÉINITIALISER</button></div></div>';
+}
+function kyfPruMode(m){ _kbP.mode = m; _kbP.t = null; kyfBourseRender(); }
+function kyfPruReset(){ const l = _kbP.line, m = _kbP.mode; _kbP = kyfPruState(); _kbP.line = l; _kbP.mode = m; kyfBourseRender(); }
+function kyfPruInput(id, v){ _kbP[id] = v; kyfPruCalcUp(id); }
+function kyfPruSlide(v){
+  const B = kyfPruCalcBase(_kyfBourseT), S = _kbP;
+  if(S.mode === 'p'){ const r = kyfPruRange(B); if(!r) return; S.t = kyfPruTxt(r[0] + (r[1] - r[0]) * v / 1000); }
+  else { const q = v / 1000 * B.qMax; S.q = B.cry ? String(+q.toPrecision(4)).replace('.', ',') : String(Math.round(q)); }
+  kyfPruCalcUp('sl');
+}
+function kyfPruCalcUp(from){
+  const el = id => document.getElementById(id); if(!el('kbpBig')) return;
+  const t = _kyfBourseT, B = kyfPruCalcBase(t), S = _kbP, goal = S.mode === 'p', sl = el('kbp_sl');
+  const set = (id, v) => { const e = el('kbp_' + id); if(e && from !== id && document.activeElement !== e) e.value = v; };
+  let q = 0, msg = '', T = null;
+  if(goal){
+    const r = kyfPruRange(B);
+    if(S.t === null && r) S.t = kyfPruTxt((r[0] + r[1]) / 2);
+    T = kyfPruNum(S.t);
+    if(!B.px) msg = 'Indiquez un prix d’achat.';
+    else if(!r) msg = 'Au prix de votre PRU, il ne bouge pas.';
+    else if(!(B.px < B.P ? T < B.P && T > B.px : T > B.P && T < B.px)) msg = 'Choisissez un PRU entre ' + kyfPruE(Math.min(B.px, B.P)) + ' et ' + kyfPruE(Math.max(B.px, B.P)) + '.';
+    else { const x = (B.Q * (B.P - T) + B.fr) / (T - B.px); q = B.cry ? Math.ceil(x * 1e8 - 1e-3) / 1e8 : Math.ceil(x - 1e-9); }
+    sl.disabled = !r; if(r && from !== 'sl') sl.value = Math.max(0, Math.min(1000, Math.round((T - r[0]) / (r[1] - r[0]) * 1000)));
+    set('t', S.t === null ? '' : S.t);
+  } else {
+    q = kyfPruNum(S.q); if(from !== 'sl') sl.value = Math.min(1000, Math.round(q / B.qMax * 1000)); set('q', S.q);
+  }
+  const ok = q > 0 && q < 1e12 && B.px > 0 && (B.Q + q) > 0 && B.C > 0, cost = q * B.px + B.fr, n = ok ? (B.C + cost) / (B.Q + q) : null;
+  const d = ok ? n - B.P : 0, col = d < 0 ? 'var(--green)' : 'var(--red)';
+  el('kbpLbl').textContent = goal ? 'À ACHETER POUR CE PRU' : 'NOUVEAU PRU';
+  el('kbpBig').textContent = !ok ? '-' : goal ? kyfPruQ(q) + ' ' + kyfPruUnit(t, B.line, q) : kyfPruE(n);
+  el('kbpSub').innerHTML = !ok ? escapeHtml(msg || (B.px ? 'Indiquez une quantité.' : 'Indiquez un prix d’achat.')) : 'PRU ' + (S.mode === 'f' ? 'de départ ' : 'actuel ') + kyfPruE(B.P) + ', ' + (Math.abs(d) < (B.P < 1 ? 5e-9 : .005) ? 'inchangé' : '<b style="color:' + col + '">' + (d < 0 ? '−' : '+') + kyfPruE(Math.abs(d)) + ' (' + (d < 0 ? '−' : '+') + fmt(Math.abs(n / B.P - 1) * 100, 2) + ' %)</b>');
+  el('kbpMore').innerHTML = !ok ? '' : 'Montant : <b style="color:var(--text)">' + kyfPruE(cost) + '</b><br>Quantité : ' + kyfPruQ(B.Q) + ' → ' + kyfPruQ(B.Q + q) + '<br>Investi : ' + kyfPruE(B.C) + ' → ' + kyfPruE(B.C + cost) + (goal ? '<br>PRU obtenu : ' + kyfPruE(n) : '');
 }
 function kyfBourseClose(){
   _kyfBourseT = '';
@@ -50015,10 +50253,10 @@ async function kyfBourseOpen(t, dir){
   t = String(t || ''); const isCry = t.indexOf('cry:') === 0; if(!(isCry ? /^cry:[A-Za-z0-9.\-_]{1,60}$/ : /^[A-Za-z0-9.\-=^_]{1,24}$/).test(t) || !kyfBourseOpt('bourseOn')) return;
   const keep = !!dir && !!document.getElementById('kyfBourseModal');   // navigation d'un titre à l'autre : la fenêtre reste, la période choisie aussi
   if(!keep){ kyfBourseClose(); _kyfBourseP = kyfBourseFavPer() || kyfSparkPer(); }
-  _kyfBourseT = t; _kyfBourseYOpen = new Set();
+  _kyfBourseT = t; _kyfBourseYOpen = new Set(); _kbP = kyfPruState(); if(!keep) _kbTab = 'cours';
   const e = ETF.find(x => x.ticker === t);
   if(!keep){
-  const ov = document.createElement('div'); ov.id = 'kyfBourseOverlay'; ov.onclick = kyfBourseClose; ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000011';
+  const ov = document.createElement('div'); ov.id = 'kyfBourseOverlay'; ov.onclick = () => { if(_kbTab !== 'calc') kyfBourseClose(); }; ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000011';
   const m = document.createElement('div'); m.id = 'kyfBourseModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
   m.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(760px,96vw);max-height:92vh;overflow:auto;z-index:10000012;background:var(--bg2);border:1px solid var(--border2);border-radius:16px;font-family:Inter,sans-serif;box-shadow:0 24px 70px rgba(0,0,0,.5)';
   m.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;padding:18px 26px;border-bottom:1px solid var(--border)"><span style="font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><polyline points="3 17 9 11 13 14 21 6"/><polyline points="15 6 21 6 21 12"/></svg><span>BOURSE <span id="kyfBourseTitre" style="font-weight:600;color:var(--text2)"></span></span></span>'
@@ -50081,8 +50319,16 @@ function kyfBourseRender(){
   const tx = kyfBourseTx(t), txIn = kyfBourseOpt('bourseTx') ? tx.filter(x => x.d >= from && x.d <= today) : [], dv = kyfBourseDiv(t), dvIn = dv.filter(x => x.d >= from && x.d <= today);
   const fr = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(2, 4), nf = (v, n) => v.toFixed(n == null ? 2 : n).replace('.', ',');
   const seg = '<div class="kyf-seg" role="group" aria-label="Période" style="border-radius:5px">' + [['1m', '1 M'], ['3m', '3 M'], ['6m', '6 M'], ['1a', '1 AN'], ['max', 'MAX']].map(([k, l]) => '<button type="button" onclick="kyfBourseSetPer(\'' + k + '\')" aria-pressed="' + (per === k) + '" class="' + (per === k ? 'kyf-toggle-active' : '') + '" style="padding:5px 11px">' + l + '</button>').join('') + '</div>';
+  if(!_kbP) _kbP = kyfPruState();
+  const tabs = kyfPruTabs(t);
+  if(tabs && _kbTab !== 'cours'){
+    body.innerHTML = tabs + (_kbTab === 'hist' ? kyfPruHistHtml(t) : kyfPruCalcHtml(t));
+    if(_kbTab === 'calc') kyfPruCalcUp('');
+    try{ kyfNewBadgesRefresh(); }catch(_){}
+    return;
+  }
   const fav = kyfBourseFavPer() === per, FSTAR = '<svg width="13" height="13" viewBox="0 0 24 24" fill="' + (fav ? '#f0b429' : 'none') + '" stroke="' + (fav ? '#f0b429' : 'currentColor') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
-  let h = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">' + seg
+  let h = tabs + '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">' + seg
     + '<button type="button" id="kyfBourseFav" class="kbFav" onclick="kyfBourseFav()" aria-pressed="' + fav + '" title="' + (fav ? 'Retirer : la fenêtre s\'ouvrira de nouveau sur la période de la colonne TENDANCE' : 'La fenêtre s\'ouvrira toujours sur cette période') + '">' + FSTAR + '<span>' + (fav ? 'OUVRE TOUJOURS SUR ' + KYF_BOURSE_LAB[per] : 'PAR DÉFAUT') + '</span></button>'
     + '<span id="kyfBourseNote" style="font-size:10px;color:var(--text3)">' + (waiting ? 'Chargement de l\'historique…' : '') + '</span></div>';
   if(waiting){
@@ -50139,7 +50385,7 @@ function kyfBourseRender(){
       + '<span>Pointillé gris : cours du début de période</span>' + (pru ? '<span style="color:var(--accent)">Pointillé orange : votre PRU</span>' : pru0 ? '<span style="color:var(--accent)">Votre PRU : ' + nf(pru0) + ' (hors du graphique)</span>' : '')
       + (nOut ? '<span>' + nOut + ' opération' + (nOut > 1 ? 's' : '') + ' hors période</span>' : '') + (!H.full ? '<span>Historique partiel (100 jours)</span>' : '') + (H.full && H.pts.length > 1 ? '<span>Historique disponible depuis le ' + H.pts[0][0].slice(8, 10) + '/' + H.pts[0][0].slice(5, 7) + '/' + H.pts[0][0].slice(0, 4) + '</span>' : '') + (nSpk.length ? '<span title="Cours isolé (3 fois la veille et le lendemain) : écarté">' + nSpk.length + ' cours aberrant' + (nSpk.length > 1 ? 's' : '') + ' ignoré' + (nSpk.length > 1 ? 's' : '') + ' : ' + nSpk.map(x => fr(x[0]) + ' (' + nf(x[1]) + ')').join(', ') + '</span>' : '') + '</div>';
   }
-  if(perecolIsFund(t)){ body.innerHTML = h + perecolSourceHtml(t); return; }
+  if(perecolIsFund(t)){ body.innerHTML = h + perecolSourceHtml(t); try{ kyfNewBadgesRefresh(); }catch(_){} return; }
   // Vos opérations sur ce titre
   h += '<div style="font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.5px;margin:26px 0 8px;padding-top:20px;border-top:1px solid var(--border)">VOS OPÉRATIONS</div>';
   if(!tx.length && !dv.length) h += '<div style="font-size:11px;color:var(--text2)">Aucun achat, vente ni dividende enregistré pour ce titre.</div>';
@@ -50160,6 +50406,7 @@ function kyfBourseRender(){
     });
   }
   body.innerHTML = h;
+  if(tabs) try{ kyfNewBadgesRefresh(); }catch(_){}
 }
 // Quantité lisible : 4 décimales au plus, virgule française, zéros de fin retirés (une quantité de 0,2701242571582928 s'affiche 0,2701)
 function kyfBourseQty(q){ return Number.isFinite(q) ? (Math.round(q * 10000) / 10000).toLocaleString('fr-FR', { maximumFractionDigits: 4 }) : '?'; }
@@ -52611,7 +52858,8 @@ setInterval(function(){
         const titre = ((brut && brut.textContent) || 'Annonce').trim().split('\n')[0];
         const logo = boite('.topbar .logo', { right:200 }), live = boite('#livePill', { left:milieu - 100 });
         const avis = boite('.topbar .kyf-avis-wrap', { right:0 });   // note des avis et tag À VOUS, à droite du logo : l'annonce se pose après eux (sinon elle passe dessus)
-        poser(pa, Math.max(logo.right, avis.right) - x0, live.left - x0 - 16, mega + '<span>' + escapeHtml(titre) + '</span>');
+        const demoC = boite('.topbar #kyfDemoBar', { right:0 });
+        poser(pa, Math.max(logo.right, avis.right, demoC.right) - x0, live.left - x0 - 16, mega + '<span>' + escapeHtml(titre) + '</span>');
         if(!pa.title) pa.title = 'Lire l\'annonce';
         pa.onclick = e => { e.stopPropagation(); annFly(); document.body.classList.toggle('kyf-ann-ouvert'); };
       } else { ranger(pa); document.body.classList.remove('kyf-ann-ouvert'); }
@@ -65629,7 +65877,7 @@ async function kyfRpAcctRestore(id){
   async function resume(){
     let rec; try{ rec = await tx('readonly', s => s.get('cur')); }catch(e){}
     if(!rec || !rec.file){ await clear(); return false; }
-    await openImportRelevé(rec.origin);
+    if(await openImportRelevé(rec.origin, { neuf:true }) === false) return false;
     if(rec.maison && typeof importGoToStep2Maison === 'function') importGoToStep2Maison(rec.maison); else importGoToStep2(rec.type);
     window._importCpt = rec.cpt || '';
     if(typeof rec.env === 'string') window._ctImportEnv = rec.env;
@@ -65724,7 +65972,7 @@ async function kyfRpAcctRestore(id){
   async function resume(){
     let rec; try{ rec = await tx('readonly', s => s.get('cur')); }catch(e){}
     if(!rec || !rec.rows || !rec.rows.length){ await clear(); return false; }
-    await openImportRelevé(rec.origin || 'etf');
+    if(await openImportRelevé(rec.origin || 'etf', { neuf:true }) === false) return false;
     importGoToStep2Finary();
     const R = window._finaRecap = { name: rec.name, rows: rec.rows, X: kyfFinaCols_(rec.rows[0].map(c => String(c || '').trim())), del: rec.del || {}, ign: rec.ign || {}, done: rec.done || {},
       plx: rec.plx && rec.plx.pee ? rec.plx : { pee:{}, percol:{} }, isinOv: rec.isinOv || {}, scpiDest: rec.scpiDest || undefined, open: {}, edit: null };
@@ -66816,10 +67064,13 @@ const KYF_STORAGE_KEYS = [
 // KYF_WATCHED_PREFIXES plus haut (historique de patrimoine + journal
 // quotidien des alertes déclenchées). Sans ça, seul l'INDEX des snapshots
 // serait exporté/synchronisé, jamais leur contenu réel.
-const KYF_STORAGE_PREFIXES = ['kyf-snapshot-', 'kyf-alerts-', 'pea-kpi-order-'];
+const KYF_STORAGE_PREFIXES = ['kyf-snapshot-', 'kyf-alerts-', 'pea-kpi-order-', 'kyf-chart-h-', 'kyf-av-sort-'];   // hauteurs des graphiques et tris des contrats
 // 2.21.0.01 : réglages d'affichage, sauvegardés dans les fichiers mais propres à chaque appareil (pas de synchro Google Sheets).
-const KYF_PREFS_APPAREIL = ['kyf-hide-crumb','kyf-entete-fige','kyf-or-papier-masque','kyf-env-solo','kyf-pf-cash','kyf-new-off','kyf-calm','kyf-noveil','kyf-noselfx','kyf-notif-anim','kyfMobBtnHide'];
+const KYF_PREFS_APPAREIL = ['kyf-fen-duo','kyf-hide-crumb','kyf-entete-fige','kyf-or-papier-masque','kyf-env-solo','kyf-pf-cash','kyf-new-off','kyf-calm','kyf-noveil','kyf-noselfx','kyf-notif-anim','kyfMobBtnHide',
+  // 2.51.1.00 : autres choix d'affichage et lignes masquées du journal, dans les fichiers de sauvegarde
+  'kyf-acct-pastilles','kyf-av-donut-mode','kyf-av-libre','kyf-chip-rend-per','kyf-ct-sort','kyf-discreet-mode','kyf-env-etfonly','kyf-env-view','kyf-prv-grp','kyf-scpi-grp','kyf-journal-masques'];
 KYF_STORAGE_KEYS.push('kyf-scpi-fav', ...KYF_PREFS_APPAREIL);
+KYF_STORAGE_KEYS.push('kyf-fen-epingles');   // 2.50.1.01 : fenêtres épinglées, sauvegardées (fichier et Google) pour les retrouver sur un autre PC
 // Filtre: n'exporte que les clés connues. Volontairement absentes : tout ce
 // qui est cache (kyf-*-cache*), consentement (pea-analytics-*), état UI
 // éphémère (kyf-*-collapsed, kyf-*-card-open-*), ou sensible
@@ -66982,7 +67233,7 @@ function kyfRestoreAtomic(data, opts){
     const incoming = new Set(toWrite.map(e => e[0]));
     Object.keys(localStorage).forEach(k => {
       // 2.21.0.01 : une ancienne sauvegarde ne contient pas ces réglages, ceux de l'appareil sont alors conservés
-      if(kyfAllowedKey(k) && !incoming.has(k) && !KYF_RESTORE_KEEP_KEYS.includes(k) && !KYF_PREFS_APPAREIL.includes(k) && k !== 'kyf-scpi-fav' && !k.startsWith('pea-kpi-order-')) toRemove.push(k);
+      if(kyfAllowedKey(k) && !incoming.has(k) && !KYF_RESTORE_KEEP_KEYS.includes(k) && !KYF_PREFS_APPAREIL.includes(k) && k !== 'kyf-scpi-fav' && !k.startsWith('pea-kpi-order-') && !k.startsWith('kyf-chart-h-') && !k.startsWith('kyf-av-sort-')) toRemove.push(k);
     });
   }
   const backup = {};
@@ -74047,6 +74298,7 @@ document.addEventListener('keydown', function(e){
 // ── Entrée valide le popup ouvert (bouton principal : OK, VALIDER, APPLIQUER...) ──
 // Ignoré dans un champ multiligne, sur un bouton, dans un menu KYF ouvert ; les champs qui gèrent déjà Entrée gardent leur comportement
 function kyfEnterTopModal(){
+  if(window._kyfDuo) return window._kyfDuo();   // deux fenêtres côte à côte : seulement celle où l'on écrit
   const c = [...document.querySelectorAll('[id$="Modal"],#kyfConfirmOverlay')].filter(m => {
     if(m.id === 'globalSearchModal' || m.id === 'kyfWelcomeModal') return false;
     const cs = getComputedStyle(m), r = m.getBoundingClientRect();
@@ -74755,6 +75007,7 @@ function transSetType(type, garderEnv){
   if(!garderEnv){ transSetEnv(document.getElementById('transInputEnv').value || 'PEA'); updateTransResume(); }
 }
 function openAddTransaction(type){
+  if(window.kyfFenRouvrir && kyfFenRouvrir('modalAddTransaction')) return;   // fenêtre réduite : on la rouvre avec sa saisie
   _transType = type;
   const modal = document.getElementById('modalAddTransaction');
   if(!modal) return;
@@ -75490,6 +75743,7 @@ const GUIDE_PAGES = [
           <div onclick="guideGoTo(8)" class="guide-sommaire-subitem"><span>Intraday</span></div>
           <div onclick="guideGoTo(50)" class="guide-sommaire-subitem"><span>Fiscalité</span></div>
           <div onclick="guideGoTo(58)" class="guide-sommaire-subitem"><span>Comptes titres</span></div>
+          <div onclick="guideGoToSub('Chapitre 1','Fenêtres réduites')" class="guide-sommaire-subitem"><span>Fenêtres réduites</span></div>
         </div>
         <div style="break-inside:avoid;margin-bottom:12px">
           <div onclick="guideGoTo(9)" style="cursor:pointer;font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px"><span>2. Transactions &amp; DCA</span></div>
@@ -75722,7 +75976,7 @@ const GUIDE_PAGES = [
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Tendance et fenêtre Bourse</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9">La colonne <strong style="color:var(--text)">TENDANCE</strong> montre une mini-courbe du cours par ligne (1 M ou 3 M), verte si le cours a monté, rouge s'il a baissé. Sa taille se règle dans MODIFIER LA VUE, Colonnes (tout en haut). Un clic ouvre la <strong style="color:var(--text)">fenêtre Bourse</strong> : cours, plus haut, plus bas, votre PRU, et vos achats, ventes et dividendes posés sur la courbe, exactement sur la ligne même quand l'opération tombe un week-end ou un jour férié.<br>Les <strong style="color:var(--text)">cryptos</strong> ont leur courbe aussi : page Cryptomonnaies, menu <strong style="color:var(--text)">⋯</strong> de la ligne, puis <strong style="color:var(--text)">Courbe du cours</strong>. On y voit le cours en euros sur 1 mois à 1 an, votre PRU en pointillé, et vos achats (vert), ventes (rouge) et swaps (couleur d'accent). Les transferts n'y figurent pas, car ils n'ont pas de prix.<br>
         Les flèches de la fenêtre (ou les touches ← →) passent au titre suivant. Glissez d'un point à l'autre de la courbe pour lire la durée et l'écart de cours. L'étoile fixe la période d'ouverture.<br>
-        Un cours inconnu s'affiche « indisponible » ; un cours isolé aberrant est écarté de la courbe et signalé sous le graphique.</div>
+        Un cours inconnu s'affiche « indisponible » ; un cours isolé aberrant est écarté de la courbe et signalé sous le graphique.<br><br><strong style="color:var(--text)">Historique du PRU</strong> : dans la fenêtre Bourse d'un titre ou d'une crypto détenu, le second onglet montre votre PRU achat après achat face au cours. Un clic sur un point donne la date, la quantité, le prix, les frais compris et l'effet sur le PRU. S'il manque des achats dans le journal, aucune courbe n'est dessinée.<br><strong style="color:var(--text)">Calculer le PRU</strong> : le troisième onglet simule un achat. <strong style="color:var(--text)">J'achète</strong> donne le nouveau PRU, <strong style="color:var(--text)">PRU visé</strong> donne la quantité à acheter, <strong style="color:var(--text)">Libre</strong> part de vos propres chiffres. Rien n'est enregistré : il n'y a donc rien à sauvegarder. L'historique vient de votre journal, qui suit vos sauvegardes, l'export et l'import, Google et les QR codes.</div>
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Clôture d'hier : Yahoo ou Google</div>
@@ -78480,6 +78734,30 @@ const GUIDE_PAGES = [
     `
   }
   ,{
+    chapter: 'Chapitre 1',
+    sub: 'Fenêtres réduites',
+    title: 'Fenêtres <span style="color:var(--accent)">réduites</span>',
+    icon: '',
+    body: `
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px">
+          <div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg> Réduire une fenêtre</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.9">Le trait <strong style="color:var(--text)">réduire</strong>, à côté de la croix, range la fenêtre en bas de l'écran sans la fermer : ce que vous avez saisi reste en place, et la page redevient utilisable. Disponible sur les fenêtres <strong style="color:var(--text)">Opération</strong>, <strong style="color:var(--text)">Importer un relevé</strong>, <strong style="color:var(--text)">Opérations du téléphone</strong>, <strong style="color:var(--text)">Import crowdfunding</strong>, <strong style="color:var(--text)">Dividende</strong>, les fenêtres <strong style="color:var(--text)">assurance vie</strong> (contrat, support, arbitrage, versements programmés), <strong style="color:var(--text)">PEE</strong>, <strong style="color:var(--text)">Prêt crowdfunding</strong> <strong style="color:var(--text)">Vente d'un bien</strong>, ainsi que les fenêtres <strong style="color:var(--text)">patrimoine</strong> (immobilier, SCPI, SCI, crédit, renégociation, livret, espèces, or, autres biens, avoirs à l'étranger, placements privés), et aussi <strong style="color:var(--text)">Plan DCA</strong>, <strong style="color:var(--text)">Revenu</strong> et <strong style="color:var(--text)">Nous contacter</strong>. Jusqu'à cinq fenêtres réduites à la fois.</div>
+        </div>
+        <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px">
+          <div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg> La retrouver</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.9">Chaque fenêtre réduite devient une icône. Cliquez pour la rouvrir, cliquez de nouveau pour la réduire : l'icône reste en place, son point (jaune le jour, orange la nuit) s'allonge quand la fenêtre est ouverte. La petite <strong style="color:var(--text)">croix rouge</strong>, en haut à droite, la ferme pour de bon, avec une confirmation si vous avez saisi quelque chose. Chaque icône porte son nom, et une petite épingle montre celles qui sont épinglées. La barre disparaît quand elle est vide. Les fenêtres qui s'ouvrent depuis une ligne (support, arbitrage, vente, renégociation) ne s'épinglent pas.<br><br>Le <strong style="color:var(--text)">clic droit</strong> sur l'icône (appui long sur écran tactile) épingle ou désépingle : on garde jusqu'à trois fenêtres à gauche de la barre. Une fois désépinglée, l’icône reste dans la barre jusqu’à ce que vous la fermiez avec sa croix rouge. Au repos, elle devient une petite languette : passez la souris dessus. Les épingles font partie de la sauvegarde (fichier ou Google) : vous les retrouvez sur un autre ordinateur.<br><br>À la toute première fenêtre réduite, une petite bulle vous rappelle le clic droit.</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px"><strong style="color:var(--text)">Deux fenêtres côte à côte</strong> (ordinateur) : le bouton aux deux carrés, en haut à droite. Choisissez deux moitiés ou une grande et une petite, puis la seconde fenêtre. Fermer ou réduire l'une rend sa place à l'autre.</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px"><strong style="color:var(--text)">Deux à la fois</strong> : à la troisième fenêtre, choisissez réduire la moins utilisée, remplacer l’active (avec confirmation si vous avez saisi quelque chose) ou annuler. La fenêtre active a un contour, l’autre est légèrement assombrie. Les boutons sont en haut à droite de chaque fenêtre ; les deux carrés ouvrent « Côte à côte ». Avec deux fenêtres affichées, la neige se met en pause. Il n’y a pas de limite de fenêtres réduites.</div>
+        </div>
+        <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px">
+          <div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg> Menus et rafraîchissement</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.9">Les fenêtres réduites restent quand vous changez de menu, et reviennent, réduites, après un rafraîchissement ou une mise à jour dans le même onglet. Un relevé en cours d'import est à redéposer. Fermer l'onglet ou le navigateur efface ces fenêtres.</div>
+        </div>
+      </div>
+    `
+  }
+  ,{
     chapter: 'Chapitre 17',
     sub: 'Conditions',
     title: 'Licence <span style="color:var(--accent)">&amp; conditions</span>',
@@ -78539,7 +78817,7 @@ const GUIDE_PAGES = [
 // ── Version du guide ──
 // KYF_GUIDE_VERSION : numéro du guide (1.0, 1.1...), à incrémenter à chaque mise à jour du contenu.
 // KYF_GUIDE_POUR : numéro de version de KYF que le guide décrit (ex. 2.8.6.12). À mettre à jour en même temps, après avoir relu les changelogs depuis cette version.
-const KYF_GUIDE_VERSION = '1.50';
+const KYF_GUIDE_VERSION = '1.51';
 const KYF_GUIDE_POUR = '2.16.0.76';    // dernière version relue à la main ; l'affichage, lui, suit automatiquement la version de Keep Your Folio
 function kyfGuideVersionLine_(){
   let site = ''; try{ site = (document.getElementById('versionBadge') || {}).textContent || ''; }catch(e){}
@@ -85497,10 +85775,25 @@ document.addEventListener('DOMContentLoaded', function(){
 // Pour annoncer une nouveauté : AJOUTER EN TÊTE de KYF_NOUVEAUTES.annonces une annonce { id, date (AAAA-MM-JJ), items }. Pas d'annonce = rien d'affiché, quel que soit le nombre de pushes.
 // Chaque utilisateur voit une seule fois les annonces qu'il n'a pas encore vues (les plus récentes d'abord, 5 au plus, 7 jours au plus). Un nouvel utilisateur (écran de bienvenue pas encore vu) ne voit rien : tout est nouveau pour lui.
 const KYF_NOUVEAUTES = {
-  badge: ['jrnact', 'jrnmasq', 'vercont', 'fraishist', 'fraisnet', 'fraisparts', 'cfcash', 'fraisrap', 'divdest', 'selfx', 'objclair', 'recherche', 'decor', 'avplus', 'mesure', 'avfraisfonds', 'avdivfe', 'avposnav', 'objpru', 'voileoff', 'voile', 'calm', 'fraismandat', 'plp', 'veillephoto', 'divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
+  badge: ['multifen', 'prucourbe', 'fenetres', 'jrnact', 'jrnmasq', 'vercont', 'fraishist', 'fraisnet', 'fraisparts', 'cfcash', 'fraisrap', 'divdest', 'selfx', 'objclair', 'recherche', 'decor', 'avplus', 'mesure', 'avfraisfonds', 'avdivfe', 'avposnav', 'objpru', 'voileoff', 'voile', 'calm', 'fraismandat', 'plp', 'veillephoto', 'divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-25k', date: '2026-12-25', items: [
+      { titre: 'Boutons de fenêtre dans le coin', version: '2.52.2.00', important: false, texte: 'Réduire, côte à côte et fermer sont en haut à droite. Côte à côte montre un aperçu de l’écran.' }
+    ] },
+    { id: 'a-2026-12-25j', date: '2026-12-25', items: [
+      { titre: 'Fenêtres : deux à la fois', version: '2.52.1.00', important: true, texte: 'À la troisième, choisissez : réduire, remplacer ou annuler. Plus de limite de fenêtres réduites.' }
+    ] },
+    { id: 'a-2026-12-25i', date: '2026-12-25', items: [
+      { titre: 'Deux fenêtres côte à côte', version: '2.52.0.00', important: true, texte: 'En haut d’une fenêtre, à côté du trait : deux moitiés, ou une grande et une petite.' }
+    ] },
+    { id: 'a-2026-12-25h', date: '2026-12-25', items: [
+      { titre: 'Historique et calcul du PRU', version: '2.51.0.00', important: true, texte: 'Cliquez sur la courbe Tendance d’un titre ou d’une crypto : deux onglets en haut de la fenêtre.' }
+    ] },
+    { id: 'a-2026-12-24g', date: '2026-12-24', items: [
+      { titre: 'Réduire et épingler les fenêtres', version: '2.50.4.00', important: true, texte: 'Opération, Import, Assurance vie, Immobilier, Livret… : le trait à côté de la croix range la fenêtre en bas. Un clic droit sur son icône l’épingle (3 maximum).' }
+    ] },
     { id: 'a-2026-12-24f', date: '2026-12-24', items: [
-      { titre: 'Corriger une opération du téléphone', version: '2.22.3.00', texte: 'Opérations du téléphone, les trois points d’une ligne : modifier ou supprimer. C’est suivi sur le téléphone.' }
+      { titre: 'Corriger une opération du téléphone', version: '2.22.3.00', important: true, texte: 'Opérations du téléphone, les trois points d’une ligne : modifier ou supprimer. C’est suivi sur le téléphone.' }
     ] },
     { id: 'a-2026-12-24e', date: '2026-12-24', items: [
       { titre: 'Masquer une ligne du journal', version: '2.22.2.01', texte: 'Opérations du téléphone : les trois points d’une ligne, « Masquer la ligne ». C’est suivi sur le téléphone. « Restaurer » est sous la liste.' }
@@ -85509,7 +85802,7 @@ const KYF_NOUVEAUTES = {
       { titre: 'Recherche de mise à jour en continu', version: '2.22.1.00', texte: 'Informations, « Chercher une mise à jour » : un clic cherche pendant 2 minutes.' }
     ] },
     { id: 'a-2026-12-24c', date: '2026-12-24', items: [
-      { titre: 'Ajouter l’historique des frais', version: '2.22.0.00', texte: 'Menu ⋯ du contrat, « Frais prélevés » : onglet « Importer mon historique ».' }
+      { titre: 'Ajouter l’historique des frais', version: '2.22.0.00', important: true, texte: 'Menu ⋯ du contrat, « Frais prélevés » : onglet « Importer mon historique ».' }
     ] },
     { id: 'a-2026-12-24b', date: '2026-12-24', items: [
       { titre: 'Frais déjà déduits de la valeur', version: '2.21.5.14', texte: 'Page Assurance vie, journal du contrat, « Frais par fonds » : case « Ma valeur tient déjà compte de ces frais ».' }
@@ -85518,7 +85811,7 @@ const KYF_NOUVEAUTES = {
       { titre: 'Frais prélevés en parts', version: '2.21.5.09', texte: 'Page Assurance vie, journal du contrat, « Frais par fonds » : case « Parts retirées ».' }
     ] },
     { id: 'a-2026-12-23i', date: '2026-12-24', items: [
-      { titre: 'Espèces sur les plateformes de crowdfunding', version: '2.21.5.00', texte: 'Page Crowdfunding, case « Espèces » : un solde par plateforme.' }
+      { titre: 'Espèces sur les plateformes de crowdfunding', version: '2.21.5.00', important: true, texte: 'Page Crowdfunding, case « Espèces » : un solde par plateforme.' }
     ] },
     { id: 'a-2026-12-23h', date: '2026-12-23', items: [
       { titre: 'Rappel des frais à saisir', version: '2.21.4.00', texte: 'Page Assurance vie, menu ⋯ du contrat, « Frais prélevés » : case à cocher.' }
@@ -86114,7 +86407,7 @@ function kyfAvisPromoOn_(){
 // Une pastille NOUVEAU ne vit que 48 heures après la date de sortie de sa fonction (ou jusqu'à ce qu'on ouvre le bouton concerné).
 // Chaque clé de KYF_NOUVEAUTES.badge DOIT avoir sa date ici ; sans date, la pastille est éteinte (un utilisateur ne doit jamais voir un arc-en-ciel de NOUVEAU).
 const KYF_NEW_BADGE_HOURS = 48;
-const KYF_NEW_BADGE_DATES = { jrnact:'2026-12-24', jrnmasq:'2026-12-24', vercont:'2026-12-24', fraishist:'2026-12-24', fraisnet:'2026-12-24', fraisparts:'2026-12-24', cfcash:'2026-12-24', fraisrap:'2026-12-23', divdest:'2026-12-23', selfx:'2026-12-23', objclair:'2026-12-23', recherche:'2026-12-23', decor:'2026-12-23', avplus:'2026-12-22', mesure:'2026-12-22', avposnav:'2026-12-19', objpru:'2026-12-19', voileoff:'2026-12-17', voile:'2026-12-17', calm:'2026-12-17', fraismandat:'2026-12-16', plp:'2026-12-15', veillephoto:'2026-12-12', divav:'2026-12-12', cryptend:'2026-12-12', tendsize:'2026-12-12', cashmvtpme:'2026-12-12', cashpme:'2026-12-12', tendlong:'2026-12-11', avrepeur:'2026-12-11', avrepjrn:'2026-12-11', vuedouble:'2026-12-09', ptscompte:'2026-12-09', shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
+const KYF_NEW_BADGE_DATES = { multifen:'2026-12-25', prucourbe:'2026-12-25', fenetres:'2026-12-24', jrnact:'2026-12-24', jrnmasq:'2026-12-24', vercont:'2026-12-24', fraishist:'2026-12-24', fraisnet:'2026-12-24', fraisparts:'2026-12-24', cfcash:'2026-12-24', fraisrap:'2026-12-23', divdest:'2026-12-23', selfx:'2026-12-23', objclair:'2026-12-23', recherche:'2026-12-23', decor:'2026-12-23', avplus:'2026-12-22', mesure:'2026-12-22', avposnav:'2026-12-19', objpru:'2026-12-19', voileoff:'2026-12-17', voile:'2026-12-17', calm:'2026-12-17', fraismandat:'2026-12-16', plp:'2026-12-15', veillephoto:'2026-12-12', divav:'2026-12-12', cryptend:'2026-12-12', tendsize:'2026-12-12', cashmvtpme:'2026-12-12', cashpme:'2026-12-12', tendlong:'2026-12-11', avrepeur:'2026-12-11', avrepjrn:'2026-12-11', vuedouble:'2026-12-09', ptscompte:'2026-12-09', shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
 function kyfNewBadgesExpire_(){
   try{
     const now = Date.now();
@@ -87161,6 +87454,8 @@ function openCashEdit(){
   kyfFormatAmountInput(fCcp);
   if(fPme) kyfFormatAmountInput(fPme);
   try{ kyfCashLinkedRender(); }catch(e){}
+  // 2.52.0.02 : on retient ce qui était affiché ; à l'enregistrement, seule une case modifiée est écrite (les espèces ont pu changer entre-temps dans une autre fenêtre)
+  [fPea, fCto, fCcp, fPme].forEach(f => { if(f) f.dataset.init = parseNum(f.value) || 0; });
   { const w = document.getElementById('cashEditCcpWarn'), d = kyfCashCcpDoublon();
     if(w){ if(d){ w.textContent = 'Doublon possible : vous avez déjà ' + d.comptes.length + ' compte(s) courant(s) liquide(s) dans Livrets (' + d.comptes.map(x=>x.banque||'?').join(', ') + '). Ils sont déjà comptés dans le cash : mettez ce champ à 0 si ce compte est le même, sinon gardez-le.'; w.style.display = 'block'; } else { w.textContent = ''; w.style.display = 'none'; } } }
   const stableDisplay = document.getElementById('cashEditStableDisplay');
@@ -87686,10 +87981,11 @@ function saveCashEdit(){
   const pea = parseNum(document.getElementById('cashEditPea').value);
   const cto = parseNum(document.getElementById('cashEditCto').value);
   const ccp = parseNum(document.getElementById('cashEditCcp').value);
-  setCashPea(pea);
-  { const _fp = document.getElementById('cashEditPme'); if(_fp) setCashPme(parseNum(_fp.value)); }
-  setCashCto(cto);
-  setCashCcp(ccp);
+  const change = id => { const f = document.getElementById(id); return !!f && (f.dataset.init === undefined || (parseNum(f.value) || 0) !== Number(f.dataset.init)); };
+  if(change('cashEditPea')) setCashPea(pea);
+  if(change('cashEditPme')) setCashPme(parseNum(document.getElementById('cashEditPme').value));
+  if(change('cashEditCto')) setCashCto(cto);
+  if(change('cashEditCcp')) setCashCcp(ccp);
   renderCashKPI();
   closeCashEdit();
 }
@@ -88834,6 +89130,78 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.2.04 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Deux fen&ecirc;tres : colonnes empil&eacute;es si &eacute;troit, hauts align&eacute;s, &laquo; Annuler &raquo; referme la troisi&egrave;me, sous 1100 px la seconde passe en ic&ocirc;ne.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.2.03 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Deux fen&ecirc;tres : le d&eacute;filement fonctionne des deux c&ocirc;t&eacute;s, l&rsquo;enveloppe Contact est masqu&eacute;e. Premi&egrave;res pages : contact sans boutons de fen&ecirc;tre.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.2.02 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; C&ocirc;te &agrave; c&ocirc;te : nouveau menu en deux volets, avec aper&ccedil;u de l&rsquo;&eacute;cran.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.2.01 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Courbes : la neige se met en pause pendant le survol. Fen&ecirc;tres : un second clic referme &laquo; C&ocirc;te &agrave; c&ocirc;te &raquo;, plus d&rsquo;infobulles sur les boutons du coin.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.2.00 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres : boutons dans le coin en haut &agrave; droite, ouverture plus rapide, fen&ecirc;tre active mieux visible, neige en pause derri&egrave;re deux fen&ecirc;tres.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.1.01 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; D&eacute;mo : la barre passe en haut et ne cache plus la page.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.1.00 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres : deux visibles au plus, choix &agrave; la troisi&egrave;me, contour sur la fen&ecirc;tre active, plus de limite de fen&ecirc;tres r&eacute;duites.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.0.05 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; C&ocirc;te &agrave; c&ocirc;te : un clic sur la forme ouvre avec la fen&ecirc;tre r&eacute;duite.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.0.04 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Page arriv&eacute;e &agrave; moiti&eacute; (apr&egrave;s une veille) : elle se recharge toute seule.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.0.03 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Deux fen&ecirc;tres : fermeture et &Eacute;chap corrig&eacute;es ; Esp&egrave;ces et Livret n'&eacute;crasent plus un solde chang&eacute; entre-temps.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.0.01 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; La notification &laquo; Quoi de neuf &raquo; ne passe plus sur les fen&ecirc;tres ouvertes.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.52.0.00 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres : deux c&ocirc;te &agrave; c&ocirc;te, en deux moiti&eacute;s ou une grande et une petite (ordinateur).</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.51.1.02 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Premier lancement : l'&eacute;tape 3 tient &agrave; l'&eacute;cran, et les derni&egrave;res nouveaut&eacute;s sont dans &laquo; Les infos importantes &raquo;.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.51.1.01 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Th&egrave;me sombre : hausse et baisse plus lisibles dans les bulles des courbes.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.51.1.00 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Sauvegarde : l'export et l'import reprennent aussi vos r&eacute;glages d'affichage et les lignes masqu&eacute;es du journal.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.51.0.00 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tre Bourse : historique du PRU achat apr&egrave;s achat et calcul du PRU (simulation). Les QR codes envoient aussi vos achats au t&eacute;l&eacute;phone.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.4.06 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Op&eacute;rations du t&eacute;l&eacute;phone : suspendre ou reprendre un plan DCA demand&eacute; depuis l'application mobile.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.4.04 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Import r&eacute;duit : un import d'une autre page demande avant de remplacer celui en attente.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.4.03 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres r&eacute;duites : nom sous chaque ic&ocirc;ne, croix &agrave; droite, &eacute;pingle visible et message au clic droit.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.4.02 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Op&eacute;rations du t&eacute;l&eacute;phone : fen&ecirc;tre plus grande.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.4.01 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres : plus de fausse alerte apr&egrave;s enregistrement, limite de cinq et messages mieux g&eacute;r&eacute;s.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.4.00 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; R&eacute;duction : plan DCA, revenu, Nous contacter.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.3.00 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; R&eacute;duction : immobilier, SCPI, SCI, cr&eacute;dit, livret, esp&egrave;ces, or, autres biens, placements priv&eacute;s.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.2.00 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; R&eacute;duction : dividende, assurance vie, PEE, pr&ecirc;t crowdfunding, vente d&#39;un bien. Cinq fen&ecirc;tres r&eacute;duites au maximum.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.1.01 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres &eacute;pingl&eacute;es : sauvegard&eacute;es, avec ou sans Google.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.1.00 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres : &eacute;pingles, confirmation avant de fermer, &eacute;cran tactile, import Crowdfunding.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.0.09 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres : l'ic&ocirc;ne reprend sa place apr&egrave;s un clic.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.0.08 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres : les ic&ocirc;nes du bas ne passent plus sous ni sur une fen&ecirc;tre ouverte.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.0.07 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres : l'ic&ocirc;ne reste en bas, un clic ouvre, un autre r&eacute;duit.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.0.06 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Apr&egrave;s un rafra&icirc;chissement, les fen&ecirc;tres reviennent directement r&eacute;duites.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.0.05 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres r&eacute;duites : la page d&eacute;file de nouveau, survol plus doux entre les ic&ocirc;nes, chapitre 1 du guide compl&eacute;t&eacute;, l'import propose la liste de la page en cours.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.0.04 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres r&eacute;duites : nouvelles ic&ocirc;nes en verre, la fen&ecirc;tre glisse dans son ic&ocirc;ne.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.0.03 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres r&eacute;duites : elles restent en changeant de menu.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.0.02 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tres : bouton Agrandir retir&eacute;, plus d'infobulles, croix au survol rose.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.0.01 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Essai : les fen&ecirc;tres reviennent apr&egrave;s un rechargement de la page.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.0.00 &middot; 24/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Essai : les fen&ecirc;tres Op&eacute;ration, Import et T&eacute;l&eacute;phone se r&eacute;duisent.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.03 &middot; 24/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Journal : bouton Supprimer aussi sur les saisies du PC.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.02 &middot; 24/12/2026</div>
@@ -98737,6 +99105,8 @@ function saveLivret(){
     const idx = data.findIndex(d=>d.id===editId);
     if(idx>=0){
       item.tauxHistory = data[idx].tauxHistory || [];
+      // 2.52.0.02 : solde non touché = on garde le solde actuel (une autre fenêtre a pu le changer)
+      { const _i = document.getElementById('livSolde').dataset.init; if(_i !== undefined && solde === Number(_i)) item.solde = data[idx].solde; }
       if(dateWrapVisible && dateEffet){
         item.tauxHistory.push({ date: dateEffet, taux, plafond });
         item.tauxHistory.sort((a,b)=>a.date.localeCompare(b.date));
@@ -100021,6 +100391,7 @@ function editLivret(id){
   try{ kyfLivTiFill(item.titulaire); }catch(_){}
   livTypeSetValue(item.type);
   document.getElementById('livSolde').value    = item.solde;
+  document.getElementById('livSolde').dataset.init = parseNum(document.getElementById('livSolde').value) || 0;
   { const pi = document.getElementById('livPart'); if(pi) pi.value = item.type === 'Compte joint' ? Math.round(livPart(item)*100) : ''; }
   document.getElementById('livTaux').value     = item.taux;
   document.getElementById('livPlafond').value  = item.plafond||'';
@@ -107783,6 +108154,7 @@ function cfUpdateLogoPreview(){
 // hexadécimaux), puis en classant les morceaux de texte de la ligne (projet, entreprise, montant, taux, mensualité, date).
 let _cfImp = { rows: [], pf: '' };
 function cfImpOpen(){
+  if(window.kyfFenRouvrir && kyfFenRouvrir('cfImpModal')) return;
   _cfImp = { rows: [], pf: '' };
   document.getElementById('cfImpBody').style.display = 'none';
   document.getElementById('cfImpMsg').style.display = 'none';
@@ -118804,6 +119176,7 @@ function kyfAvPosDupIdx(positions, q){
 function avPosDupLive(){
   const w = document.getElementById('avPosDupWarn'); if(!w) return;
   const m = document.getElementById('avPosModal');
+  if(m && m.hasAttribute('data-kyf-reduit')) return;
   if(!m || m.style.display === 'none' || document.getElementById('avPosEditIdH').value || _avPosReplaceId){ w.style.display = 'none'; return; }
   const type = document.getElementById('avPosType').value;
   let ticker = String((document.getElementById('avPosTicker')||{}).value||'').trim().toUpperCase();
@@ -119078,14 +119451,14 @@ async function deleteAV(id){
 
 // Bouton PRÉCÉDENT du pop up contrat : revient à la recherche de contrat (efface la sélection ou quitte la saisie manuelle)
 // Depuis « Modifier le contrat » : enregistre les modifications puis ouvre l'import avec ce contrat déjà choisi
-function avEditImport(){
+async function avEditImport(){
   const id = (document.getElementById('avEditId')||{}).value;
   if(!id) return;
   saveAV();
   const c = avLoad().find(x => x.id === id);
   if(!c) return;
   const type = c.type === 'av' ? 'av' : 'per';
-  openImportRelevé('av-per');
+  if(await openImportRelevé('av-per', { neuf:true }) === false) return;
   importGoToStep2(type);
   setTimeout(() => {
     const d = document.getElementById('importDest');
@@ -119654,10 +120027,10 @@ function kyfAvAskImport(c){
   ov.addEventListener('click', e => { if(e.target === ov) close(); });
   ov.addEventListener('keydown', e => { if(e.key === 'Escape'){ e.stopPropagation(); close(); } });
   document.getElementById('kyfAvAskNo').onclick = close;
-  document.getElementById('kyfAvAskYes').onclick = () => {
+  document.getElementById('kyfAvAskYes').onclick = async () => {
     close();
     const type = c.type === 'av' ? 'av' : 'per';
-    openImportRelevé('av-per');
+    if(await openImportRelevé('av-per', { neuf:true }) === false) return;
     importGoToStep2(type);
     setTimeout(() => {
       const d = document.getElementById('importDest');
@@ -234020,7 +234393,7 @@ function recuClair(pq){
 function sNum(v){ return String(v == null ? '' : v).replace('.', ','); }
 function eur(c){ return (typeof fmt === 'function' ? fmt(c / 100, 2) : (c / 100).toFixed(2)) + ' €'; }
 function hors(o){ return !!(o.devise && o.devise !== 'EUR') && o.type !== 'etranger_nouveau' && o.type !== 'etranger_valeur'; }   // un avoir à l’étranger reste dans sa devise : ce n’est pas une opération à convertir
-function montantTxt(o){ if(o.type === 'plan_prog'){ try{ var _pl = avPgLoad().filter(function(r){ return r.id === o.plan_id; })[0]; return (o.action === 'pause' ? 'Suspendre' : 'Reprendre') + (_pl ? ' le plan de ' + eur(Math.round(_pl.montant * 100)) + ' par mois' : ' le plan'); }catch(e){ return o.action === 'pause' ? 'Suspendre le plan' : 'Reprendre le plan'; } } if(o.type === 'ticker_chg') return String(o.ticker || '') + ' \u2192 ' + String(o.nouveau || ''); if(o.type === 'position_corr') return String(o.qty).replace('.', ',') + ' × PRU ' + String(o.prix).replace('.', ',') + ' €'; if(o.type === 'fe_releve') return eur(o.valeur_c) + (o.mouv_c ? ' · mouvement ' + (o.mouv_c > 0 ? '+' : '') + eur(o.mouv_c) : ''); if(o.type === 'livret_precaution') return o.precaution ? 'Compte comme épargne de précaution' : 'Ne compte plus comme épargne de précaution'; if(o.type === 'livret_taux') return 'Taux ' + String(o.taux).replace('.', ',') + ' %' + (o.plafond != null ? ' · plafond ' + o.plafond + ' €' : ''); if(o.type === 'renommage') return String(o.ancien || '') + ' → ' + String(o.nouveau || ''); if(o.type === 'alerte_seuils') return 'ETF ' + o.seuil_etf + ' % · actions ' + o.seuil_action + ' % · crypto ' + o.seuil_crypto + ' %'; if(o.type === 'alerte_cible') return (o.suppr ? 'Suppression · ' : '') + (o.sens === 'up' ? '≥ ' : '≤ ') + o.prix + ' €'; if(o.type === 'perecol_fonds') return (o.suppr ? 'Retrait · ' : '') + String(o.nom || o.isin || '') + (!o.suppr && o.parts > 0 ? ' · ' + String(o.parts).replace('.', ',') + ' parts' + (o.invest_c > 0 ? ' · investi ' + eur(o.invest_c) : '') : ''); if(o.type === 'groupe_projet') return (o.suppr ? 'Suppression · ' : '') + String(o.nom || '') + ((o.lignes || []).length ? ' · ' + o.lignes.length + ' ligne' + (o.lignes.length > 1 ? 's' : '') : ''); return (hors(o) || o.type === 'etranger_nouveau' || o.type === 'etranger_valeur') ? (o.montant_c / 100).toFixed(2).replace('.', ',') + ' ' + o.devise : eur(o.montant_c); }
+function montantTxt(o){ if(o.type === 'plan_prog' && o.dca) return (o.action === 'pause' ? 'Suspendre le plan DCA' : 'Reprendre le plan DCA'); if(o.type === 'plan_prog'){ try{ var _pl = avPgLoad().filter(function(r){ return r.id === o.plan_id; })[0]; return (o.action === 'pause' ? 'Suspendre' : 'Reprendre') + (_pl ? ' le plan de ' + eur(Math.round(_pl.montant * 100)) + ' par mois' : ' le plan'); }catch(e){ return o.action === 'pause' ? 'Suspendre le plan' : 'Reprendre le plan'; } } if(o.type === 'ticker_chg') return String(o.ticker || '') + ' \u2192 ' + String(o.nouveau || ''); if(o.type === 'position_corr') return String(o.qty).replace('.', ',') + ' × PRU ' + String(o.prix).replace('.', ',') + ' €'; if(o.type === 'fe_releve') return eur(o.valeur_c) + (o.mouv_c ? ' · mouvement ' + (o.mouv_c > 0 ? '+' : '') + eur(o.mouv_c) : ''); if(o.type === 'livret_precaution') return o.precaution ? 'Compte comme épargne de précaution' : 'Ne compte plus comme épargne de précaution'; if(o.type === 'livret_taux') return 'Taux ' + String(o.taux).replace('.', ',') + ' %' + (o.plafond != null ? ' · plafond ' + o.plafond + ' €' : ''); if(o.type === 'renommage') return String(o.ancien || '') + ' → ' + String(o.nouveau || ''); if(o.type === 'alerte_seuils') return 'ETF ' + o.seuil_etf + ' % · actions ' + o.seuil_action + ' % · crypto ' + o.seuil_crypto + ' %'; if(o.type === 'alerte_cible') return (o.suppr ? 'Suppression · ' : '') + (o.sens === 'up' ? '≥ ' : '≤ ') + o.prix + ' €'; if(o.type === 'perecol_fonds') return (o.suppr ? 'Retrait · ' : '') + String(o.nom || o.isin || '') + (!o.suppr && o.parts > 0 ? ' · ' + String(o.parts).replace('.', ',') + ' parts' + (o.invest_c > 0 ? ' · investi ' + eur(o.invest_c) : '') : ''); if(o.type === 'groupe_projet') return (o.suppr ? 'Suppression · ' : '') + String(o.nom || '') + ((o.lignes || []).length ? ' · ' + o.lignes.length + ' ligne' + (o.lignes.length > 1 ? 's' : '') : ''); return (hors(o) || o.type === 'etranger_nouveau' || o.type === 'etranger_valeur') ? (o.montant_c / 100).toFixed(2).replace('.', ',') + ' ' + o.devise : eur(o.montant_c); }
 // Le compte cité par l'opération existe-t-il encore dans KYF ? (vérifiable pour les comptes titres et les contrats AV / PER)
 function compteManquant(o){
   if(!o.compte_id) return false;
@@ -234063,7 +234436,7 @@ function surveiller(modalId, test, fin){
   var t0 = Date.now(), vu = false;
   _watch = setInterval(function(){
     var m = document.getElementById(modalId);
-    var ouvert = !!(m && m.style.display !== 'none' && m.offsetParent !== null || m && getComputedStyle(m).display !== 'none');
+    var ouvert = !!(m && (m.hasAttribute('data-kyf-reduit') || m.style.display !== 'none' && m.offsetParent !== null || getComputedStyle(m).display !== 'none'));
     if(ouvert){ vu = true; return; }
     if(vu || Date.now() - t0 > 2500){ clearInterval(_watch); _watch = null; fin(test()); }
   }, 450);
@@ -234545,10 +234918,11 @@ if(!KYF_MOB_DEV){
 }
 function ouvrir(){
   if(KYF_MOB_DEV) return;
+  if(window.kyfFenRouvrir && kyfFenRouvrir('kyfMobModal')) return;
   if(document.getElementById('kyfMobModal')) { rouvrirPanneau(); return; }
   var ov = el('div', 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000003'); ov.id = 'kyfMobOverlay';
   ['click','contextmenu','wheel','touchmove'].forEach(function(ev){ ov.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); }, { passive:false }); });
-  var m = el('div', "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(980px,96vw);height:min(700px,92vh);z-index:10000004;background:var(--bg2);border:1px solid var(--border2);border-radius:16px;font-family:'Inter',sans-serif;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5)");
+  var m = el('div', "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(96vw,1095px,calc(820px + 16.2vw));height:min(92vh,max(700px,58.5vh));z-index:10000004;background:var(--bg2);border:1px solid var(--border2);border-radius:16px;font-family:'Inter',sans-serif;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5)");
   m.id = 'kyfMobModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Opérations du téléphone');
   m.addEventListener('contextmenu', function(e){ if(!(e.target && e.target.closest && e.target.closest('textarea,input'))) e.preventDefault(); });
   m.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ e.stopPropagation(); fermer(); } });
@@ -235159,7 +235533,7 @@ function rendu(){
       if(_filtre === 'tout' && x.etat !== 'attente') return;
       var o = x.op, row = el('div', 'display:flex;align-items:center;gap:14px;padding:14px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--text)');
       var info = el('div', 'flex:1;min-width:0');
-      var l1 = (LIB[o.type] || o.type) + (o.nom ? ' · ' + o.nom : (o.type === 'frais_av' && o.source ? ' · ' + o.source : '')) + (o.ticker ? ' (' + o.ticker + ')' : '');   // 2.19.0.17 : les frais montrent la ligne prélevée, pas seulement le contrat
+      var l1 = (o.type === 'plan_prog' && o.dca ? 'Plan DCA' : (LIB[o.type] || o.type)) + (o.nom ? ' · ' + o.nom : (o.type === 'frais_av' && o.source ? ' · ' + o.source : '')) + (o.ticker ? ' (' + o.ticker + ')' : '');   // 2.19.0.17 : les frais montrent la ligne prélevée, pas seulement le contrat
       info.appendChild(el('div', 'font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', l1));
       info.appendChild(el('div', 'color:var(--text3);font-size:10px;margin-top:2px', o.date + ' · ' + o.enveloppe + (o.compte ? ' · ' + o.compte : '') + (o.titulaire ? ' · ' + o.titulaire : '') + (x.ecart ? ' · montant à vérifier' : '')));
       var al = (x.alertes || []).concat(x.etat === 'attente' ? diag(o) : []);
@@ -235844,10 +236218,15 @@ function snapBuild(){
   D['kyf-mobile-ids'] = ids().slice(-600);   // 2.21.3.04 : saisies du téléphone déjà enregistrées ici, pour qu'il ne les compte pas deux fois
   D['kyf-famille'] = snapPick(snapLire('kyf-famille'), ['id','prenom']);
   var cr = snapLire('pea-crypto-v1'), cl = (typeof cryptoState !== 'undefined' && cryptoState && Array.isArray(cryptoState.positions) && cryptoState.positions.length) ? cryptoState.positions : (cr && cr.positions);
-  D['pea-crypto-v1'] = { positions: snapPick(cl, ['symbol','nom','qte','pru']) };
+  D['pea-crypto-v1'] = { positions: snapPick(cl, ['symbol','ticker','nom','qte','pru']) };
+  try{ var co = (cr && cr.operations) || []; if(Array.isArray(co) && co.length) D['pea-crypto-v1'].operations = snapPick(co.filter(function(o){ return o && !o.historique; }).slice(-1500), ['id','date','type','ticker','nom','ticker2','nom2','qte','qte2','cours','montant','valeur','sens','frais']); }catch(e){}
   try{ var rz = (typeof kyfCryRealiseCompute === 'function') ? kyfCryRealiseCompute() : null; if(rz && rz.n > 0) D['pea-crypto-v1'].realise = { investi: rz.investi, recupere: rz.recupere, resultat: rz.resultat, rows: snapPick(rz.rows.slice(0, 300), ['id','date','nom','investi','recupere','resultat']) }; }catch(e){}   // ventes réalisées : lues par Keep Your Folio Mobile
   var ci = snapLire('kyf-ct-info'); if(ci && typeof ci === 'object' && !Array.isArray(ci)) D['kyf-ct-info'] = ci;
-  D['kyf-etf-transactions'] = snapPick((snapLire('kyf-etf-transactions') || []).filter(function(t){ return t && t.type === 'vente' && (typeof t.gainNet === 'number' || (t.pru > 0 && t.qty > 0)); }), ['id','type','date','gainNet','assetClass','nom','ticker','qty','pru','net','enveloppe','compte']);
+  // 2.51.0.00 : en plus des ventes (gains réalisés), les achats et ventes des titres encore détenus, pour l'historique du PRU sur le téléphone
+  { var _tu = function(v){ return String(v || '').toUpperCase(); }, _det = {}; D['pea-positions'].forEach(function(x){ if(x.ticker && n(x.qty) > 0) _det[_tu(x.ticker)] = 1; });
+    var _tx = (snapLire('kyf-etf-transactions') || []).filter(function(t){ return t && ((t.type === 'vente' && (typeof t.gainNet === 'number' || (t.pru > 0 && t.qty > 0))) || ((t.type === 'achat' || t.type === 'vente') && t.assetClass !== 'or' && _det[_tu(t.ticker)])); });
+    D['kyf-etf-transactions'] = snapPick(_tx.slice(-3000), ['id','type','date','gainNet','assetClass','nom','ticker','qty','prix','frais','pru','net','enveloppe','compte']); }
+  { var _sp = snapLire('kyf-splits-v1'); if(Array.isArray(_sp) && _sp.length) D['kyf-splits-v1'] = snapPick(_sp, ['ticker','env','date','ratio','contratId']); }
   D['kyf-recurrents'] = snapPick(snapLire('kyf-recurrents'), ['type','cat','amount','freq','excludeMois']);
   try{ ['kyf-perecol-watch','kyf-perecol-pos','kyf-perecol-inv','kyf-perecol-names'].forEach(function(k){ var v = snapLire(k); if(v && typeof v === 'object' && (Array.isArray(v) ? v.length : Object.keys(v).length)) D[k] = v; }); }catch(e){}
   D['kyf-autres'] = snapPick(snapLire('kyf-autres'), ['id','nom','type','valeur','achat','inclus']);
@@ -236028,7 +236407,7 @@ function maMotif(o){
   }
   if(o.type === 'etranger_nouveau' || o.type === 'etranger_valeur') return '';
   if(o.type === 'fe_releve'){ var cf = avContratDe(o); return cf ? '' : 'Contrat introuvable dans Keep Your Folio.'; }
-  if(o.type === 'plan_prog'){ try{ var _p = avPgLoad().filter(function(r){ return r.id === o.plan_id; })[0]; if(!_p) return 'Plan introuvable dans Keep Your Folio.'; if(o.action === 'reprise' && (_p.arret || _p.fin)) return 'Ce plan est terminé ou arrêté, il ne peut pas être repris.'; if(o.action === 'pause' && !_p.actif) return 'Ce plan est déjà suspendu.'; if(o.action === 'reprise' && _p.actif) return 'Ce plan est déjà actif.'; return ''; }catch(e){ return 'Plan introuvable dans Keep Your Folio.'; } }
+  if(o.type === 'plan_prog' && o.dca){ return planDcaMotif(o); }   if(o.type === 'plan_prog'){ try{ var _p = avPgLoad().filter(function(r){ return r.id === o.plan_id; })[0]; if(!_p) return 'Plan introuvable dans Keep Your Folio.'; if(o.action === 'reprise' && (_p.arret || _p.fin)) return 'Ce plan est terminé ou arrêté, il ne peut pas être repris.'; if(o.action === 'pause' && !_p.actif) return 'Ce plan est déjà suspendu.'; if(o.action === 'reprise' && _p.actif) return 'Ce plan est déjà actif.'; return ''; }catch(e){ return 'Plan introuvable dans Keep Your Folio.'; } }
   if(o.type === 'livret_precaution'){ try{ return livLoad().some(function(x){ return String(x.id) === String(o.compte_id); }) ? '' : 'Livret introuvable dans Keep Your Folio.'; }catch(e){ return 'Livret introuvable dans Keep Your Folio.'; } }
   if(o.type === 'alerte_seuils' || o.type === 'alerte_cible' || o.type === 'groupe_projet' || o.type === 'perecol_fonds') return '';
   if(hors(o)) return 'Devise étrangère : Keep Your Folio compte en euros.';
@@ -237302,6 +237681,7 @@ function avVersAnnuler(ref){
 // Annule ce qui a été appliqué (suppression ou avant une modification). Retourne true si fait, false si introuvable (déjà supprimé sur le PC)
 function maAnnuler(ref){
   try{
+    if(ref.k === 'dcaplan'){ planDcaPoser(ref.dca, ref.id, !ref.actif); return true; }
     if(ref.k === 'trans'){
       var all = etfTransLoad(), i = all.findIndex(function(t){ return String(t.id) === String(ref.id); }); if(i < 0) return false;
       var tx = all[i], next = all.slice(); next.splice(i, 1); etfTransSave(next); kyfTradeRevert(tx);
@@ -237522,7 +237902,33 @@ function soldeCorrAnnuler(ref){
     return true;
   }catch(e){ return false; }
 }
+function planDcaTrouver(o){
+  if(o.dca === 'av'){ return avDCALoad().filter(function(r){ return r.id === o.plan_id; })[0] || null; }
+  try{ dcaLoad(); }catch(e){}
+  return _dcaPlans.filter(function(r){ return String(r.id) === o.plan_id; })[0] || null;
+}
+function planDcaMotif(o){
+  var r = planDcaTrouver(o); if(!r) return 'Plan DCA introuvable dans Keep Your Folio.';
+  var on = r.actif !== false;
+  if(o.action === 'pause' && !on) return 'Ce plan est déjà suspendu.';
+  if(o.action === 'reprise' && on) return 'Ce plan est déjà actif.';
+  return '';
+}
+function planDcaAppliquer(o){
+  try{
+    var m = planDcaMotif(o); if(m) return { err:m };
+    var actif = o.action === 'reprise';
+    planDcaPoser(o.dca, o.plan_id, actif);
+    return { ok:true, ref:{ k:'dcaplan', dca:o.dca, id:o.plan_id, actif:actif } };
+  }catch(e){ return { err:'Erreur : ' + String(e && e.message || e).slice(0, 80) }; }
+}
+function planDcaPoser(dca, id, actif){
+    if(dca === 'av'){ var l = avDCALoad(); l.forEach(function(r){ if(r.id === id) r.actif = actif; }); avDCASave(l); try{ avDCARenderList(); }catch(e){} }
+    else { try{ dcaLoad(); }catch(e){} _dcaPlans.forEach(function(r){ if(String(r.id) === id) r.actif = actif; }); dcaSave(); }
+    try{ renderDCA(); }catch(e){}
+}
 function planProgAppliquer(o){
+  if(o.dca) return planDcaAppliquer(o);
   try{
     var l = avPgLoad(), r = l.filter(function(x){ return x.id === o.plan_id; })[0];
     if(!r) return { err:'Plan introuvable dans Keep Your Folio PC.' };
@@ -238018,7 +238424,7 @@ setInterval(function(){ try{ if(!document.hidden) cbSync(); }catch(e){} }, 90000
   });
 })();
 window.KYFMobile = { pop: popOuvrir, _zero: repartirZero, _migEv: scpiAvLoyersMigreEv_, _sh: _sh, _maj: maj, open: ouvrir, envoyer: envoyerOuvrir, _snap: snapBuild, _appliquer: maAppliquer, _annuler: maAnnuler, _motif: maMotif, count: nbAttente, sheetCheck: function(){ return shVerif(false); }, auto: maAuto,
-  _test: { maAuto: maAuto, maLire: maLire, maMotif: maMotif, shLire: shLire, shVerif: shVerif, shImporter: shImporter, sh: _sh, qrPrep: qrPrep, qrChunks: qrChunks, crc32: crc32, chiffrer: chiffrer, dechiffrer: dechiffrer, checkPaquet: checkPaquet, enveloppeOk: enveloppeOk, importer: importer, queue: queue, recuClair: recuClair, TYPES: TYPES, valider: valider, ignorer: ignorer, renomAppliquer: renomAppliquer } };
+  _test: { autoAppliquer: autoAppliquer, maAnnuler: maAnnuler, maAuto: maAuto, maLire: maLire, maMotif: maMotif, shLire: shLire, shVerif: shVerif, shImporter: shImporter, sh: _sh, qrPrep: qrPrep, qrChunks: qrChunks, crc32: crc32, chiffrer: chiffrer, dechiffrer: dechiffrer, checkPaquet: checkPaquet, enveloppeOk: enveloppeOk, importer: importer, queue: queue, recuClair: recuClair, TYPES: TYPES, valider: valider, ignorer: ignorer, renomAppliquer: renomAppliquer } };
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', maj); else setTimeout(maj, 0);
 setTimeout(function(){ try{ shVerif(false); }catch(e){} }, 12000);
 window.kyfMaAuto = maAuto;
@@ -238251,8 +238657,19 @@ document.addEventListener('visibilitychange', function(){ try{ if(!document.hidd
     return (SPR[k] = c);
   }
   function flocon(p){ return p.r < 1.7 ? 0 : p.r < 2.2 ? 1 : (p.d0 > 3 ? 2 : 3); }
+  var enPause = false;
+  var pFen = false, pCourbe = false, tCourbe = 0;
+  function pauser(){ var v = pFen || pCourbe; if(v === enPause) return; enPause = v; if(!v && on){ avantT = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(boucle); } }
+  window.kyfSnowPause = function(v){ pFen = !!v; pauser(); };
+  // 2.52.2.01 : en pause aussi pendant qu'on suit une courbe, pour laisser la machine à la courbe
+  function survolCourbe(e){
+    var g = e.target && e.target.closest && e.target.closest('svg,canvas');
+    if(g && g.getBoundingClientRect().width >= 80){ clearTimeout(tCourbe); tCourbe = 0; pCourbe = true; pauser(); }
+    else if(pCourbe && !tCourbe) tCourbe = setTimeout(function(){ tCourbe = 0; pCourbe = false; pauser(); }, 800);
+  }
   function boucle(t){
     if(!on) return;
+    if(enPause){ raf = 0; return; }
     var dt = avantT ? Math.min(3, Math.max(0, (t - avantT) / 16.67)) : 1; avantT = t || 0;   // même vitesse sur un écran 60 ou 120 Hz
     if(!document.hidden){
       if(Date.now() < suivi) dessiner();
@@ -238286,13 +238703,13 @@ document.addEventListener('visibilitychange', function(){ try{ if(!document.hidd
     cv = document.createElement('canvas'); cv.id = 'kyfSnowCv'; cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:150'; document.body.appendChild(cv); cx = cv.getContext('2d');
     layer = document.createElement('div'); layer.id = 'kyfSnowLayer'; layer.setAttribute('aria-hidden', 'true'); layer.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;overflow-x:clip;overflow-y:visible;pointer-events:none;z-index:151'; document.body.appendChild(layer);
     taille(); window.addEventListener('resize', taille); document.addEventListener('scroll', planif, true); document.addEventListener('click', balayer, true);
-    document.addEventListener('mouseover', survolKpi, true); document.addEventListener('mouseout', survolKpi, true);
-    raf = requestAnimationFrame(boucle); dessiner(); surveillerBarre(); window._kyfSnowTimer = setInterval(function(){ if(on && !document.hidden) dessiner(); }, 1500);
+    document.addEventListener('mouseover', survolKpi, true); document.addEventListener('mouseover', survolCourbe, true); document.addEventListener('mouseout', survolKpi, true);
+    raf = requestAnimationFrame(boucle); dessiner(); surveillerBarre(); window._kyfSnowTimer = setInterval(function(){ if(on && !enPause && !document.hidden) dessiner(); }, 1500);
   }
   function arreter(){
     if(!on) return; on = false; cancelAnimationFrame(raf); clearInterval(window._kyfSnowTimer);
     window.removeEventListener('resize', taille); document.removeEventListener('scroll', planif, true); document.removeEventListener('click', balayer, true);
-    document.removeEventListener('mouseover', survolKpi, true); document.removeEventListener('mouseout', survolKpi, true);
+    document.removeEventListener('mouseover', survolKpi, true); document.removeEventListener('mouseover', survolCourbe, true); clearTimeout(tCourbe); tCourbe = 0; pCourbe = false; pauser(); document.removeEventListener('mouseout', survolKpi, true);
     if(sbObs){ sbObs.disconnect(); sbObs = null; } clearTimeout(sbT); chutes = [];
     if(cv) cv.remove(); if(layer) layer.remove(); cv = layer = null; fl = []; caps = new WeakMap();
   }
@@ -238536,5 +238953,634 @@ function kyfAcctGo(a){
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kyfAcctFill); else kyfAcctFill();
 </script>
+<script>
+/* 2.50.0.00 (page Test) : fenêtres réductibles. Une fenêtre réduite est seulement cachée : ce qui est saisi reste en place. La barre n'existe que s'il y a une fenêtre réduite. */
+(function(){
+  var F = [
+    { id:'modalAddTransaction', court:'Opération', ids:['modalAddTransaction'], carte:function(e){ return e.firstElementChild; }, nom:function(){ var t = document.getElementById('transModalTitle'); return t ? t.textContent.replace(/^\s*\+\s*/, '').trim() : 'Opération'; }, ic:'<path d="M12 5v14M5 12h14"/>', titre:'Opération', ouvrir:function(){ openAddTransaction('achat'); },
+      saisi:function(){ return ['Ticker','Nom','Qty','Prix','Frais'].some(function(k){ var el = document.getElementById('transInput' + k); return !!el && el.value !== ''; }); } },
+    { id:'importRelevéModal', court:'Relevé', ids:['importRelevéModal', 'importRelevéOverlay'], nom:function(){ return 'Importer un relevé'; }, ic:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>', titre:'Importer un relevé', ouvrir:function(){ openImportRelevé(); },
+      saisi:function(){ var el = document.getElementById('importStep2'); var enCours = false; try{ enCours = _importResolutionInProgress; }catch(x){} return !enCours && !!el && el.style.display !== 'none'; } },
+    { id:'kyfMobModal', court:'Téléphone', ids:['kyfMobModal', 'kyfMobOverlay'], nom:function(){ return 'Opérations du téléphone'; }, ic:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>', titre:'Opérations du téléphone', ouvrir:function(){ window.KYFMobile.open(); } },
+    { id:'cfImpModal', court:'Import prêts', ids:['cfImpModal', 'cfImpOverlay'], nom:function(){ return 'Prêts crowdfunding'; }, titre:'Import crowdfunding', ic:'<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a6 6 0 0 1 3 6"/>', ouvrir:function(){ cfImpOpen(); },
+      saisi:function(){ var el = document.getElementById('cfImpBody'); return !!el && el.style.display !== 'none'; } },
+    // lot 1 (2.50.1.01)
+    { id:'divModal', court:'Dividende', ids:['divModal', 'divOverlay'], nom:function(){ return 'Dividende'; }, titre:'Dividende', ic:'<circle cx="12" cy="12" r="9"/><path d="M15 9a4 4 0 1 0 0 6M7 11h6M7 13h5"/>', ouvrir:function(){ openAddDividende(); } },
+    { id:'avModal', court:'Contrat', ids:['avModal', 'avModalOverlay'], nom:function(){ return 'Contrat'; }, titre:'Contrat', ic:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', ouvrir:function(){ openAddAV(); } },
+    { id:'avPosModal', court:'Support', ids:['avPosModal', 'avPosOverlay'], nom:function(){ return 'Support du contrat'; }, titre:'Support du contrat', ic:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>', sansEpingle:true },
+    { id:'avArbitrageModal', court:'Arbitrage', ids:['avArbitrageModal', 'avArbitrageOverlay'], nom:function(){ return 'Arbitrage'; }, titre:'Arbitrage', ic:'<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>', sansEpingle:true },
+    { id:'avDCAModal', court:'Versements', ids:['avDCAModal', 'avDCAOverlay'], nom:function(){ return 'Versements programmés'; }, titre:'Versements programmés', ic:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', ouvrir:function(){ openAVDCA(); } },
+    { id:'peeModal', court:'PEE', ids:['peeModal', 'peeOverlay'], nom:function(){ return 'PEE'; }, titre:'PEE', ic:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>', ouvrir:function(){ openPeeModal(); } },
+    { id:'cfModal', court:'Prêt', ids:['cfModal', 'cfOverlay'], nom:function(){ return 'Prêt crowdfunding'; }, titre:'Prêt crowdfunding', ic:'<path d="M4 21V7l8-4v18M12 9l8 3v9M2 21h20M7 9h2M7 13h2M15 15h2"/>', ouvrir:function(){ openAddCrowdfunding(); } },
+    { id:'venteModal', court:'Vente bien', ids:['venteModal', 'venteOverlay'], nom:function(){ return 'Vente d’un bien'; }, titre:'Vente d’un bien', ic:'<path d="M3 11l9-8 9 8M5 10v11h14V10M9 21v-6h6v6"/>', sansEpingle:true },
+    // lot 2 (2.50.3.00)
+    { id:'immoModal', court:'Immobilier', ids:['immoModal', 'immoOverlay'], nom:function(){ return 'Bien immobilier'; }, titre:'Bien immobilier', ic:'<path d="M5 21V3h14v18M3 21h18M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-5h4v5"/>', ouvrir:function(){ openAddImmo(); } },
+    { id:'scpiModal', court:'SCPI', ids:['scpiModal', 'scpiOverlay'], nom:function(){ return 'SCPI'; }, titre:'SCPI', ic:'<path d="M3 21V9h7v12M14 21V3h7v18M2 21h20M6 13h1M6 17h1M17 7h1M17 11h1M17 15h1"/>', ouvrir:function(){ openAddSCPI(); } },
+    { id:'sciModal', court:'SCI', ids:['sciModal', 'sciOverlay'], nom:function(){ return 'SCI'; }, titre:'SCI', ic:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>', ouvrir:function(){ openAddSCI(); } },
+    { id:'creditModal', court:'Crédit', ids:['creditModal', 'creditOverlay'], nom:function(){ return 'Crédit'; }, titre:'Crédit', ic:'<path d="M3 10l9-6 9 6zM6 10v8M10 10v8M14 10v8M18 10v8M3 21h18"/>', ouvrir:function(){ openAddCredit(); } },
+    { id:'creditRenegModal', court:'Renégo', ids:['creditRenegModal', 'creditRenegOverlay'], nom:function(){ return 'Renégociation'; }, titre:'Renégociation', ic:'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>', sansEpingle:true },
+    { id:'livretModal', court:'Livret', ids:['livretModal', 'livretModalOverlay'], nom:function(){ return 'Livret'; }, titre:'Livret', ic:'<path d="M5 5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12"/>', ouvrir:function(){ openAddLivret(); } },
+    { id:'cashEditModal', court:'Espèces', ids:['cashEditModal', 'cashEditOverlay'], nom:function(){ return 'Espèces'; }, titre:'Espèces', ic:'<path d="M3 7h16v13H3zM3 7l12-4v4M15 12h6v4h-6z"/>', ouvrir:function(){ openCashEdit(); } },
+    { id:'orModal', court:'Or', ids:['orModal', 'orModalOverlay'], nom:function(){ return 'Or et métaux'; }, titre:'Or et métaux', ic:'<path d="M9 5h6l2 6H7zM4 13h5l2 6H2zM15 13h5l2 6h-9z"/>', ouvrir:function(){ openAddOr(); } },
+    { id:'venteOrModal', court:'Vente or', ids:['venteOrModal', 'venteOrOverlay'], nom:function(){ return 'Vente d’or'; }, titre:'Vente d’or', ic:'<path d="M20 13l-7 7-9-9V4h7zM8 8h.01"/>', sansEpingle:true },
+    { id:'autModal', court:'Autre bien', ids:['autModal', 'autModalOverlay'], nom:function(){ return 'Autre bien'; }, titre:'Autre bien', ic:'<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>', ouvrir:function(){ kyfAutOpen(); } },
+    { id:'etrModal', court:'Étranger', ids:['etrModal', 'etrModalOverlay'], nom:function(){ return 'Avoir à l’étranger'; }, titre:'Avoir à l’étranger', ic:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', ouvrir:function(){ kyfEtrOpen(); } },
+    { id:'prvModal', court:'Non coté', ids:['prvModal', 'prvOverlay'], nom:function(){ return 'Capital-investissement'; }, titre:'Capital-investissement', ic:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', ouvrir:function(){ openAddPrive(); } },
+    { id:'plpNModal', court:'Placement', ids:['plpNModal', 'plpNOverlay'], nom:function(){ return 'Placement privé'; }, titre:'Placement privé', ic:'<path d="M6 3h12l4 6-10 12L2 9zM2 9h20"/>', ouvrir:function(){ plpNewOpen(); } },
+    // lot 3 (2.50.4.00)
+    { id:'dcaAddModal', court:'Plan DCA', ids:['dcaAddModal', 'dcaAddOverlay'], nom:function(){ return 'Plan DCA'; }, titre:'Plan DCA', ic:'<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>', ouvrir:function(){ openAddDCA(); } },
+    { id:'revenuModal', court:'Revenu', ids:['revenuModal', 'revenuOverlay'], nom:function(){ return 'Revenu'; }, titre:'Revenu', ic:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>', ouvrir:function(){ openAddRevenu(); } },
+    { id:'modalContact', court:'Contact', ids:['modalContact'], carte:function(e){ return e.firstElementChild; }, nom:function(){ return 'Nous contacter'; }, titre:'Nous contacter', ic:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', ouvrir:function(){ openContactForm(); } }
+  ];
+  var DEPART = new Map();
+  function val(el){ return el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value; }
+  function noter(el){ if(el && !DEPART.has(el) && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== 'hidden') DEPART.set(el, val(el)); }
+  function touchee(m){ var oui = false; DEPART.forEach(function(v, el){ if(m.contains(el) && val(el) !== v) oui = true; }); return oui; }
+  function oublierSaisie(id){ var m = document.getElementById(id); DEPART.forEach(function(v, el){ if(!el.isConnected || (m && m.contains(el))) DEPART.delete(el); }); }
+  var CLES = {}, LOT = ['divModal','avModal','avPosModal','avArbitrageModal','avDCAModal','peeModal','cfModal','venteModal','immoModal','scpiModal','sciModal','creditModal','creditRenegModal','livretModal','cashEditModal','orModal','venteOrModal','autModal','etrModal','prvModal','plpNModal','dcaAddModal','revenuModal','modalContact'];
+  F.forEach(function(f){ if(LOT.indexOf(f.id) > -1) f.saisi = function(){ var e = document.getElementById(f.id); return !!e && touchee(e); }; });
+  var R = {}, ordre = [], tmr = 0, barre = null, placee = 0, vuesAvant = '', lu = 0, epVues = '';
+  function svg(p, n){ return '<svg viewBox="0 0 24 24" width="' + n + '" height="' + n + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
+  function def(id){ return F.filter(function(f){ return f.id === id; })[0]; }
+  var st = document.createElement('style');
+  st.textContent = '[data-kyf-reduit]{display:none!important}'
+    // pendant le retour après rechargement, les fenêtres s'ouvrent sans jamais se montrer : elles arrivent directement dans le dock
+    + F.map(function(f){ return f.ids.map(function(i){ return 'body.kyf-fen-reprise #' + i; }).join(','); }).join(',') + '{display:none!important}'
+    + '.kyf-fen-grp{display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex-shrink:0}'
+    + '.kyf-fen-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;flex-shrink:0;background:none;border:0;padding:0;margin:0;color:var(--text3);cursor:pointer;transition:color .15s,background .15s}'
+    + '.kyf-fen-btn:hover,.kyf-fen-btn:focus-visible{color:var(--accent);background:var(--hov-bg)}'
+    + '.kyf-fen-grp #kyfMobMore{order:-1}'
+    + '#kyfFenBar{position:fixed;left:50%;transform:translateX(-50%);z-index:8000;display:flex;gap:0;padding:6px 4px;background:color-mix(in srgb,var(--bg2) 42%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);border:1px solid var(--border2);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.28);font-family:Inter,sans-serif}'
+    // la zone survolée (.kyf-fen-t) ne bouge jamais : seul le dessin monte, sinon l'icône fuit sous la souris et clignote
+    + '#kyfFenBar .kyf-fen-t{position:relative;display:block;width:68px;height:56px}'
+    + '#kyfFenBar .kyf-fen-n{position:absolute;left:1px;right:1px;bottom:1px;font-size:10px;line-height:13px;font-weight:600;color:var(--text2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}'
+    + '#kyfFenBar .kyf-fen-t.dit .kyf-fen-n{color:var(--accent);font-weight:800}'
+    // repère d’épingle : pastille pleine posée sur l’icône, elle « saute » au moment où on épingle
+    + '#kyfFenBar .kyf-fen-p{display:none;position:absolute;top:-4px;left:2px;width:16px;height:16px;border-radius:50%;background:#f0b429;color:#fff;align-items:center;justify-content:center}'
+    + '#kyfFenBar .kyf-fen-t.epinglee .kyf-fen-p{display:flex}'
+    + '#kyfFenBar .kyf-fen-t.dit .kyf-fen-p{animation:kyfFenPin .45s cubic-bezier(.3,1.6,.5,1)}'
+    + '@keyframes kyfFenPin{0%{transform:scale(0)}60%{transform:scale(1.45)}100%{transform:scale(1)}}'
+    + '[data-theme="dark"] #kyfFenBar .kyf-fen-p{background:#fb923c}'
+    + '#kyfFenBar .kyf-fen-t::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:16px;display:none}'
+    + '#kyfFenBar .kyf-fen-t:hover::before{display:block}'
+    + '#kyfFenBar button{border:0;margin:0;padding:0;background:none;cursor:pointer}'
+    + '#kyfFenBar .kyf-fen-o{position:absolute;inset:0;width:100%;height:100%}'
+    + '#kyfFenBar .kyf-fen-ic{position:absolute;inset:0 11px 15px;display:flex;align-items:center;justify-content:center;border-radius:14px;color:var(--text);transition:transform .2s cubic-bezier(.3,1.6,.5,1),background .15s,color .15s}'
+    + '#kyfFenBar .kyf-fen-ic::after{content:"";position:absolute;bottom:3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#f0b429}'
+    + '#kyfFenBar .kyf-fen-t:hover .kyf-fen-ic,#kyfFenBar .kyf-fen-t:has(:focus-visible) .kyf-fen-ic{transform:translateY(-8px) scale(1.12);background:var(--bg2);color:var(--accent);box-shadow:0 6px 16px rgba(0,0,0,.22)}'
+    + '#kyfFenBar .kyf-fen-t.ouverte .kyf-fen-ic::after{width:18px;margin-left:-9px;border-radius:3px}'
+    // fenêtre ouverte : elle laisse sa place au dock, qui ne bouge pas
+    + 'body.kyf-fen-vue #modalAddTransaction > div:first-child, body.kyf-fen-vue #importRelevéModal, body.kyf-fen-vue #kyfMobModal, body.kyf-fen-vue #cfImpModal, body.kyf-fen-vue #divModal, body.kyf-fen-vue #avModal, body.kyf-fen-vue #avPosModal, body.kyf-fen-vue #avArbitrageModal, body.kyf-fen-vue #avDCAModal, body.kyf-fen-vue #peeModal, body.kyf-fen-vue #cfModal, body.kyf-fen-vue #venteModal, body.kyf-fen-vue #immoModal, body.kyf-fen-vue #scpiModal, body.kyf-fen-vue #sciModal, body.kyf-fen-vue #creditModal, body.kyf-fen-vue #creditRenegModal, body.kyf-fen-vue #livretModal, body.kyf-fen-vue #cashEditModal, body.kyf-fen-vue #orModal, body.kyf-fen-vue #venteOrModal, body.kyf-fen-vue #autModal, body.kyf-fen-vue #etrModal, body.kyf-fen-vue #prvModal, body.kyf-fen-vue #plpNModal, body.kyf-fen-vue #dcaAddModal, body.kyf-fen-vue #revenuModal, body.kyf-fen-vue #modalContact > div:first-child{max-height:calc(100vh - 2 * var(--kyf-fen-h,68px) - 8px)!important;overflow-y:auto}'
+    + '#kyfFenBar .kyf-fen-t.eteinte .kyf-fen-ic::after{display:none}'
+    + '#kyfFenBar .kyf-fen-t.eteinte button.kyf-fen-x{display:none}'
+    + '#kyfFenBar .kyf-fen-t.eteinte.gardee button.kyf-fen-x{display:flex}'
+    // languette : la barre grandit vers le haut au survol, la souris reste dedans
+    + '#kyfFenBar.range{justify-content:center;min-width:110px;box-sizing:border-box}'
+    + '#kyfFenBar.range:not(:hover):not(:has(:focus-visible)){height:14px;padding:0;overflow:hidden}'
+    + '#kyfFenBar.range:not(:hover):not(:has(:focus-visible))>*{visibility:hidden}'
+    + '#kyfFenBar.range:not(:hover):not(:has(:focus-visible))::after{content:"";position:absolute;left:50%;top:50%;width:36px;height:4px;margin:-2px 0 0 -18px;border-radius:2px;background:#f0b429}'
+    // écran tactile (pas de survol) : croix toujours visible (appui long pour épingler), pas de languette
+    + '@media (hover:none){#kyfFenBar .kyf-fen-t button.kyf-fen-x{opacity:1;visibility:visible}#kyfFenBar{gap:6px}#kyfFenBar.range:not(:hover){height:auto;padding:6px 4px;overflow:visible}#kyfFenBar.range:not(:hover)>*{visibility:visible}#kyfFenBar.range:not(:hover)::after{display:none}}'
+    // les voisines de l'icône survolée se soulèvent un peu
+    + '#kyfFenBar .kyf-fen-t:hover + .kyf-fen-t .kyf-fen-ic{transform:translateY(-3px) scale(1.04)}'
+    + '#kyfFenBar .kyf-fen-t:has(+ .kyf-fen-t:hover) .kyf-fen-ic{transform:translateY(-3px) scale(1.04)}'
+    + 'html.kyf-calm-2 #kyfFenBar .kyf-fen-t:not(:hover):not(:focus-within) .kyf-fen-ic{transform:none}'
+    + '#kyfFenBar button.kyf-fen-x{position:absolute;top:-12px;right:2px;z-index:1;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg2);border:1px solid var(--border2);color:var(--red);opacity:0;visibility:hidden;transition:opacity .15s,background .15s}'
+    + '#kyfFenBar .kyf-fen-t:hover button.kyf-fen-x,#kyfFenBar .kyf-fen-t:has(:focus-visible) button.kyf-fen-x{opacity:1;visibility:visible}'
+    + '#kyfFenBar button.kyf-fen-x:hover,#kyfFenBar button.kyf-fen-x:focus-visible{background:color-mix(in srgb,var(--red) 16%,var(--bg2))}'
+    + '[data-theme="dark"] #kyfFenBar{--accent:#fb923c}[data-theme="dark"] #kyfFenBar .kyf-fen-ic::after,[data-theme="dark"] #kyfFenBar.range::after{background:#fb923c!important}'
+    + '#kyfFenAide .btn{background:#f0b429;border-color:#f0b429;color:#14213d;font-weight:700;border-radius:8px;padding:7px 14px}#kyfFenAide .btn:hover{filter:brightness(1.08)}[data-theme="dark"] #kyfFenAide .btn{background:#fb923c;border-color:#fb923c}'
+    + '#kyfFenBar button.kyf-fen-x svg{stroke:var(--red)}'
+    + 'html.kyf-calm-2 #kyfFenBar *{transition:none!important}'
+    + 'html.kyf-calm #kyfFenBar{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg2)}'   // ordinateur qui rame : sans le flou
+    + '@media (max-width:1099px),(hover:none){.kyf-duo-btn{display:none!important}}'
+    + 'body.kyf-fen-ouverte #kyfNewCap,body.kyf-fen-ouverte #kyfNewCapBack{visibility:hidden!important}'
+    + '#kyfDuoMenu{position:fixed;z-index:10000030;width:610px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box;display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;padding:14px;border-radius:14px;background:var(--bg2);border:1px solid var(--border2);box-shadow:0 14px 40px rgba(0,0,0,.35);font-family:Inter,sans-serif;color:var(--text)}'
+    + '#kyfDuoMenu button{font-family:inherit;cursor:pointer;color:var(--text);background:none;border:1px solid var(--border2);border-radius:10px;transition:color .15s,background .15s,border-color .15s}'
+    + '#kyfDuoMenu button:hover,#kyfDuoMenu button:focus-visible{background:var(--hov-bg);color:var(--accent)}'
+    + '#kyfDuoMenu .kyf-duo-vg{display:flex;flex-direction:column;border-right:1px solid var(--border2);padding-right:14px}'
+    + '#kyfDuoMenu .kyf-duo-s{font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin:0 0 8px}'
+    + '#kyfDuoMenu .kyf-duo-formes{display:flex;flex-direction:column;gap:8px}#kyfDuoMenu .kyf-duo-formes button{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:7px;font-size:11px;font-weight:700;text-align:center}'
+    + '#kyfDuoMenu .kyf-duo-ecran{display:flex;gap:5px;height:48px}#kyfDuoMenu .kyf-duo-ecran>span{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;border-radius:5px;font-size:9.5px;overflow:hidden;white-space:nowrap}'
+    + '#kyfDuoMenu .kyf-duo-ecran.g>.kyf-duo-ici{flex:1.8}#kyfDuoMenu .kyf-duo-ici{background:color-mix(in srgb,var(--text) 13%,transparent)}#kyfDuoMenu .kyf-duo-la{border:1px dashed var(--accent);color:var(--accent)}'
+    + '#kyfDuoMenu .kyf-duo-formes button[aria-pressed="true"]{border-color:#f0b429;background:rgba(240,180,41,.16)}'
+    + '#kyfDuoMenu .kyf-duo-red{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;margin-bottom:6px;font-size:12px;font-weight:700;border-color:#f0b429;background:rgba(240,180,41,.12)}#kyfDuoMenu .kyf-duo-red small{margin-left:auto;font-size:10px;font-weight:700;color:var(--text3)}'
+    + '#kyfDuoMenu .kyf-duo-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 4px}#kyfDuoMenu .kyf-duo-l button{display:flex;align-items:center;gap:8px;padding:6px 8px;font-size:12px;font-weight:600;text-align:left;border-color:transparent;min-width:0;white-space:nowrap;overflow:hidden}'
+    + '#kyfDuoMenu .kyf-duo-fin{margin-top:auto;padding:7px;font-size:11px;font-weight:700}'
+    + '[data-theme="dark"] #kyfDuoMenu{--accent:#fb923c}[data-theme="dark"] #kyfDuoMenu .kyf-duo-formes button[aria-pressed="true"]{border-color:#fb923c;background:rgba(251,146,60,.18)}'
+    + '#kyfFenBar.defile{max-width:calc(100vw - 24px);box-sizing:border-box;overflow-x:auto;overflow-y:hidden;padding-top:18px;scrollbar-width:thin;scrollbar-color:var(--border2) transparent;justify-content:flex-start}#kyfFenBar.defile>*{flex-shrink:0}'
+    + '[data-kyf-actif]{outline:2px solid #f0b429!important;outline-offset:0}[data-theme="dark"] [data-kyf-actif]{outline-color:#fb923c!important}'
+    + '#kyfTroisBulle{position:fixed;left:50%;transform:translateX(-50%);z-index:10000031;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 10px 8px 20px;border-radius:999px;background:color-mix(in srgb,var(--bg2) 92%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);border:1px solid var(--border2);box-shadow:0 14px 40px rgba(0,0,0,.35);color:var(--text);font-size:12px}'
+    + '#kyfTroisBulle .kyf-trois-t{white-space:nowrap;margin-right:6px}'
+    + '#kyfTroisBulle button{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;padding:8px 15px;border-radius:999px;background:none;border:1px solid var(--border2);color:var(--text);white-space:nowrap;transition:color .15s,background .15s,filter .15s}'
+    + '#kyfTroisBulle button:hover,#kyfTroisBulle button:focus-visible{background:var(--hov-bg);color:var(--accent)}'
+    + '#kyfTroisBulle button.kyf-trois-pri{background:#f0b429;border-color:#f0b429;color:#14213d}#kyfTroisBulle button.kyf-trois-pri:hover,#kyfTroisBulle button.kyf-trois-pri:focus-visible{background:#f0b429;color:#14213d;filter:brightness(1.08)}'
+    + '[data-theme="dark"] #kyfTroisBulle{--accent:#fb923c}[data-theme="dark"] #kyfTroisBulle button.kyf-trois-pri{background:#fb923c;border-color:#fb923c}'
+    // 2.52.2.00 : boutons en onglet dans le coin haut droit ; ils restent dans la ligne du titre, rien n'est recouvert
+    + '.kyf-fen-grp.kyf-fen-coin{gap:0;align-self:flex-start;overflow:hidden;border:solid var(--border2);border-width:0 0 1px 1px;border-bottom-left-radius:12px;background:color-mix(in srgb,var(--bg) 45%,var(--bg2))}'
+    + '.kyf-fen-coin>button{width:40px!important;height:32px!important;min-width:0!important;margin:0!important;border-radius:0!important;border:0!important;flex-shrink:0}'
+    + '.kyf-fen-coin>button+button,.kyf-fen-coin>.kyf-new-badge+button{border-left:1px solid var(--border2)!important}.kyf-fen-coin>button:first-child{border-left:0!important}'
+    + '.kyf-fen-coin .kyf-fen-btn,.kyf-fen-coin .kyf-modal-close{color:var(--text2)}.kyf-fen-coin .kyf-fen-btn:hover,.kyf-fen-coin .kyf-fen-btn:focus-visible{color:var(--accent)}.kyf-fen-coin .kyf-modal-close:hover{color:var(--red)}'
+    + '.kyf-fen-coin>.kyf-new-badge{align-self:center;margin:0 6px!important}'
+    + '[data-kyf-actif] .kyf-fen-coin{background:color-mix(in srgb,var(--text) 9%,var(--bg2))}'
+    + '[data-kyf-inactif]{filter:brightness(.8);transition:filter .15s}'
+    + '#kyfFenBar .kyf-fen-t.actif .kyf-fen-ic{background:rgba(240,180,41,.24);transition:background .15s}[data-theme="dark"] #kyfFenBar .kyf-fen-t.actif .kyf-fen-ic{background:rgba(251,146,60,.26)}'
+    + 'body.kyf-duo-on #impContactBtn{display:none!important}body.kyf-debut #modalContact .kyf-fen-grp>:not(.kyf-modal-close){display:none!important}'
+    // 2.52.2.04 : à deux, une fenêtre trop étroite met ses colonnes l'une sous l'autre (jamais de partie coupée)
+    + '[data-kyf-etroit] .av-body,[data-kyf-etroit] .kyf-cash-body,[data-kyf-etroit] #kyfMobCorps{flex-direction:column!important;overflow-x:hidden!important;overflow-y:auto!important}'
+    + '[data-kyf-etroit] .av-side,[data-kyf-etroit] .av-main,[data-kyf-etroit] .kyf-cash-left,[data-kyf-etroit] .kyf-cash-right,[data-kyf-etroit] #kyfMobCorps>div{width:auto!important;max-width:none!important;flex:none!important;border-right:0!important}'
+    + '[data-kyf-etroit] .av-side,[data-kyf-etroit] .av-main,[data-kyf-etroit] #kyfMobCorps>div{overflow:visible!important;overscroll-behavior:auto!important;height:auto!important;min-height:0!important}[data-kyf-etroit] .av-side,[data-kyf-etroit] .kyf-cash-left{border-bottom:1px solid var(--border)}[data-kyf-etroit] .av-body div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}[data-kyf-etroit] .av-body div[style*="grid-template-columns"]>*,[data-kyf-etroit] .av-body input{min-width:0!important}'
+    + '[data-kyf-actif] #immoTabBar,[data-kyf-inactif] #immoTabBar{flex-wrap:wrap}'
+    + 'body.kyf-fen-on footer{padding-bottom:calc(var(--kyf-fen-h,60px) + 24px)!important}';
+  document.head.appendChild(st);
+  function carte(f){ var e = document.getElementById(f.id); return e && f.carte ? f.carte(e) : e; }
+  function ouverte(f){ var e = document.getElementById(f.id); return !!e && e.style.display !== 'none'; }
+  var EP = 'kyf-fen-epingles', EP_MAX = 3;
+  function epingles(){ try{ return (JSON.parse(localStorage.getItem(EP) || '[]') || []).filter(def).slice(0, EP_MAX); }catch(x){ return []; } }
+  function epingler(id){
+    if(def(id).sansEpingle){ try{ showToast('Cette fenêtre s’ouvre depuis sa ligne : elle ne s’épingle pas.'); }catch(x){} return; }
+    var l = epingles(), i = l.indexOf(id);
+    if(i > -1){ l.splice(i, 1); if(ordre.indexOf(id) < 0) garderIcone(id, true); }
+    else if(l.length >= EP_MAX){ try{ showToast('3 fenêtres épinglées au maximum : désépinglez-en une.'); }catch(x){} return; }
+    else l.push(id);
+    try{ localStorage.setItem(EP, JSON.stringify(l)); }catch(x){}
+    var pose = i < 0; if(pose) garderIcone(id, false); dessiner();
+    var t = document.querySelector('#kyfFenBar .kyf-fen-t[data-id="' + id + '"]');
+    if(t){ clearTimeout(t._dit); t.classList.remove('dit'); void t.offsetWidth; t.classList.add('dit'); t.querySelector('.kyf-fen-n').textContent = pose ? 'Épinglé' : 'Désépinglé'; t._dit = setTimeout(function(){ t.classList.remove('dit'); dessiner(); }, 1600); }
+    dessiner();
+  }
+  // 2.50.4.06 : désépinglée, l’icône reste dans le dock jusqu’à sa croix (gardée dans l’onglet, comme les fenêtres réduites)
+  var GD = 'kyf-fen-gardees', gardees = [];
+  try{ gardees = (JSON.parse(sessionStorage.getItem(GD) || '[]') || []).filter(def); }catch(x){}
+  function garderIcone(id, on){ gardees = gardees.filter(function(i){ return i !== id; }); if(on) gardees.push(id); try{ sessionStorage.setItem(GD, JSON.stringify(gardees)); }catch(x){} }
+  function liste(){ var l = epingles(); ordre.concat(gardees).forEach(function(i){ if(l.indexOf(i) < 0) l.push(i); }); return l; }
+  function boutons(f){
+    var c = carte(f); if(!c || c.querySelector('.kyf-fen-grp')) return;
+    var x = c.querySelector('.kyf-modal-close'); if(!x) return;
+    var g = document.createElement('span'); g.className = 'kyf-fen-grp';
+    x.parentNode.insertBefore(g, x);
+    function b(lbl, ic, fn){ var e = document.createElement('button'); e.type = 'button'; e.className = 'kyf-fen-btn'; e.setAttribute('aria-label', lbl); e.setAttribute('data-enter-skip', '1'); e.innerHTML = svg(ic, 14); e.onclick = function(ev){ ev.stopPropagation(); fn(); }; g.appendChild(e); }
+    if(f.id !== 'modalContact'){ b('Côte à côte', '<path d="M17 10V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5"/><rect x="10" y="10" width="11" height="11" rx="2"/>', function(){ choisir(f.id, g.querySelector('.kyf-duo-btn')); });
+    g.lastChild.className += ' kyf-duo-btn'; }
+    b('Réduire', '<path d="M5 12h14"/>', function(){ reduire(f.id); });
+    var nv = document.createElement('span'); nv.className = 'kyf-new-badge'; nv.setAttribute('data-new', 'multifen'); nv.textContent = 'NOUVEAU';
+    nv.style.cssText = 'display:none;font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none';
+    g.insertBefore(nv, g.firstChild);
+    g.appendChild(x); if(x.title){ if(!x.getAttribute('aria-label')) x.setAttribute('aria-label', x.title); x.removeAttribute('title'); }
+    try{ kyfNewBadgesRefresh(); }catch(z){}
+  }
+  // la fenêtre glisse dans son icône (et en ressort). Coupé à partir du niveau « Simple » des animations réduites.
+  function icone(id){ return barre && barre.querySelector('[data-id="' + id + '"]'); }
+  function vol(id, but, retour, fin){
+    var f = def(id), c = carte(f);
+    if(!c || !but || !c.animate || document.documentElement.classList.contains('kyf-calm-2')){ if(fin) fin(); return []; }
+    var r = c.getBoundingClientRect(), b = but.getBoundingClientRect(), m = getComputedStyle(c).transform, tx = 0, ty = 0;
+    if(m && m !== 'none'){ var d = new DOMMatrix(m); tx = d.e; ty = d.f; }
+    var k = .06, dx = b.left + b.width / 2 - (r.left + r.width / 2 - tx) - k * tx, dy = b.top + b.height / 2 - (r.top + r.height / 2 - ty) - k * ty;
+    var pas = [{ translate:'0px 0px', scale:'1', opacity:1 }, { translate:dx + 'px ' + dy + 'px', scale:String(k), opacity:0 }];
+    var o = { duration:180, easing:retour ? 'cubic-bezier(.2,.8,.3,1)' : 'cubic-bezier(.5,0,.25,1)', fill:retour ? 'none' : 'forwards' };
+    var an = [c.animate(retour ? pas.slice().reverse() : pas, o)];
+    f.ids.forEach(function(i){ var e = document.getElementById(i); if(e && e !== c && e !== c.parentNode) an.push(e.animate(retour ? [{ opacity:0 }, { opacity:1 }] : [{ opacity:1 }, { opacity:0 }], o)); });
+    an[0].onfinish = function(){ if(fin) fin(); };
+    return an;
+  }
+  // explication affichée une seule fois, à la première fenêtre réduite
+  function aide(){
+    try{ if(localStorage.getItem('kyf-fen-aide')) return; localStorage.setItem('kyf-fen-aide','1'); }catch(x){}
+    var tactile = window.matchMedia && matchMedia('(hover:none)').matches;
+    var a = document.createElement('div'); a.id = 'kyfFenAide'; a.setAttribute('role','status');
+    a.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--kyf-fen-h,68px) + 34px);z-index:8000;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;display:flex;align-items:center;gap:16px;padding:12px 14px 12px 16px;border-radius:12px;background:var(--bg2);border:1px solid var(--border2);box-shadow:0 8px 24px rgba(0,0,0,.2);color:var(--text);font:500 12px/1.6 Inter,sans-serif';
+    a.innerHTML = '<span><strong>' + (tactile ? 'Appui long' : 'Clic droit') + ' sur l’icône</strong> pour l’épingler ou la désépingler.<br>Une épingle s’affiche dessus. 3 au maximum.</span><button type="button" class="btn">Compris</button>';
+    document.body.appendChild(a);
+    var oter = function(ev){ if(ev && ev.type !== 'click' && a.contains(ev.target)) return; a.remove(); document.removeEventListener('mousedown', oter, true); document.removeEventListener('contextmenu', oter, true); };
+    a.querySelector('button').onclick = oter;
+    setTimeout(function(){ document.addEventListener('mousedown', oter, true); document.addEventListener('contextmenu', oter, true); }, 0);
+  }
+  // 2.52.0.00 : deux fenêtres côte à côte (ordinateur, 1100 px de large au moins). Rien n'est enregistré : c'est seulement la place à l'écran.
+  var duo = null, menu = null, DUO_MIN = 1100, aLiberer = false;
+  var ICD = { moitie:'<rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/>', grande:'<rect x="3" y="4" width="11" height="16" rx="1.5"/><rect x="16" y="4" width="5" height="16" rx="1.5"/>' };
+  // 2.52.1.00 : deux fenêtres visibles au plus. À la troisième, on demande ; la fenêtre active a un contour ; le côté et la forme sont retenus.
+  var bulle = null, occupe = false, DK = 'kyf-fen-duo';
+  function place(){ try{ return JSON.parse(localStorage.getItem(DK) || '{}') || {}; }catch(x){ return {}; } }
+  function retenir(){ try{ var o = place(); o.forme = duo.forme; o.cote = o.cote || {}; o.cote[duo.ids[0]] = 0; o.cote[duo.ids[1]] = 1; localStorage.setItem(DK, JSON.stringify(o)); }catch(x){} }
+  function etroits(){
+    if(!duo) return;
+    duo.ids.forEach(function(id){ var c = parties(def(id)).c; if(c.hasAttribute('data-kyf-etroit')) return;
+      var coupe = [].some.call(c.querySelectorAll('.av-main,.av-side,.av-body,.kyf-cash-body,.kyf-cash-right,#kyfMobCorps,#kyfMobCorps>div'), function(e){ return e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 8; });
+      if(coupe || (id === 'kyfMobModal' && c.offsetWidth < 760)) c.setAttribute('data-kyf-etroit', '1'); });
+  }
+  function marquer(){ if(!duo) return; duo.ids.forEach(function(id){ var c = parties(def(id)).c, a = id === duo.actif; c.toggleAttribute('data-kyf-actif', a); c.toggleAttribute('data-kyf-inactif', !a); }); dockActif(); }
+  function dockActif(){ if(!barre) return; [].forEach.call(barre.querySelectorAll('.kyf-fen-t'), function(t){ t.classList.toggle('actif', !!duo && t.getAttribute('data-id') === duo.actif); }); }
+  function demarquer(){ [].forEach.call(document.querySelectorAll('[data-kyf-actif],[data-kyf-inactif]'), function(e){ e.removeAttribute('data-kyf-actif'); e.removeAttribute('data-kyf-inactif'); }); if(barre) [].forEach.call(barre.querySelectorAll('.kyf-fen-t.actif'), function(t){ t.classList.remove('actif'); }); }
+  ['pointerdown','focusin'].forEach(function(t){ document.addEventListener(t, function(ev){
+    if(!duo) return;
+    var id = duo.ids.filter(function(i){ var m = document.getElementById(i); return m && m.contains(ev.target); })[0];
+    if(id && id !== duo.actif){ duo.actif = id; marquer(); }
+  }, true); });
+  function visibles(){ return F.filter(function(f){ return !R[f.id] && f.id !== 'modalContact' && ouverte(f); }).map(function(f){ return f.id; }); }
+  function court(id){ var f = def(id); return f.court || f.titre; }
+  function fermerBulle(){ if(!bulle) return; bulle.remove(); bulle = null; try{ kyfNotifLayout(); }catch(e){} }
+  function placerBulle(){
+    if(!bulle) return;
+    var bas = barre ? (parseInt(document.documentElement.style.getPropertyValue('--kyf-fen-h'), 10) || 74) : 12;
+    var demo = document.querySelector('body > #kyfDemoBar'); if(!barre && demo && demo.offsetHeight) bas = Math.round(innerHeight - demo.getBoundingClientRect().top) + 8;
+    bulle.style.bottom = (bas + 12) + 'px';
+  }
+  // neuve : elle vient d'être ouverte, « Annuler » la referme ; une fenêtre déjà réduite reste dans le dock
+  function annuler(){
+    var b = bulle; if(!b) return; var nid = b._nid, neuve = b._neuve; fermerBulle(); if(!neuve) return;
+    oublier(nid); var x = carte(def(nid)).querySelector('.kyf-modal-close'); if(x) x.click();
+    dessiner(); setTimeout(function(){ if(duo) poser(); }, 120);
+  }
+  function troisieme(nid, neuve){
+    fermerBulle(); fermerMenu(); if(!duo) return;
+    var actif = duo.actif, autre = duo.ids.filter(function(i){ return i !== actif; })[0];
+    var aide0 = document.getElementById('kyfFenAide'); if(aide0) aide0.remove();
+    bulle = document.createElement('div'); bulle.id = 'kyfTroisBulle'; bulle._nid = nid; bulle._neuve = !!neuve; bulle.setAttribute('role', 'dialog'); bulle.setAttribute('aria-label', 'Deux fenêtres sont déjà affichées');
+    var t = document.createElement('span'); t.className = 'kyf-trois-t'; t.textContent = 'Ouvrir '; var g = document.createElement('b'); g.textContent = court(nid); t.appendChild(g); bulle.appendChild(t);
+    function b(cls, ic, txt, fn){ var e = document.createElement('button'); e.type = 'button'; e.className = cls; e.setAttribute('data-enter-skip', '1'); e.innerHTML = svg(ic, 15) + '<span></span>'; e.lastChild.textContent = txt; e.onclick = fn; bulle.appendChild(e); return e; }
+    var pri = b('kyf-trois-pri', '<path d="M5 19h14M12 4v10M8 10l4 4 4-4"/>', 'Réduire ' + court(autre), function(){ fermerBulle(); echanger(autre, nid, false); });
+    b('', '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', 'Remplacer ' + court(actif), function(){
+      fermerBulle(); var f = def(actif);
+      if(f.saisi && f.saisi()) kyfAsk('Remplacer cette fenêtre ?\nCe que vous avez saisi sera perdu.', { kind:'confirm', ok:'Remplacer' }).then(function(oui){ if(oui) echanger(actif, nid, true); });
+      else echanger(actif, nid, true);
+    });
+    b('', '<path d="M6 6l12 12M18 6L6 18"/>', 'Annuler', annuler);
+    document.body.appendChild(bulle); placerBulle(); try{ pri.focus(); }catch(e){} try{ kyfNotifLayout(); }catch(e){}
+  }
+  function ouvrirId(id){ if(R[id]) rouvrir(id); else if(!ouverte(def(id))){ try{ def(id).ouvrir(); }catch(x){} } }
+  // 2.52.2.00 : dès que les fenêtres sont là (une image), au lieu d'attendre 220 ms
+  function quand(ids, fn){ var t0 = Date.now(); (function att(){ requestAnimationFrame(function(){ if(Date.now() - t0 >= 220 || ids.every(function(i){ return ouverte(def(i)); })) fn(); else att(); }); })(); }
+  function echanger(sortant, nid, fermeture){
+    if(!duo) return;
+    var ids = duo.ids.slice(), k = ids.indexOf(sortant), forme = duo.forme; if(k < 0) return;
+    var reste = ids[1 - k];
+    occupe = true; finDuo();
+    if(fermeture){ var x = carte(def(sortant)).querySelector('.kyf-modal-close'); if(x) x.click(); }
+    else reduire(sortant, true);
+    requestAnimationFrame(function(){
+      var bloque = fermeture && ouverte(def(sortant));
+      if(!bloque) ouvrirId(nid);
+      quand(bloque ? ids : [nid, reste], function(){
+        occupe = false;
+        var l = bloque ? ids : (k === 0 ? [nid, reste] : [reste, nid]);
+        if(!ouverte(def(l[0])) || !ouverte(def(l[1]))){ try{ showToast('Cette fenêtre ne peut pas s’ouvrir pour le moment.'); }catch(e){} plan(); return; }
+        duo = { ids:l, forme:forme, memo:[], fond:null, actif:bloque ? sortant : nid }; window._kyfDuo = cible;
+        dessiner(); poser();
+      });
+    });
+  }
+  function styler(el, o){ Object.keys(o).forEach(function(k){ duo.memo.push([el, k, el.style.getPropertyValue(k), el.style.getPropertyPriority(k)]); el.style.setProperty(k, o[k], 'important'); }); }
+  function defaire(){
+    if(!duo) return;
+    [].forEach.call(document.querySelectorAll('[data-kyf-etroit]'), function(e){ e.removeAttribute('data-kyf-etroit'); });
+    duo.memo.reverse().forEach(function(m){ if(m[2]) m[0].style.setProperty(m[1], m[2], m[3]); else m[0].style.removeProperty(m[1]); });
+    duo.memo = []; if(duo.fond){ duo.fond.remove(); duo.fond = null; }
+  }
+  function finDuo(){ fermerBulle(); if(!duo) return; demarquer(); defaire(); duo = null; window._kyfDuo = null; }
+  function parties(f){
+    var c = carte(f), els = f.ids.map(function(i){ return document.getElementById(i); }).filter(Boolean), r = c.getBoundingClientRect();
+    if(!f.carte && r.width >= innerWidth - 2 && r.height >= innerHeight - 2 && c.firstElementChild) c = c.firstElementChild;
+    return { c:c, voiles:els.filter(function(e){ return e !== c; }) };
+  }
+  function poser(){
+    defaire();
+    var bas = barre ? (parseInt(document.documentElement.style.getPropertyValue('--kyf-fen-h'), 10) || 74) : 12;
+    var demo = document.querySelector('body > #kyfDemoBar'); if(!barre && demo && demo.offsetHeight) bas = Math.round(innerHeight - demo.getBoundingClientRect().top) + 8;
+    var libre = innerWidth - 36, gauche = duo.forme === 'grande' ? Math.round(libre * .64) : Math.round(libre / 2);
+    var places = [[12, gauche], [24 + gauche, libre - gauche]], z = 1e9;
+    var P = duo.ids.map(function(id){ var p = parties(def(id)); p.nat = p.c.offsetWidth; [p.c].concat(p.voiles).forEach(function(e){ var k = parseInt(getComputedStyle(e).zIndex, 10); if(k > 0 && k < z) z = k; }); return p; });
+    if(z === 1e9) z = 8000;
+    P.forEach(function(p, i){
+      var w = Math.min(places[i][1], Math.max(460, Math.round(p.nat * 1.35)));
+      p.voiles.forEach(function(v){ styler(v, { 'background':'transparent', 'pointer-events':'none', 'backdrop-filter':'none', '-webkit-backdrop-filter':'none' }); });
+      styler(p.c, { 'position':'fixed', 'left':(places[i][0] + Math.round((places[i][1] - w) / 2)) + 'px', 'right':'auto', 'top':'12px', 'bottom':bas + 'px', 'width':w + 'px', 'min-width':'0', 'max-width':'none', 'height':'fit-content', 'max-height':'calc(100vh - ' + (12 + bas) + 'px)', 'margin':'auto 0', 'transform':'none', 'translate':'none', 'animation':'none', 'overflow-y':'auto', 'pointer-events':'auto', 'box-sizing':'border-box' });
+    });
+    duo.fond = document.createElement('div'); duo.fond.id = 'kyfDuoFond'; duo.fond.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:' + (z - 1);
+    document.body.appendChild(duo.fond);
+    etroits();
+    var haut = Math.round(Math.min.apply(null, P.map(function(p){ return p.c.getBoundingClientRect().top; })));
+    P.forEach(function(p){ styler(p.c, { 'margin':'0', 'top':haut + 'px', 'bottom':'auto', 'max-height':'calc(100vh - ' + (haut + bas) + 'px)' }); });
+    aLiberer = true; marquer(); retenir(); placerBulle();
+    try{ kyfUnlockBodyScroll(); }catch(e){} try{ kyfBgGuard(false); }catch(e){} document.body.style.overflow = 'hidden';
+  }
+  // la touche Entrée ne doit valider que la fenêtre où l'on écrit, jamais l'autre
+  function cible(){ if(!duo) return null; var a = document.activeElement; for(var i = 0; i < duo.ids.length; i++){ var e = document.getElementById(duo.ids[i]); if(e && e.contains(a)) return e; } return null; }
+  function mettre(a, b, forme){
+    if(duo && duo.ids.indexOf(b) < 0){ if(duo.ids.indexOf(a) > -1){ duo.actif = a; marquer(); } troisieme(b); return; }
+    finDuo(); occupe = true;
+    visibles().forEach(function(o){ if(o !== a && o !== b) reduire(o, true); });
+    ouvrirId(b);
+    quand([a, b], function(){
+      occupe = false;
+      if(!ouverte(def(a)) || !ouverte(def(b))){ try{ showToast('Cette fenêtre ne peut pas s’ouvrir pour le moment.'); }catch(x){} return; }
+      finDuo();   // jamais deux mises côte à côte empilées
+      var c = place().cote || {}, inverse = (c[a] === 1 && c[b] !== 1) || (c[b] === 0 && c[a] !== 0);
+      duo = { ids:inverse ? [b, a] : [a, b], forme:forme, memo:[], fond:null, actif:b }; window._kyfDuo = cible;
+      dessiner(); poser();
+    });
+  }
+  function fermerMenu(){ if(!menu) return; menu.remove(); menu = null; document.removeEventListener('mousedown', hors, true); document.removeEventListener('keydown', echap, true); }
+  function hors(e){ if(menu && !menu.contains(e.target) && !(e.target.closest && e.target.closest('.kyf-duo-btn'))) fermerMenu(); }   // le bouton lui-même referme par son clic
+  function echap(e){ if(e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); fermerMenu(); } }
+  function choisir(id, bouton){
+    if(menu){ fermerMenu(); return; }
+    var forme = duo ? duo.forme : (place().forme === 'grande' ? 'grande' : 'moitie');
+    menu = document.createElement('div'); menu.id = 'kyfDuoMenu'; menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-label', 'Côte à côte');
+    // 2.52.2.02 : deux volets. À gauche, l'écran tel qu'il sera ; à droite, la fenêtre à mettre à côté
+    function el(tag, cls, txt, ou){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt) e.textContent = txt; if(ou) ou.appendChild(e); return e; }
+    var autre = duo ? duo.ids.filter(function(i){ return i !== id; })[0] : null;
+    var vg = el('div', 'kyf-duo-vg', '', menu), vd = el('div', 'kyf-duo-vd', '', menu);
+    el('div', 'kyf-duo-s', 'Disposition', vg);
+    var fz = el('div', 'kyf-duo-formes', '', vg);
+    var suite = null;
+    [['moitie', 'Deux moitiés'], ['grande', 'Grande et petite']].forEach(function(o){
+      var b = el('button', '', '', fz); b.type = 'button'; b.setAttribute('data-forme', o[0]); b.setAttribute('aria-pressed', String(forme === o[0]));
+      var ec = el('span', 'kyf-duo-ecran' + (o[0] === 'grande' ? ' g' : ''), '', b); ec.setAttribute('aria-hidden', 'true');
+      el('span', 'kyf-duo-ici', court(id), ec); el('span', 'kyf-duo-la', autre ? court(autre) : '+', ec); el('span', '', o[1], b);
+      b.onclick = function(){ forme = o[0]; [].forEach.call(fz.children, function(x){ x.setAttribute('aria-pressed', String(x === b)); }); if(duo){ duo.forme = forme; poser(); return; }
+        // 2.52.0.05 : un clic sur la forme suffit s'il y a une fenêtre réduite ; sinon on montre qu'il reste à choisir la 2e
+        var red = ordre.filter(function(i){ return R[i] && i !== id && i !== 'modalContact'; }).pop();
+        if(red){ fermerMenu(); mettre(id, red, forme); } else if(suite){ suite.style.color = 'var(--accent)'; } };
+    });
+    suite = el('div', 'kyf-duo-s', duo ? 'Changer la seconde' : 'Ajouter à côté', vd);
+    function choix(f, cls, ou){ var b = el('button', cls, '', ou); b.type = 'button'; b.setAttribute('data-id', f.id); b.innerHTML = svg(f.ic, 15) + '<span></span>'; b.lastChild.textContent = f.court || f.titre; b.onclick = function(){ fermerMenu(); mettre(id, f.id, forme); }; return b; }
+    F.filter(function(f){ return R[f.id] && f.id !== id && f.id !== 'modalContact'; }).forEach(function(f){ el('small', '', 'déjà réduite', choix(f, 'kyf-duo-red', vd)); });
+    var g = el('div', 'kyf-duo-l', '', vd);
+    F.filter(function(f){ return !R[f.id] && f.id !== id && f.id !== autre && f.id !== 'modalContact' && f.ouvrir && !ouverte(f); }).forEach(function(f){ choix(f, '', g); });
+    if(duo){ var fin = el('button', 'kyf-duo-fin', 'Revenir à une seule fenêtre', vg); fin.type = 'button'; fin.onclick = function(){ fermerMenu(); var a = duo.ids.filter(function(i){ return i !== id; })[0]; finDuo(); reduire(a, true); dessiner(); }; }
+    document.body.appendChild(menu);
+    var r = bouton.getBoundingClientRect();
+    menu.style.left = Math.max(8, Math.min(r.right - menu.offsetWidth, innerWidth - menu.offsetWidth - 8)) + 'px';
+    menu.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - menu.offsetHeight - 8)) + 'px';
+    document.addEventListener('mousedown', hors, true); document.addEventListener('keydown', echap, true);
+  }
+  // Échap ne ferme que la fenêtre où l'on écrit, jamais celle d'à côté (une confirmation ouverte garde son Échap)
+  document.addEventListener('keydown', function(e){
+    if(bulle && e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); annuler(); return; }
+    if(!duo || menu || e.key !== 'Escape') return;
+    var q = document.getElementById('kyfConfirmOverlay'); if(q && getComputedStyle(q).display !== 'none' || document.getElementById('kyfDlgOv')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var a = document.activeElement, id = duo.ids.filter(function(i){ var m = document.getElementById(i); return m && m.contains(a); })[0];
+    if(id){ var x = carte(def(id)).querySelector('.kyf-modal-close'); if(x) x.click(); }
+  }, true);
+  addEventListener('resize', function(){ fermerMenu(); placerBulle(); if(!duo) return; if(innerWidth < DUO_MIN){ var dernier = duo.ids.filter(function(i){ return i !== duo.actif; })[0]; finDuo(); reduire(dernier, true); dessiner(); } else poser(); });
+  function reduire(id, sansAnim){
+    var f = def(id); if(!f || !ouverte(f) || R[id]) return;
+    fermerMenu(); if(duo && duo.ids.indexOf(id) > -1) finDuo();
+
+    R[id] = { nom:f.nom(), ov:document.body.style.overflow, lock:!!document.body._scrollLockHandler, garde:typeof _kyfBgGuard !== 'undefined' && !!_kyfBgGuard, focus:document.activeElement };
+    var r = R[id];
+    if(ordre.indexOf(id) < 0) ordre.push(id);
+    try{ kyfNewBadgeSeen('fenetres'); }catch(x){}
+    // la page redevient utilisable, sauf s'il reste une autre fenêtre ouverte par-dessus
+    // marquée réduite le temps du test : sans cela, la fenêtre qui glisse compte encore comme ouverte et la page reste bloquée
+    var marque = function(on){ f.ids.forEach(function(i){ var el = document.getElementById(i); if(el) el[on ? 'setAttribute' : 'removeAttribute']('data-kyf-reduit', '1'); }); };
+    marque(true); var autre = typeof kyfEnterTopModal === 'function' && kyfEnterTopModal(); marque(false);
+    if(!autre){ try{ kyfUnlockBodyScroll(); }catch(e){} try{ kyfBgGuard(false); }catch(e){} document.body.style.overflow = ''; }   // le blocage de la molette part avec la fenêtre
+    dessiner();
+    var cacher = function(){
+      if(R[id] !== r) return;
+      f.ids.forEach(function(i){ var e = document.getElementById(i); if(e) e.setAttribute('data-kyf-reduit', '1'); });
+      (r.an || []).forEach(function(a){ a.cancel(); }); r.an = null;
+    };
+    if(sansAnim) cacher(); else { r.an = vol(id, icone(id), false, cacher); aide(); }
+  }
+  function montrer(id){
+    var f = def(id); delete R[id];
+    f.ids.forEach(function(i){ var e = document.getElementById(i); if(e) e.removeAttribute('data-kyf-reduit'); });
+  }
+  function oublier(id){ montrer(id); oublierSaisie(id); delete CLES[id]; ordre = ordre.filter(function(i){ return i !== id; }); }
+  function rouvrir(id, anim){
+    var r = R[id]; if(!r) return false;
+    var ic = icone(id), place = ic && ic.getBoundingClientRect();
+    (r.an || []).forEach(function(a){ a.cancel(); });
+    montrer(id);
+    if(anim === true && place) vol(id, { getBoundingClientRect:function(){ return place; } }, true);
+    document.body.style.overflow = 'hidden';
+    if(r.lock){ try{ kyfLockBodyScroll(carte(def(id))); }catch(e){} }
+    if(r.garde){ try{ kyfBgGuard(true); }catch(e){} }
+    dessiner(); try{ if(r.focus && r.focus.focus) r.focus.focus(); }catch(e){}
+    return true;
+  }
+  // comme la barre des tâches : un clic ouvre, un autre réduit ; les autres fenêtres du dock se rangent
+  function basculer(id){
+    var f = def(id);
+    if(!R[id] && ouverte(f)){ reduire(id); return; }
+    if(duo && duo.ids.indexOf(id) < 0){ troisieme(id); return; }
+    var autres = F.filter(function(o){ return o.id !== id && !R[o.id] && ouverte(o); });
+    // une seule fenêtre affichée : la deuxième se met à côté (écran assez large)
+    if(autres.length === 1 && autres[0].id !== 'modalContact' && id !== 'modalContact' && innerWidth >= DUO_MIN && !matchMedia('(hover:none)').matches && (R[id] || f.ouvrir)){ mettre(autres[0].id, id, place().forme === 'grande' ? 'grande' : 'moitie'); return; }
+    if(R[id]) rouvrir(id, true);
+    autres.forEach(function(o){ reduire(o.id); });
+    if(!R[id] && !ouverte(f)) f.ouvrir();
+  }
+  function fermer(id){
+    fermerMenu(); if(duo && duo.ids.indexOf(id) > -1) finDuo();
+    var f = def(id);
+    if(gardees.indexOf(id) > -1){ garderIcone(id, false); if(!R[id] && !ouverte(f)){ dessiner(); return; } }
+    function faire(){
+      rouvrir(id); var c = carte(f), x = c && c.querySelector('.kyf-modal-close'); if(x) x.click();
+      setTimeout(function(){ if(F.some(function(o){ return !R[o.id] && ouverte(o); })) document.body.style.overflow = 'hidden'; }, 350);
+    }
+    // la croix d'une icône ne jette rien sans le demander
+    if(f.saisi && f.saisi()) kyfAsk('Fermer cette fenêtre ?\nCe que vous avez saisi sera perdu.', { kind:'confirm', ok:'Fermer' }).then(function(oui){ if(oui) faire(); });
+    else faire();
+  }
+  // plus aucune fenêtre ouverte : la page doit redéfiler
+  function liberer(){
+    if(typeof kyfEnterTopModal === 'function' && kyfEnterTopModal()) return;
+    try{ kyfUnlockBodyScroll(); }catch(e){} document.body.style.overflow = '';
+  }
+  function placer(){
+    if(!barre) return;
+    defile(); placerBulle();
+    placee = Date.now();
+    var demo = document.querySelector('body > #kyfDemoBar'), bas = 10;
+    if(demo && demo.offsetHeight) bas = Math.round(innerHeight - demo.getBoundingClientRect().top) + 8;
+    barre.style.bottom = bas + 'px';
+    var z = 8000, ouvertes = false;
+    F.forEach(function(f){
+      if(R[f.id] || !ouverte(f)) return; ouvertes = true;
+      f.ids.forEach(function(i){ var e = document.getElementById(i); if(e){ var k = parseInt(getComputedStyle(e).zIndex, 10); if(k >= z) z = k + 1; } });
+    });
+    barre.style.zIndex = z;
+    document.body.classList.toggle('kyf-fen-vue', ouvertes);
+    document.documentElement.style.setProperty('--kyf-fen-h', (barre.offsetHeight + bas) + 'px');
+  }
+  function defile(){
+    if(!barre) return;
+    var trop = barre.children.length * (matchMedia('(hover:none)').matches ? 74 : 68) + 10 > innerWidth - 24;
+    barre.classList.toggle('defile', trop);
+    if(trop && !barre._molette){ barre._molette = 1; barre.addEventListener('wheel', function(e){ if(!barre.classList.contains('defile') || !e.deltaY) return; e.preventDefault(); barre.scrollLeft += e.deltaY; }, { passive:false }); }
+  }
+  function dessiner(){
+    var l = liste();
+    if(!l.length){ if(barre){ barre.remove(); barre = null; document.body.classList.remove('kyf-fen-on', 'kyf-fen-vue'); try{ kyfNotifLayout(); }catch(e){} } return; }
+    if(!barre){ barre = document.createElement('div'); barre.id = 'kyfFenBar'; barre.setAttribute('role', 'toolbar'); barre.setAttribute('aria-label', 'Fenêtres'); document.body.appendChild(barre); document.body.classList.add('kyf-fen-on'); }
+    [].slice.call(barre.children).forEach(function(el){ if(l.indexOf(el.getAttribute('data-id')) < 0) el.remove(); });
+    var ep = epingles(), actif = false;
+    l.forEach(function(id, rang){
+      var f = def(id), s = icone(id);
+      if(!s){
+        s = document.createElement('span'); s.className = 'kyf-fen-t'; s.setAttribute('data-id', id);
+        var o = document.createElement('button'); o.type = 'button'; o.className = 'kyf-fen-o'; o.innerHTML = '<span class="kyf-fen-ic">' + svg(f.ic, 20) + '<span class="kyf-fen-p" aria-hidden="true">' + svg('<path d="M9 4h6l-1 6 3 4H7l3-4zM12 14v6"/>', 10) + '</span></span><span class="kyf-fen-n"></span>'; o.onclick = function(ev){ if(ev.detail) this.blur(); basculer(id); };
+        var x = document.createElement('button'); x.type = 'button'; x.className = 'kyf-fen-x'; x.innerHTML = svg('<path d="M6 6l12 12M18 6L6 18"/>', 11); x.onclick = function(){ fermer(id); };
+        s.oncontextmenu = function(ev){ ev.preventDefault(); epingler(id); };
+        s.appendChild(o); s.appendChild(x);
+      }
+      if(barre.children[rang] !== s) barre.insertBefore(s, barre.children[rang] || null);
+      var ouv = !R[id] && ouverte(f), pin = ep.indexOf(id) > -1, nom = R[id] ? R[id].nom : (ouv ? f.nom() : f.titre);
+      var gd = !pin && gardees.indexOf(id) > -1;
+      if(ouv || R[id] || gd) actif = true;
+      s.classList.toggle('gardee', gd);
+      s.classList.toggle('ouverte', ouv); s.classList.toggle('eteinte', !ouv && !R[id]); s.classList.toggle('epinglee', pin);
+      s.querySelector('.kyf-fen-o').setAttribute('aria-label', nom); s.querySelector('.kyf-fen-o').setAttribute('aria-pressed', String(ouv));
+      s.querySelector('.kyf-fen-x').setAttribute('aria-label', 'Fermer ' + nom);
+      if(!s.classList.contains('dit')) s.querySelector('.kyf-fen-n').textContent = f.court || f.titre;
+    });
+    dockActif();
+    barre.classList.toggle('range', !actif);   // que des épingles au repos : une simple languette
+    placer(); try{ kyfNotifLayout(); }catch(e){}
+  }
+  // les notifications restent en bas à droite ; elles passent au-dessus seulement si la barre les atteint
+  window.kyfFenNotifBas = function(centre){ if(bulle){ var q = bulle.getBoundingClientRect(); if(centre || q.right > innerWidth - 390) return Math.round(innerHeight - q.top) + 8; } if(!barre) return 0; var r = barre.getBoundingClientRect(); return centre || r.right > innerWidth - 390 ? Math.round(innerHeight - r.top) + 8 : 0; };
+  function coin(f){
+    var c = carte(f), g = c && c.querySelector('.kyf-fen-grp'); if(!g) return;
+    if(innerWidth < 761 || getComputedStyle(g.parentNode).display.indexOf('flex') < 0){ if(g.classList.contains('kyf-fen-coin')){ g.classList.remove('kyf-fen-coin'); g.style.marginTop = ''; g.style.marginRight = ''; } return; }
+    if(!g.classList.contains('kyf-fen-coin')) g.classList.add('kyf-fen-coin');
+    var p = parties(f).c; if(!p.contains(g)) p = c;
+    var a = p.getBoundingClientRect(); if(!a.width || !p.offsetWidth) return;
+    var k = a.width / p.offsetWidth, cs = getComputedStyle(p), r = g.getBoundingClientRect();
+    var dr = (a.right - r.right) / k - (parseFloat(cs.borderRightWidth) || 0), dt = (r.top - a.top) / k - (parseFloat(cs.borderTopWidth) || 0) + p.scrollTop;
+    if(Math.abs(dr) > 1) g.style.marginRight = Math.round((parseFloat(g.style.marginRight) || 0) - dr) + 'px';
+    if(Math.abs(dt) > 1) g.style.marginTop = Math.round((parseFloat(g.style.marginTop) || 0) - dt) + 'px';
+    var rad = Math.max(0, (parseFloat(cs.borderTopRightRadius) || 0) - 1) + 'px'; if(g.style.borderTopRightRadius !== rad) g.style.borderTopRightRadius = rad;
+  }
+  // décors animés derrière les fenêtres : en pause, repris ensuite là où ils étaient
+  var figes = [], DECOR = /^(liveDot|pulse|kyfTwinkleStar|sunRayPulse|heartbeatIdle|kyfMarqueeCash|athBand|shadowPulsePos)/i;
+  function decors(pause){
+    if(!document.getAnimations) return;
+    if(!pause){ figes.forEach(function(a){ try{ a.play(); }catch(e){} }); figes = []; return; }
+    var dans = '#kyfFenBar,#kyfDemoBar,' + F.map(function(f){ return f.ids.map(function(i){ return '#' + i; }).join(','); }).join(',');
+    document.getAnimations().forEach(function(a){ var t = a.effect && a.effect.target; if(a.playState === 'running' && t && DECOR.test(a.animationName || '') && !t.closest(dans)){ a.pause(); figes.push(a); } });
+  }
+  var vuDecor = 0;
+  function suivre(){
+    tmr = 0;
+    var change = false, ferme = false;
+    if(!duo){ var vieux = document.getElementById('kyfDuoFond'); if(vieux) vieux.remove(); }
+    if(duo && duo.ids.some(function(id){ return R[id] || !ouverte(def(id)); })){ finDuo(); fermerMenu(); ferme = true; }
+    if(duo && !occupe){ var enPlus = visibles().filter(function(i){ return duo.ids.indexOf(i) < 0; })[0]; if(enPlus){ var neuve = ordre.indexOf(enPlus) < 0; boutons(def(enPlus)); reduire(enPlus, true); document.body.style.overflow = 'hidden'; troisieme(enPlus, neuve); } }
+    if(Date.now() - lu > 1000){ lu = Date.now(); var ep = epingles().join(); if(ep !== epVues){ epVues = ep; change = true; } }
+    // une icône gardée qu’on rouvre redevient une fenêtre ordinaire : la fermer l’enlève du dock
+    gardees.slice().forEach(function(id){ if(ouverte(def(id))){ garderIcone(id, false); if(ordre.indexOf(id) < 0) ordre.push(id); change = true; } });
+    ordre.slice().forEach(function(id){ if(!ouverte(def(id))){ if(!R[id]) ferme = true; oublier(id); change = true; } });   // fermée par l'application elle-même
+    F.forEach(function(f){ if(ouverte(f)) boutons(f); });
+    if(ferme) setTimeout(liberer, 80);
+    var vues = F.filter(function(f){ return !R[f.id] && ouverte(f); }).map(function(f){ return f.id; }).join();
+    if(!vues && aLiberer){ aLiberer = false; setTimeout(liberer, 80); }
+    etroits();
+    F.forEach(function(f){ if(!R[f.id] && ouverte(f)) coin(f); });
+    if(window.kyfSnowPause) kyfSnowPause(!!duo || visibles().length > 1);
+    if(!vues){ if(figes.length) decors(false); } else if(vues !== vuesAvant || Date.now() - vuDecor > 1500){ vuDecor = Date.now(); decors(true); }
+    document.body.classList.toggle('kyf-duo-on', !!duo);
+    document.body.classList.toggle('kyf-debut', ouverte(def('modalContact')) && ['kyfSplash','kyfWelcomeModal','modalOnboardingChoice','kyfLock'].some(function(i){ var e = document.getElementById(i); return !!e && getComputedStyle(e).display !== 'none'; }));
+    document.body.classList.toggle('kyf-fen-ouverte', !!vues);   // la notification « Quoi de neuf » attend que les fenêtres soient fermées
+    if(change || (barre && vues !== vuesAvant)) dessiner(); else if(barre && Date.now() - placee > 500) placer();
+    vuesAvant = vues;   // pas à chaque image : la neige la ferait recalculer sans arrêt
+  }
+  function plan(){ if(!tmr) tmr = requestAnimationFrame(suivre); }
+  new MutationObserver(plan).observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['style'] });
+  window.addEventListener('resize', function(){ plan(); try{ kyfNotifLayout(); }catch(e){} });
+  if(gardees.length) setTimeout(dessiner, 600);   // icônes désépinglées : elles reviennent après un rechargement
+  // ── 2.50.0.01 : les fenêtres reviennent après un rechargement (F5, Ctrl+F5, mise à jour). Gardé dans l'onglet seulement (sessionStorage), lu une fois. ──
+  var CLE = 'kyf-fen-etat';
+  function champs(c){ var v = {}; [].forEach.call(c.querySelectorAll('input[id],select[id],textarea[id]'), function(e){ if(e.type === 'file' || e.type === 'password') return; v[e.id] = e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value; }); return v; }
+  function garder(){
+    try{
+      var l = ordre.concat(F.map(function(f){ return f.id; }).filter(function(i){ return ordre.indexOf(i) < 0 && ouverte(def(i)); })).map(function(id){
+        var c = carte(def(id)), e = { id:id, reduit:!!R[id] };
+        if(id === 'modalAddTransaction' && c){ e.v = champs(c); e.cpt = window._transCpt || ''; }
+        if(id === 'importRelevéModal'){ try{ e.origine = _importOrigin || ''; }catch(x){} }
+        if(LOT.indexOf(id) > -1 && c && CLES[id]){ e.fn = CLES[id].fn; e.args = CLES[id].args; e.v = champs(c); e.saisi = touchee(document.getElementById(id)); }
+        return e;
+      });
+      if(l.length) sessionStorage.setItem(CLE, JSON.stringify(l)); else sessionStorage.removeItem(CLE);
+    }catch(x){}
+  }
+  window.addEventListener('pagehide', garder);
+  window.addEventListener('beforeunload', garder);
+  function vu(i){ var e = document.getElementById(i); return !!e && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden'; }
+  function remettre(e){
+    if(e.id === 'modalAddTransaction'){
+      var v = e.v || {}; openAddTransaction(v.transInputType || 'achat');
+      if(v.transInputEnv) transSetEnv(v.transInputEnv);
+      if(e.cpt){ window._transCpt = e.cpt; try{ kyfTransCptRender(); }catch(x){} }
+      Object.keys(v).forEach(function(i){ var el = document.getElementById(i); if(!el || i === 'transInputDate') return; if(el.type === 'checkbox' || el.type === 'radio') el.checked = v[i]; else el.value = v[i]; });
+      try{ kyfTransSourceRender(); }catch(x){}
+      if(v.transInputDate) kyfDateSetValue('transInputDate', v.transInputDate);
+      try{ updateTransResume(); }catch(x){}
+    } else if(e.id === 'importRelevéModal'){ openImportRelevé(e.origine || undefined); }
+    else if(e.id === 'kyfMobModal'){ window.KYFMobile.open(); }
+    else if(e.id === 'cfImpModal'){ cfImpOpen(); }
+    else if(LOT.indexOf(e.id) > -1 && e.fn && typeof window[e.fn] === 'function'){
+      window[e.fn].apply(null, e.args || []);
+      if(e.saisi){ Object.keys(e.v || {}).forEach(function(i){ var el = document.getElementById(i); if(!el || el.type === 'hidden' || /Date/.test(i)) return; noter(el); if(el.type === 'checkbox' || el.type === 'radio') el.checked = e.v[i]; else el.value = e.v[i]; });
+        Object.keys(e.v || {}).forEach(function(i){ if(/Date/.test(i) && e.v[i] && document.getElementById(i)) try{ kyfDateSetValue(i, e.v[i]); }catch(x){} });
+      }
+    }
+  }
+  function reprendre(essais){
+    var l = null; try{ l = JSON.parse(sessionStorage.getItem(CLE) || 'null'); }catch(x){}
+    if(!l || !l.length) return;
+    if(vu('kyfLock') || vu('kyfSplash')){ if(essais < 600) setTimeout(reprendre, 1000, essais + 1); return; }   // rien ne s'affiche par-dessus le verrouillage
+    try{ sessionStorage.removeItem(CLE); }catch(x){}
+    var i = 0;
+    document.body.classList.add('kyf-fen-reprise');
+    (function suite(){
+      var e = l[i++]; if(!e || !def(e.id)){ document.body.classList.remove('kyf-fen-reprise'); return; }
+      try{ remettre(e); }catch(x){ console.warn('[fenêtres] ' + e.id + ' : ' + x.message); }
+      setTimeout(function(){ var f = def(e.id); if(ouverte(f)){ boutons(f); reduire(e.id, true); } suite(); }, 250);
+    })();
+  }
+  // la valeur de départ d'un champ est notée avant la première frappe
+  ['focusin','pointerdown'].forEach(function(t){ document.addEventListener(t, function(ev){
+    if(ev.target.closest && ev.target.closest('#' + LOT.join(',#'))) noter(ev.target);
+  }, true); });
+  var profondeur = {};
+  function proteger(nom, id){
+    var origine = window[nom]; if(typeof origine !== 'function') return;
+    window[nom] = function(){
+      var moi = this, args = [].slice.call(arguments), cle = '';
+      if(profondeur[id]) return origine.apply(moi, args);   // appel interne d'une ouverture déjà en cours
+      try{ cle = nom + JSON.stringify(args); }catch(x){ cle = nom; }
+      function ouvrirNeuf(){
+        if(R[id]) oublier(id);
+        profondeur[id] = 1;
+        try{ oublierSaisie(id); CLES[id] = { fn:nom, args:args, cle:cle }; return origine.apply(moi, args); }
+        finally{ profondeur[id] = 0; }
+      }
+      if(!R[id]) return ouvrirNeuf();
+      if(CLES[id] && CLES[id].cle === cle){ rouvrir(id, true); return; }
+      var f = def(id);
+      if(!(f.saisi && f.saisi())) return ouvrirNeuf();
+      kyfAsk('Une saisie est déjà en attente dans cette fenêtre.\nLa remplacer ?', { kind:'confirm', ok:'Remplacer' }).then(function(oui){ if(oui) ouvrirNeuf(); else rouvrir(id, true); });
+    };
+  }
+  [['openAddDividende','divModal'],['editDividende','divModal'],['kyfDivPrefill_','divModal'],['kyfScpiLoyersAdd','divModal'],['scpiDivAppliquer','divModal'],
+   ['openAddAV','avModal'],['editAV','avModal'],
+   ['openAddAVPos','avPosModal'],['editAVPos','avPosModal'],['openAddAVPosComp','avPosModal'],['avDcaNewFund','avPosModal'],['avReplaceSupport','avPosModal'],
+   ['openArbitrageModal','avArbitrageModal'],['openAVDCA','avDCAModal'],['avDCAEdit','avDCAModal'],['avOpenDCAFor','avDCAModal'],
+   ['openPeeModal','peeModal'],['openAddCrowdfunding','cfModal'],['editCrowdfunding','cfModal'],['openVente','venteModal'],
+   ['openAddImmo','immoModal'],['editImmo','immoModal'],['openAddSCPI','scpiModal'],['editSCPI','scpiModal'],['openAddSCI','sciModal'],['editSCI','sciModal'],['openAddCredit','creditModal'],['openEditCredit','creditModal'],['openCreditReneg','creditRenegModal'],['openAddLivret','livretModal'],['editLivret','livretModal'],['openCashEdit','cashEditModal'],['kyfCashMvtEditStart','cashEditModal'],['openAddOr','orModal'],['editOr','orModal'],['openVenteOr','venteOrModal'],['kyfAutOpen','autModal'],['kyfEtrOpen','etrModal'],['openAddPrive','prvModal'],['editPrive','prvModal'],['prvOpenModal','prvModal'],['plpNewOpen','plpNModal'],['plpTypeOpen','plpNModal'],
+   ['openAddDCA','dcaAddModal'],['openEditDCAPlan','dcaAddModal'],['openAddRevenu','revenuModal'],['editRevenu','revenuModal'],['openContactForm','modalContact'],['openContactImport','modalContact']].forEach(function(p){ proteger(p[0], p[1]); });
+  setTimeout(reprendre, 2500, 0);
+  window.kyfFenRouvrir = rouvrir;
+  if(epingles().length) dessiner();
+  plan();
+})();
+</script>
+<script>window._kyfEntiere = true;</script>
 </body>
 </html>
