@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.50.4.06
+  @version     : Beta 2.51.1.00
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5938,7 +5938,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.50.4.06</div>
+  <div class="kl-ver">Beta 2.51.1.00</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8855,7 +8855,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.50.4.06</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.51.1.00</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -49946,6 +49946,189 @@ function kyfBourseFav(){
   try{ localStorage.setItem(ETF_SETTINGS_KEY, JSON.stringify(s)); }catch(e){}
   kyfBourseRender();
 }
+// ── 2.51.0.00 : PRU dans la fenêtre Bourse : historique (rejoué à partir des vraies opérations) et calcul (simulation). Lecture seule : rien n'est enregistré. ──
+let _kbTab = 'cours', _kbP = null;
+function kyfPruState(){ return { line: 0, sel: null, mode: 'q', q: null, px: null, fr: '', t: null, dp: null, dq: null }; }
+// Lignes détenues pour ce titre (une par compte) : quantité et PRU tels qu'affichés ailleurs dans Keep Your Folio
+function kyfPruLines(t){
+  if(String(t).indexOf('cry:') === 0){
+    const p = kyfCryBoursePos(t), q = p ? parseFloat(p.qte) : 0, pru = p ? parseFloat(p.pru) : 0;
+    return q > 0 && pru > 0 ? [{ lbl: '', q, pru, p }] : [];
+  }
+  const L = ETF.filter(e => e && e.ticker === t && !e.contratId && parseFloat(e.pru) > 0 && parseFloat(e.qty) > 0);
+  return L.map(e => ({ lbl: String(e.enveloppe || 'PEA') + (e.compte && L.filter(x => (x.enveloppe || 'PEA') === (e.enveloppe || 'PEA')).length > 1 ? ' · ' + e.compte : ''), q: parseFloat(e.qty), pru: parseFloat(e.pru), e, n: L.length, same: L.filter(x => (x.enveloppe || 'PEA') === (e.enveloppe || 'PEA')).length }));
+}
+function kyfPruEur(t){ if(String(t).indexOf('cry:') === 0) return true; try{ return getTickerCurrency(t, (window._lp || {})[t]) === 'EUR'; }catch(e){ return false; } }
+// Cours actuel en euros (sinon null : jamais de conversion inventée)
+function kyfPruPrice(t, line){
+  let v = 0;
+  if(String(t).indexOf('cry:') === 0) v = ((typeof cryptoPrices !== 'undefined' && cryptoPrices[line.p.ticker]) || {}).eur;
+  else if(kyfPruEur(t)) v = ((window._lp || {})[t] || {}).price;
+  if(!(v > 0) && kyfPruEur(t)){ const P = (_kyfBourseH[t] || {}).pts; if(P && P.length) v = P[P.length - 1][1]; }
+  return v > 0 ? +v : null;
+}
+function kyfPruReplayEtf(t, line){
+  const env = line.e.enveloppe || 'PEA', k = String(t).toUpperCase();
+  const L = etfTransLoad().filter(x => x && String(x.ticker || '').toUpperCase() === k && (x.type === 'achat' || x.type === 'vente') && (x.enveloppe || env) === env && (line.same < 2 || String(x.compte || '') === String(line.e.compte || '')))
+    .map(x => ({ x, d: kyfCryptoOpDateISO(x.date) })).filter(o => /^\d{4}-\d{2}-\d{2}$/.test(o.d))
+    .sort((a, b) => a.d.localeCompare(b.d) || ((a.x.type === 'achat' ? 0 : 1) - (b.x.type === 'achat' ? 0 : 1)));
+  let q = 0, pru = 0, bad = false, pts = [], n = 0;
+  L.forEach(o => {
+    const f = kyfSplitFactor(o.x.ticker, o.x.enveloppe || env, o.d), qo = (parseFloat(o.x.qty) || 0) * f; if(!(qo > 0)) return; n++;
+    if(o.x.type === 'achat'){
+      const fr = parseFloat(o.x.frais) || 0, cost = parseFloat(o.x.net) > 0 ? parseFloat(o.x.net) : (parseFloat(o.x.prix) || 0) * (parseFloat(o.x.qty) || 0) + fr;
+      if(!(cost > 0)){ bad = true; return; }
+      const old = q > 0 ? pru : null; pru = (q * pru + cost) / (q + qo); q += qo;
+      pts.push({ d: o.d, q: qo, p: cost / qo, tot: cost, fr, old, pru });
+    } else { if(qo > q + 1e-6) bad = true; q -= qo; if(q <= 1e-9){ q = 0; pru = 0; pts = []; } }
+  });
+  return { pts, q, pru, bad, n };
+}
+// Cryptos : mêmes règles que le tableau (achat au montant payé, une vente ne change pas le PRU, un swap transmet le coût)
+function kyfPruReplayCry(line){
+  const U = v => String(v == null ? '' : v).toUpperCase(), sym = U(line.p.ticker || line.p.nom);
+  const H = {}, h = k => H[k] || (H[k] = { q: 0, p: 0 }), rate = window._fxRates?.USD || 0.92;
+  let pts = [], bad = false, n = 0;
+  const ops = kyfCryOpsSort(((typeof cryptoState !== 'undefined' && cryptoState && cryptoState.operations) || []).filter(o => o && !o.historique && parseFloat(o.qte) > 0));
+  const ids = new Set(ops.map(o => String(o.id || '')));
+  const sub = (k, q) => { const x = h(k), c = x.p * Math.min(q, x.q); if(k === sym && q > x.q + 1e-6) bad = true; x.q -= q; if(x.q < 1e-9){ x.q = 0; x.p = 0; if(k === sym) pts = []; } return c; };
+  const add = (k, q, c, d, fr, from) => { const x = h(k), old = x.q > 0 ? x.p : null; x.p = (x.q * x.p + c) / (x.q + q); x.q += q; if(k === sym) pts.push({ d, q, p: c / q, tot: c, fr: fr || 0, old, pru: x.p, sw: from }); };
+  ops.forEach(o => {
+    const id = String(o.id || '');
+    if(o.type === 'transfert' && (/_inv$/.test(id) ? ids.has(id.replace(/_inv$/, '')) : ids.has(id + '_inv'))) return;   // déplacement entre deux plateformes
+    const k = U(o.ticker || o.nom), k2 = U(o.ticker2 || o.nom2), q = parseFloat(o.qte), d = kyfCryptoOpDateISO(o.date);
+    if(k === sym || (o.type === 'swap' && k2 === sym)) n++;
+    if(o.type === 'achat'){ const c = Number(o.montant) > 0 ? Number(o.montant) : (Number(o.cours) || 0) * q; if(c > 0) add(k, q, c, d, Number(o.frais)); else if(k === sym) bad = true; }
+    else if(o.type === 'vente'){ if(!(kyfIsStableSymbol(k) && !H[k])) sub(k, q); }
+    else if(o.type === 'swap'){
+      const st = kyfIsStableSymbol(k) && !(H[k] && H[k].q > 0), c = st ? (Number(o.valeur) > 0 ? Number(o.valeur) : q * rate) : sub(k, q), q2 = parseFloat(o.qte2) || 0;
+      if(k2 && !kyfIsStableSymbol(k2) && q2 > 0){ const cc = c > 0 ? c : Number(o.valeur) || 0; if(cc > 0) add(k2, q2, cc, d, 0, o.nom || k); else if(k2 === sym) bad = true; }
+    } else if(o.type === 'transfert'){
+      if(o.sens === 'sortant') sub(k, q); else if(o.sens === 'entrant'){ if(Number(o.valeur) > 0) add(k, q, Number(o.valeur), d, 0); else if(k === sym) bad = true; }
+    }
+  });
+  const x = h(sym);
+  return { pts, q: x.q, pru: x.p, bad, n };
+}
+function kyfPruReplay(t, line){
+  const cry = String(t).indexOf('cry:') === 0, R = cry ? kyfPruReplayCry(line) : kyfPruReplayEtf(t, line);
+  R.full = !R.bad && R.pts.length > 0 && Math.abs(R.q - line.q) <= (cry ? Math.max(1e-6, line.q * 1e-3) : Math.max(1e-4, line.q * 1e-4));
+  R.ecart = R.full && Math.abs(R.pru - line.pru) > Math.max(line.pru < 1 ? line.pru * .001 : .01, line.pru * .001);
+  return R;
+}
+function kyfPruE(v){ if(v === null || !isFinite(v)) return '-'; const a = Math.abs(v); return (a && a < 1 ? String(+v.toPrecision(4)).replace('.', ',') : fmt(v, 2)) + ' €'; }
+function kyfPruQ(q){ return (Math.round(q * 1e8) / 1e8).toLocaleString('fr-FR', { maximumFractionDigits: 8 }); }
+function kyfPruD(d){ return d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(2, 4); }
+function kyfPruUnit(t, line, q){ return String(t).indexOf('cry:') === 0 ? String(line.p.symbol || line.p.nom || '') : (q > 1 ? 'titres' : 'titre'); }
+function kyfPruTabs(t){
+  if(!_kbP || !kyfPruLines(t).length) return '';
+  const b = (k, l, badge) => '<span style="position:relative;display:inline-flex"><button type="button" role="tab" aria-selected="' + (_kbTab === k) + '"' + (_kbTab === k ? ' class="kyf-toggle-active"' : '') + ' onclick="kyfPruTab(\'' + k + '\')">' + l + '</button>' + (badge ? '<span class="kyf-new-badge" data-new="prucourbe" style="display:none;position:absolute;top:-9px;right:-8px;font-size:7px;font-weight:800;letter-spacing:.4px;padding:1px 4px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.3)">NOUVEAU</span>' : '') + '</span>';
+  return '<div class="kyf-tabseg" role="tablist" aria-label="Contenu de la fenêtre" style="margin-bottom:20px">' + b('cours', 'COURS') + b('hist', 'HISTORIQUE DU PRU', 1) + b('calc', 'CALCULER LE PRU') + '</div>';
+}
+function kyfPruTab(k){ _kbTab = k; if(k !== 'cours'){ try{ kyfNewBadgeSeen('prucourbe'); }catch(e){} } const tip = document.getElementById('kyfBourseTip'); if(tip) tip.style.display = 'none'; kyfBourseRender(); }
+function kyfPruLineSeg(L){
+  return L.length > 1 ? '<div class="kyf-tabseg" role="group" aria-label="Compte" style="margin:0 0 18px 0;display:flex;width:max-content;max-width:100%">' + L.map((l, i) => '<button type="button"' + (i === _kbP.line ? ' class="kyf-toggle-active"' : '') + ' onclick="kyfPruLine(' + i + ')">' + escapeHtml(l.lbl) + '</button>').join('') + '</div>' : '';
+}
+function kyfPruLine(i){ const m = _kbP.mode; _kbP = kyfPruState(); _kbP.line = i; _kbP.mode = m; kyfBourseRender(); }
+function kyfPruSel(i){ _kbP.sel = i; kyfBourseRender(); }
+function kyfPruKpi(l, v, c){ return '<div><div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:5px">' + l + '</div><div style="font-size:15px;font-weight:700;' + (c ? 'color:' + c : '') + '">' + v + '</div></div>'; }
+function kyfPruHistHtml(t){
+  const L = kyfPruLines(t); if(_kbP.line >= L.length) _kbP.line = 0;
+  const line = L[_kbP.line], R = kyfPruReplay(t, line), cur = kyfPruPrice(t, line);
+  let h = kyfPruLineSeg(L);
+  if(!R.full){
+    const why = !R.n ? 'Aucun achat connu pour ' + (String(t).indexOf('cry:') === 0 ? 'cette crypto' : 'ce titre') + '. Ajoutez vos achats dans le journal des transactions.'
+      : 'Les opérations connues donnent ' + kyfPruQ(R.q) + ' ' + escapeHtml(kyfPruUnit(t, line, R.q)) + ', la ligne en compte ' + kyfPruQ(line.q) + '. Pas de courbe, pour ne rien inventer.';
+    return h + '<div style="padding:54px 20px;text-align:center"><div style="font-size:13px;font-weight:700;margin-bottom:10px">Historique incomplet</div><div style="font-size:12px;color:var(--text2);line-height:1.7;max-width:460px;margin:0 auto">' + why + '</div></div>';
+  }
+  const P = R.pts, n = P.length, gain = cur ? (cur / line.pru - 1) * 100 : null;
+  const sel = _kbP.sel === null || _kbP.sel >= n ? n - 1 : _kbP.sel;
+  let bas = 0, haut = 0; P.forEach(x => { if(x.old === null) return; if(x.pru < x.old - 1e-9) bas++; else if(x.pru > x.old + 1e-9) haut++; });
+  h += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px">' + kyfPruKpi('VOTRE PRU', kyfPruE(line.pru)) + kyfPruKpi('GAIN SUR LE PRU', gain === null ? '-' : (gain >= 0 ? '+' : '') + fmt(gain, 2) + ' %', gain === null ? '' : gain >= 0 ? 'var(--green)' : 'var(--red)') + kyfPruKpi('PRU DE DÉPART', kyfPruE(P[0].pru)) + kyfPruKpi('RENFORCEMENTS', (n - 1) + (n > 1 ? '<span style="font-size:10px;font-weight:600;color:var(--text3)"> · ' + bas + ' à la baisse, ' + haut + ' à la hausse</span>' : '')) + '</div>';
+  const today = kyfParisNow().date, T0 = d => Date.parse(d + 'T12:00:00Z');
+  const t0 = T0(P[0].d), t1 = Math.max(T0(today), T0(P[n - 1].d)), dt = (t1 - t0) || 1;
+  const mk = kyfPruEur(t) ? kyfHistClean((_kyfBourseH[t] || { pts: [] }).pts).filter(x => x[0] >= P[0].d && x[0] <= today) : [];
+  const vals = P.map(x => x.pru).concat(mk.map(x => x[1])); let mn = Math.min(...vals), mx = Math.max(...vals); const pd = (mx - mn || mx * .04) * .12; mn -= pd; mx += pd;
+  const W = 700, HT = 230, Lm = 62, Rm = 14, Tp = 10, B = 26, X = d => Lm + (T0(d) - t0) / dt * (W - Lm - Rm), Y = v => Tp + (1 - (v - mn) / (mx - mn)) * (HT - Tp - B);
+  const lab = v => Math.abs(v) < 1 ? String(+v.toPrecision(3)).replace('.', ',') : fmt(v, v >= 1000 ? 0 : 2);
+  let g = '';
+  [mx - pd, (mx + mn) / 2, mn + pd].forEach(v => { g += '<line x1="' + Lm + '" x2="' + (W - Rm) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="var(--border)"/><text x="' + (Lm - 8) + '" y="' + (Y(v) + 3).toFixed(1) + '" text-anchor="end" font-size="10" fill="var(--text3)">' + lab(v) + '</text>'; });
+  if(mk.length > 1) g += '<path d="' + mk.map((x, i) => (i ? 'L' : 'M') + X(x[0]).toFixed(1) + ' ' + Y(x[1]).toFixed(1)).join('') + '" fill="none" stroke="var(--text3)" stroke-width="1.5" stroke-linejoin="round"/>';
+  let st = ''; P.forEach((x, i) => { st += (i ? 'L' : 'M') + X(x.d).toFixed(1) + ' ' + Y(x.pru).toFixed(1) + 'L' + (i < n - 1 ? X(P[i + 1].d) : W - Rm).toFixed(1) + ' ' + Y(x.pru).toFixed(1); });
+  g += '<path d="' + st + '" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/>';
+  P.forEach((x, i) => { g += '<g role="button" tabindex="0" aria-label="Achat du ' + kyfPruD(x.d) + '" style="cursor:pointer" onclick="kyfPruSel(' + i + ')" onkeydown="if(event.key===\'Enter\')kyfPruSel(' + i + ')"><circle cx="' + X(x.d).toFixed(1) + '" cy="' + Y(x.pru).toFixed(1) + '" r="11" fill="transparent"/><circle cx="' + X(x.d).toFixed(1) + '" cy="' + Y(x.pru).toFixed(1) + '" r="' + (i === sel ? 6.5 : 4.5) + '" fill="' + (i === sel ? 'var(--accent)' : 'var(--bg2)') + '" stroke="var(--accent)" stroke-width="2.2"/></g>'; });
+  g += '<text x="' + Lm + '" y="' + (HT - 6) + '" font-size="10" fill="var(--text3)">' + kyfPruD(P[0].d) + '</text><text x="' + (W - Rm) + '" y="' + (HT - 6) + '" font-size="10" fill="var(--text3)" text-anchor="end">' + kyfPruD(new Date(t1).toISOString().slice(0, 10)) + '</text>';
+  h += '<svg id="kyfPruSvg" viewBox="0 0 ' + W + ' ' + HT + '" width="100%" role="img" aria-label="Évolution du PRU achat après achat" style="display:block;overflow:visible">' + g + '</svg>';
+  h += '<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:10px;color:var(--text3)"><span style="color:var(--accent);font-weight:600">Votre PRU, achat après achat</span>' + (mk.length > 1 ? '<span>Cours</span>' : '') + '<span>Cliquez un point pour le détail</span></div>';
+  const x = P[sel], d = x.old === null ? null : x.pru - x.old, col = d === null || Math.abs(d) < 1e-9 ? 'var(--text2)' : d < 0 ? 'var(--green)' : 'var(--red)';
+  h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px 18px;flex-wrap:wrap;margin-top:16px;padding:12px 16px;border:1px solid var(--border);border-radius:10px;font-size:11px"><span><b>' + kyfPruD(x.d) + '</b> · ' + (x.sw ? 'Swap ' + escapeHtml(x.sw) + ' → ' : '') + kyfPruQ(x.q) + ' × ' + kyfPruE(x.p) + ' = ' + kyfPruE(x.tot) + (x.fr > 0 ? ' <span style="color:var(--text3)">(frais ' + kyfPruE(x.fr) + ' compris)</span>' : '') + '</span><span>' + (d === null ? 'Premier achat, PRU <b>' + kyfPruE(x.pru) + '</b>' : 'PRU ' + kyfPruE(x.old) + ' → <b>' + kyfPruE(x.pru) + '</b> <b style="color:' + col + '">' + (d > 0 ? '+' : d < 0 ? '−' : '') + kyfPruE(Math.abs(d)) + ' (' + (d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(x.pru / x.old - 1) * 100, 2) + ' %)</b>') + '</span></div>';
+  if(R.ecart) h += '<div style="font-size:10px;color:var(--text3);margin-top:10px">Le PRU rejoué (' + kyfPruE(R.pru) + ') diffère de celui de la ligne (' + kyfPruE(line.pru) + ') : la ligne a pu être corrigée à la main.</div>';
+  return h;
+}
+// ── Calculer le PRU : simulation seulement ──
+const kyfPruNum = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[\s\u00a0\u202f]/g, '').replace(',', '.')); return isFinite(n) && n > 0 ? n : 0; };
+const kyfPruTxt = v => !(v > 0) ? '' : String(+v.toFixed(v < 1 ? 8 : 2)).replace('.', ',');
+function kyfPruCalcBase(t){
+  const L = kyfPruLines(t); if(_kbP.line >= L.length) _kbP.line = 0;
+  const line = L[_kbP.line], cur = kyfPruPrice(t, line), S = _kbP, cry = String(t).indexOf('cry:') === 0;
+  if(S.px === null) S.px = kyfPruTxt(cur || line.pru);
+  if(S.dp === null) S.dp = kyfPruTxt(line.pru);
+  if(S.dq === null) S.dq = kyfPruQ(line.q).replace(/[\s\u00a0\u202f]/g, '');
+  if(S.q === null) S.q = cry ? String(+(line.q / 10).toPrecision(2)).replace('.', ',') : String(Math.max(1, Math.round(line.q / 10)));
+  const free = S.mode === 'f', Q = free ? kyfPruNum(S.dq) : line.q, P = free ? kyfPruNum(S.dp) : line.pru;
+  return { L, line, cur, cry, Q, P, C: Q * P, px: kyfPruNum(S.px), fr: kyfPruNum(S.fr), qMax: Math.max(cry ? line.q : 20, cry ? line.q : Math.ceil(line.q * 2)) };
+}
+function kyfPruRange(B){ const p = B.px, P = B.P; return !p || !P || Math.abs(p - P) < (P < 1 ? P * .002 : .005) ? null : p < P ? [P - (P - p) * .05, p + (P - p) * .1] : [P + (p - P) * .05, p - (p - P) * .1]; }
+function kyfPruCalcHtml(t){
+  const B = kyfPruCalcBase(t), S = _kbP, goal = S.mode === 'p', free = S.mode === 'f';
+  const fld = (id, l, v, u) => '<label style="display:block;font-size:10px;color:var(--text3);margin-bottom:14px">' + l + '<span style="display:flex;align-items:center;gap:8px;margin-top:6px;border:1px solid var(--border2);border-radius:8px;padding:0 12px;background:var(--bg)"><input type="text" inputmode="decimal" id="kbp_' + id + '" value="' + escapeHtml(v) + '" autocomplete="off" oninput="kyfPruInput(\'' + id + '\',this.value)" style="flex:1;min-width:0;background:none;border:none;outline:none;color:var(--text);font:600 13px Inter,sans-serif;padding:10px 0"><span style="color:var(--text3);font-size:12px">' + u + '</span></span></label>';
+  const unit = escapeHtml(kyfPruUnit(t, B.line, 2));
+  const mb = (k, l) => '<button type="button"' + (S.mode === k ? ' class="kyf-toggle-active"' : '') + ' onclick="kyfPruMode(\'' + k + '\')">' + l + '</button>';
+  let form = '';
+  if(free) form += fld('dp', 'PRU de départ', S.dp, '€') + fld('dq', 'Quantité détenue', S.dq, unit);
+  form += goal ? fld('t', 'PRU visé', S.t === null ? '' : S.t, '€') : fld('q', 'Quantité en plus', S.q, unit);
+  form += fld('px', 'Prix d’achat' + (B.cur && S.px === kyfPruTxt(B.cur) ? ' (cours actuel)' : ''), S.px, '€') + fld('fr', 'Frais (facultatif)', S.fr, '€');
+  return kyfPruLineSeg(B.L)
+    + '<div><div class="kyf-tabseg" role="group" aria-label="Type de calcul">' + mb('q', 'J’ACHÈTE') + mb('p', 'PRU VISÉ') + mb('f', 'LIBRE') + '</div></div>'
+    + '<div style="display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;margin-top:20px;align-items:center"><div><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px">' + form + '</div>'
+    + '<input type="range" id="kbp_sl" min="0" max="1000" step="1" oninput="kyfPruSlide(this.value)" aria-label="' + (goal ? 'PRU visé' : 'Quantité en plus') + '" style="width:100%;accent-color:var(--accent);margin:2px 0 0"></div>'
+    + '<div style="text-align:center"><div style="font-size:10px;color:var(--text3);letter-spacing:.5px" id="kbpLbl"></div><div id="kbpBig" aria-live="polite" style="font-size:30px;font-weight:800;margin:8px 0"></div><div id="kbpSub" style="font-size:12px;color:var(--text2);line-height:1.7"></div><div id="kbpMore" style="font-size:11px;color:var(--text3);line-height:1.9;margin-top:14px"></div></div></div>'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border)"><span style="font-size:10px;color:var(--text3)">Simulation seulement, rien n’est enregistré.</span><div class="kyf-tabseg"><button type="button" onclick="kyfPruReset()">RÉINITIALISER</button></div></div>';
+}
+function kyfPruMode(m){ _kbP.mode = m; _kbP.t = null; kyfBourseRender(); }
+function kyfPruReset(){ const l = _kbP.line, m = _kbP.mode; _kbP = kyfPruState(); _kbP.line = l; _kbP.mode = m; kyfBourseRender(); }
+function kyfPruInput(id, v){ _kbP[id] = v; kyfPruCalcUp(id); }
+function kyfPruSlide(v){
+  const B = kyfPruCalcBase(_kyfBourseT), S = _kbP;
+  if(S.mode === 'p'){ const r = kyfPruRange(B); if(!r) return; S.t = kyfPruTxt(r[0] + (r[1] - r[0]) * v / 1000); }
+  else { const q = v / 1000 * B.qMax; S.q = B.cry ? String(+q.toPrecision(4)).replace('.', ',') : String(Math.round(q)); }
+  kyfPruCalcUp('sl');
+}
+function kyfPruCalcUp(from){
+  const el = id => document.getElementById(id); if(!el('kbpBig')) return;
+  const t = _kyfBourseT, B = kyfPruCalcBase(t), S = _kbP, goal = S.mode === 'p', sl = el('kbp_sl');
+  const set = (id, v) => { const e = el('kbp_' + id); if(e && from !== id && document.activeElement !== e) e.value = v; };
+  let q = 0, msg = '', T = null;
+  if(goal){
+    const r = kyfPruRange(B);
+    if(S.t === null && r) S.t = kyfPruTxt((r[0] + r[1]) / 2);
+    T = kyfPruNum(S.t);
+    if(!B.px) msg = 'Indiquez un prix d’achat.';
+    else if(!r) msg = 'Au prix de votre PRU, il ne bouge pas.';
+    else if(!(B.px < B.P ? T < B.P && T > B.px : T > B.P && T < B.px)) msg = 'Choisissez un PRU entre ' + kyfPruE(Math.min(B.px, B.P)) + ' et ' + kyfPruE(Math.max(B.px, B.P)) + '.';
+    else { const x = (B.Q * (B.P - T) + B.fr) / (T - B.px); q = B.cry ? Math.ceil(x * 1e8 - 1e-3) / 1e8 : Math.ceil(x - 1e-9); }
+    sl.disabled = !r; if(r && from !== 'sl') sl.value = Math.max(0, Math.min(1000, Math.round((T - r[0]) / (r[1] - r[0]) * 1000)));
+    set('t', S.t === null ? '' : S.t);
+  } else {
+    q = kyfPruNum(S.q); if(from !== 'sl') sl.value = Math.min(1000, Math.round(q / B.qMax * 1000)); set('q', S.q);
+  }
+  const ok = q > 0 && q < 1e12 && B.px > 0 && (B.Q + q) > 0 && B.C > 0, cost = q * B.px + B.fr, n = ok ? (B.C + cost) / (B.Q + q) : null;
+  const d = ok ? n - B.P : 0, col = d < 0 ? 'var(--green)' : 'var(--red)';
+  el('kbpLbl').textContent = goal ? 'À ACHETER POUR CE PRU' : 'NOUVEAU PRU';
+  el('kbpBig').textContent = !ok ? '-' : goal ? kyfPruQ(q) + ' ' + kyfPruUnit(t, B.line, q) : kyfPruE(n);
+  el('kbpSub').innerHTML = !ok ? escapeHtml(msg || (B.px ? 'Indiquez une quantité.' : 'Indiquez un prix d’achat.')) : 'PRU ' + (S.mode === 'f' ? 'de départ ' : 'actuel ') + kyfPruE(B.P) + ', ' + (Math.abs(d) < (B.P < 1 ? 5e-9 : .005) ? 'inchangé' : '<b style="color:' + col + '">' + (d < 0 ? '−' : '+') + kyfPruE(Math.abs(d)) + ' (' + (d < 0 ? '−' : '+') + fmt(Math.abs(n / B.P - 1) * 100, 2) + ' %)</b>');
+  el('kbpMore').innerHTML = !ok ? '' : 'Montant : <b style="color:var(--text)">' + kyfPruE(cost) + '</b><br>Quantité : ' + kyfPruQ(B.Q) + ' → ' + kyfPruQ(B.Q + q) + '<br>Investi : ' + kyfPruE(B.C) + ' → ' + kyfPruE(B.C + cost) + (goal ? '<br>PRU obtenu : ' + kyfPruE(n) : '');
+}
 function kyfBourseClose(){
   _kyfBourseT = '';
   document.getElementById('kyfBourseModal')?.remove(); document.getElementById('kyfBourseOverlay')?.remove(); document.body.style.overflow = '';
@@ -50033,10 +50216,10 @@ async function kyfBourseOpen(t, dir){
   t = String(t || ''); const isCry = t.indexOf('cry:') === 0; if(!(isCry ? /^cry:[A-Za-z0-9.\-_]{1,60}$/ : /^[A-Za-z0-9.\-=^_]{1,24}$/).test(t) || !kyfBourseOpt('bourseOn')) return;
   const keep = !!dir && !!document.getElementById('kyfBourseModal');   // navigation d'un titre à l'autre : la fenêtre reste, la période choisie aussi
   if(!keep){ kyfBourseClose(); _kyfBourseP = kyfBourseFavPer() || kyfSparkPer(); }
-  _kyfBourseT = t; _kyfBourseYOpen = new Set();
+  _kyfBourseT = t; _kyfBourseYOpen = new Set(); _kbP = kyfPruState(); if(!keep) _kbTab = 'cours';
   const e = ETF.find(x => x.ticker === t);
   if(!keep){
-  const ov = document.createElement('div'); ov.id = 'kyfBourseOverlay'; ov.onclick = kyfBourseClose; ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000011';
+  const ov = document.createElement('div'); ov.id = 'kyfBourseOverlay'; ov.onclick = () => { if(_kbTab !== 'calc') kyfBourseClose(); }; ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000011';
   const m = document.createElement('div'); m.id = 'kyfBourseModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
   m.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(760px,96vw);max-height:92vh;overflow:auto;z-index:10000012;background:var(--bg2);border:1px solid var(--border2);border-radius:16px;font-family:Inter,sans-serif;box-shadow:0 24px 70px rgba(0,0,0,.5)';
   m.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;padding:18px 26px;border-bottom:1px solid var(--border)"><span style="font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><polyline points="3 17 9 11 13 14 21 6"/><polyline points="15 6 21 6 21 12"/></svg><span>BOURSE <span id="kyfBourseTitre" style="font-weight:600;color:var(--text2)"></span></span></span>'
@@ -50099,8 +50282,16 @@ function kyfBourseRender(){
   const tx = kyfBourseTx(t), txIn = kyfBourseOpt('bourseTx') ? tx.filter(x => x.d >= from && x.d <= today) : [], dv = kyfBourseDiv(t), dvIn = dv.filter(x => x.d >= from && x.d <= today);
   const fr = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(2, 4), nf = (v, n) => v.toFixed(n == null ? 2 : n).replace('.', ',');
   const seg = '<div class="kyf-seg" role="group" aria-label="Période" style="border-radius:5px">' + [['1m', '1 M'], ['3m', '3 M'], ['6m', '6 M'], ['1a', '1 AN'], ['max', 'MAX']].map(([k, l]) => '<button type="button" onclick="kyfBourseSetPer(\'' + k + '\')" aria-pressed="' + (per === k) + '" class="' + (per === k ? 'kyf-toggle-active' : '') + '" style="padding:5px 11px">' + l + '</button>').join('') + '</div>';
+  if(!_kbP) _kbP = kyfPruState();
+  const tabs = kyfPruTabs(t);
+  if(tabs && _kbTab !== 'cours'){
+    body.innerHTML = tabs + (_kbTab === 'hist' ? kyfPruHistHtml(t) : kyfPruCalcHtml(t));
+    if(_kbTab === 'calc') kyfPruCalcUp('');
+    try{ kyfNewBadgesRefresh(); }catch(_){}
+    return;
+  }
   const fav = kyfBourseFavPer() === per, FSTAR = '<svg width="13" height="13" viewBox="0 0 24 24" fill="' + (fav ? '#f0b429' : 'none') + '" stroke="' + (fav ? '#f0b429' : 'currentColor') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
-  let h = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">' + seg
+  let h = tabs + '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">' + seg
     + '<button type="button" id="kyfBourseFav" class="kbFav" onclick="kyfBourseFav()" aria-pressed="' + fav + '" title="' + (fav ? 'Retirer : la fenêtre s\'ouvrira de nouveau sur la période de la colonne TENDANCE' : 'La fenêtre s\'ouvrira toujours sur cette période') + '">' + FSTAR + '<span>' + (fav ? 'OUVRE TOUJOURS SUR ' + KYF_BOURSE_LAB[per] : 'PAR DÉFAUT') + '</span></button>'
     + '<span id="kyfBourseNote" style="font-size:10px;color:var(--text3)">' + (waiting ? 'Chargement de l\'historique…' : '') + '</span></div>';
   if(waiting){
@@ -50157,7 +50348,7 @@ function kyfBourseRender(){
       + '<span>Pointillé gris : cours du début de période</span>' + (pru ? '<span style="color:var(--accent)">Pointillé orange : votre PRU</span>' : pru0 ? '<span style="color:var(--accent)">Votre PRU : ' + nf(pru0) + ' (hors du graphique)</span>' : '')
       + (nOut ? '<span>' + nOut + ' opération' + (nOut > 1 ? 's' : '') + ' hors période</span>' : '') + (!H.full ? '<span>Historique partiel (100 jours)</span>' : '') + (H.full && H.pts.length > 1 ? '<span>Historique disponible depuis le ' + H.pts[0][0].slice(8, 10) + '/' + H.pts[0][0].slice(5, 7) + '/' + H.pts[0][0].slice(0, 4) + '</span>' : '') + (nSpk.length ? '<span title="Cours isolé (3 fois la veille et le lendemain) : écarté">' + nSpk.length + ' cours aberrant' + (nSpk.length > 1 ? 's' : '') + ' ignoré' + (nSpk.length > 1 ? 's' : '') + ' : ' + nSpk.map(x => fr(x[0]) + ' (' + nf(x[1]) + ')').join(', ') + '</span>' : '') + '</div>';
   }
-  if(perecolIsFund(t)){ body.innerHTML = h + perecolSourceHtml(t); return; }
+  if(perecolIsFund(t)){ body.innerHTML = h + perecolSourceHtml(t); try{ kyfNewBadgesRefresh(); }catch(_){} return; }
   // Vos opérations sur ce titre
   h += '<div style="font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.5px;margin:26px 0 8px;padding-top:20px;border-top:1px solid var(--border)">VOS OPÉRATIONS</div>';
   if(!tx.length && !dv.length) h += '<div style="font-size:11px;color:var(--text2)">Aucun achat, vente ni dividende enregistré pour ce titre.</div>';
@@ -50178,6 +50369,7 @@ function kyfBourseRender(){
     });
   }
   body.innerHTML = h;
+  if(tabs) try{ kyfNewBadgesRefresh(); }catch(_){}
 }
 // Quantité lisible : 4 décimales au plus, virgule française, zéros de fin retirés (une quantité de 0,2701242571582928 s'affiche 0,2701)
 function kyfBourseQty(q){ return Number.isFinite(q) ? (Math.round(q * 10000) / 10000).toLocaleString('fr-FR', { maximumFractionDigits: 4 }) : '?'; }
@@ -66834,9 +67026,11 @@ const KYF_STORAGE_KEYS = [
 // KYF_WATCHED_PREFIXES plus haut (historique de patrimoine + journal
 // quotidien des alertes déclenchées). Sans ça, seul l'INDEX des snapshots
 // serait exporté/synchronisé, jamais leur contenu réel.
-const KYF_STORAGE_PREFIXES = ['kyf-snapshot-', 'kyf-alerts-', 'pea-kpi-order-'];
+const KYF_STORAGE_PREFIXES = ['kyf-snapshot-', 'kyf-alerts-', 'pea-kpi-order-', 'kyf-chart-h-', 'kyf-av-sort-'];   // hauteurs des graphiques et tris des contrats
 // 2.21.0.01 : réglages d'affichage, sauvegardés dans les fichiers mais propres à chaque appareil (pas de synchro Google Sheets).
-const KYF_PREFS_APPAREIL = ['kyf-hide-crumb','kyf-entete-fige','kyf-or-papier-masque','kyf-env-solo','kyf-pf-cash','kyf-new-off','kyf-calm','kyf-noveil','kyf-noselfx','kyf-notif-anim','kyfMobBtnHide'];
+const KYF_PREFS_APPAREIL = ['kyf-hide-crumb','kyf-entete-fige','kyf-or-papier-masque','kyf-env-solo','kyf-pf-cash','kyf-new-off','kyf-calm','kyf-noveil','kyf-noselfx','kyf-notif-anim','kyfMobBtnHide',
+  // 2.51.1.00 : autres choix d'affichage et lignes masquées du journal, dans les fichiers de sauvegarde
+  'kyf-acct-pastilles','kyf-av-donut-mode','kyf-av-libre','kyf-chip-rend-per','kyf-ct-sort','kyf-discreet-mode','kyf-env-etfonly','kyf-env-view','kyf-prv-grp','kyf-scpi-grp','kyf-journal-masques'];
 KYF_STORAGE_KEYS.push('kyf-scpi-fav', ...KYF_PREFS_APPAREIL);
 KYF_STORAGE_KEYS.push('kyf-fen-epingles');   // 2.50.1.01 : fenêtres épinglées, sauvegardées (fichier et Google) pour les retrouver sur un autre PC
 // Filtre: n'exporte que les clés connues. Volontairement absentes : tout ce
@@ -67001,7 +67195,7 @@ function kyfRestoreAtomic(data, opts){
     const incoming = new Set(toWrite.map(e => e[0]));
     Object.keys(localStorage).forEach(k => {
       // 2.21.0.01 : une ancienne sauvegarde ne contient pas ces réglages, ceux de l'appareil sont alors conservés
-      if(kyfAllowedKey(k) && !incoming.has(k) && !KYF_RESTORE_KEEP_KEYS.includes(k) && !KYF_PREFS_APPAREIL.includes(k) && k !== 'kyf-scpi-fav' && !k.startsWith('pea-kpi-order-')) toRemove.push(k);
+      if(kyfAllowedKey(k) && !incoming.has(k) && !KYF_RESTORE_KEEP_KEYS.includes(k) && !KYF_PREFS_APPAREIL.includes(k) && k !== 'kyf-scpi-fav' && !k.startsWith('pea-kpi-order-') && !k.startsWith('kyf-chart-h-') && !k.startsWith('kyf-av-sort-')) toRemove.push(k);
     });
   }
   const backup = {};
@@ -75743,7 +75937,7 @@ const GUIDE_PAGES = [
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Tendance et fenêtre Bourse</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9">La colonne <strong style="color:var(--text)">TENDANCE</strong> montre une mini-courbe du cours par ligne (1 M ou 3 M), verte si le cours a monté, rouge s'il a baissé. Sa taille se règle dans MODIFIER LA VUE, Colonnes (tout en haut). Un clic ouvre la <strong style="color:var(--text)">fenêtre Bourse</strong> : cours, plus haut, plus bas, votre PRU, et vos achats, ventes et dividendes posés sur la courbe, exactement sur la ligne même quand l'opération tombe un week-end ou un jour férié.<br>Les <strong style="color:var(--text)">cryptos</strong> ont leur courbe aussi : page Cryptomonnaies, menu <strong style="color:var(--text)">⋯</strong> de la ligne, puis <strong style="color:var(--text)">Courbe du cours</strong>. On y voit le cours en euros sur 1 mois à 1 an, votre PRU en pointillé, et vos achats (vert), ventes (rouge) et swaps (couleur d'accent). Les transferts n'y figurent pas, car ils n'ont pas de prix.<br>
         Les flèches de la fenêtre (ou les touches ← →) passent au titre suivant. Glissez d'un point à l'autre de la courbe pour lire la durée et l'écart de cours. L'étoile fixe la période d'ouverture.<br>
-        Un cours inconnu s'affiche « indisponible » ; un cours isolé aberrant est écarté de la courbe et signalé sous le graphique.</div>
+        Un cours inconnu s'affiche « indisponible » ; un cours isolé aberrant est écarté de la courbe et signalé sous le graphique.<br><br><strong style="color:var(--text)">Historique du PRU</strong> : dans la fenêtre Bourse d'un titre ou d'une crypto détenu, le second onglet montre votre PRU achat après achat face au cours. Un clic sur un point donne la date, la quantité, le prix, les frais compris et l'effet sur le PRU. S'il manque des achats dans le journal, aucune courbe n'est dessinée.<br><strong style="color:var(--text)">Calculer le PRU</strong> : le troisième onglet simule un achat. <strong style="color:var(--text)">J'achète</strong> donne le nouveau PRU, <strong style="color:var(--text)">PRU visé</strong> donne la quantité à acheter, <strong style="color:var(--text)">Libre</strong> part de vos propres chiffres. Rien n'est enregistré : il n'y a donc rien à sauvegarder. L'historique vient de votre journal, qui suit vos sauvegardes, l'export et l'import, Google et les QR codes.</div>
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Clôture d'hier : Yahoo ou Google</div>
@@ -85540,8 +85734,11 @@ document.addEventListener('DOMContentLoaded', function(){
 // Pour annoncer une nouveauté : AJOUTER EN TÊTE de KYF_NOUVEAUTES.annonces une annonce { id, date (AAAA-MM-JJ), items }. Pas d'annonce = rien d'affiché, quel que soit le nombre de pushes.
 // Chaque utilisateur voit une seule fois les annonces qu'il n'a pas encore vues (les plus récentes d'abord, 5 au plus, 7 jours au plus). Un nouvel utilisateur (écran de bienvenue pas encore vu) ne voit rien : tout est nouveau pour lui.
 const KYF_NOUVEAUTES = {
-  badge: ['fenetres', 'jrnact', 'jrnmasq', 'vercont', 'fraishist', 'fraisnet', 'fraisparts', 'cfcash', 'fraisrap', 'divdest', 'selfx', 'objclair', 'recherche', 'decor', 'avplus', 'mesure', 'avfraisfonds', 'avdivfe', 'avposnav', 'objpru', 'voileoff', 'voile', 'calm', 'fraismandat', 'plp', 'veillephoto', 'divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
+  badge: ['prucourbe', 'fenetres', 'jrnact', 'jrnmasq', 'vercont', 'fraishist', 'fraisnet', 'fraisparts', 'cfcash', 'fraisrap', 'divdest', 'selfx', 'objclair', 'recherche', 'decor', 'avplus', 'mesure', 'avfraisfonds', 'avdivfe', 'avposnav', 'objpru', 'voileoff', 'voile', 'calm', 'fraismandat', 'plp', 'veillephoto', 'divav', 'cryptend', 'tendsize', 'cashmvtpme', 'cashpme', 'tendlong', 'avrepeur', 'avrepjrn', 'vuedouble', 'ptscompte', 'shfait', 'divdet', 'ptsgoogle', 'recalc', 'entete', 'compte', 'objsim', 'crycourbe', 'varjdetail', 'diagct', 'reinit2', 'diaghist', 'cashcredit', 'prvgrp', 'scpigrp', 'veille', 'verrou', 'sbbilan', 'perfperiode2', 'evolcontinue', 'perfperiode', 'restvers', 'intramaj', 'intraasie', 'arbprog', 'avdonut', 'avdonutb', 'etranger', 'arbmulti', 'nueprop', 'kpichips', 'kpiset', 'autres', 'envvue', 'famille', 'avjrn', 'arb', 'immo', 'avref', 'avfrais', 'fraispg', 'avevo', 'avsuivi', 'dcaprix', 'ct', 'tend', 'tipstyle', 'ptf', 'pee', 'perecol', 'ctlg', 'vue', 'visite', 'clsvue', 'shimg', 'georap', 'acctpast', 'dcamemo', 'cffiltre'],   // clés des badges (une ou plusieurs ; tableau) ; clé du badge « Nouveau » (span .kyf-new-badge data-new="...") ; vide = aucun badge
   annonces: [
+    { id: 'a-2026-12-25h', date: '2026-12-25', items: [
+      { titre: 'Historique et calcul du PRU', version: '2.51.0.00', texte: 'Cliquez sur la courbe Tendance d’un titre ou d’une crypto : deux onglets en haut de la fenêtre.' }
+    ] },
     { id: 'a-2026-12-24g', date: '2026-12-24', items: [
       { titre: 'Réduire et épingler les fenêtres', version: '2.50.4.00', texte: 'Opération, Import, Assurance vie, Immobilier, Livret… : le trait à côté de la croix range la fenêtre en bas. Un clic droit sur son icône l’épingle (3 maximum).' }
     ] },
@@ -86160,7 +86357,7 @@ function kyfAvisPromoOn_(){
 // Une pastille NOUVEAU ne vit que 48 heures après la date de sortie de sa fonction (ou jusqu'à ce qu'on ouvre le bouton concerné).
 // Chaque clé de KYF_NOUVEAUTES.badge DOIT avoir sa date ici ; sans date, la pastille est éteinte (un utilisateur ne doit jamais voir un arc-en-ciel de NOUVEAU).
 const KYF_NEW_BADGE_HOURS = 48;
-const KYF_NEW_BADGE_DATES = { fenetres:'2026-12-24', jrnact:'2026-12-24', jrnmasq:'2026-12-24', vercont:'2026-12-24', fraishist:'2026-12-24', fraisnet:'2026-12-24', fraisparts:'2026-12-24', cfcash:'2026-12-24', fraisrap:'2026-12-23', divdest:'2026-12-23', selfx:'2026-12-23', objclair:'2026-12-23', recherche:'2026-12-23', decor:'2026-12-23', avplus:'2026-12-22', mesure:'2026-12-22', avposnav:'2026-12-19', objpru:'2026-12-19', voileoff:'2026-12-17', voile:'2026-12-17', calm:'2026-12-17', fraismandat:'2026-12-16', plp:'2026-12-15', veillephoto:'2026-12-12', divav:'2026-12-12', cryptend:'2026-12-12', tendsize:'2026-12-12', cashmvtpme:'2026-12-12', cashpme:'2026-12-12', tendlong:'2026-12-11', avrepeur:'2026-12-11', avrepjrn:'2026-12-11', vuedouble:'2026-12-09', ptscompte:'2026-12-09', shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
+const KYF_NEW_BADGE_DATES = { prucourbe:'2026-12-25', fenetres:'2026-12-24', jrnact:'2026-12-24', jrnmasq:'2026-12-24', vercont:'2026-12-24', fraishist:'2026-12-24', fraisnet:'2026-12-24', fraisparts:'2026-12-24', cfcash:'2026-12-24', fraisrap:'2026-12-23', divdest:'2026-12-23', selfx:'2026-12-23', objclair:'2026-12-23', recherche:'2026-12-23', decor:'2026-12-23', avplus:'2026-12-22', mesure:'2026-12-22', avposnav:'2026-12-19', objpru:'2026-12-19', voileoff:'2026-12-17', voile:'2026-12-17', calm:'2026-12-17', fraismandat:'2026-12-16', plp:'2026-12-15', veillephoto:'2026-12-12', divav:'2026-12-12', cryptend:'2026-12-12', tendsize:'2026-12-12', cashmvtpme:'2026-12-12', cashpme:'2026-12-12', tendlong:'2026-12-11', avrepeur:'2026-12-11', avrepjrn:'2026-12-11', vuedouble:'2026-12-09', ptscompte:'2026-12-09', shfait:'2026-12-09', divdet:'2026-12-09', recalc:'2026-12-08', entete:'2026-12-08', cffiltre:'2026-12-08', objsim:'2026-12-05', crycourbe:'2026-12-03', varjdetail:'2026-12-01', diagct:'2026-11-30', reinit2:'2026-11-30', diaghist:'2026-11-30', cashcredit:'2026-11-29', prvgrp:'2026-11-29', scpigrp:'2026-11-29', veille:'2026-11-29', verrou:'2026-11-29', sbbilan:'2026-11-28', perfperiode2:'2026-11-29', evolcontinue:'2026-11-28', perfperiode:'2026-11-28', restvers:'2026-11-28', intramaj:'2026-11-27', intraasie:'2026-11-27', arbprog:'2026-11-29', avdonut:'2026-11-05', avdonutb:'2026-11-05', etranger:'2026-11-05', arbmulti:'2026-10-30', nueprop:'2026-10-30', kpichips:'2026-10-30', kpiset:'2026-10-29', autres:'2026-10-29', envvue:'2026-10-28', famille:'2026-10-28', avjrn:'2026-10-28', perecol:'2026-11-06', visite:'2026-11-07', shimg:'2026-11-21', georap:'2026-11-22', acctpast:'2026-11-27', dcamemo:'2026-12-02' };
 function kyfNewBadgesExpire_(){
   try{
     const now = Date.now();
@@ -88880,6 +89077,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.51.1.00 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Sauvegarde : l'export et l'import reprennent aussi vos r&eacute;glages d'affichage et les lignes masqu&eacute;es du journal.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.51.0.00 &middot; 25/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Fen&ecirc;tre Bourse : historique du PRU achat apr&egrave;s achat et calcul du PRU (simulation). Les QR codes envoient aussi vos achats au t&eacute;l&eacute;phone.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.4.06 &middot; 25/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Op&eacute;rations du t&eacute;l&eacute;phone : suspendre ou reprendre un plan DCA demand&eacute; depuis l'application mobile.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.50.4.04 &middot; 25/12/2026</div>
@@ -235932,10 +236133,15 @@ function snapBuild(){
   D['kyf-mobile-ids'] = ids().slice(-600);   // 2.21.3.04 : saisies du téléphone déjà enregistrées ici, pour qu'il ne les compte pas deux fois
   D['kyf-famille'] = snapPick(snapLire('kyf-famille'), ['id','prenom']);
   var cr = snapLire('pea-crypto-v1'), cl = (typeof cryptoState !== 'undefined' && cryptoState && Array.isArray(cryptoState.positions) && cryptoState.positions.length) ? cryptoState.positions : (cr && cr.positions);
-  D['pea-crypto-v1'] = { positions: snapPick(cl, ['symbol','nom','qte','pru']) };
+  D['pea-crypto-v1'] = { positions: snapPick(cl, ['symbol','ticker','nom','qte','pru']) };
+  try{ var co = (cr && cr.operations) || []; if(Array.isArray(co) && co.length) D['pea-crypto-v1'].operations = snapPick(co.filter(function(o){ return o && !o.historique; }).slice(-1500), ['id','date','type','ticker','nom','ticker2','nom2','qte','qte2','cours','montant','valeur','sens','frais']); }catch(e){}
   try{ var rz = (typeof kyfCryRealiseCompute === 'function') ? kyfCryRealiseCompute() : null; if(rz && rz.n > 0) D['pea-crypto-v1'].realise = { investi: rz.investi, recupere: rz.recupere, resultat: rz.resultat, rows: snapPick(rz.rows.slice(0, 300), ['id','date','nom','investi','recupere','resultat']) }; }catch(e){}   // ventes réalisées : lues par Keep Your Folio Mobile
   var ci = snapLire('kyf-ct-info'); if(ci && typeof ci === 'object' && !Array.isArray(ci)) D['kyf-ct-info'] = ci;
-  D['kyf-etf-transactions'] = snapPick((snapLire('kyf-etf-transactions') || []).filter(function(t){ return t && t.type === 'vente' && (typeof t.gainNet === 'number' || (t.pru > 0 && t.qty > 0)); }), ['id','type','date','gainNet','assetClass','nom','ticker','qty','pru','net','enveloppe','compte']);
+  // 2.51.0.00 : en plus des ventes (gains réalisés), les achats et ventes des titres encore détenus, pour l'historique du PRU sur le téléphone
+  { var _tu = function(v){ return String(v || '').toUpperCase(); }, _det = {}; D['pea-positions'].forEach(function(x){ if(x.ticker && n(x.qty) > 0) _det[_tu(x.ticker)] = 1; });
+    var _tx = (snapLire('kyf-etf-transactions') || []).filter(function(t){ return t && ((t.type === 'vente' && (typeof t.gainNet === 'number' || (t.pru > 0 && t.qty > 0))) || ((t.type === 'achat' || t.type === 'vente') && t.assetClass !== 'or' && _det[_tu(t.ticker)])); });
+    D['kyf-etf-transactions'] = snapPick(_tx.slice(-3000), ['id','type','date','gainNet','assetClass','nom','ticker','qty','prix','frais','pru','net','enveloppe','compte']); }
+  { var _sp = snapLire('kyf-splits-v1'); if(Array.isArray(_sp) && _sp.length) D['kyf-splits-v1'] = snapPick(_sp, ['ticker','env','date','ratio','contratId']); }
   D['kyf-recurrents'] = snapPick(snapLire('kyf-recurrents'), ['type','cat','amount','freq','excludeMois']);
   try{ ['kyf-perecol-watch','kyf-perecol-pos','kyf-perecol-inv','kyf-perecol-names'].forEach(function(k){ var v = snapLire(k); if(v && typeof v === 'object' && (Array.isArray(v) ? v.length : Object.keys(v).length)) D[k] = v; }); }catch(e){}
   D['kyf-autres'] = snapPick(snapLire('kyf-autres'), ['id','nom','type','valeur','achat','inclus']);
