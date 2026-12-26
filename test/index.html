@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.53.0.11
+  @version     : Beta 2.53.0.14
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -2109,8 +2109,8 @@ svg[role="button"]:focus-visible{outline:2px solid var(--accent);outline-offset:
 .avs-grand b{font-size:32px;font-weight:800;color:var(--text);line-height:1}
 .avs-grand span{font-size:12px;font-weight:800;padding:4px 9px;border-radius:5px;color:#fff}
 .avs-sous{font-size:12px;color:var(--text3);margin:6px 0 2px}
-.avs-seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:9px;background:var(--hov-bg)}
-.avs-seg .avs-tab{border-color:transparent}
+.avs-seg{display:inline-flex;flex-wrap:wrap;gap:8px}
+.avs-seg .avs-tab{background:var(--btn-secondary-bg)}
 .avs-seg .avs-tab.on{background:#f0b429;border-color:#f0b429;color:#000}
 [data-theme="dark"] .avs-seg .avs-tab.on{background:#fb923c;border-color:#fb923c}
 .avs-jauge{display:block;height:3px;border-radius:2px;margin-top:5px}
@@ -6033,7 +6033,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.53.0.11</div>
+  <div class="kl-ver">Beta 2.53.0.14</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8960,7 +8960,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.53.0.11</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.53.0.14</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -14862,6 +14862,16 @@ function kyfDivDetEur_(e, p){
     return Number.isFinite(v) && v > 0 ? v : 0;
   }catch(err){ return 0; }
 }
+// 2.53.0.13 : valeur à la clôture de la veille des lignes dessinées sur l'intraday (mêmes lignes que la courbe), base du pourcentage d'une sélection
+function kyfIntradayRef(){
+  let t = 0;
+  try{
+    const lp = window._lp || {}, avp = kyfIntradayAvPerOn_();
+    ETF.forEach(e => { const q = kyfEtfHeldQty(e); if(!(q > 0)) return; const env = String(e.enveloppe || 'PEA').toUpperCase(); if(!avp && (env === 'AV' || env === 'PER' || env === 'PEE')) return;
+      const p = lp[e.ticker]; if(!p || !(p.price > 0)) return; const b = toEUR((p.price - (isFinite(p.change) ? p.change : 0)) * q, p.currency || getTickerCurrency(e.ticker, p)); if(isFinite(b) && b > 0) t += b; });
+  }catch(e){ return 0; }
+  return t;
+}
 function kyfVarJLine(e, lp){
   const p = lp && lp[e.ticker];
   let why = '';
@@ -16424,30 +16434,30 @@ document.addEventListener('keydown', (e)=>{
   <!-- Sélecteur type + bouton -->
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:12px">
     <!-- Sous-onglets Crypto / ETF-Actions -->
-    <div style="display:flex;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px">
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
       <button id="dcaTabAv" onclick="dcaSwitchTab('av')"
-        style="font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:6px 16px;
-        border-radius:7px;border:none;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:5px;
-        background:transparent;color:var(--text3)"
+        style="font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:5px 12px;letter-spacing:.5px;
+        border-radius:6px;border:1px solid var(--border2);cursor:pointer;transition:background .15s,color .15s;display:inline-flex;align-items:center;gap:5px;
+        background:var(--btn-secondary-bg);color:var(--text3)"
         onmouseover="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--hov-bg)';this.style.color='var(--text)'}"
-        onmouseout="if(!this.classList.contains('kyf-toggle-active')){this.style.background='transparent';this.style.color='var(--text3)'}">
+        onmouseout="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text3)'}">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         ASSURANCE VIE / PER
       </button>
       <button id="dcaTabCrypto" onclick="dcaSwitchTab('crypto')" class="kyf-toggle-active"
-        style="font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:6px 16px;
-        border-radius:7px;border:none;cursor:pointer;transition:all .15s;
-        background:#f0b429;color:#000"
+        style="font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:5px 12px;letter-spacing:.5px;
+        border-radius:6px;border:1px solid var(--border2);cursor:pointer;transition:background .15s,color .15s;
+        background:#f0b429;color:#000;border-color:var(--accent)"
         onmouseover="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--hov-bg)';this.style.color='var(--text)'}"
-        onmouseout="if(!this.classList.contains('kyf-toggle-active')){this.style.background='transparent';this.style.color='var(--text3)'}">
+        onmouseout="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text3)'}">
         ₿ CRYPTO
       </button>
       <button id="dcaTabEtf" onclick="dcaSwitchTab('etf')"
-        style="font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:6px 16px;
-        border-radius:7px;border:none;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:5px;
-        background:transparent;color:var(--text3)"
+        style="font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:5px 12px;letter-spacing:.5px;
+        border-radius:6px;border:1px solid var(--border2);cursor:pointer;transition:background .15s,color .15s;display:inline-flex;align-items:center;gap:5px;
+        background:var(--btn-secondary-bg);color:var(--text3)"
         onmouseover="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--hov-bg)';this.style.color='var(--text)'}"
-        onmouseout="if(!this.classList.contains('kyf-toggle-active')){this.style.background='transparent';this.style.color='var(--text3)'}">
+        onmouseout="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text3)'}">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> ETF & ACTIONS
       </button>
       <!-- point info (ETF & Actions) : ouvre / ferme le cadre d'explication, comme PROJECTION ANNUELLE (Dividendes) -->
@@ -28302,8 +28312,8 @@ function dcaSwitchTab(tab){
   _dcaHistPage = 0; // l'historique change d'univers : on repart de la première page
   [['crypto','dcaTabCrypto'],['etf','dcaTabEtf'],['av','dcaTabAv']].forEach(([k,id])=>{
     const b = document.getElementById(id); if(!b) return;
-    if(k===tab){ b.classList.add('kyf-toggle-active'); b.style.background='#f0b429'; b.style.color='#000'; }
-    else { b.classList.remove('kyf-toggle-active'); b.style.background='transparent'; b.style.color='var(--text3)'; }
+    if(k===tab){ b.classList.add('kyf-toggle-active'); b.style.background='#f0b429'; b.style.color='#000'; b.style.borderColor='var(--accent)'; }
+    else { b.classList.remove('kyf-toggle-active'); b.style.background='var(--btn-secondary-bg)'; b.style.color='var(--text3)'; b.style.borderColor='var(--border2)'; }
   });
   const nb = document.getElementById('dcaNewBtnLbl'); if(nb) nb.textContent = tab==='av' ? 'NOUVEAU VERSEMENT' : 'NOUVEAU PLAN';
   // Afficher info mode ETF
@@ -57176,12 +57186,10 @@ function makeRangePlugin(chartId){
           const diff = valB - valA;
           const intradayPts = window._intradayValidPts || null;
           let diffPct = 0;
-          if(chartId === 'intraday' && intradayPts && intradayPts[idxFrom] && intradayPts[idxTo]
-             && intradayPts[idxFrom].pct !== undefined && intradayPts[idxTo].pct !== undefined){
-            const pA = intradayPts[idxFrom].pct;
-            const pB = intradayPts[idxTo].pct;
-            const raw = pB - pA;
-            diffPct = Math.abs(raw) < 1 ? raw * 100 : raw;
+          const idRef = chartId === 'intraday' ? kyfIntradayRef() : 0;
+          if(chartId === 'intraday'){
+            // La courbe montre un gain en euros : le % se calcule sur la valeur des lignes à la clôture de la veille
+            diffPct = idRef ? diff / idRef * 100 : 0;
           } else if(chartId === 'cryptoIntraday'){
             // La courbe montre un gain en montant : le % se calcule sur la valeur du portefeuille au début des 24 h, pas sur le gain du point A
             diffPct = window._kyfCryRef ? diff / window._kyfCryRef * 100 : 0;
@@ -57223,10 +57231,10 @@ function makeRangePlugin(chartId){
             : days < 264 ? Math.round(days/22) + ' mois'
             : (days/264).toFixed(1) + ' ans';
 
-          chart._rangeOverlay.tip = { lblA, lblB, diff, diffPct, durationStr: duration, colLine, canvas, chart, noPct: chartId === 'intraday' };
+          chart._rangeOverlay.tip = { lblA, lblB, diff, diffPct, durationStr: duration, colLine, canvas, chart, noPct: chartId === 'intraday' && !idRef };
           showRangeTooltip(e, chart._rangeOverlay.tip);
           if(!_fadeT0){ _fadeT0 = performance.now(); if(kyfSelFxOn() && !document.documentElement.classList.contains('kyf-calm')) fade(); else chart.draw(); }
-          else chart.draw();   // INTRADAY : la courbe est un gain en euros depuis l'ouverture, un pourcentage entre deux points n'a pas de sens (ex. 92 %)
+          else chart.draw();
         }
 
         function fade(){ if(isDestroyed || !chart._rangeOverlay) return; chart.draw(); if(performance.now() - _fadeT0 < 180) requestAnimationFrame(fade); }
@@ -57384,7 +57392,7 @@ function showRangeTooltip(e, data){
     '<div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;color:' + getTipTextColor() + '">' + icon
       + '<span style="font-size:12px;font-weight:800;letter-spacing:.3px">' + data.lblA + (isTime ? ' à ' : ' au ') + data.lblB + '</span>' + dur + '</div>'+
     '<div style="font-size:14px;font-weight:800;color:'+col+';margin-bottom:2px">'+sign+fmt(data.diff,2)+(data.unit == null ? ' €' : data.unit)+'</div>'+
-    (data.noPct ? '' : '<div style="font-size:11px;font-weight:700;color:'+col+'">'+(data.diffPct>=0?'+':'')+data.diffPct.toFixed(2)+' %</div>');
+    (data.noPct ? '' : '<div style="font-size:12px;font-weight:700;color:'+col+'">'+(data.diffPct>=0?'+':'')+data.diffPct.toFixed(2)+' %</div>');
   _rangeTip.style.zIndex = data.bounds ? '10000030' : '9998';   // au-dessus d'une fenêtre (Bourse)
   _rangeTip.style.display = 'block';
   const tipW = _rangeTip.offsetWidth;
@@ -89296,6 +89304,12 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.0.14 &middot; 26/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Investissement / DCA et Suivi mensuel : onglets en boutons séparés.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.0.13 &middot; 26/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Intraday : pourcentage sur la sélection ; pourcentages un peu plus grands ; pastille du Suivi mensuel plus foncée.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.0.12 &middot; 26/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Pop up : la croix est dans le coin, comme sur les fenêtres réductibles.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.0.11 &middot; 26/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Infobulles de cours en noir ou blanc ; années superposées : plus de repère là où il n’y a pas de courbe.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.0.10 &middot; 26/12/2026</div>
@@ -119006,7 +119020,7 @@ function avSuiviOpen(contratId, posId, tab){
     '<button type="button" class="avs-info" aria-label="Comment ça marche" aria-expanded="false" title="Comment ça marche" onclick="avSuiviInfoToggle(this)"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="17" x2="12" y2="11"/><circle cx="12" cy="7" r="0.5" fill="currentColor" stroke="none"/></svg></button></div>' +
     '<div id="avSuiviInfo" style="display:none;font-size:10px;color:var(--text2);line-height:1.6;margin:0 0 10px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--hov-bg-soft)">' + (s => s.charAt(0).toUpperCase() + s.slice(1))((isFe ? 'relevés saisis par vous, avec les montants de votre assureur' : ent && ent.saisie ? 'valeur saisie ou du dernier relevé : mettez-la à jour chaque mois pour un suivi fidèle' : 'valeurs calculées par Keep Your Folio, elles peuvent différer de celles de l\'assureur')) + '. Un instantané est pris automatiquement à la première ouverture de Keep Your Folio chaque mois. ' + (isFe ? 'Pour un fonds en euros, vous saisissez un relevé (date, montant chez l\'assureur, mouvement éventuel) : les versements et arbitrages sont exclus du rendement mensuel. Le crayon modifie un relevé.' : 'Le crayon permet de remplacer les valeurs mois par mois (mois marqué *).') + ' Le rendement mensuel est l\'écart entre deux rendements cumulés consécutifs.</div><div style="height:6px"></div>' +
     (groupe ? '<div class="avs-seg" style="margin:4px 0 10px">' + [['grp:' + groupe[0].id, 'Les deux']].concat(groupe.map((x, i) => [String(x.id), ({ 'ev-ded':'C1', 'ev-non-ded':'C1 bis' })[x.compartiment] || 'Ligne ' + (i + 1)])).map(c => '<button type="button" class="avs-tab' + (c[0] === String(posId) ? ' on' : '') + '" onclick="avSuiviOpen(\'' + escJsAttr(cid) + '\',\'' + escJsAttr(c[0]) + '\')">' + c[1] + '</button>').join('') + '</div>' : '') +
-    (last ? '<div class="avs-grand"><b>' + eur(last.m) + '</b>' + (last.rc == null ? '' : '<span style="background:' + col(last.rc) + '">' + sgn(last.rc, pct) + '</span>') + '</div>' +
+    (last ? '<div class="avs-grand"><b>' + eur(last.m) + '</b>' + (last.rc == null ? '' : '<span style="background:' + (last.rc < 0 ? '#E5263F' : '#0F8A4B') + '">' + sgn(last.rc, pct) + '</span>') + '</div>' +
       '<div class="avs-sous"><b style="color:' + col(last.pv) + '">' + sgn(last.pv, eur) + '</b> depuis le début' + (last.rm == null ? '' : ' · <b style="color:' + col(last.rm) + '">' + sgn(last.rm, pct) + '</b> ce mois') + ' · apport ' + eur(last.a) + '</div>' : '') +
     (isFe ? '<div style="margin-bottom:12px"><button type="button" class="avs-btn" onclick="avSuiviFeForm(\'' + ek + '\')" style="display:inline-flex;align-items:center;gap:6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>AJOUTER UN RELEVÉ</button></div>' : '') +
     body +
@@ -239995,5 +240009,60 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 })();
 </script>
 <script>window._kyfEntiere = true;</script>
+<script>
+/* 2.53.0.12 : pop up sans « Réduire » : la croix se range dans le même onglet de coin que les fenêtres réductibles.
+   Rien n'est déplacé dans la page (translate seulement), donc la mise en page des pop up ne change pas. */
+(function(){
+  var SEL = '.kyf-modal-close,.kyf-opedit-x,.kn-x,.ksw-x,.krb-close';
+  var st = document.createElement('style');
+  st.textContent = '@media (min-width:761px){'
+    + 'button.kyf-croix-coin{width:40px!important;height:32px!important;min-width:0!important;margin:-2px -6px!important;padding:0!important;box-sizing:border-box;flex-shrink:0;border-radius:0 0 0 12px!important;border:solid var(--border2)!important;border-width:0 0 1px 1px!important;background:color-mix(in srgb,var(--bg) 45%,var(--bg2))!important;color:var(--text2)!important}'
+    + 'button.kyf-croix-coin:hover,button.kyf-croix-coin:focus-visible{color:var(--red)!important;background:color-mix(in srgb,var(--red) 12%,var(--bg2))!important}}';
+  document.head.appendChild(st);
+  function carte(b){
+    var chemin = [], e = b.parentElement, fixe = null;
+    while(e && e !== document.body){
+      var cs = getComputedStyle(e);
+      if(cs.position === 'fixed'){ fixe = e; break; }
+      chemin.push(e); e = e.parentElement;
+    }
+    if(!fixe) return null;
+    var plein = fixe.offsetWidth >= innerWidth - 2 && fixe.offsetHeight >= innerHeight - 2;
+    if(!plein) chemin.push(fixe);
+    for(var i = chemin.length - 1; i >= 0; i--){
+      var c = chemin[i], s = getComputedStyle(c);
+      if(c.offsetWidth < 220 || c.offsetHeight < 80) continue;
+      if(s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none' || parseFloat(s.borderTopRightRadius) > 0) return c;
+    }
+    return null;
+  }
+  function rendre(b){ b.classList.remove('kyf-croix-coin'); b.style.translate = ''; b._kyfXY = null; }
+  function placer(b){
+    if(!b.getClientRects().length) return;
+    if(innerWidth < 761 || b.closest('.kyf-fen-grp')){ if(b.classList.contains('kyf-croix-coin')) rendre(b); return; }
+    var c = carte(b); if(!c){ if(b.classList.contains('kyf-croix-coin')) rendre(b); return; }
+    var a = c.getBoundingClientRect(), r = b.getBoundingClientRect(); if(!a.width) return;
+    var k = a.width / c.offsetWidth;
+    if(!b.classList.contains('kyf-croix-coin')){
+      if((a.right - r.right) / k > 70 || (r.top - a.top) / k > 80) return;   // seulement la croix d'en haut à droite
+      b.classList.add('kyf-croix-coin'); b._kyfXY = [0, 0]; r = b.getBoundingClientRect();
+    }
+    var cs = getComputedStyle(c), xy = b._kyfXY || [0, 0];
+    var dx = (a.right - r.right) / k - (parseFloat(cs.borderRightWidth) || 0), dy = (r.top - a.top) / k - (parseFloat(cs.borderTopWidth) || 0);
+    if(Math.abs(dx) > .6 || Math.abs(dy) > .6){ xy = [xy[0] + dx, xy[1] - dy]; b._kyfXY = xy; b.style.translate = xy[0].toFixed(1) + 'px ' + xy[1].toFixed(1) + 'px'; }
+    var rad = Math.max(0, (parseFloat(cs.borderTopRightRadius) || 0) - 1) + 'px';
+    if(b.style.borderTopRightRadius !== rad) b.style.setProperty('border-top-right-radius', rad, 'important');
+  }
+  var prevu = 0, tard = 0;
+  function tout(){ prevu = 0; var l = document.querySelectorAll(SEL); for(var i = 0; i < l.length; i++){ try{ placer(l[i]); }catch(e){} } }
+  function demander(){ if(!prevu) prevu = requestAnimationFrame(tout); clearTimeout(tard); tard = setTimeout(tout, 380); }
+  new MutationObserver(function(m){ for(var i = 0; i < m.length; i++){ var t = m[i].target; if(t.classList && t.classList.contains('kyf-croix-coin')) continue; demander(); return; } })
+    .observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['style', 'class', 'open', 'hidden'] });
+  addEventListener('resize', demander);
+  document.addEventListener('animationend', demander, true);
+  document.addEventListener('transitionend', demander, true);
+  demander();
+})();
+</script>
 </body>
 </html>
