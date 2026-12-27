@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.53.1.04
+  @version     : Beta 2.53.1.05
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -6053,7 +6053,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.53.1.04</div>
+  <div class="kl-ver">Beta 2.53.1.05</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8980,7 +8980,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.53.1.04</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.53.1.05</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -41736,6 +41736,13 @@ function kyfCryptoRunFindDuplicates(){
   }, 'dupdetect_' + Date.now());
 }
 
+// Total des frais par plateforme : suit les lignes « Frais » ajoutées (s = 1) ou retirées (s = -1)
+function kyfCryptoFraisBouger(op, s){
+  if(!op || op.type !== 'frais' || !op.plateforme) return;
+  if(!cryptoState.frais) cryptoState.frais = {};
+  const v = Math.round(((parseFloat(cryptoState.frais[op.plateforme]) || 0) + s * (parseFloat(op.montant) || 0)) * 100) / 100;
+  if(v > 0) cryptoState.frais[op.plateforme] = v; else delete cryptoState.frais[op.plateforme];
+}
 function kyfCryptoOpKey(op){
   const r8 = v => Math.round((Number(v) || 0) * 1e8) / 1e8;
   const t = v => String(v == null ? '' : v).trim().toLowerCase();
@@ -41753,7 +41760,7 @@ function kyfCryptoOpKey(op){
   // deuxième, pour les mêmes lignes) passait à travers l'anti-doublon, le type final différant alors que
   // la ligne source, elle, est identique.
   const typeOuBrut = op.rawType ? t(op.rawType) : t(op.type);
-  return [src, typeOuBrut, asset(op.ticker || op.nom), r8(op.qte), t(op.date), asset(op.ticker2 || op.nom2), r8(op.qte2)].join('|');
+  return [src, typeOuBrut, asset(op.ticker || op.nom), r8(op.qte), t(op.date), asset(op.ticker2 || op.nom2), r8(op.qte2)].concat(op.type === 'frais' ? [t(op.plateforme), r8(op.montant)] : []).join('|');
 }
 function kyfCryptoSplitDuplicates(newOps){
   const seen = {};
@@ -41773,7 +41780,7 @@ function meFinishExchangeImport(exchangeName){
   const { fresh, dups } = kyfCryptoSplitDuplicates(_importPendingResolved);
   const n = fresh.length;
   if(!cryptoState.operations) cryptoState.operations = [];
-  fresh.forEach(op => cryptoState.operations.unshift(op));
+  fresh.forEach(op => { cryptoState.operations.unshift(op); kyfCryptoFraisBouger(op, 1); });
   if(n){ cryptoSave(); renderCryptoAll(); }
   const stillInList = document.getElementById('importExchangeList').style.display !== 'none';
   if(stillInList) meSelectExchange(_importType);
@@ -46080,7 +46087,8 @@ function bitvavoParseRows(rows){
   if(!hd) return { ops:[], unrecognized:[], cash:0 };
   const idx = name => hd.h.indexOf(name);
   const iDate = idx('Date'), iType = idx('Type'), iAsset = idx('Currency'), iQty = idx('Amount'),
-        iPrice = idx('Quote Price'), iPCur = idx('Received / Paid Currency'), iPAmt = idx('Received / Paid Amount'), iStatus = idx('Status');
+        iPrice = idx('Quote Price'), iPCur = idx('Received / Paid Currency'), iPAmt = idx('Received / Paid Amount'), iStatus = idx('Status'),
+        iQCur = idx('Quote Currency'), iFCur = idx('Fee currency'), iFAmt = idx('Fee amount');
   const ops = [], unrecognized = [];
   let cash = 0;
   for(let i=hd.i+1;i<rows.length;i++){
@@ -46095,12 +46103,16 @@ function bitvavoParseRows(rows){
     if(status && status!=='completed' && status!=='distributed') continue;
     if(asset==='EUR'){ cash++; continue; }   // euros déposés, retirés ou offerts : pas un mouvement crypto
     if(!asset || !(qty>0)){ unrecognized.push(row); continue; }
-    const op = (t, cours) => ops.push({ id:'bitvavo_'+Date.now()+'_'+i, type:t, nom:asset.toLowerCase(), ticker:asset, qte:qty, cours, date, historique:true });
+    const op = (t, cours, montant) => ops.push(Object.assign({ id:'bitvavo_'+Date.now()+'_'+i, type:t, nom:asset.toLowerCase(), ticker:asset, qte:qty, cours, date, historique:true }, montant > 0 ? { montant } : {}));
     if(type==='buy' || type==='sell'){
-      // Prix retenu : ce qui a été réellement payé ou reçu (frais compris) ; à défaut, le cours affiché.
-      const paid = String(cols[iPCur]||'').trim().toUpperCase()==='EUR' ? Math.abs(fiParseNum(cols[iPAmt])) : 0;
-      const prix = paid>0 ? paid/qty : Math.abs(fiParseNum(cols[iPrice]));
-      op(type==='buy'?'achat':'vente', Math.round(prix*100)/100);
+      // Cours : celui affiché par Bitvavo (hors frais). Montant : ce qui a été réellement payé ou reçu (frais compris).
+      const eur = k => k >= 0 && String(cols[k]||'').trim().toUpperCase()==='EUR';
+      const paid = eur(iPCur) ? Math.abs(fiParseNum(cols[iPAmt])) || 0 : 0;
+      const cote = eur(iQCur) ? Math.abs(fiParseNum(cols[iPrice])) || 0 : 0;
+      op(type==='buy'?'achat':'vente', cote > 0 ? cote : Math.round(paid/qty*1e8)/1e8, Math.round(paid*100)/100);
+      // Les frais en euros font leur propre ligne
+      const frais = eur(iFCur) ? Math.round(Math.abs(fiParseNum(cols[iFAmt]) || 0)*100)/100 : 0;
+      if(frais > 0) ops.push({ id:'bitvavo_'+Date.now()+'_'+i+'_f', type:'frais', plateforme:'Bitvavo', montant:frais, date, historique:true });
     } else if(type==='deposit' || type==='staking' || type==='fixed_staking' || type==='rebate' || type==='affiliate' || type==='distribution' || type.indexOf('campaign')===0){
       op('achat', 0);   // entrée sans prix connu : jamais un prix inventé
     } else if(type==='withdrawal'){
@@ -46122,7 +46134,7 @@ function bitvavoRenderPreview(rows){
   if(ops.length){
     html += `<div style="font-size:10px;font-weight:700;color:var(--green);margin-bottom:6px">${KYF_CHECK_SVG} ${ops.length} opération(s) reconnue(s)</div>` + kyfCryptoDupNoteHtml(ops);
     html += ops.slice(0,12).map(o=>{
-      const label = (o.type==='achat'?'Achat ':'Vente ') + `${fmt(o.qte,8)} ${o.ticker}` + (o.cours ? ' à '+fmt(o.cours,2)+' €' : '');
+      const label = o.type==='frais' ? 'Frais Bitvavo · '+fmt(o.montant,2)+' €' : (o.type==='achat'?'Achat ':'Vente ') + `${fmt(o.qte,8)} ${o.ticker}` + (o.cours ? ' à '+fmt(o.cours, o.cours < 1 ? 8 : 2)+' €' : '') + (o.montant ? ' · '+fmt(o.montant,2)+' €' : '');
       return `<div style="font-size:11px;color:var(--text2);padding:3px 0">${escapeHtml(o.date)} - ${escapeHtml(label)}</div>`;
     }).join('');
     if(ops.length>12) html += `<div style="font-size:9px;color:var(--text3);margin-top:4px">+ ${ops.length-12} autre(s)</div>`;
@@ -56102,6 +56114,7 @@ function kyfCorbeilleGetStore(storeKey){
     cryptoOperation: { restore: function(entry){
       const insertAt = Math.min(entry.idx, (cryptoState.operations||[]).length);
       cryptoState.operations.splice(insertAt, 0, entry.item);
+      kyfCryptoFraisBouger(entry.item, 1);
       recalcPositionsFromOps();
       cryptoSave();
       renderCryptoOps();
@@ -70794,6 +70807,7 @@ function kyfCryptoDeleteOps(ids){
   ops.forEach((o, i) => { if(wanted.has(o.id)) removed.push({ id: o.id, idx: i, item: o }); }); // dans l'ordre d'origine
   if(!removed.length) return 0;
   cryptoState.operations = ops.filter(o => !wanted.has(o.id));
+  removed.forEach(r => kyfCryptoFraisBouger(r.item, -1));
   recalcPositionsFromOps();
   cryptoSave();
   const corbIds = removed.map(r => kyfCorbeillePush('cryptoOperation', r.id, r.idx, r.item, 'Opération crypto'));
@@ -72085,6 +72099,7 @@ async function deleteOperation(id){
   if(idx === -1) return;
   const item = cryptoState.operations[idx];
   cryptoState.operations.splice(idx, 1);
+  kyfCryptoFraisBouger(item, -1);
   recalcPositionsFromOps();
   cryptoSave();
   renderCryptoOps();
@@ -89415,6 +89430,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.05 &middot; 27/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Import Bitvavo : cours exact, montant renseigné et frais sur leur propre ligne.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.04 &middot; 27/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Synchro : les espèces des plateformes de crowdfunding ne sont plus refusées à tort.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.03 &middot; 27/12/2026</div>
