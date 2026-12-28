@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.53.1.25
+  @version     : Beta 2.53.1.27
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -6084,7 +6084,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.53.1.25</div>
+  <div class="kl-ver">Beta 2.53.1.27</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -9008,7 +9008,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.53.1.25</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.53.1.27</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -17181,7 +17181,7 @@ function renderSidebarReorderTab(){
   // Les sous-zones et le bloc des boutons AV retournent au chaud avant que la zone « Mes actifs » soit reconstruite
   ['immo','av','tresorerie'].forEach(g => { const z = document.getElementById('sbpZone-' + g); if(z && holder && z.parentNode !== holder) holder.appendChild(z); });
   { const t = document.getElementById('sbpAvTabs'); if(t && holder && t.parentNode !== holder) holder.appendChild(t); }
-  const chk = (key, label) => '<input type="checkbox" class="sbp-chk" aria-label="' + esc(label) + '"' + (hidden.includes(key) ? '' : ' checked') + ' onchange="kyfToggleSidebarItem(\'' + key + '\', this.checked)">';
+  const chk = (key, label) => '<input type="checkbox" class="sbp-chk" aria-label="' + esc(label) + '"' + (hidden.includes(key) ? '' : ' checked') + ' onchange="kyfToggleSidebarItem(\'' + key + '\', this.checked, this)">';
   const line = (key, label, page, opts) => {
     opts = opts || {};
     return '<div class="sbp-row' + (opts.sub ? ' sbp-row-sub' : '') + '" data-page="' + esc(page) + '">' + chk(key, label)
@@ -24073,7 +24073,15 @@ function kyfGetHiddenSidebarItems(){
   }
   return hidden;
 }
-function kyfToggleSidebarItem(key, visible){
+// Masquer « Ass. Vie / PER » retire aussi l'accès aux Outils : on le dit partout où on peut le masquer
+const KYF_AV_MASQUE_TXT = 'Vous n’aurez plus accès à vos contrats ni aux Outils (Comparateur, Fiscalité AV, PER, arbitrages) depuis la barre latérale.';
+const KYF_AV_RETOUR_TXT = 'Pour le réafficher : Paramètres, Affichage, Menus, cochez « Ass. Vie / PER ».';
+function kyfToggleSidebarItem(key, visible, caseCochee){
+  if(key === 'av' && !visible && caseCochee){   // depuis les Paramètres : on confirme d'abord
+    kyfDialog({ q: 'Masquer « Ass. Vie / PER » ?', d: KYF_AV_MASQUE_TXT + '\n\n' + KYF_AV_RETOUR_TXT, ok: 'Masquer' })
+      .then(ok => { if(ok) kyfToggleSidebarItem('av', false); else caseCochee.checked = true; });
+    return;
+  }
   let hidden = kyfGetHiddenSidebarItems();
   hidden = hidden.filter(k => k !== key);
   if(!visible) hidden.push(key);
@@ -24136,12 +24144,12 @@ function kyfOpenSidebarCtxMenu(x, y, key, label){
   { const w = document.getElementById('sbCtxMenuWhere'); if(w) w.textContent = 'de la sidebar'; }
   const menu = document.getElementById('sbCtxMenu');
   document.getElementById('sbCtxMenuLabel').textContent = '« ' + label + ' »';
-  { const _h = document.getElementById('sbCtxMenuHint'); if(_h) _h.textContent = 'Pour le réafficher : Paramètres, Affichage, menus.'; }
+  { const _h = document.getElementById('sbCtxMenuHint'); if(_h){ _h.textContent = key === 'av' ? KYF_AV_MASQUE_TXT + '\n' + KYF_AV_RETOUR_TXT : 'Pour le réafficher : Paramètres, Affichage, menus.'; _h.style.whiteSpace = 'pre-line'; } }
   menu.style.display = 'block';
   // Positionnement borné à la fenêtre pour ne jamais déborder à droite/en bas
   const menuW = 260, menuH = 110;
   menu.style.left = Math.min(x, window.innerWidth - menuW - 8) + 'px';
-  menu.style.top = Math.min(y, window.innerHeight - menuH - 8) + 'px';
+  menu.style.top = Math.max(8, Math.min(y, window.innerHeight - Math.max(menuH, menu.offsetHeight) - 8)) + 'px';
 }
 
 // ── Astuce « masquer un menu » : une seule fois, au premier clic sur un menu facultatif encore vide ──
@@ -24191,11 +24199,11 @@ function kyfSbTipMaybe(el, wasOpen){
     tip.style.cssText = 'position:fixed;z-index:99999;width:min(290px,calc(100vw - 24px));box-sizing:border-box;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;font-family:Inter,sans-serif;box-shadow:0 12px 36px rgba(0,0,0,.35);color:var(--text)';
     const x = Math.min(r.right + 12, window.innerWidth - 302), y = Math.max(8, Math.min(r.top - 6, window.innerHeight - 190));
     tip.style.left = Math.max(8, x) + 'px'; tip.style.top = y + 'px';
-    const sub = m.group ? 'Clic droit sur ce menu pour masquer tout le groupe, ou sur un sous-menu pour ne masquer que celui-là.' : 'Clic droit dessus pour le masquer.';
+    const sub = key === 'av' ? KYF_AV_MASQUE_TXT + ' Clic droit dessus pour le masquer.' : m.group ? 'Clic droit sur ce menu pour masquer tout le groupe, ou sur un sous-menu pour ne masquer que celui-là.' : 'Clic droit dessus pour le masquer.';
     tip.innerHTML = '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">'
       + '<div style="font-size:12px;font-weight:700;line-height:1.4">« ' + escapeHtml(m.label) + ' » ne vous concerne pas ?</div>'
       + '<button type="button" onclick="kyfSbTipClose()" aria-label="Fermer" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;line-height:1;padding:0 4px;border-radius:6px;transition:background .15s,color .15s" onmouseover="this.style.background=\'var(--hov-bg)\';this.style.color=\'var(--text)\'" onmouseout="this.style.background=\'none\';this.style.color=\'var(--text3)\'">×</button></div>'
-      + '<div style="font-size:11px;color:var(--text2);line-height:1.6;margin-top:6px">' + sub + ' Vous pourrez le réafficher dans Mon compte → Personnaliser l’affichage. Rien n’est supprimé.</div>'
+      + '<div style="font-size:11px;color:var(--text2);line-height:1.6;margin-top:6px">' + sub + ' ' + (key === 'av' ? KYF_AV_RETOUR_TXT : 'Vous pourrez le réafficher dans Mon compte → Personnaliser l’affichage.') + ' Rien n’est supprimé.</div>'
       + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">'
       + '<button type="button" onclick="kyfSbTipClose()" style="font-family:Inter,sans-serif;font-size:10px;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--border2);background:none;color:var(--text2);cursor:pointer;transition:background .15s,color .15s" onmouseover="this.style.background=\'var(--hov-bg)\';this.style.color=\'var(--text)\'" onmouseout="this.style.background=\'none\';this.style.color=\'var(--text2)\'">Compris</button>'
       + '<button type="button" onclick="kyfSbTipHide(\'' + key + '\')" style="font-family:Inter,sans-serif;font-size:10px;font-weight:700;padding:6px 12px;border-radius:8px;border:none;background:#f0b429;color:#000;cursor:pointer;transition:opacity .15s,transform .15s" onmouseover="this.style.opacity=\'.85\';this.style.transform=\'translateY(-1px)\'" onmouseout="this.style.opacity=\'1\';this.style.transform=\'none\'">Masquer ce menu</button></div>';
@@ -89608,6 +89616,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.27 &middot; 28/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Masquer Ass. Vie / PER : un avertissement dit ce qui disparaît et où le réafficher.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.26 &middot; 28/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Confirmations, Quoi de neuf et annonces : croix simple, sans case de coin.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.25 &middot; 28/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Outils et recherche de banque : navigation aux flèches du clavier.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.24 &middot; 28/12/2026</div>
@@ -240574,7 +240586,8 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 /* 2.53.0.12 : pop up sans « Réduire » : la croix se range dans le même onglet de coin que les fenêtres réductibles.
    Rien n'est déplacé dans la page (translate seulement), donc la mise en page des pop up ne change pas. */
 (function(){
-  var SEL = '.kyf-modal-close,.kyf-opedit-x,.kn-x,.ksw-x,.krb-close';
+  var SEL = '.kyf-modal-close,.kyf-opedit-x,.ksw-x,.krb-close';
+  var SANS = '#kyfDlgOv,#kyfConfirmOverlay,#kyfNewModal,#kyfAnnonceBand';
   var st = document.createElement('style');
   st.textContent = '@media (min-width:761px){'
     + 'button.kyf-croix-coin{width:40px!important;height:32px!important;min-width:0!important;margin:-2px -6px!important;padding:0!important;box-sizing:border-box;flex-shrink:0;border-radius:0 0 0 12px!important;border:solid var(--border2)!important;border-width:0 0 1px 1px!important;background:color-mix(in srgb,var(--bg) 45%,var(--bg2))!important;color:var(--text2)!important}'
@@ -240600,6 +240613,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   function rendre(b){ b.classList.remove('kyf-croix-coin'); b.style.translate = ''; b._kyfXY = null; }
   function placer(b){
     if(!b.getClientRects().length) return;
+    if(b.closest(SANS)){ if(b.classList.contains('kyf-croix-coin')) rendre(b); return; }   // confirmations, Quoi de neuf et annonces : croix simple, sans case
     if(innerWidth < 761 || b.closest('.kyf-fen-grp')){ if(b.classList.contains('kyf-croix-coin')) rendre(b); return; }
     var c = carte(b); if(!c){ if(b.classList.contains('kyf-croix-coin')) rendre(b); return; }
     var a = c.getBoundingClientRect(), r = b.getBoundingClientRect(); if(!a.width) return;
