@@ -2620,9 +2620,9 @@ var PC_FILE="kyf-patrimoine.json";
 async function pcDec(env,pwd){
   if(env&&env.meta&&env.data&&typeof env.data==="object")return env;
   if(!env||env.type!=="encrypted"||typeof env.data!=="string")throw new Error("pc:format");
-  var u=unb64(env.data);if(u.length<45)throw new Error("pc:format");
+  var v2=env.data.indexOf("k2:")===0,u=unb64(v2?env.data.slice(3):env.data);if(u.length<45)throw new Error("pc:format");
   var km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pwd),"PBKDF2",false,["deriveKey"]),
-  key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:u.slice(0,16),iterations:100000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]),pt;
+  key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:u.slice(0,16),iterations:v2?600000:100000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]),pt;
   try{pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(16,28)},key,u.slice(28))}catch(e){throw new Error("pc:pwd")}
   return JSON.parse(new TextDecoder().decode(pt))}
 function pcListe(b){var d=b&&b.data;if(!d||typeof d!=="object")throw new Error("pc:format");var D={};

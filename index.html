@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.22.3.11
+  @version     : Beta 2.22.3.12
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -305,9 +305,10 @@ function kyfDemoStart(){
   try{
     function wipeNow(){
       [localStorage, sessionStorage].forEach(function(st){
-        try{ var ks = []; for(var i = 0; i < st.length; i++){ var k = st.key(i); if(k && /^(kyf|pea)[-_]/i.test(k)) ks.push(k); } ks.forEach(function(k){ st.removeItem(k); }); }catch(e){}
+        try{ var ks = []; for(var i = 0; i < st.length; i++){ var k = st.key(i); if(k && /^(test:)?(kyf|pea)[-_]/i.test(k)) ks.push(k); } ks.forEach(function(k){ st.removeItem(k); }); }catch(e){}
       });
       try{ if(window.indexedDB) indexedDB.deleteDatabase('kyf-folder-backup'); }catch(e){}
+      try{ if(window.indexedDB) ['kyf-folder-backup','kyf-restore-points','kyf-import-draft','kyf-fina-draft'].forEach(function(n){ indexedDB.deleteDatabase('test:' + n); }); }catch(e){}
     }
     window.__kyfWipeNow = wipeNow;
     // Marqueur dans le stockage LOCAL (le stockage de session peut être perdu au rechargement d'un fichier ouvert en local)
@@ -609,6 +610,16 @@ function kyfParisWall(d){
      Choix de Jerem (12/10/2026) : le WebDAV, dont le serveur est choisi par l'utilisateur, n'est PAS dans la liste et se trouve donc bloqué. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' blob: data: https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://api.coingecko.com https://commons.wikimedia.org https://api.wikimedia.org https://api.binance.com https://api.coinpaprika.com https://api.twelvedata.com https://www.alphavantage.co https://api.polygon.io https://script.google.com https://script.googleusercontent.com https://sheets.googleapis.com https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com https://api.github.com https://raw.githubusercontent.com https://api.openfigi.com https://data.geopf.fr https://www.georisques.gouv.fr https://statsavie.fr https://portail-scpi.fr https://corsproxy.io https://api.codetabs.com https://api.allorigins.win; frame-src https://maps.google.com https://www.google.com https://www.youtube-nocookie.com; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <script>try{if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.self.location.href)}catch(e){}}}catch(e){}</script>
+<script>/* Scripts Google de l'utilisateur : clé personnelle ajoutée à chaque appel */
+(function(){var N=['kyf-sheets-url','kyf-intraday-url','kyf-dca-url'];
+function cle(){try{var k=localStorage.getItem('kyf-gas-cle')||'';return /^[a-z2-9]{24}$/.test(k)?k:''}catch(e){return ''}}
+window.kyfGasCode=function(code){var k=cle();if(!k){var a='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(96)),i=0;while(k.length<24&&i<96){if(b[i]<248)k+=a[b[i]%31];i++}try{localStorage.setItem('kyf-gas-cle',k)}catch(e){return code.replace('__KYF_CLE__','')}}return code.replace('__KYF_CLE__',k)};
+window.kyfPingUrl=function(u){var k=cle();return u+'?action=ping'+(k?'&k='+k:'')};
+window.kyfGasRep=function(d){if(d&&d.error==='cle'){d.error=d.message='Clé refusée : ajoutez #cle= et la clé du script (ligne KYF_CLE) à la fin du lien'}return d};
+/* autre appareil : lien collé avec #cle=... */
+document.addEventListener('input',function(e){var t=e.target,m=t&&typeof t.value==='string'&&t.value.match(/^\s*(https:\/\/script\.google\.com\/[^#\s]+)#cle=([a-z2-9]{24})\s*$/);if(m){try{localStorage.setItem('kyf-gas-cle',m[2])}catch(x){}t.value=m[1]}},true);
+var f=window.fetch;window.fetch=function(u,o){try{if(typeof u==='string'&&u.indexOf('https://script.google.com/')===0&&!/[?&]k=/.test(u)){var k=cle(),base=u.split(/[?#]/)[0];if(k&&N.some(function(n){return String(localStorage.getItem(n)||'').trim().split(/[?#]/)[0]===base}))u+=(u.indexOf('?')>-1?'&':'?')+'k='+k}}catch(e){}return f.call(this,u,o)};
+})();</script>
 <script>
 /* Détecteur : si la politique bloque un jour quelque chose, l'alerte apparaît dans le
    panneau de warnings de Keep Your Folio au lieu de passer inaperçue. */
@@ -5939,7 +5950,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.22.3.11</div>
+  <div class="kl-ver">Beta 2.22.3.12</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8856,7 +8867,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.22.3.11</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.22.3.12</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -17523,11 +17534,11 @@ function generateRecoveryKey(){
   return `${seg()}-${seg()}-${seg()}-${seg()}`;
 }
 
-async function deriveKey(password, salt){
+async function deriveKey(password, salt, iter){
   const enc    = new TextEncoder();
   const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
-    { name:'PBKDF2', salt, iterations:100000, hash:'SHA-256' },
+    { name:'PBKDF2', salt, iterations:iter || 100000, hash:'SHA-256' },
     keyMat, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']
   );
 }
@@ -17537,7 +17548,7 @@ async function deriveKey(password, salt){
 // personnel : en clair dans un fichier qu'on peut copier ou partager, il serait lisible par n'importe qui.
 // Même règle pour la clé API du Mode 3 DCA : rangée chiffrée avec la clé PROPRE à cet appareil, elle est
 // mise en clair dans le fichier .cgx (lui-même chiffré par le mot de passe), puis rechiffrée à la restauration.
-const KYF_SECURE_ONLY_KEYS = ['kyf-intraday-url', 'kyf-dca-url', 'pea-api-config'];
+const KYF_SECURE_ONLY_KEYS = ['kyf-intraday-url', 'kyf-dca-url', 'kyf-gas-cle', 'pea-api-config'];
 const KYF_API_KEY_RE = /^[A-Za-z0-9_\-.]{8,128}$/;
 function kyfAddSecureOnlyKeys(data){
   const iu = (localStorage.getItem('kyf-intraday-url') || '').trim();
@@ -17548,6 +17559,8 @@ function kyfAddSecureOnlyKeys(data){
     const cfg = (typeof apiLoad === 'function') ? apiLoad() : null;
     if(cfg && cfg.provider && cfg.key && KYF_API_KEY_RE.test(cfg.key)) data['pea-api-config'] = { provider: cfg.provider, key: cfg.key };
   }catch(e){}
+  const gk = localStorage.getItem('kyf-gas-cle') || '';
+  if(/^[a-z2-9]{24}$/.test(gk)) data['kyf-gas-cle'] = gk;
   return data;
 }
 // Restauration d'une clé « sauvegarde chiffrée uniquement », avec contrôle strict du contenu
@@ -17557,6 +17570,7 @@ async function kyfRestoreSecureOnlyKey(k, v){
     if(kyfIsTrustedGasUrl_(u)) localStorage.setItem(k, u);
     return;
   }
+  if(k === 'kyf-gas-cle'){ if(/^[a-z2-9]{24}$/.test(String(v || ''))) localStorage.setItem(k, v); return; }
   if(k === 'pea-api-config'){
     let c = v; if(typeof c === 'string'){ try{ c = JSON.parse(c); }catch(e){ return; } }
     if(!c || typeof API_PROVIDERS === 'undefined' || !Object.prototype.hasOwnProperty.call(API_PROVIDERS, c.provider)) return;
@@ -17577,17 +17591,18 @@ async function encryptPayload(payload, password){
   const enc  = new TextEncoder();
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv   = crypto.getRandomValues(new Uint8Array(12));
-  const key  = await deriveKey(password, salt);
+  const key  = await deriveKey(password, salt, 600000);
   const buf  = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, enc.encode(payload));
   const result = new Uint8Array(16 + 12 + buf.byteLength);
   result.set(salt, 0); result.set(iv, 16); result.set(new Uint8Array(buf), 28);
-  return kyfB64(result);
+  return 'k2:' + kyfB64(result);
 }
 
 async function decryptPayload(b64, password){
-  const bytes = Uint8Array.from(atob(b64), c=>c.charCodeAt(0));
+  const v2 = String(b64).indexOf('k2:') === 0;
+  const bytes = Uint8Array.from(atob(v2 ? b64.slice(3) : b64), c=>c.charCodeAt(0));
   const salt  = bytes.slice(0,16), iv = bytes.slice(16,28), cipher = bytes.slice(28);
-  const key   = await deriveKey(password, salt);
+  const key   = await deriveKey(password, salt, v2 ? 600000 : 100000);
   const buf   = await crypto.subtle.decrypt({ name:'AES-GCM', iv }, key, cipher);
   return new TextDecoder().decode(buf);
 }
@@ -19329,7 +19344,7 @@ const SHEETS_SYNC_KEYS = [
   'kyf-indices-sel',
   'kyf-objectif-liberte','kyf-horizon-retraite',
   'kyf-profil-nom','kyf-profil-avatar','kyf-oauth-first-seen','kyf-profil-pourquoi',
-  'pea-crypto-intraday','kyf-intraday-cache','kyf-intraday-url','kyf-dca-url'
+  'pea-crypto-intraday','kyf-intraday-cache','kyf-intraday-url','kyf-dca-url','kyf-gas-cle'
 ];
 
 function initSheetsInput(){
@@ -19419,8 +19434,8 @@ async function testSheetsConnection(){
   sheetsUpdateBadge('pending','Connexion...');
   sheetsAdvancedSetStatus('Test en cours...','var(--text3)');
   try {
-    const r = await fetch(url+'?action=ping',{signal:AbortSignal.timeout(10000),redirect:'follow'});
-    const d = await r.json();
+    const r = await fetch(kyfPingUrl(url),{signal:AbortSignal.timeout(10000),redirect:'follow'});
+    const d = kyfGasRep(await r.json());
     if(d.status==='ok'){
       KYF_SHEETS_URL = url;
       localStorage.setItem('kyf-sheets-url', url);
@@ -19468,8 +19483,8 @@ async function testIntradayConnection(){
   if(!url){ intradaySetStatus('⚠️ Entrez une URL','#f59e0b'); return; }
   intradaySetStatus('Test en cours...','var(--text3)');
   try {
-    const r = await fetch(url+'?action=ping',{signal:AbortSignal.timeout(10000),redirect:'follow'});
-    const d = await r.json();
+    const r = await fetch(kyfPingUrl(url),{signal:AbortSignal.timeout(10000),redirect:'follow'});
+    const d = kyfGasRep(await r.json());
     if(d.status==='ok'){
       KYF_INTRADAY_URL = url;
       localStorage.setItem('kyf-intraday-url', url);
@@ -19616,8 +19631,8 @@ async function kyfNotifyIntradayRestored(){
     return false;
   }
   try {
-    const r = await fetch(url+'?action=ping',{signal:AbortSignal.timeout(10000),redirect:'follow'});
-    const d = await r.json();
+    const r = await fetch(kyfPingUrl(url),{signal:AbortSignal.timeout(10000),redirect:'follow'});
+    const d = kyfGasRep(await r.json());
     if(d.status === 'ok'){
       intradaySetStatus('✅ Connecté au Sheet Intraday (restauré)','#00d4aa');
       if(typeof showToast === 'function') showToast('Intraday restauré depuis votre compte Google et connecté');
@@ -19904,7 +19919,7 @@ async function pushIntradayPositions(){
 function openIntradayCodeModal(){
   try{ const w = document.getElementById('intradayCodeIdWarn'); if(w) w.style.display = KYF_INTRADAY_URL ? 'block' : 'none'; }catch(e){}
   const el = document.getElementById('intradayCodeContent');
-  if(el) el.textContent = KYF_INTRADAY_GAS_CODE;
+  if(el) el.textContent = kyfGasCode(KYF_INTRADAY_GAS_CODE);
   document.getElementById('intradayCodeModal').style.display = 'flex';
   document.getElementById('intradayCodeOverlay').style.display = 'block';
 }
@@ -19914,7 +19929,7 @@ function closeIntradayCodeModal(){
 }
 async function copyIntradayCode(){
   const btn = document.getElementById('intradayCopyBtn');
-  const ok = await kyfCopyText(KYF_INTRADAY_GAS_CODE);
+  const ok = await kyfCopyText(kyfGasCode(KYF_INTRADAY_GAS_CODE));
   if(ok){
     if(btn){ const old = btn.innerHTML; btn.innerHTML = KYF_ICONS.check+' Copié !'; setTimeout(()=>{ btn.innerHTML = old; }, 2000); }
   } else {
@@ -19928,7 +19943,7 @@ async function copyIntradayCode(){
 // ── Modal code GAS principal (sauvegarde/restauration Sheets) ────────────
 function openGasCodeModal(){
   const el = document.getElementById('gasCodeContent');
-  if(el) el.textContent = KYF_GAS_CODE;
+  if(el) el.textContent = kyfGasCode(KYF_GAS_CODE);
   document.getElementById('gasCodeModal').style.display = 'flex';
   document.getElementById('gasCodeOverlay').style.display = 'block';
 }
@@ -19938,7 +19953,7 @@ function closeGasCodeModal(){
 }
 async function copyGasCode(){
   const btn = document.getElementById('gasCopyBtn');
-  const ok = await kyfCopyText(KYF_GAS_CODE);
+  const ok = await kyfCopyText(kyfGasCode(KYF_GAS_CODE));
   if(ok){
     if(btn){ const old = btn.innerHTML; btn.innerHTML = KYF_ICONS.check+' Copié !'; setTimeout(()=>{ btn.innerHTML = old; }, 2000); }
   } else {
@@ -20165,8 +20180,8 @@ async function testDcaScript(){
   if(!kyfIsTrustedGasUrl_(url)){ dcaScriptSetStatus('URL non reconnue : elle doit commencer par https://script.google.com/', '#f59e0b'); return; }
   dcaScriptSetStatus('Test en cours...', 'var(--text3)');
   try{
-    const r = await fetch(url + '?action=ping', { signal: AbortSignal.timeout(10000), redirect: 'follow' });
-    const d = await r.json();
+    const r = await fetch(kyfPingUrl(url), { signal: AbortSignal.timeout(10000), redirect: 'follow' });
+    const d = kyfGasRep(await r.json());
     if(d && d.status === 'ok' && d.version){
       KYF_DCA_URL = url;
       try{ localStorage.setItem('kyf-dca-url', url); }catch(e){}
@@ -20180,7 +20195,7 @@ async function testDcaScript(){
 }
 function openDcaCodeModal(){
   const el = document.getElementById('dcaScriptCodeContent');
-  if(el) el.textContent = KYF_DCA_GAS_CODE;
+  if(el) el.textContent = kyfGasCode(KYF_DCA_GAS_CODE);
   document.getElementById('dcaScriptCodeModal').style.display = 'flex';
   document.getElementById('dcaScriptCodeOverlay').style.display = 'block';
 }
@@ -20190,7 +20205,7 @@ function closeDcaCodeModal(){
 }
 async function copyDcaCode(){
   const btn = document.getElementById('dcaScriptCopyBtn');
-  const ok = await kyfCopyText(KYF_DCA_GAS_CODE);
+  const ok = await kyfCopyText(kyfGasCode(KYF_DCA_GAS_CODE));
   if(btn){
     const old = btn.innerHTML;
     btn.innerHTML = ok ? KYF_ICONS.check + ' Copié !' : KYF_ICONS.alertCircle + ' Copie bloquée, sélectionnez le code à la main';
@@ -21173,7 +21188,7 @@ async function runScheduledSecureExport(pwd){
   if(payload.length > 2*1024*1024){ addLog('errors','Export programmé annulé, données trop volumineuses', 'io', 'err'); return; }
 
   const encPwd = await encryptPayload(payload, pwd);
-  const cgx  = JSON.stringify({ type:'encrypted', algo:'AES-GCM-256', pbkdf2:100000, app:'KeepYourFolio', date:new Date().toISOString(), payload:encPwd });
+  const cgx  = JSON.stringify({ type:'encrypted', algo:'AES-GCM-256', pbkdf2:600000, app:'KeepYourFolio', date:new Date().toISOString(), payload:encPwd });
   const date = new Date().toISOString().slice(0,10);
   const blob = new Blob([cgx],{type:'application/json'});
   const url  = URL.createObjectURL(blob);
@@ -21464,7 +21479,7 @@ async function exportSecure(){
     const cgx = JSON.stringify({
       type:      'encrypted',
       algo:      'AES-GCM-256',
-      pbkdf2:    100000,
+      pbkdf2:    600000,
       app:       'KeepYourFolio',
       date:      new Date().toISOString(),
       payload:   encPwd,
@@ -33943,7 +33958,15 @@ function updateQuotasStats(sh) {
 }
 
 
+// Clé personnelle : sans elle, ce script refuse de répondre (remplie par Keep Your Folio à la copie)
+const KYF_CLE = '__KYF_CLE__';
+function cleOk_(e) {
+  if (!KYF_CLE || KYF_CLE.charAt(0) === '_') return true;
+  return String((e && e.parameter && e.parameter.k) || '') === KYF_CLE;
+}
+
 function doGet(e) {
+  if (!cleOk_(e)) return jsonResponse({ status: 'error', error: 'cle' });
   const _t0 = Date.now();
   let _status = 'OK', _msg = '', _type = 'GET';
   try {
@@ -34033,6 +34056,7 @@ function _doGetInner(e) {
 }
 
 function doPost(e) {
+  if (!cleOk_(e)) return jsonResponse({ status: 'error', error: 'cle' });
   const _t0 = Date.now();
   let _status = 'OK', _msg = '', _type = 'POST';
   try {
@@ -34548,7 +34572,15 @@ function desinstallerMonDeclencheur() {
 // ──────────────────────────────────────────────────────────────
 // WEB APP
 // ──────────────────────────────────────────────────────────────
+// Clé personnelle : sans elle, ce script refuse de répondre (remplie par Keep Your Folio à la copie)
+const KYF_CLE = '__KYF_CLE__';
+function cleOk_(e) {
+  if (!KYF_CLE || KYF_CLE.charAt(0) === '_') return true;
+  return String((e && e.parameter && e.parameter.k) || '') === KYF_CLE;
+}
+
 function doGet(e) {
+  if (!cleOk_(e)) return jsonResponse({ status: 'error', error: 'cle' });
   const params = (e && e.parameter) ? e.parameter : {};
   const action = (params.action || "").toLowerCase();
   try {
@@ -34562,6 +34594,7 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  if (!cleOk_(e)) return jsonResponse({ status: 'error', error: 'cle' });
   let action = "", body = null;
   try {
     body = JSON.parse(e.postData.contents);
@@ -35022,7 +35055,15 @@ function desinstallerMonDeclencheur() {
 // POINT D'ENTRÉE WEB APP (appelé par KYF pour pousser les positions
 // et pour le ping de test de connexion)
 // ──────────────────────────────────────────────────────────────⁠​‌​​‌​‌‌​‌​‌‌​​‌​‌​​​‌‌​​‌​​‌​‌​​‌​​‌‌​‌​​‌‌​​‌​​​‌‌​‌‌​⁠
+// Clé personnelle : sans elle, ce script refuse de répondre (remplie par Keep Your Folio à la copie)
+const KYF_CLE = '__KYF_CLE__';
+function cleOk_(e) {
+  if (!KYF_CLE || KYF_CLE.charAt(0) === '_') return true;
+  return String((e && e.parameter && e.parameter.k) || '') === KYF_CLE;
+}
+
 function doGet(e) {
+  if (!cleOk_(e)) return jsonResponse({ status: 'error', error: 'cle' });
   const params = (e && e.parameter) ? e.parameter : {};
   const action = (params.action || "").toLowerCase();
   try {
@@ -35036,6 +35077,7 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  if (!cleOk_(e)) return jsonResponse({ status: 'error', error: 'cle' });
   let action = "";
   let body = null;
   try {
@@ -88991,6 +89033,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.12 &middot; 29/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Renforcement de la sécurité.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.11 &middot; 29/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Renforcement de la sécurité.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.10 &middot; 27/12/2026</div>
@@ -114458,7 +114502,7 @@ async function avFiscCloudSave(dest){
       encryptPayload(payload, recoveryKey)
     ]);
     const bundle = JSON.stringify({
-      type: 'encrypted', algo: 'AES-GCM-256', pbkdf2: 100000, app: 'KeepYourFolio-AVFiscal',
+      type: 'encrypted', algo: 'AES-GCM-256', pbkdf2: 600000, app: 'KeepYourFolio-AVFiscal',
       date: new Date().toISOString(),
       payload: encPwd,
       recovery: encRecovery
@@ -236030,7 +236074,7 @@ function snapBuild(){
   D['kyf-or'] = snapPick(snapLire('kyf-or'), ['id','metal','produit','produitLbl','qty','poids','prixAchat','date']);
   var orsp = snapLire('kyf-or-spot-cache'); if(orsp && typeof orsp === 'object' && !Array.isArray(orsp)) D['kyf-or-spot-cache'] = { or: n(orsp.or), argent: n(orsp.argent), platine: n(orsp.platine), palladium: n(orsp.palladium) };
   // 2.21.3.07 : comme avec Google, le téléphone reçoit aussi le PEE, les espèces et comptes courants, les SCPI (parts, prix), les frais des contrats, les plans programmés, l'immobilier, les avoirs à l'étranger et les placements privés
-  ['kyf-pee','pea-dca-v1','kyf-av-dca','kyf-flux-neutres','kyf-immo','kyf-etranger','kyf-geo-v1','kyf-placements-prives','kyf-intraday-url','kyf-cash-pea','kyf-cash-pme','kyf-cash-cto','kyf-cto-cash','kyf-pea-cash','kyf-cash-ccp','kyf-cf-cash'].forEach(function(k){
+  ['kyf-pee','pea-dca-v1','kyf-av-dca','kyf-flux-neutres','kyf-immo','kyf-etranger','kyf-geo-v1','kyf-placements-prives','kyf-intraday-url','kyf-gas-cle','kyf-cash-pea','kyf-cash-pme','kyf-cash-cto','kyf-cto-cash','kyf-pea-cash','kyf-cash-ccp','kyf-cf-cash'].forEach(function(k){
     var r = localStorage.getItem(k); if(r === null || r === '') return;
     var v = snapLire(k); D[k] = (v && typeof v === 'object') ? snapNet(v) : r;
   });
