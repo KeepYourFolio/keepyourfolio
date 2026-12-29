@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.53.1.45
+  @version     : Beta 2.53.1.47
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -2276,6 +2276,10 @@ div[onclick*="profilEditNom("]:hover,div[onclick*="openCashEdit("]:hover{backgro
 .sync-ring[data-state="error"]{border-color:#f43f5e;animation:kyfRingPulseR 4.5s ease-out infinite}
 .sync-ring[data-state="off"]{border:2px dashed #f43f5e}
 #sheetsBtn:has(.sync-ring[data-state="error"]){animation:kyfRingShake 4.5s ease-in-out infinite}
+/* 2.53.1.47 : sauvegarde suspendue ou en échec : bouton rouge plein et « ! » */
+#sheetsBtn:has(.sync-ring[data-state="error"]){position:relative;background:#e11d48!important;border-color:#e11d48!important;color:#fff!important}
+#sheetsBtn:has(.sync-ring[data-state="error"]) svg{stroke:#fff}
+#sheetsBtn:has(.sync-ring[data-state="error"])::before{content:"!";position:absolute;top:-5px;right:-5px;z-index:2;width:16px;height:16px;border-radius:50%;background:#fff;color:#e11d48;border:2px solid #e11d48;box-sizing:border-box;font:900 10px/12px Inter,sans-serif;text-align:center}
 @keyframes kyfRingPing{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.5);opacity:0}}
 @keyframes kyfRingSpin{to{transform:rotate(360deg)}}
 @keyframes kyfRingBreathe{0%,100%{opacity:.3}50%{opacity:.9}}
@@ -6154,7 +6158,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.53.1.45</div>
+  <div class="kl-ver">Beta 2.53.1.47</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -9078,7 +9082,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.53.1.45</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.53.1.47</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -19416,6 +19420,7 @@ function kyfSheetConflictAsk_(c){
 }
 // Envoi automatique suspendu par sécurité (Sheet plus récent / écart important) : l'anneau du bouton Sheets reste rouge jusqu'à une sauvegarde réussie
 function kyfSyncSuspend_(kind, n){
+  if(window.KYF_LECTURE) return;   // page test en lecture seule : rien à suspendre
   try{ localStorage.setItem('kyf-sync-suspended', JSON.stringify({ ts: Date.now(), kind: kind, n: n || 0 })); }catch(e){}
   try{ updateSheetsIndicator(); }catch(e){}
 }
@@ -20883,6 +20888,7 @@ function kyfSetSyncRing(state, title, noPing){
   }
 }
 function updateSheetsIndicator(){
+  if(window.KYF_LECTURE){ try{ localStorage.removeItem('kyf-sync-suspended'); }catch(e){} }
   try{ kyfSheetsBanner(); }catch(e){}
   const ring = document.getElementById('sheetsRing');
   if(window._kyfSessionExpired){ kyfSetSyncRing('expired'); return; }
@@ -54493,13 +54499,13 @@ function updateNotifBadge(){
   // Update tab badges
   ['errors','warnings','infos','auto'].forEach(t => {
     const el = document.getElementById('nbadge-'+t);
-    if(el) el.textContent = logs[t].length > 0 ? ' ('+logs[t].length+')' : '';
+    if(el) el.textContent = logs[t].length > 0 ? String(logs[t].length) : '';
   });
   const anomEl = document.getElementById('nbadge-anomalies');
-  if(anomEl) anomEl.textContent = anomalyCount > 0 ? ' ('+anomalyCount+')' : '';
+  if(anomEl) anomEl.textContent = anomalyCount > 0 ? String(anomalyCount) : '';
   try{
     const rapEl = document.getElementById('nbadge-rappels'), rapTab = document.getElementById('ntab-rappels');
-    if(rapEl) rapEl.textContent = rappelCount > 0 ? ' ('+rappelCount+')' : '';
+    if(rapEl) rapEl.textContent = rappelCount > 0 ? String(rappelCount) : '';
     if(rapTab) rapTab.style.display = (kyfGeoRappelCfg().on || fraisRap > 0) ? 'flex' : 'none';
   }catch(_){}
   try{ kyfNotifFitTabs(); }catch(_){}
@@ -56911,7 +56917,7 @@ function showNotifTab(tab, btn){
     b.classList.remove('active');
     b.style.color = 'var(--text3)';
   });
-  const cols = {errors:'var(--red)', warnings:'#a4471b', infos:'#4d9fff', anomalies:'#9b6dff', rappels:'#fb923c', auto:'#2e9e7a'};
+  const cols = {errors:'var(--red)', warnings:'var(--kyf-warn-tx)', infos:'#4d9fff', anomalies:'#9b6dff', rappels:'#fb923c', auto:'#2e9e7a'};
   if(btn){ btn.classList.add('active'); btn.style.color = cols[tab]; }
   renderNotifContent();
 }
@@ -66291,7 +66297,7 @@ async function kyfRpAcctRestore(id){
 // reprendre. Les champs de mot de passe, jeton ou clé ne sont jamais gardés. Brouillon effacé au bout de 7 jours.
 (function(){
   const KEY = 'kyf-draft-v1', MAX_AGE = 7 * 864e5;
-  const SKIP_MODAL = /diaghist|oauth|github|webdav|passw|secure|crypt|export|pwd|token|restore|login|connexion|search|beta|gate|guide|notif|share|heart|comparateur|importrelev|kyfdlg|iopanel|dcamemoov|avhistov/i;   // kyfdlg : boîtes de dialogue Keep Your Folio (renommer un contrat...), pas des formulaires
+  const SKIP_MODAL = /diaghist|oauth|github|webdav|passw|secure|crypt|export|pwd|token|restore|login|connexion|search|beta|gate|guide|notif|share|heart|comparateur|importrelev|kyfdlg|iopanel|dcamemoov|avhistov|^edpanel$/i;   // kyfdlg : boîtes de dialogue Keep Your Folio (renommer un contrat...), pas des formulaires
   const SKIP_FIELD = /pass|pwd|token|secret|passphrase|mot.?de.?passe|cle.?de|jeton/i;
   const seen = new Set(), pending = {}, offered = new Set();
   const load = () => { try{ const o = JSON.parse(localStorage.getItem(KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; }catch(e){ return {}; } };
@@ -73733,6 +73739,14 @@ function contactDownloadCopy(){
     #notifPanel .notif-tab:hover{background:rgba(var(--or-rgb,240,180,41),0.10) !important}
     #notifPanel .notif-tab.active{background:rgba(var(--or-rgb,240,180,41),0.14) !important;font-weight:700}
     #notifPanel .notif-tab span[id^="nbadge"]{margin-left:auto;font-size:10px;font-weight:700}
+    /* 2.53.1.47 : compteurs en pastilles pleines, bien lisibles dans les deux thèmes */
+    #notifPanel{--kyf-warn-tx:#ffc266}[data-theme="light"] #notifPanel{--kyf-warn-tx:#9a3c10}
+    #notifPanel .notif-tab span[id^="nbadge"]:not(:empty){display:inline-block;min-width:20px;box-sizing:border-box;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:800;line-height:1.4;text-align:center;color:#fff;background:#2563eb}
+    #notifPanel #ntab-errors span[id^="nbadge"]{background:#e11d48}
+    #notifPanel #ntab-warnings span[id^="nbadge"]{background:#c2410c}
+    #notifPanel #ntab-anomalies span[id^="nbadge"]{background:#7c3aed}
+    #notifPanel #ntab-rappels span[id^="nbadge"]{background:#c2410c}
+    #notifPanel #ntab-auto span[id^="nbadge"]{background:#047857}
     #notifMain{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px 18px}
     @media (max-width:640px){
       #notifPanel{height:min(620px,92vh)}
@@ -89826,6 +89840,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.47 &middot; 29/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Notifications : compteurs plus lisibles. Sauvegarde suspendue ou en échec : bouton rouge avec « ! ».</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.46 &middot; 29/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Paramètres : bouton « Réduire » vers le dock. Le bandeau « Saisie non terminée » n’y apparaît plus.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.45 &middot; 29/12/2026</div>
       <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Page test en lecture seule : elle lit le Google Sheet sans jamais y écrire. L’alerte disparaît après la récupération.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.44 &middot; 29/12/2026</div>
@@ -240347,7 +240365,10 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     // lot 3 (2.50.4.00)
     { id:'dcaAddModal', court:'Plan DCA', ids:['dcaAddModal', 'dcaAddOverlay'], nom:function(){ return 'Plan DCA'; }, titre:'Plan DCA', ic:'<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>', ouvrir:function(){ openAddDCA(); } },
     { id:'revenuModal', court:'Revenu', ids:['revenuModal', 'revenuOverlay'], nom:function(){ return 'Revenu'; }, titre:'Revenu', ic:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>', ouvrir:function(){ openAddRevenu(); } },
-    { id:'modalContact', court:'Contact', ids:['modalContact'], carte:function(e){ return e.firstElementChild; }, nom:function(){ return 'Nous contacter'; }, titre:'Nous contacter', ic:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', ouvrir:function(){ openContactForm(); } }
+    { id:'modalContact', court:'Contact', ids:['modalContact'], carte:function(e){ return e.firstElementChild; }, nom:function(){ return 'Nous contacter'; }, titre:'Nous contacter', ic:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', ouvrir:function(){ openContactForm(); } },
+    // 2.53.1.46 : Paramètres. « Réduire » ferme le panneau (tout y est déjà enregistré) et garde son icône dans le dock.
+    { id:'edPanel', court:'Paramètres', ids:['edPanel','edOverlay'], seul:true, nom:function(){ return 'Paramètres'; }, titre:'Paramètres', ic:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+      ouvert:function(){ var e = document.getElementById('edPanel'); return !!e && e.classList.contains('open'); }, ouvrir:function(){ if(!this.ouvert()) toggleEditor(); }, ferme:function(){ if(this.ouvert()) toggleEditor(); } }
   ];
   var DEPART = new Map();
   function val(el){ return el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value; }
@@ -240388,6 +240409,8 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     + '#kyfFenBar .kyf-fen-t.ouverte .kyf-fen-ic::after{width:18px;margin-left:-9px;border-radius:3px}'
     // fenêtre ouverte : elle laisse sa place au dock, qui ne bouge pas
     + 'body.kyf-fen-vue #modalAddTransaction > div:first-child, body.kyf-fen-vue #importRelevéModal, body.kyf-fen-vue #kyfMobModal, body.kyf-fen-vue #cfImpModal, body.kyf-fen-vue #divModal, body.kyf-fen-vue #avModal, body.kyf-fen-vue #avPosModal, body.kyf-fen-vue #avArbitrageModal, body.kyf-fen-vue #avDCAModal, body.kyf-fen-vue #peeModal, body.kyf-fen-vue #cfModal, body.kyf-fen-vue #venteModal, body.kyf-fen-vue #immoModal, body.kyf-fen-vue #scpiModal, body.kyf-fen-vue #sciModal, body.kyf-fen-vue #creditModal, body.kyf-fen-vue #creditRenegModal, body.kyf-fen-vue #livretModal, body.kyf-fen-vue #cashEditModal, body.kyf-fen-vue #orModal, body.kyf-fen-vue #venteOrModal, body.kyf-fen-vue #autModal, body.kyf-fen-vue #etrModal, body.kyf-fen-vue #prvModal, body.kyf-fen-vue #plpNModal, body.kyf-fen-vue #dcaAddModal, body.kyf-fen-vue #revenuModal, body.kyf-fen-vue #modalContact > div:first-child{max-height:calc(100vh - 2 * var(--kyf-fen-h,68px) - 8px)!important;overflow-y:auto}'
+    + '@media (min-width:761px){body.kyf-fen-vue #edPanel{height:min(800px,calc(100vh - 2 * var(--kyf-fen-h,68px) - 8px))!important}}'
+    + '#edPanel .kyf-fen-grp:not(.kyf-fen-coin){margin-left:0}#edPanel .ed-header .kyf-fen-grp{margin-left:0}'
     + '#kyfFenBar .kyf-fen-t.eteinte .kyf-fen-ic::after{display:none}'
     + '#kyfFenBar .kyf-fen-t.eteinte button.kyf-fen-x{display:none}'
     + '#kyfFenBar .kyf-fen-t.eteinte.gardee button.kyf-fen-x{display:flex}'
@@ -240458,7 +240481,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     + 'body.kyf-fen-on footer{padding-bottom:calc(var(--kyf-fen-h,60px) + 24px)!important}';
   document.head.appendChild(st);
   function carte(f){ var e = document.getElementById(f.id); return e && f.carte ? f.carte(e) : e; }
-  function ouverte(f){ var e = document.getElementById(f.id); return !!e && e.style.display !== 'none'; }
+  function ouverte(f){ if(f.ouvert) return f.ouvert(); var e = document.getElementById(f.id); return !!e && e.style.display !== 'none'; }
   var EP = 'kyf-fen-epingles', EP_MAX = 3;
   function epingles(){ try{ return (JSON.parse(localStorage.getItem(EP) || '[]') || []).filter(def).slice(0, EP_MAX); }catch(x){ return []; } }
   function epingler(id){
@@ -240484,7 +240507,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     var g = document.createElement('span'); g.className = 'kyf-fen-grp';
     x.parentNode.insertBefore(g, x);
     function b(lbl, ic, fn){ var e = document.createElement('button'); e.type = 'button'; e.className = 'kyf-fen-btn'; e.setAttribute('aria-label', lbl); e.setAttribute('data-enter-skip', '1'); e.innerHTML = svg(ic, 14); e.onclick = function(ev){ ev.stopPropagation(); fn(); }; g.appendChild(e); }
-    if(f.id !== 'modalContact'){ b('Côte à côte', '<path d="M17 10V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5"/><rect x="10" y="10" width="11" height="11" rx="2"/>', function(){ choisir(f.id, g.querySelector('.kyf-duo-btn')); });
+    if(f.id !== 'modalContact' && !f.seul){ b('Côte à côte', '<path d="M17 10V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5"/><rect x="10" y="10" width="11" height="11" rx="2"/>', function(){ choisir(f.id, g.querySelector('.kyf-duo-btn')); });
     g.lastChild.className += ' kyf-duo-btn'; }
     b('Réduire', '<path d="M5 12h14"/>', function(){ reduire(f.id); });
     var nv = document.createElement('span'); nv.className = 'kyf-new-badge'; nv.setAttribute('data-new', 'multifen'); nv.textContent = 'NOUVEAU';
@@ -240542,7 +240565,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     var id = duo.ids.filter(function(i){ var m = document.getElementById(i); return m && m.contains(ev.target); })[0];
     if(id && id !== duo.actif){ duo.actif = id; marquer(); }
   }, true); });
-  function visibles(){ return F.filter(function(f){ return !R[f.id] && f.id !== 'modalContact' && ouverte(f); }).map(function(f){ return f.id; }); }
+  function visibles(){ return F.filter(function(f){ return !R[f.id] && f.id !== 'modalContact' && !f.seul && ouverte(f); }).map(function(f){ return f.id; }); }
   function court(id){ var f = def(id); return f.court || f.titre; }
   function fermerBulle(){ if(!bulle) return; bulle.remove(); bulle = null; try{ kyfNotifLayout(); }catch(e){} }
   function placerBulle(){
@@ -240681,7 +240704,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     suite = el('h3', 'kyf-duo-h', duo ? 'Changer la seconde' : 'Ajouter à côté', vd); el('div', 'kyf-duo-st', 'Un clic ouvre le module', vd);
     var q = el('input', 'kyf-duo-q', '', vd); q.type = 'text'; q.placeholder = 'Rechercher un module'; q.setAttribute('aria-label', 'Rechercher un module'); q.autocomplete = 'off'; q.spellcheck = false;
     function choix(f, ou){ var red = !!R[f.id], b = el('button', red ? 'kyf-duo-red' : '', '', ou); b.type = 'button'; b.setAttribute('data-id', f.id); b.innerHTML = svg(f.ic, 17) + '<span></span>'; b.children[1].textContent = f.court || f.titre; if(red){ el('small', '', 'réduite', b); b.title = 'Déjà réduite'; } b.onclick = function(){ fermerMenu(); mettre(id, f.id, forme); }; return b; }
-    var dispo = F.filter(function(f){ return f.id !== id && f.id !== autre && f.id !== 'modalContact' && (R[f.id] || (f.ouvrir && !ouverte(f))); });
+    var dispo = F.filter(function(f){ return f.id !== id && f.id !== autre && f.id !== 'modalContact' && !f.seul && (R[f.id] || (f.ouvrir && !ouverte(f))); });
     var GR = [['Bourse et épargne', ['importRelevéModal', 'kyfMobModal', 'modalAddTransaction', 'divModal', 'cashEditModal', 'dcaAddModal', 'livretModal', 'peeModal', 'etrModal']],
       ['Contrats et placements', ['avModal', 'avDCAModal', 'plpNModal', 'prvModal', 'orModal', 'autModal', 'revenuModal']],
       ['Immobilier et crédits', ['immoModal', 'scpiModal', 'sciModal', 'cfModal', 'creditModal', 'cfImpModal']]];
@@ -240717,6 +240740,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   addEventListener('resize', function(){ fermerMenu(); placerBulle(); if(!duo) return; if(innerWidth < DUO_MIN){ var dernier = duo.ids.filter(function(i){ return i !== duo.actif; })[0]; finDuo(); reduire(dernier, true); dessiner(); } else poser(); });
   function reduire(id, sansAnim){
     var f = def(id); if(!f || !ouverte(f) || R[id]) return;
+    if(f.ferme){ fermerMenu(); ordre = ordre.filter(function(i){ return i !== id; }); garderIcone(id, true); f.ferme(); dessiner(); if(!sansAnim) aide(); return; }
     fermerMenu(); if(duo && duo.ids.indexOf(id) > -1) finDuo();
 
     R[id] = { nom:f.nom(), ov:document.body.style.overflow, lock:!!document.body._scrollLockHandler, garde:typeof _kyfBgGuard !== 'undefined' && !!_kyfBgGuard, focus:document.activeElement };
@@ -240760,7 +240784,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     if(duo && duo.ids.indexOf(id) < 0){ troisieme(id); return; }
     var autres = F.filter(function(o){ return o.id !== id && !R[o.id] && ouverte(o); });
     // une seule fenêtre affichée : la deuxième se met à côté (écran assez large)
-    if(autres.length === 1 && autres[0].id !== 'modalContact' && id !== 'modalContact' && innerWidth >= DUO_MIN && !matchMedia('(hover:none)').matches && (R[id] || f.ouvrir)){ mettre(autres[0].id, id, place().forme === 'grande' ? 'grande' : 'moitie'); return; }
+    if(autres.length === 1 && !f.seul && !autres[0].seul && autres[0].id !== 'modalContact' && id !== 'modalContact' && innerWidth >= DUO_MIN && !matchMedia('(hover:none)').matches && (R[id] || f.ouvrir)){ mettre(autres[0].id, id, place().forme === 'grande' ? 'grande' : 'moitie'); return; }
     if(R[id]) rouvrir(id, true);
     autres.forEach(function(o){ reduire(o.id); });
     if(!R[id] && !ouverte(f)) f.ouvrir();
