@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.53.1.47
+  @version     : Beta 2.53.1.48
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -6158,7 +6158,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.53.1.47</div>
+  <div class="kl-ver">Beta 2.53.1.48</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -9082,7 +9082,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.53.1.47</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.53.1.48</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -48757,6 +48757,10 @@ async function deleteETF(idx){
       }
     }
   }
+  kyfEtfRetirer(idx, cashCredited);
+}
+function kyfEtfRetirer(idx, cashCredited){
+  const pos = ETF[idx]; if(!pos) return null;
   ETF.splice(idx, 1);
   etfSave();
   // Nettoyage des liens : groupe, plans DCA et achats créés automatiquement à
@@ -48782,6 +48786,7 @@ async function deleteETF(idx){
   const corbId = kyfCorbeillePush('etfPosition', pos?.ticker, idx, { pos, cashCredited, cleanup }, 'Position ETF/Actions');
   const _nDca = cleanup.dca.length;
   kyfShowUndoToast((pos?.name || pos?.ticker || 'Position') + ' supprimée' + (_nDca ? ' (' + _nDca + ' plan' + (_nDca>1?'s':'') + ' DCA retiré' + (_nDca>1?'s':'') + ')' : ''), () => kyfCorbeilleRestore(corbId), corbId);
+  return corbId;
 }
 
 
@@ -56325,6 +56330,7 @@ function kyfDeleteWithUndo(loadFn, saveFn, id, renderFn, label){
     }catch(_){}
     try{ if(grpBack){ const st = kyfGrpLoad(); st.a = st.a || {}; st.a[grpBack.k] = grpBack.v; kyfGrpStore(st); } }catch(_){}
   }, corbId);
+  return corbId;
 }
 
 // ── CORBEILLE (persistante) ──────────────────────────────────────︄︋︅︉︄︆︄︊︄︍︃︂︃︆
@@ -56338,6 +56344,8 @@ function kyfDeleteWithUndo(loadFn, saveFn, id, renderFn, label){
 function kyfCorbeilleGetStore(storeKey){
   const stores = {
     opTel:        { label: 'Opération du téléphone', restore: function(entry){ return window.kyfJrnRestaurerOp ? window.kyfJrnRestaurerOp(entry) : false; } },
+    prvLoad:      { load: prvLoad,      save: prvSave,      render: renderPrive,      label: 'Placement privé' },
+    autreActif:   { label: 'Autre actif', restore: function(entry){ var d = kyfAutLoad(); d.splice(Math.min(entry.idx, d.length), 0, entry.item); if(!kyfAutSave(d)) return false; try{ kyfAutRender(); renderKPIs(window._lp||{}); }catch(_){} } },
     finaLine:     { label: 'Ligne Finary', restore: function(entry){ return kyfFinaRestoreLine_(entry.item); } },
     divLoad:      { load: divLoad,      save: divSave,      render: renderDividendes,   label: 'Dividende',
       restore: function(entry){
@@ -67422,17 +67430,25 @@ function openEditStable(idx){
 async function deleteStable(idx){
   const st = (cryptoState.stables||[])[idx]; if(!st) return;
   if(!(await kyfAsk('Supprimer le stablecoin ' + st.nom + ' ?', { corbeille:true }))) return;
+  kyfStableRetirer(idx);
+}
+function kyfStableRetirer(idx){
+  const st = (cryptoState.stables||[])[idx]; if(!st) return null;
   const copy = JSON.parse(JSON.stringify(st));
   cryptoState.stables.splice(idx, 1);
   cryptoSave();
   const corbId = kyfCorbeillePush('cryptoStable', copy.id || copy.nom, idx, copy, 'Stablecoin');
   renderCryptoAll();
   kyfShowUndoToast(st.nom + ' supprimé', () => kyfCorbeilleRestore(corbId), corbId);
+  return corbId;
 }
 
 // ── Supprimer une position crypto ────────────────────────────────
 async function deleteCryptoPosition(ticker){
   if(!(await kyfAsk('Supprimer la position ' + ticker + ' ?', { corbeille:true }))) return;
+  kyfCryptoRetirer(ticker);
+}
+function kyfCryptoRetirer(ticker){
   const pos = cryptoState.positions.find(p=>p.ticker===ticker);
   const removedOps = (cryptoState.operations||[]).filter(op=>op.ticker===ticker && op.type==='achat');
   cryptoState.positions = cryptoState.positions.filter(p=>p.ticker!==ticker);
@@ -67453,7 +67469,9 @@ async function deleteCryptoPosition(ticker){
     const corbId = kyfCorbeillePush('cryptoPosition', ticker, 0, { pos, removedOps, cleanup }, 'Position crypto');
     const _n = cleanup.dca.length;
     kyfShowUndoToast((pos.nom || ticker) + ' supprimée' + (_n ? ' (' + _n + ' plan' + (_n>1?'s':'') + ' DCA retiré' + (_n>1?'s':'') + ')' : ''), () => kyfCorbeilleRestore(corbId), corbId);
+    return corbId;
   }
+  return null;
 }
 
 
@@ -78552,6 +78570,7 @@ const GUIDE_PAGES = [
           <li><strong style="color:var(--text)">Vider</strong> : VIDER LA CORBEILLE PC dans l'onglet PC, VIDER LA CORBEILLE MOBILE dans l'onglet Mobile. Vider l'onglet de l'autre appareil le vide aussi chez lui à son prochain passage.</li>
           <li><strong style="color:var(--text)">Changements annoncés</strong> : quand l'autre appareil vide sa corbeille, restaure un élément ou en ajoute un, Keep Your Folio l'affiche (par exemple « Corbeille du mobile vidée »).</li>
           <li><strong style="color:var(--text)">Opération supprimée sur le téléphone</strong> : si elle était déjà appliquée sur le PC, elle est aussi retirée du PC et reste restaurable depuis la Corbeille du PC, avec la position et les espèces remises comme avant.</li>
+          <li><strong style="color:var(--text)">Ligne supprimée sur le téléphone</strong> : sur Keep Your Folio mobile, « Supprimer la ligne » retire aussi la ligne du PC, après confirmation. Avec Google, elle est retirée au lancement suivant ; sans Google, avec le paquet. Elle va dans la Corbeille du PC et vos espèces ne changent pas. Le compte courant, le fonds en euros et les versements non affectés se modifient sur le PC.</li>
           <li><strong style="color:var(--text)">Confidentialité</strong> : seuls le nom, un court détail et la date de l'élément passent par votre classeur Google (onglet KYF_Corbeille). Son contenu complet reste sur l'appareil d'origine, qui est le seul à pouvoir le restaurer.</li>
           <li><strong style="color:var(--text)">Sans Google</strong> : pas d'onglets, chaque appareil garde sa propre corbeille. Le téléphone garde les éléments 30 jours.</li>
         </ul>
@@ -120786,9 +120805,12 @@ function kyfAvEtfPurge(contratId, tickers){
 }
 async function deleteAVPos(contratId, posId){
   if(!(await kyfAsk('Supprimer cette position ?', { corbeille:true }))) return;
+  kyfAvPosRetirer(contratId, posId);
+}
+function kyfAvPosRetirer(contratId, posId){
   const all = avPosLoad(contratId);
   const idx = all.findIndex(p => p.id === posId);
-  if(idx === -1) return;
+  if(idx === -1) return null;
   const item = all[idx];
   const positions = all.slice();
   positions.splice(idx, 1);
@@ -120800,6 +120822,7 @@ async function deleteAVPos(contratId, posId){
   if(document.getElementById('scpiList') && typeof renderSCPI==='function') renderSCPI();
   const corbId = kyfCorbeillePush('avPosition', posId, idx, { contratId, pos: item }, 'Position AV/PER');
   kyfShowUndoToast('Position supprimée', () => kyfCorbeilleRestore(corbId), corbId);
+  return corbId;
 }
 
 async function deleteAV(id){
@@ -235492,9 +235515,9 @@ var MAX_FIC = 512 * 1024, MAX_OPS = 200, MAX_IDS = 5000;
 var TYPES = ['achat','vente','dividende','versement','retrait','crypto_achat','crypto_vente','crypto_swap','crypto_transfert','crypto_frais',
   'livret_depot','livret_retrait','livret_interets','livret_dca','arbitrage','frais_av','av_versement','av_programme','av_rachat','av_valeur','av_dividende',
   'av_ligne_valeur','av_ligne_achat','av_ligne_creation','av_ligne_nouvelle','actif_nouveau','actif_valeur','immo_valeur','immo_loyer','or_achat','or_vente','crowd_projet','crowd_maj','pe_placement','pe_maj',
-  'scpi_achat','scpi_vente','scpi_dividende','scpi_maj','flux_recurrent','pee_versement','pee_retrait','dca_plan','cash_maj','renommage','plp_new','plp_op','plp_opmod','plp_opdel','plp_set','position_corr','ticker_chg','alerte_seuils','alerte_cible','groupe_projet','perecol_fonds','etranger_nouveau','etranger_valeur','livret_taux','fe_releve','livret_precaution','solde_corr','plan_prog','livret_virement','cf_especes'];
+  'scpi_achat','scpi_vente','scpi_dividende','scpi_maj','flux_recurrent','pee_versement','pee_retrait','dca_plan','cash_maj','renommage','plp_new','plp_op','plp_opmod','plp_opdel','plp_set','position_corr','ligne_suppr','ticker_chg','alerte_seuils','alerte_cible','groupe_projet','perecol_fonds','etranger_nouveau','etranger_valeur','livret_taux','fe_releve','livret_precaution','solde_corr','plan_prog','livret_virement','cf_especes'];
 var ENVS = ['PEA','PEA-PME','CTO','AV','PER','Livret','Crypto','Or','Immobilier','Crowdfunding','Private equity','SCPI','Autres actifs','Avoirs à l\'étranger','Budget','PEE','DCA','Liquidités','Investissements privés'];
-var LIB = { position_corr:'Correction de position', ticker_chg:'Changement de cotation', achat:'Achat', vente:'Vente', dividende:'Dividende', versement:'Versement', retrait:'Retrait', crypto_achat:'Achat crypto', crypto_vente:'Vente crypto',
+var LIB = { ligne_suppr:'Suppression de ligne', position_corr:'Correction de position', ticker_chg:'Changement de cotation', achat:'Achat', vente:'Vente', dividende:'Dividende', versement:'Versement', retrait:'Retrait', crypto_achat:'Achat crypto', crypto_vente:'Vente crypto',
   crypto_swap:'Échange crypto', crypto_transfert:'Transfert crypto', crypto_frais:'Frais crypto', livret_depot:'Dépôt livret', livret_retrait:'Retrait livret',
   livret_interets:'Intérêts livret', livret_dca:'Versement programmé livret', livret_taux:'Taux du livret', arbitrage:'Arbitrage', frais_av:'Frais AV', av_versement:'Versement AV', av_programme:'Versement programmé AV',
   av_rachat:'Rachat AV', av_valeur:'Valeur du contrat', av_dividende:'Dividende reçu (contrat)', av_ligne_valeur:'Valeur d’une ligne', av_ligne_achat:'Achat sur une ligne AV', av_ligne_creation:'Création d’une ligne AV', av_ligne_nouvelle:'Nouvelle ligne AV', actif_nouveau:'Nouvel actif',
@@ -235502,7 +235525,7 @@ var LIB = { position_corr:'Correction de position', ticker_chg:'Changement de co
   crowd_maj:'Suivi crowdfunding', pe_placement:'Placement private equity', pe_maj:'Suivi private equity', scpi_achat:'Achat SCPI', scpi_vente:'Vente SCPI', scpi_dividende:'Dividende SCPI', scpi_maj:'Mise à jour SCPI', flux_recurrent:'Flux récurrent',
   pee_versement:'Versement PEE', pee_retrait:'Retrait PEE', livret_virement:'Virement entre livrets', dca_plan:'Plan DCA', cash_maj:'Solde de liquidités', renommage:'Renommage', etranger_nouveau:'Avoir à l’étranger', etranger_valeur:'Valeur d’un avoir à l’étranger', alerte_seuils:'Seuils d’alerte', alerte_cible:'Objectif de prix', groupe_projet:'Projet', perecol_fonds:'Fonds PERECOL', fe_releve:'Relevé fonds en euros', livret_precaution:'Épargne de précaution', plan_prog:'Plan progressif', solde_corr:'Correction de solde', cf_especes:'Espèces crowdfunding', plp_new:'Nouveau placement privé', plp_op:'Opération placement privé', plp_opmod:'Modification d’une opération (placement privé)', plp_opdel:'Suppression d’une opération (placement privé)', plp_set:'Réglages d’un placement privé' };
 // Types que le bouton Valider sait ouvrir dans cette version (les autres restent à saisir à la main, puis Ignorer)
-var BRANCHES = { position_corr:1, ticker_chg:1, etranger_nouveau:1, etranger_valeur:1, achat:1, vente:1, dividende:1, versement:1, retrait:1, renommage:1, alerte_seuils:1, alerte_cible:1, groupe_projet:1, perecol_fonds:1, fe_releve:1, livret_precaution:1, plan_prog:1, solde_corr:1, av_versement:1, av_ligne_achat:1, av_ligne_creation:1, crypto_achat:1, crypto_vente:1, crypto_swap:1, crypto_transfert:1, crypto_frais:1, livret_depot:1, livret_retrait:1, livret_interets:1, av_ligne_valeur:1, av_dividende:1, or_achat:1, or_vente:1, scpi_achat:1, scpi_vente:1, scpi_dividende:1, scpi_maj:1, pee_versement:1, pee_retrait:1, livret_virement:1, dca_plan:1, av_programme:1, livret_taux:1, immo_valeur:1, immo_loyer:1, crowd_projet:1, crowd_maj:1, pe_placement:1, pe_maj:1, actif_nouveau:1, actif_valeur:1, av_rachat:1, av_valeur:1, av_ligne_nouvelle:1, arbitrage:1, frais_av:1, flux_recurrent:1, cash_maj:1, livret_dca:1, plp_new:1, plp_op:1, plp_opmod:1, plp_opdel:1, plp_set:1, cf_especes:1 };
+var BRANCHES = { ligne_suppr:1, position_corr:1, ticker_chg:1, etranger_nouveau:1, etranger_valeur:1, achat:1, vente:1, dividende:1, versement:1, retrait:1, renommage:1, alerte_seuils:1, alerte_cible:1, groupe_projet:1, perecol_fonds:1, fe_releve:1, livret_precaution:1, plan_prog:1, solde_corr:1, av_versement:1, av_ligne_achat:1, av_ligne_creation:1, crypto_achat:1, crypto_vente:1, crypto_swap:1, crypto_transfert:1, crypto_frais:1, livret_depot:1, livret_retrait:1, livret_interets:1, av_ligne_valeur:1, av_dividende:1, or_achat:1, or_vente:1, scpi_achat:1, scpi_vente:1, scpi_dividende:1, scpi_maj:1, pee_versement:1, pee_retrait:1, livret_virement:1, dca_plan:1, av_programme:1, livret_taux:1, immo_valeur:1, immo_loyer:1, crowd_projet:1, crowd_maj:1, pe_placement:1, pe_maj:1, actif_nouveau:1, actif_valeur:1, av_rachat:1, av_valeur:1, av_ligne_nouvelle:1, arbitrage:1, frais_av:1, flux_recurrent:1, cash_maj:1, livret_dca:1, plp_new:1, plp_op:1, plp_opmod:1, plp_opdel:1, plp_set:1, cf_especes:1 };
 // Versements et retraits : PEA, CTO et PEA-PME (2.16.6.02)
 function peutValider(o){ if(!BRANCHES[o.type]) return false; if(o.type === 'versement' || o.type === 'retrait') return o.enveloppe === 'PEA' || o.enveloppe === 'CTO' || o.enveloppe === 'PEA-PME'; return true; }
 var SVG = function(p, w){ return '<svg viewBox="0 0 24 24" width="' + (w || 16) + '" height="' + (w || 16) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
@@ -235621,6 +235644,7 @@ function checkOp(o, i){
     if(!(Number.isSafeInteger(o.montant_c) && o.montant_c >= 0 && o.montant_c < 1e13)) return p + 'le solde indiqué est invalide.';
   }
   if(o.type === 'ticker_chg'){ var tn = String(o.nouveau || '').toUpperCase(), to = String(o.ticker || '').toUpperCase(); if(!/^[A-Z0-9][A-Z0-9.\-]{0,19}$/.test(tn) || !to || tn === to) return p + 'le nouveau ticker est invalide ou identique à l\u2019ancien.'; if(['PEA','PEA-PME','CTO','AV','PER'].indexOf(o.enveloppe) < 0) return p + 'le changement de cotation ne concerne que les lignes PEA et CTO.'; }
+  if(o.type === 'ligne_suppr' && (typeof o.nom !== 'string' || !o.nom.trim() || o.nom.length > 100 || /[<>"`]/.test(o.nom))) return p + 'le nom de la ligne à supprimer est invalide.';
   if(o.type === 'position_corr'){ var qc = Number(o.qty), pc = Number(o.prix); if(!(qc > 0 && qc < 1e12) || !(pc >= 0 && pc < 1e9) || !isFinite(qc) || !isFinite(pc)) return p + 'la quantité ou le prix de revient de la correction est invalide.'; if(typeof o.nom !== 'string' || !o.nom.trim() || /[<>"`]/.test(o.nom)) return p + 'le nom de la ligne à corriger est invalide.'; }
   if(o.type === 'renommage'){ if(['compte','ligne'].indexOf(o.cible) < 0) return p + 'le champ cible du renommage est invalide.'; if(typeof o.ancien !== 'string' || typeof o.nouveau !== 'string' || !o.ancien.trim() || !o.nouveau.trim() || o.ancien.length > 100 || o.nouveau.length > 100 || /[<>"`]/.test(o.ancien + o.nouveau)) return p + 'les champs ancien et nouveau du renommage sont invalides.'; }
   if(o.type === 'etranger_nouveau' || o.type === 'etranger_valeur'){
@@ -235755,7 +235779,7 @@ function recuClair(pq){
 function sNum(v){ return String(v == null ? '' : v).replace('.', ','); }
 function eur(c){ return (typeof fmt === 'function' ? fmt(c / 100, 2) : (c / 100).toFixed(2)) + ' €'; }
 function hors(o){ return !!(o.devise && o.devise !== 'EUR') && o.type !== 'etranger_nouveau' && o.type !== 'etranger_valeur'; }   // un avoir à l’étranger reste dans sa devise : ce n’est pas une opération à convertir
-function montantTxt(o){ if(o.type === 'plan_prog' && o.dca) return (o.action === 'pause' ? 'Suspendre le plan DCA' : 'Reprendre le plan DCA'); if(o.type === 'plan_prog'){ try{ var _pl = avPgLoad().filter(function(r){ return r.id === o.plan_id; })[0]; return (o.action === 'pause' ? 'Suspendre' : 'Reprendre') + (_pl ? ' le plan de ' + eur(Math.round(_pl.montant * 100)) + ' par mois' : ' le plan'); }catch(e){ return o.action === 'pause' ? 'Suspendre le plan' : 'Reprendre le plan'; } } if(o.type === 'ticker_chg') return String(o.ticker || '') + ' \u2192 ' + String(o.nouveau || ''); if(o.type === 'position_corr') return String(o.qty).replace('.', ',') + ' × PRU ' + String(o.prix).replace('.', ',') + ' €'; if(o.type === 'fe_releve') return eur(o.valeur_c) + (o.mouv_c ? ' · mouvement ' + (o.mouv_c > 0 ? '+' : '') + eur(o.mouv_c) : ''); if(o.type === 'livret_precaution') return o.precaution ? 'Compte comme épargne de précaution' : 'Ne compte plus comme épargne de précaution'; if(o.type === 'livret_taux') return 'Taux ' + String(o.taux).replace('.', ',') + ' %' + (o.plafond != null ? ' · plafond ' + o.plafond + ' €' : ''); if(o.type === 'renommage') return String(o.ancien || '') + ' → ' + String(o.nouveau || ''); if(o.type === 'alerte_seuils') return 'ETF ' + o.seuil_etf + ' % · actions ' + o.seuil_action + ' % · crypto ' + o.seuil_crypto + ' %'; if(o.type === 'alerte_cible') return (o.suppr ? 'Suppression · ' : '') + (o.sens === 'up' ? '≥ ' : '≤ ') + o.prix + ' €'; if(o.type === 'perecol_fonds') return (o.suppr ? 'Retrait · ' : '') + String(o.nom || o.isin || '') + (!o.suppr && o.parts > 0 ? ' · ' + String(o.parts).replace('.', ',') + ' parts' + (o.invest_c > 0 ? ' · investi ' + eur(o.invest_c) : '') : ''); if(o.type === 'groupe_projet') return (o.suppr ? 'Suppression · ' : '') + String(o.nom || '') + ((o.lignes || []).length ? ' · ' + o.lignes.length + ' ligne' + (o.lignes.length > 1 ? 's' : '') : ''); return (hors(o) || o.type === 'etranger_nouveau' || o.type === 'etranger_valeur') ? (o.montant_c / 100).toFixed(2).replace('.', ',') + ' ' + o.devise : eur(o.montant_c); }
+function montantTxt(o){ if(o.type === 'ligne_suppr') return ''; if(o.type === 'plan_prog' && o.dca) return (o.action === 'pause' ? 'Suspendre le plan DCA' : 'Reprendre le plan DCA'); if(o.type === 'plan_prog'){ try{ var _pl = avPgLoad().filter(function(r){ return r.id === o.plan_id; })[0]; return (o.action === 'pause' ? 'Suspendre' : 'Reprendre') + (_pl ? ' le plan de ' + eur(Math.round(_pl.montant * 100)) + ' par mois' : ' le plan'); }catch(e){ return o.action === 'pause' ? 'Suspendre le plan' : 'Reprendre le plan'; } } if(o.type === 'ticker_chg') return String(o.ticker || '') + ' \u2192 ' + String(o.nouveau || ''); if(o.type === 'position_corr') return String(o.qty).replace('.', ',') + ' × PRU ' + String(o.prix).replace('.', ',') + ' €'; if(o.type === 'fe_releve') return eur(o.valeur_c) + (o.mouv_c ? ' · mouvement ' + (o.mouv_c > 0 ? '+' : '') + eur(o.mouv_c) : ''); if(o.type === 'livret_precaution') return o.precaution ? 'Compte comme épargne de précaution' : 'Ne compte plus comme épargne de précaution'; if(o.type === 'livret_taux') return 'Taux ' + String(o.taux).replace('.', ',') + ' %' + (o.plafond != null ? ' · plafond ' + o.plafond + ' €' : ''); if(o.type === 'renommage') return String(o.ancien || '') + ' → ' + String(o.nouveau || ''); if(o.type === 'alerte_seuils') return 'ETF ' + o.seuil_etf + ' % · actions ' + o.seuil_action + ' % · crypto ' + o.seuil_crypto + ' %'; if(o.type === 'alerte_cible') return (o.suppr ? 'Suppression · ' : '') + (o.sens === 'up' ? '≥ ' : '≤ ') + o.prix + ' €'; if(o.type === 'perecol_fonds') return (o.suppr ? 'Retrait · ' : '') + String(o.nom || o.isin || '') + (!o.suppr && o.parts > 0 ? ' · ' + String(o.parts).replace('.', ',') + ' parts' + (o.invest_c > 0 ? ' · investi ' + eur(o.invest_c) : '') : ''); if(o.type === 'groupe_projet') return (o.suppr ? 'Suppression · ' : '') + String(o.nom || '') + ((o.lignes || []).length ? ' · ' + o.lignes.length + ' ligne' + (o.lignes.length > 1 ? 's' : '') : ''); return (hors(o) || o.type === 'etranger_nouveau' || o.type === 'etranger_valeur') ? (o.montant_c / 100).toFixed(2).replace('.', ',') + ' ' + o.devise : eur(o.montant_c); }
 // Le compte cité par l'opération existe-t-il encore dans KYF ? (vérifiable pour les comptes titres et les contrats AV / PER)
 function compteManquant(o){
   if(!o.compte_id) return false;
@@ -235862,6 +235886,11 @@ async function valider(pi, oi, opt){
     var rl = livretTauxAppliquer(o);
     if(rl.err){ try{ showToast(rl.err); }catch(e){} return; }
     x.etat = 'validee'; x.montant_c_reel = 0; sv(QK, q); addId(o.id); maStatut(o.id, 'appliqué'); try{ showToast('Taux du livret mis à jour : ' + String(o.taux).replace('.', ',') + ' %'); }catch(e){} rendu(); maj(); return;
+  }
+  if(o.type === 'ligne_suppr'){
+    var rls = lsupAppliquer(o);
+    if(rls.err){ try{ showToast(rls.err); }catch(e){} return; }
+    x.etat = 'validee'; x.montant_c_reel = 0; x.ref = rls.ref || null; sv(QK, q); addId(o.id); maStatut(o.id, 'appliqué'); rendu(); maj(); return;
   }
   if(o.type === 'position_corr'){
     var rpc = posCorrAppliquer(o);
@@ -237730,6 +237759,7 @@ function maRef(ev, opid){
 function maMotif(o){
   if(!o || typeof o !== 'object') return 'Opération illisible.';
   var e = checkOp(o, 0); if(e) return e === 'TYPE' ? 'Type d’opération inconnu de cette version de Keep Your Folio.' : e;
+  if(o.type === 'ligne_suppr') return lsupTrouve(o).length ? '' : 'Ligne « ' + (o.nom || o.ticker || '') + ' » introuvable dans Keep Your Folio PC.';   // suppression demandée sur le téléphone : appliquée toute seule (Corbeille)
   if(o.type === 'position_corr') return posCorrLigne(o) ? '' : 'Ligne « ' + (o.nom || o.ticker || '') + ' » introuvable dans Keep Your Folio PC.';   // appliquée toute seule (annulable depuis le journal)
   if(o.type === 'ticker_chg') return posCorrLigne(o) ? '' : 'Ligne « ' + (o.nom || o.ticker || '') + ' » introuvable dans Keep Your Folio PC.';   // appliqué tout seul
   if(o.type === 'cf_especes') return cfEspMotif(o);
@@ -238032,6 +238062,7 @@ async function maAppliquerRaw(o){
   if(o && o.type === 'renommage'){ var rrn = renomAppliquer(o); if(!rrn.ok) return rrn; return { ok:true, ref:{ k:'renom', cible:o.cible, ancien:String(o.nouveau || '').replace(/[<>"`&]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60), nouveau:o.ancien, ticker:o.ticker || '', isin:o.isin || '' } }; }
   if(o && o.type === 'ticker_chg') return tickerChgAppliquer(o);
   if(o && o.type === 'position_corr') return posCorrAppliquer(o);
+  if(o && o.type === 'ligne_suppr') return lsupAppliquer(o);
   if(o && o.type === 'livret_taux') return livretTauxAppliquer(o);
   if(o && (o.type === 'etranger_nouveau' || o.type === 'etranger_valeur')) return etrAppliquer(o);
   if(o && o.type === 'livret_precaution') return precautionAppliquer(o);
@@ -239069,6 +239100,7 @@ function maAnnuler(ref){
     if(ref.k === 'cry') return cryAnnuler(ref);
     if(ref.k === 'livop') return livOpAnnuler(ref);
     if(ref.k === 'poscorr') return posCorrAnnuler(ref);
+    if(ref.k === 'lsup') return lsupAnnuler(ref);
     if(ref.k === 'soldecorr') return soldeCorrAnnuler(ref);
     if(ref.k === 'tkchg') return !!tickerChgAppliquer({ enveloppe:ref.o.enveloppe, ticker:ref.nouveau, isin:ref.o.isin, nom:ref.o.nom, ligne:ref.o.ligne, compte:ref.o.compte, compte_id:ref.o.compte_id, nouveau:ref.ancien }).ok;
     if(ref.k === 'renom') return !!renomAppliquer({ cible:ref.cible, ancien:ref.ancien, nouveau:ref.nouveau, ticker:ref.ticker, isin:ref.isin }).ok;
@@ -239330,6 +239362,65 @@ function livretTauxAppliquer(o){
   }catch(e){ return { err:'Erreur : ' + String(e && e.message || e).slice(0, 80) }; }
 }
 // ── 2.14.2.49 : correction de la quantité et du prix de revient d'une ligne, saisie sur le téléphone (PEA, CTO, AV, PER, crypto). Aucune espèce n'est touchée : c'est une correction, pas un achat ni une vente.
+// Suppression d'une ligne demandée sur Keep Your Folio mobile. Tout part dans la Corbeille, les espèces ne sont jamais touchées.
+function lsupNorm(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+function lsupTrouve(o){
+  try{
+    var env = o.enveloppe, nm = lsupNorm(o.nom), out = [];
+    var par = function(liste, ok, f){ (liste || []).forEach(function(x){ if(x && ok(x)) out.push(f(x)); }); };
+    if(env === 'Crypto'){
+      if(o.stable){ var sy = lsupNorm(o.symbole || o.nom); par(cryptoState.stables, function(x){ return lsupNorm(x.symbol || x.nom) === sy || lsupNorm(x.nom) === nm; }, function(x){ return { k:'stable', x:x }; }); return out.slice(0, 1); }
+      var base = String(o.ticker || '').toUpperCase().replace(/-EUR$/, '');
+      var cp = (cryptoState.positions || []).filter(function(p){ return base && (String(p.symbol || '').toUpperCase() === base || String(p.ticker || '').toUpperCase().replace(/-EUR$/, '') === base); });
+      if(!cp.length) cp = (cryptoState.positions || []).filter(function(p){ return nm && lsupNorm(p.nom) === nm; });
+      return cp.slice(0, 1).map(function(p){ return { k:'cry', x:p }; });
+    }
+    if(env === 'PEA' || env === 'PEA-PME' || env === 'CTO' || env === 'AV' || env === 'PER'){
+      var L = posCorrLigne(o); return L ? [{ k:L.k, x:L.p, c:L.r && L.r.c }] : [];
+    }
+    if(env === 'Livret'){
+      var liv = livLoad(), l = liv.filter(function(x){ return o.compte_id && String(x.id) === String(o.compte_id); });
+      if(!l.length) l = liv.filter(function(x){ return lsupNorm((x.type || 'Livret') + (x.banque || '')) === nm; });
+      return l.slice(0, 1).map(function(x){ return { k:'id', x:x, f:[livLoad, livSave, renderLivrets, 'Livret'] }; });
+    }
+    if(env === 'SCPI') par(scpiLoad(), function(x){ var e = String(x.enveloppe || 'direct').toLowerCase(); return e !== 'av' && e !== 'per' && lsupNorm(x.nom) === nm; }, function(x){ return { k:'id', x:x, f:[scpiLoad, scpiSave, renderSCPI, 'SCPI'] }; });
+    else if(env === 'Crowdfunding') par(cfLoad(), function(x){ return x.statut !== 'rembourse' && x.statut !== 'defaut-total' && lsupNorm(x.nom || x.titre || x.projet) === nm && (!o.plateforme || lsupNorm(x.plateforme) === lsupNorm(o.plateforme)); }, function(x){ return { k:'id', x:x, f:[cfLoad, cfSave, renderCrowdfunding, 'Projet crowdfunding'] }; });
+    else if(env === 'Private equity') par(prvLoad(), function(x){ return x.statut === 'actif' && lsupNorm(x.nom) === nm; }, function(x){ return { k:'id', x:x, f:[prvLoad, prvSave, renderPrive, 'Placement privé'] }; });
+    else if(env === 'PEE') par(peeLoad(), function(x){ return lsupNorm(x.nom || x.gestionnaire) === nm; }, function(x){ return { k:'id', x:x, f:[peeLoad, peeSave, renderPee, 'PEE'] }; });
+    else if(env === 'Or'){ var mt = { or:'or', argent:'argent', platine:'platine', palladium:'palladium' }[nm]; if(mt) par(orLoad(), function(x){ return x.metal === mt; }, function(x){ return { k:'id', x:x, f:[orLoad, orSave, renderOr, 'Position Or'] }; }); }
+    else if(env === 'Autres actifs') par(kyfAutLoad(), function(x){ return lsupNorm(x.nom) === nm; }, function(x){ return { k:'aut', x:x }; });
+    return out;
+  }catch(e){ return []; }
+}
+function lsupAppliquer(o){
+  var T = lsupTrouve(o); if(!T.length) return { err:'Ligne « ' + (o.nom || o.ticker || '') + ' » introuvable dans Keep Your Folio PC.' };
+  var ids = [];
+  try{
+    T.forEach(function(t){
+      var id = null;
+      if(t.k === 'etf'){ var i = ETF.indexOf(t.x); if(i >= 0) id = kyfEtfRetirer(i, 0); }
+      else if(t.k === 'av') id = kyfAvPosRetirer(t.c.id, t.x.id);
+      else if(t.k === 'cry') id = kyfCryptoRetirer(t.x.ticker);
+      else if(t.k === 'stable') id = kyfStableRetirer(cryptoState.stables.indexOf(t.x));
+      else if(t.k === 'id') id = kyfDeleteWithUndo(t.f[0], t.f[1], t.x.id, t.f[2], t.f[3]);
+      else if(t.k === 'aut'){
+        var d = kyfAutLoad(), j = d.findIndex(function(x){ return String(x.id) === String(t.x.id); }); if(j < 0) return;
+        var it = d.splice(j, 1)[0]; if(!kyfAutSave(d)) return;
+        id = kyfCorbeillePush('autreActif', it.id, j, it, 'Autre actif');
+        kyfShowUndoToast((it.nom || 'Autre actif') + ' supprimé', function(){ kyfCorbeilleRestore(id); }, id);
+        try{ kyfAutRender(); }catch(e){}
+      }
+      if(id) ids.push(id);
+    });
+    try{ renderKPIs(window._lp || {}); renderDonut(); }catch(e){}
+  }catch(e){ if(!ids.length) return { err:'Suppression impossible.' }; }
+  return ids.length ? { ok:true, ref:{ k:'lsup', ids:ids } } : { err:'Suppression impossible.' };
+}
+function lsupAnnuler(ref){
+  var n = 0, l = kyfCorbeilleLoad();
+  (ref.ids || []).slice().reverse().forEach(function(id){ if(l.some(function(e){ return e.id === id; })){ kyfCorbeilleRestore(id); n++; } });
+  return n > 0;
+}
 function posCorrLigne(o){
   try{
     var tk = String(o.ticker || '').toUpperCase(), isin = String(o.isin || '').toUpperCase(), nm = String(o.nom || o.ligne || '').trim().toLowerCase(), env = o.enveloppe;
@@ -239454,7 +239545,7 @@ function jrnEtat(st){
 function jrnNet(l){ var M = { crypto_achat:'Achat', crypto_vente:'Vente', crypto_swap:'Échange', crypto_transfert:'Transfert', crypto_frais:'Frais', crypto_wallet:'Portefeuille' }; l = String(l == null ? '' : l); l = l.replace(/^[a-z]+(?:_[a-z0-9]+)+/, function(m){ if(M[m]) return M[m]; var t = m.replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); }); return l.replace(/_/g, ' ').replace(/^Frais av\b/, 'Frais AV').replace(/(\d)\.(\d)/g, '$1,$2').replace(/\s{2,}/g, ' ').trim(); }   // 2.14.2.218 : nom d'opération lisible (pas de tiret bas, virgule décimale)
 function jrnLib(o){
   if(!o) return '';
-  var T = { achat:'Achat', vente:'Vente', versement:'Versement', retrait:'Retrait', dividende:'Dividende', av_versement:'Versement AV', livret_taux:'Taux livret', position_corr:'Correction de position' };
+  var T = { achat:'Achat', vente:'Vente', versement:'Versement', retrait:'Retrait', dividende:'Dividende', av_versement:'Versement AV', livret_taux:'Taux livret', position_corr:'Correction de position', ligne_suppr:'Suppression de ligne' };
   var nom = String(o.nom || o.ticker || o.cible || '').slice(0, 40), q = Number(o.qty) > 0 ? ' · ' + o.qty + (Number(o.qty) > 1 ? ' parts' : ' part') : '';
   return jrnNet((T[o.type] || String(o.type || 'Opération')) + (nom ? ' ' + nom : '') + q).slice(0, 90);
 }
