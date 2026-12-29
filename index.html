@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.22.3.13
+  @version     : Beta 2.22.3.14
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5950,7 +5950,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.22.3.13</div>
+  <div class="kl-ver">Beta 2.22.3.14</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8867,7 +8867,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.22.3.13</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.22.3.14</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -68308,7 +68308,7 @@ function recalcPositionsFromOps(){
       // 2.16.1.34 : un stablecoin acheté comme une position (opération d'achat) se comporte comme une crypto : le swap le débite et la crypto reçue reprend son coût,
       // donc le montant investi ne bouge pas (avant : le stablecoin restait en place et le coût était compté une 2e fois)
       const _stablePos = isStableSrc && !!(posMap[key] && !ign(key));
-      if(isStableSrc && !_stablePos) costSrc = (Number(op.valeur) || 0) > 0 ? Number(op.valeur) : op.qte * _stRate;
+      if(isStableSrc && !_stablePos) costSrc = (Number(op.valeur) || 0) > 0 ? Number(op.valeur) : kyfStSwapVal(op, Number(op.qte) || 0, _stRate);
       else if(posMap[key] && !ign(key) && posMap[key].pru > 0) costSrc = posMap[key].pru * Math.min(op.qte, posMap[key].qte);
       if(isStableSrc && !_stablePos){
         // CRYPTO-012 : un swap CÉDÉ depuis un stablecoin (ex : USDC → SOL) n'était jamais reconnu - le
@@ -68357,7 +68357,7 @@ function recalcPositionsFromOps(){
       else if(isStableSrc && !_stablePos && !isStable && costSrc && cryptoState.stables.some(s => kyfStableCanonicalKey(s.nom) === kyfStableCanonicalKey(key))){ window._kyfSwapNeutre[op.id] = costSrc; }
       if(key2 && isStable && op.qte2 > 0 && !isStableSrc){
         // Crypto → stablecoin : comme une vente (le stablecoin est vu comme de l'argent) - gain ou perte réalisé
-        window._kyfSwapRealise[op.id] = { investi: costSrc || 0, recupere: (Number(op.valeur) || 0) > 0 ? Number(op.valeur) : Math.round(op.qte2 * _stRate * 100) / 100 };
+        window._kyfSwapRealise[op.id] = { investi: costSrc || 0, recupere: (Number(op.valeur) || 0) > 0 ? Number(op.valeur) : kyfStSwapVal(op, Number(op.qte2) || 0, _stRate) };
       }
       if(key2 && isStable && op.qte2 > 0){
         // Même correctif que côté source : comparer par clé canonique (USDC), pas par égalité de texte
@@ -71206,6 +71206,21 @@ async function kyfFxHistRate(iso){
   }catch(e){}
   return null;
 }
+// 2.22.3.14 : un swap avec un stablecoin saisi sans valeur était recompté au dollar du jour, et le prix de revient
+// bougeait tout seul. La valeur en euros est maintenant figée au taux EUR/USD de la date du swap (op.valAuto).
+function kyfStSwapQte(o){
+  if(!o || o.type !== 'swap' || Number(o.valeur) > 0) return 0;
+  const src = kyfIsStableSymbol((o.ticker || o.nom || '').toString().toUpperCase());
+  const dst = kyfIsStableSymbol((o.ticker2 || o.nom2 || '').toString().toUpperCase());
+  return src === dst ? 0 : (parseFloat(src ? o.qte : o.qte2) || 0);
+}
+function kyfStSwapVal(o, q, repli){
+  if(o.valAuto > 0 && o.valAutoQte === q && o.valAutoDate === o.date) return o.valAuto;
+  const r = kyfFxHistLoad()[kyfOpDateISO(o.date)];
+  if(r > 0){ o.valAuto = Math.round(q / r * 100) / 100; o.valAutoQte = q; o.valAutoDate = o.date; return o.valAuto; }
+  return Math.round(q * repli * 100) / 100;
+}
+
 // Remplace le taux provisoire des opérations en dollars par le taux de leur date, puis recalcule les positions.
 // Relancé à chaque validation d'opérations, à chaque changement de devise et à l'ouverture (taux encore manquants).
 let _kyfFxResolving = false;
@@ -71214,8 +71229,10 @@ async function kyfCryptoFxResolve(){
   _kyfFxResolving = true;
   try{
     const todo = (cryptoState.operations || []).filter(o => o.devise === 'usd' && o.orig && !o.fxOk);
-    if(!todo.length) return;
+    const figer = (cryptoState.operations || []).filter(o => { const q = kyfStSwapQte(o); return q > 0 && !(o.valAuto > 0 && o.valAutoQte === q && o.valAutoDate === o.date); });
+    if(!todo.length && !figer.length) return;
     let changed = false;
+    for(const o of figer){ if(await kyfFxHistRate(kyfOpDateISO(o.date))){ kyfStSwapVal(o, kyfStSwapQte(o), 0.92); changed = true; } }
     for(const iso of [...new Set(todo.map(o => kyfOpDateISO(o.date)))]){
       const rate = await kyfFxHistRate(iso);
       if(!rate) continue;
@@ -89052,6 +89069,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.14 &middot; 29/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Crypto : le prix de revient ne bouge plus avec le cours du dollar après un échange avec un stablecoin saisi sans valeur.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.13 &middot; 29/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Une ligne supprimée sur Keep Your Folio mobile est aussi supprimée ici (Corbeille). Annuler la suppression d’un placement Private equity le restaure bien.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.12 &middot; 29/12/2026</div>
