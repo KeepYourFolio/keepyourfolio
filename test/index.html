@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.53.1.42
+  @version     : Beta 2.53.1.43
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -6149,7 +6149,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.53.1.42</div>
+  <div class="kl-ver">Beta 2.53.1.43</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -9073,7 +9073,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.53.1.42</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.53.1.43</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -19001,7 +19001,7 @@ async function oauthOnConnected(token){
   }
   if(window._kyfAcctPending){ window._kyfAcctPending = false; try{ kyfAcctContinue(); }catch(e){} }   // 2.16.2.10 : aucune sauvegarde sur ce compte = on continue avec les étapes 2 et 3
 
-  sheetsSetStatus(kyfStatusIcon('ok')+'Connecté - Sheets créé / trouvé','var(--green)');
+  sheetsSetStatus('');
   // Pull d'abord (récupère les données déjà présentes sur ce Sheets - ex: après un
   // reset local suivi d'une reconnexion), PUIS push (envoie ce qui est encore
   // uniquement local). Sans ce pull, une reconnexion après reset écrasait le
@@ -19206,7 +19206,7 @@ function oauthUpdateUI(connected){
   const email    = document.getElementById('sheetsConnectEmail');
   const loginSec = document.getElementById('sheetsLoginSection');
   const syncSec  = document.getElementById('sheetsSyncSection');
-  try{ const _dn = document.getElementById('kyfDeviceNameIn'); if(_dn){ _dn.value = localStorage.getItem('kyf-device-name') || ''; _dn.placeholder = 'Nom de cet appareil'; } }catch(e){}
+  try{ const _dn = document.getElementById('kyfDeviceNameIn'); if(_dn){ _dn.value = localStorage.getItem('kyf-device-name') || ''; _dn.placeholder = kyfDeviceName(); } }catch(e){}
   const discBtn  = document.getElementById('sheetsDisconnectBtn');
 
   if(connected){
@@ -19225,6 +19225,8 @@ function oauthUpdateUI(connected){
     if(syncSec)  syncSec.style.display  = 'none';
     if(discBtn)  discBtn.style.display  = 'none';
   }
+
+  try{ kyfSheetsBanner(); }catch(e){}
 
   // Raccourci dans Mon compte (même état, indépendant de la présence du
   // panneau Sauvegarde à l'écran au moment de l'appel)
@@ -19444,7 +19446,7 @@ async function sheetsSyncPushOAuth(opts){
       if(c.list.length){
         addLog('warnings', 'Sauvegarde Google Sheets suspendue : ' + c.list.length + ' donnée(s) plus récente(s) dans le Sheet (' + c.list.slice(0,5).map(x=>x.key).join(', ') + ')', 'io', 'warn');
         kyfSyncSuspend_('conflit', c.list.length);
-        if(opts.auto){ sheetsSyncSetStatus(kyfStatusIcon('warn')+'Sheet plus récent sur '+c.list.length+' donnée(s) : rien écrasé. Cliquez sur « Sauvegarder » pour choisir.','#f59e0b'); try{ if(!window._kyfSuspToast){ window._kyfSuspToast = 1; showToast('Sauvegarde Google Sheets suspendue : le Sheet contient des données plus récentes. Rien n\u2019a été modifié, cliquez sur l\u2019icône Sheets pour choisir.'); } }catch(e){} }
+        if(opts.auto){ sheetsSyncSetStatus(''); try{ if(!window._kyfSuspToast){ window._kyfSuspToast = 1; showToast('Sauvegarde Google Sheets suspendue : le Sheet contient des données plus récentes. Rien n\u2019a été modifié, cliquez sur l\u2019icône Sheets pour choisir.'); } }catch(e){} }
         else { sheetsSyncSetStatus(kyfStatusIcon('warn')+'Sheet plus récent : choisissez quoi garder','#f59e0b'); kyfSheetConflictAsk_(c); }
         return;
       }
@@ -19467,7 +19469,7 @@ async function sheetsSyncPushOAuth(opts){
         addLog('warnings', 'Envoi complet vers Google Sheets suspendu : écart important avec le Sheet (' + risks.slice(0,5).map(x => x.key).join(', ') + ')', 'io', 'warn');
         kyfSyncSuspend_('ecart', risks.length);
         if(opts.auto){
-          sheetsSyncSetStatus(kyfStatusIcon('warn')+'Écrasement évité : le Sheet contient des données très différentes. Cliquez sur « Sauvegarder » pour choisir.','#f59e0b');
+          sheetsSyncSetStatus('');
           try{ showToast('Écrasement du Google Sheet évité : les données de cet appareil sont très différentes de celles du Sheet. Rien n\u2019a été modifié.'); }catch(e){}
         } else {
           sheetsSyncSetStatus(kyfStatusIcon('warn')+'Écart important avec le Sheet : choisissez quoi garder','#f59e0b');
@@ -19500,8 +19502,8 @@ async function sheetsSyncPushOAuth(opts){
     }
 
     const ts = new Date().toISOString();
-    localStorage.setItem('kyf-sheets-last-sync', ts);
-    if(localStorage.getItem('kyf-sync-suspended')){ localStorage.removeItem('kyf-sync-suspended'); try{ kyfSetSyncRing('ok', 'Sauvegarde Google Sheets rétablie'); }catch(e){} }
+    localStorage.setItem('kyf-sheets-last-sync', ts); try{ kyfSheetsBanner(); }catch(e){}
+    if(localStorage.getItem('kyf-sync-suspended')){ localStorage.removeItem('kyf-sync-suspended'); try{ kyfSheetsBanner(); }catch(e){} try{ kyfSetSyncRing('ok', 'Sauvegarde Google Sheets rétablie'); }catch(e){} }
     const el = document.getElementById('sheetsLastSync');
     if(el) el.textContent='Dernière sync : '+new Date(ts).toLocaleString('fr-FR');
     sheetsSyncSetStatus(kyfStatusIcon('ok')+`${rows.length} clés sauvegardées`,'var(--green)'); try{ if(window.KYFMobile) KYFMobile.sheetCheck(); }catch(_){}   // paquets Mobile déposés dans le classeur ?
@@ -19709,6 +19711,39 @@ function sheetsAdvancedSetStatus(msg, color){
   if(el){ el.innerHTML=msg; el.style.color=color||'var(--text3)'; }
 }
 
+/* 2.53.1.43 : quand la sauvegarde est suspendue, le choix passe en premier */
+function kyfSheetsMore(){
+  const card = document.querySelector('.kyf-sheets-card'), b = document.getElementById('sheetsMoreBtn'); if(!card || !b) return;
+  b.setAttribute('aria-expanded', String(card.classList.toggle('kyf-more')));
+}
+function kyfSheetsHero(){
+  const card = document.querySelector('.kyf-sheets-card'), sync = document.getElementById('sheetsSyncSection'); if(!card || !sync) return;
+  const on = sync.style.display !== 'none';
+  card.classList.toggle('kyf-on', on);
+  if(!on){ card.classList.remove('kyf-more'); return; }
+  const lire = k => { try{ return JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return null; } };
+  const last = localStorage.getItem('kyf-sheets-last-sync'), pause = !!(lire('kyf-sync-suspended') || {}).ts, err = !!lire('kyf-sync-error');
+  const t = pause ? 'Sauvegarde en pause' : err ? 'Sauvegarde en échec' : last ? 'Sauvegarde active' : 'Connecté à Google';
+  const col = pause ? 'var(--accent)' : err ? '#ff4560' : 'var(--kyf-sync-ok)';
+  const trait = pause || err ? '<path d="M12 8v5"/><path d="M12 16h.01"/>' : '<path d="M8 12.5l3 3 5-6"/>';
+  document.getElementById('sheetsHeroIcon').innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/>' + trait + '</svg>';
+  document.getElementById('sheetsHeroTitle').textContent = t;
+  const d = last ? new Date(last) : null, auj = d && d.toDateString() === new Date().toDateString();
+  const quand = d ? (auj ? d.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }) : d.toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })) : '';
+  document.getElementById('sheetsHeroSub').textContent = [(document.getElementById('sheetsConnectEmail') || {}).textContent, quand, kyfOAuthShared() ? 'appareil partagé, 1 h' : ''].filter(Boolean).join(' · ');
+}
+function kyfSheetsBanner(){
+  try{ kyfSheetsHero(); }catch(e){}
+  const b = document.getElementById('sheetsConflict'); if(!b) return;
+  let su = null; try{ su = JSON.parse(localStorage.getItem('kyf-sync-suspended') || 'null'); }catch(e){}
+  const on = !!(su && su.ts), row = document.getElementById('sheetsSyncBtns');
+  b.style.display = on ? 'block' : 'none';
+  if(row) row.style.display = on ? 'none' : 'flex';
+  if(!on) return;
+  const c = su.kind === 'conflit';
+  document.getElementById('sheetsConflictTitle').textContent = c ? 'Le Google Sheet est plus récent' : 'Le Google Sheet est très différent';
+  document.getElementById('sheetsConflictText').textContent = (c && su.n ? su.n + (su.n > 1 ? ' données différentes. ' : ' donnée différente. ') : '') + 'Rien n\u2019a été écrasé. Quelle version garder ?';
+}
 function sheetsSyncSetStatus(msg, color){
   const el = document.getElementById('sheetsSyncStatus');
   if(el){ el.innerHTML=kyfEmoSvg(msg); el.style.color=color||'var(--text3)'; }
@@ -20760,7 +20795,7 @@ async function sheetsSyncPush(opts){
     const { d } = await kyfGasSend('sync_push', { payload, device }, 30000);
     if(d.status==='ok'){
       const ts = new Date().toISOString();
-      localStorage.setItem('kyf-sheets-last-sync', ts);
+      localStorage.setItem('kyf-sheets-last-sync', ts); try{ kyfSheetsBanner(); }catch(e){}
       const el = document.getElementById('sheetsLastSync');
       if(el) el.textContent='Dernière sync : '+new Date(ts).toLocaleString('fr-FR');
       sheetsSyncSetStatus(kyfStatusIcon('ok')+keys.length+' clés envoyées','var(--green)');
@@ -20840,6 +20875,7 @@ function kyfSetSyncRing(state, title, noPing){
   }
 }
 function updateSheetsIndicator(){
+  try{ kyfSheetsBanner(); }catch(e){}
   const ring = document.getElementById('sheetsRing');
   if(window._kyfSessionExpired){ kyfSetSyncRing('expired'); return; }
   if(!kyfBackupConfigured()){ kyfSetSyncRing('off'); return; }
@@ -89204,34 +89240,39 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
 
       <!-- Bloc connexion "premium" : carte élevée, badge de statut avec halo,
            CTA en dégradé, encart neutre pour les messages dynamiques. -->
+      <style>
+#sheetsHeroIcon,#sheetsHeroTitle,#sheetsHeroSub,#sheetsMoreBtn{display:none}
+.kyf-sheets-card.kyf-on .kyf-sheets-status{background:none;border:none;padding:2px 0;margin-bottom:12px}
+.kyf-on .kyf-sheets-dot-wrap,.kyf-on #sheetsConnectLabel,.kyf-on #sheetsConnectEmail,.kyf-on #sheetsLastSync,.kyf-on #sharedDeviceLabel+.x{display:none}
+.kyf-on #sheetsHeroIcon{display:flex;flex-shrink:0}
+.kyf-on #sheetsHeroTitle{display:block;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;color:var(--text)}
+.kyf-on #sheetsHeroSub{display:block;font-family:'Inter',sans-serif;font-size:11px;color:var(--text3);margin-top:2px;overflow-wrap:anywhere}
+.kyf-on #sheetsMoreBtn{display:inline-flex;flex-shrink:0}
+.kyf-on #sheetsMore{display:none;border-top:1px solid var(--border);padding-top:2px;margin-top:6px}
+.kyf-on.kyf-more #sheetsMore{display:block}
+.kyf-sheets-card:not(.kyf-on) #sheetsMoreName,.kyf-sheets-card:not(.kyf-on) #sheetsDisconnectBtn,.kyf-sheets-card:not(.kyf-on) #sheetsDeleteWrap{display:none!important}
+</style>
       <div class="kyf-sheets-card">
 
       <!-- Statut connexion -->
       <div id="sheetsConnectBadge" class="kyf-sheets-status">
+        <span id="sheetsHeroIcon" aria-hidden="true"></span>
         <span class="kyf-sheets-dot-wrap">
           <span id="sheetsConnectDot" style="width:9px;height:9px;border-radius:50%;background:var(--text3);flex-shrink:0"></span>
         </span>
         <div style="flex:1;min-width:0">
+          <div id="sheetsHeroTitle"></div>
           <div style="display:flex;align-items:center;flex-wrap:wrap">
             <span id="sheetsConnectLabel" style="font-family:'Inter',sans-serif;font-size:11px;font-weight:700;color:var(--text2)">Non connecté</span><span id="sheetsConnectVersion" class="kyf-sheets-version"></span>
           </div>
           <div id="sheetsConnectEmail" style="font-family:'Inter',sans-serif;font-size:9px;color:var(--text3);margin-top:2px"></div>
+          <div id="sheetsHeroSub"></div>
         </div>
-        <button id="sheetsDisconnectBtn" onclick="oauthDisconnect()" style="display:none;align-items:center;gap:3px;font-family:'Inter',sans-serif;font-size:9px;padding:4px 9px;border-radius:6px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text3);cursor:pointer;transition:background .15s" onmouseover="this.style.background=kyfBtnSecondaryHoverBg()" onmouseout="this.style.background='var(--btn-secondary-bg)'"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Déconnecter</button>
+        <button type="button" id="sheetsMoreBtn" class="av-info-btn" onclick="kyfSheetsMore()" aria-expanded="false" aria-controls="sheetsMore" aria-label="Options de la connexion Google" title="Options"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
+        
       </div>
 
-      <!-- Bascule "appareil partagé" : sortie de #sheetsLoginSection pour rester
-           visible même une fois connecté (elle ne disparaissait qu'à la connexion,
-           alors que le mode choisi reste affiché dans le libellé de statut
-           ci-dessus - "Connecté à Google (appareil partagé, 1 h)"). Modifier ce
-           réglage une fois connecté n'a d'effet qu'à la prochaine reconnexion. -->
-      <label id="sharedDeviceLabel" class="kyf-shared-card" style="display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:14px;border-radius:11px;border-width:1px;border-style:solid">
-        <span class="kyf-toggle"><input type="checkbox" id="oauthSharedChk" onchange="kyfSetOAuthShared(this.checked)"><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></span>
-        <span style="font-family:'Inter',sans-serif;font-size:10px;line-height:1.6;color:var(--text2)">
-          <span style="display:flex;align-items:center;gap:6px;font-weight:700;color:var(--text);margin-bottom:2px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Appareil partagé, ne pas rester connecté</span>
-          Google se déconnecte après 1 heure et Keep Your Folio ne garde aucune clé de reconnexion sur cet appareil. En partant, « Déconnecter » sauvegarde vos données dans votre Google Sheet puis les efface de ce navigateur.
-        </span>
-      </label>
+      
 
       <!-- Bouton connexion OAuth 1-clic -->
       <div id="sheetsLoginSection">
@@ -89257,15 +89298,22 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       <div id="sheetsStatus" style="font-size:10px;line-height:1.6;margin-top:10px;font-family:'Inter',sans-serif"></div>
 
       <!-- Sync manuelle (visible après connexion) -->
-      <div id="sheetsSyncSection" style="display:none;border-top:1px solid var(--border);padding-top:12px;margin-top:10px">
-        <div style="font-family:'Inter',sans-serif;font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:8px">SYNCHRONISATION</div>
-        <div style="display:flex;gap:6px;margin-bottom:8px">
-          <button onclick="sheetsSyncPush()" style="display:flex;align-items:center;justify-content:center;gap:5px;flex:1;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:9px;border-radius:10px;border:none;background:linear-gradient(180deg,#f7c657,var(--or,#f0b429));color:#000;cursor:pointer;box-shadow:0 3px 10px rgba(var(--or-rgb,240,180,41),0.22);transition:opacity .15s,transform .15s" onmouseover="this.style.opacity='.9'" onmouseout="this.style.opacity='1'"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg> Sauvegarder</button>
-          <button onclick="sheetsSyncPull()" style="display:flex;align-items:center;justify-content:center;gap:5px;flex:1;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:9px;border-radius:10px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text);cursor:pointer;transition:background .15s" onmouseover="this.style.background=kyfBtnSecondaryHoverBg()" onmouseout="this.style.background='var(--btn-secondary-bg)'"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Restaurer</button>
+      <div id="sheetsSyncSection" style="display:none">
+        <div id="sheetsConflict" role="status" style="display:none;margin-bottom:10px;padding:12px 14px;border-radius:11px;border:1px solid rgba(var(--or-rgb,240,180,41),0.45);background:rgba(var(--or-rgb,240,180,41),0.09);font-family:'Inter',sans-serif">
+          <div style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--text)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span id="sheetsConflictTitle"></span></div>
+          <div id="sheetsConflictText" style="font-size:11px;color:var(--text2);line-height:1.6;margin-top:4px"></div>
+          <div style="display:flex;justify-content:flex-end;flex-wrap:wrap-reverse;gap:6px;margin-top:10px">
+            <button type="button" class="kyf-sheets-cta" onclick="sheetsSyncPull()" style="order:2;width:auto;font-size:10px;padding:7px 14px">Récupérer le Sheet</button>
+            <button type="button" onclick="sheetsSyncPush()" style="font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:7px 14px;border-radius:11px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text);cursor:pointer" onmouseover="this.style.background=kyfBtnSecondaryHoverBg()" onmouseout="this.style.background='var(--btn-secondary-bg)'">Garder cet ordinateur</button>
+          </div>
+        </div>
+        <div id="sheetsSyncBtns" style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px">
+          <button onclick="sheetsSyncPull()" style="display:flex;align-items:center;justify-content:center;gap:5px;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:7px 14px;border-radius:10px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text);cursor:pointer;transition:background .15s" onmouseover="this.style.background=kyfBtnSecondaryHoverBg()" onmouseout="this.style.background='var(--btn-secondary-bg)'"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Restaurer</button>
+          <button onclick="sheetsSyncPush()" style="display:flex;align-items:center;justify-content:center;gap:5px;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:7px 14px;border-radius:10px;border:none;background:linear-gradient(180deg,#f7c657,var(--or,#f0b429));color:#000;cursor:pointer;box-shadow:0 3px 10px rgba(var(--or-rgb,240,180,41),0.22);transition:opacity .15s,transform .15s" onmouseover="this.style.opacity='.9'" onmouseout="this.style.opacity='1'"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg> Sauvegarder</button>
         </div>
         <div id="sheetsSyncStatus" style="font-size:9px;color:var(--text3);font-family:'Inter',sans-serif;line-height:1.8"></div>
         <div id="sheetsLastSync" style="font-size:9px;color:var(--text3);font-family:'Inter',sans-serif"></div>
-        <input type="text" id="kyfDeviceNameIn" maxlength="30" spellcheck="false" autocomplete="off" placeholder="Nom de cet appareil" aria-label="Nom de cet appareil" title="Ce nom est écrit dans la colonne APPAREIL du Sheet et dans les messages de conflit, pour savoir quel appareil a écrit quoi. Il reste sur cet appareil." onchange="kyfDeviceNameSave(this.value)" style="display:block;width:100%;box-sizing:border-box;margin-top:12px;text-align:center;font-family:'Inter',sans-serif;font-size:11px;padding:8px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text)">
+        
         <div id="sheetsNoConflictNote" style="display:none;font-size:10px;color:var(--text2);margin-top:8px;line-height:1.6;font-weight:600">Limite de ce mode (script Apps Script) : Keep Your Folio ne peut pas vérifier qu'un autre appareil n'a pas modifié le Sheet entre-temps. Si vous utilisez plusieurs appareils, le dernier qui envoie l'emporte. La connexion Google (OAuth) protège contre cet écrasement.</div>
 
         <!-- Suppression définitive de la sauvegarde distante : jamais de
@@ -89275,8 +89323,27 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
              visible dans le code, sans lien avec un vrai chiffrement),
              contrairement à la sauvegarde chiffrée du simulateur fiscal
              qui, elle, dérive une vraie clé de chiffrement. -->
-        <div style="margin-top:22px;padding-top:14px;border-top:1px solid var(--border)">
-          <button id="sheetsDeleteToggleBtn" onclick="sheetsDeleteToggle()" onmouseover="this.style.opacity='.85';document.getElementById('sheetsDeleteTooltip').style.opacity='1'" onmouseout="this.style.opacity='1';document.getElementById('sheetsDeleteTooltip').style.opacity='0'" style="position:relative;display:flex;align-items:center;justify-content:center;gap:5px;width:100%;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:9px;border-radius:10px;border:1px solid rgba(255,69,96,0.35);background:rgba(255,69,96,0.08);color:#ff4560;cursor:pointer;transition:opacity .15s">
+        
+      </div>
+
+      
+      
+      
+      <div id="sheetsMore">
+      <div id="sheetsMoreName"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px"><span style="font-family:'Inter',sans-serif;font-size:11px;font-weight:700;color:var(--text)">Nom de cet appareil</span><input type="text" id="kyfDeviceNameIn" maxlength="30" spellcheck="false" autocomplete="off" placeholder="Nom de cet appareil" aria-label="Nom de cet appareil" title="Ce nom est écrit dans la colonne APPAREIL du Sheet et dans les messages de conflit, pour savoir quel appareil a écrit quoi. Il reste sur cet appareil." onchange="kyfDeviceNameSave(this.value)" style="flex:1;min-width:0;max-width:220px;box-sizing:border-box;text-align:right;font-family:'Inter',sans-serif;font-size:11px;padding:8px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text)"></div></div>
+      <!-- 2.53.1.43 : « appareil partagé » en ligne compacte, explication dans le (i) -->
+      <div style="position:relative;display:flex;align-items:center;gap:6px;margin-top:10px">
+        <label id="sharedDeviceLabel" class="kyf-shared-card" style="flex:1;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;border-width:1px;border-style:solid">
+          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:var(--text2)"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span style="flex:1;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;color:var(--text)">Appareil partagé</span>
+          <span class="kyf-toggle"><input type="checkbox" id="oauthSharedChk" onchange="kyfSetOAuthShared(this.checked)" aria-label="Appareil partagé, ne pas rester connecté"><span class="kyf-toggle-track"></span><span class="kyf-toggle-thumb"></span></span>
+        </label>
+        <button type="button" class="av-info-btn" onclick="kyfSetInfo(event,'kyfInfoShared')" aria-expanded="false" aria-controls="kyfInfoShared" aria-label="Appareil partagé : à quoi ça sert"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
+        <div id="kyfInfoShared" class="kyf-set-info" role="note" style="display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:50;max-width:380px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:11px;line-height:1.6;color:var(--text2)">Ne pas rester connecté : Google se déconnecte après 1 heure et aucune clé de reconnexion n'est gardée ici. En partant, « Déconnecter » sauvegarde vos données dans votre Google Sheet puis les efface de ce navigateur.</div>
+      </div>
+      <button id="sheetsDisconnectBtn" onclick="oauthDisconnect()" style="display:none;align-items:center;gap:5px;margin-top:10px;font-family:'Inter',sans-serif;font-size:10px;padding:6px 11px;border-radius:6px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text3);cursor:pointer;transition:background .15s" onmouseover="this.style.background=kyfBtnSecondaryHoverBg()" onmouseout="this.style.background='var(--btn-secondary-bg)'"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Déconnecter</button>
+      <div id="sheetsDeleteWrap" style="margin-top:12px">
+          <button id="sheetsDeleteToggleBtn" onclick="sheetsDeleteToggle()" onmouseover="this.style.opacity='.85';document.getElementById('sheetsDeleteTooltip').style.opacity='1'" onmouseout="this.style.opacity='1';document.getElementById('sheetsDeleteTooltip').style.opacity='0'" style="position:relative;display:inline-flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:5px 8px;border-radius:8px;border:none;background:none;color:#ff4560;cursor:pointer;transition:opacity .15s">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Supprimer définitivement la sauvegarde distante
             <span id="sheetsDeleteTooltip" style="position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;white-space:nowrap;background:#1a1a1a;color:#fff;font-size:9px;font-weight:700;padding:5px 9px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ff4560" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Irréversible</span>
           </button>
@@ -89296,7 +89363,6 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
           </div>
         </div>
       </div>
-
       </div><!-- /.kyf-sheets-card -->
 
       </div><div class="ed-api-right">
@@ -89751,6 +89817,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.43 &middot; 29/12/2026</div>
+      <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Connexion Google : nouveau panneau, l’état de la sauvegarde en grand, les réglages dans le menu à trois points.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.42 &middot; 29/12/2026</div>
       <div style="font-size:11px">Thème clair : le cuivre remplace le jaune.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.41 &middot; 29/12/2026</div>
