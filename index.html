@@ -134,6 +134,17 @@ button,[role="button"],a,summary,label,select,input,tr,td,th,.card,.kyf-pl-tile,
     data['kyf-welcome-seen'] = '1'; data['kyf-onboarding-choice-seen'] = '1';
     data['kyf-nouveautes-vue'] = 'a-2026-10-31';   // = KYF_NOUVEAUTES.annonces[0].id (vérifié par le test val_DEMO-isolation)
     data['kyf-profil-nom'] = 'Démo';
+    data['kyf-liv-d17-ok'] = '1'; data['kyf-liv-d17-toast'] = '1';
+    var j0 = function(m, j){ var d = new Date(); d = new Date(d.getFullYear(), d.getMonth() - m, j, 12); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+    data['kyf-dividendes'] = J([[1,'ESE.PA',18.4,120,'PEA'],[3,'IWDA.AS',12.6,30,'CTO'],[4,'ESE.PA',17.9,120,'PEA'],[7,'ESE.PA',17.2,120,'PEA'],[9,'IWDA.AS',11.8,30,'CTO'],[10,'ESE.PA',16.5,120,'PEA']].map(function(x, i){
+      return { id:'div_demo' + i, date:j0(x[0], 12), ticker:x[1], montant:x[2], qty:x[3], enveloppe:x[4], note:'Exemple', type:'DIVIDENDE' }; }));
+    data['kyf-etf-transactions'] = J([[22,'CW8.PA','Amundi MSCI World',42,468.3,'PEA'],[19,'ESE.PA','BNP Paribas S&P 500',120,21.4,'PEA'],[15,'PAEEM.PA','Amundi MSCI Emerging Markets',150,22.1,'PEA'],[11,'IWDA.AS','iShares Core MSCI World',30,83.5,'CTO']].map(function(x, i){
+      var m = Math.round(x[3] * x[4] * 100) / 100; return { id:1000 + i, type:'achat', ticker:x[1], nom:x[2], date:j0(x[0], 8), qty:x[3], enveloppe:x[5], prix:x[4], frais:0, brut:m, net:m, ordre:m, cashDebite:0 }; }));
+    data['kyf-recurrents'] = J([['Salaire',2600,28,'salaire','in'],['Loyer perçu',850,5,'logement','in'],['Mensualité du prêt',796,3,'credit','out'],['Électricité',68,12,'energie','out'],['Abonnement internet',32,18,'abonnement','out']].map(function(x, i){
+      return { id:'rec_demo' + i, label:x[0], amount:x[1], day:x[2], cat:x[3], type:x[4], compteId:null, creditId:null, bienId:null, freq:'mensuel', mois:null, excludeMois:null }; }));
+    data['kyf-etranger'] = J([{ id:'etr_demo1', nom:'Compte courant (exemple)', pays:'Suisse', type:'compte', montant:3200, devise:'CHF', date:j0(1, 2), notes:'' },
+      { id:'etr_demo2', nom:'Actions (exemple)', pays:'États-Unis', type:'titres', montant:1850, devise:'USD', date:j0(1, 2), notes:'' }]);
+    data['kyf-prive-pe'] = J([{ id:'prv_demo1', nom:'Fonds non coté (exemple)', gestionnaire:'Gestionnaire (exemple)', type:'fcpr', statut:'actif', montant:5000, valeur:5600, valeurDate:j0(2, 1), montantPercu:0, dateSouscription:j0(30, 5), dateEcheance:'' }]);
     data['pea-positions'] = J([
       { name:'Amundi MSCI World', ticker:'CW8.PA', isin:'LU1681043599', pru:468.3, qty:42, montant:19668.6, enveloppe:'PEA', color:'#4d9fff' },
       { name:'BNP Paribas S&P 500', ticker:'ESE.PA', isin:'FR0011550185', pru:21.4, qty:120, montant:2568, enveloppe:'PEA', color:'#9b6dff' },
@@ -233,14 +244,15 @@ button,[role="button"],a,summary,label,select,input,tr,td,th,.card,.kyf-pl-tile,
     // Historique de 90 séances fictives (une par jour, la veille incluse) : la courbe de valorisation, la Heatmap, le Journal des séances et la comparaison à l'inflation
     // fonctionnent dès l'ouverture de la démo. Mêmes champs qu'une vraie séance ; le jour même est enregistré par KYF comme d'habitude.
     var snIdx = [], sd, sv, sc, sdate, sTot;
-    for(k = 90; k >= 1; k--){
-      sd = new Date(today0.getFullYear(), today0.getMonth(), today0.getDate() - k, 12); sdate = dIso(sd); var q = 90 - k;
-      sv = 28900 + 2950 * (q / 89) + 420 * Math.sin(q / 6) + 230 * Math.sin(q / 2.3);   // ETF et actions : tendance haussière douce, légères oscillations
-      sc = 3900 + 1050 * (q / 89) + 380 * Math.sin(q / 9) + 150 * Math.sin(q / 3.1);     // crypto : plus nerveuse
+    for(k = 90; k >= 0; k--){
+      sd = new Date(today0.getFullYear(), today0.getMonth(), today0.getDate() - k, 12); sdate = dIso(sd); var q = Math.min(89, 90 - k);
+      if(k === 0){ sv = 31882.8; sc = 5030; } else if(k === 1){ sv = 31781.1; sc = 5008.29; }   // aujourd'hui et hier : ceux affichés (+101,70 € et +21,71 €)
+      else { sv = 31781.1 - 2950 * (1 - q / 89) + 420 * (Math.sin(q / 6) - Math.sin(89 / 6)) + 230 * (Math.sin(q / 2.3) - Math.sin(89 / 2.3));
+        sc = 5008.29 - 1050 * (1 - q / 89) + 380 * (Math.sin(q / 9) - Math.sin(89 / 9)) + 150 * (Math.sin(q / 3.1) - Math.sin(89 / 3.1)); }
       sv = Math.round(sv * 100) / 100; sc = Math.round(sc * 100) / 100;
       sTot = Math.round((sv + sc + 26180 + 219600) * 100) / 100;
       data['kyf-snapshot-' + sdate] = J({ date:sdate, ts:sd.getTime(), valorisation:sv, crypto:sc, stables:0, av:26180, immo:219600, total:sTot, investi:31996.6,
-        gainPct:Math.round(((sv + sc - 31996.6) / 31996.6) * 1e6) / 1e4, indices:{}, autres:30562.5, invEtf:28056.6, invCrypto:3940, cash:1680, invAllV:2, invAll:300556.6,
+        gainPct:Math.round(((sv + sc - 31996.6) / 31996.6) * 1e6) / 1e4, indices:{}, autres:86662.5, invEtf:28056.6, invCrypto:3940, cash:1680, invAllV:2, invAll:300556.6,
         _prov:true, _etfFinal:true, _cryFinal:true });
       snIdx.push(sdate);
     }
@@ -7554,7 +7566,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 <!-- ETF ADD MODAL -->
 <div id="etfAddOverlay" style="display:none;position:fixed;inset:0;z-index:9993;background:rgba(0,0,0,0.6)"></div>
 <div id="etfAddModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
-  width:min(900px,96vw);height:min(600px,94vh);z-index:9994;background:var(--bg2);
+  width:min(900px,96vw);height:min(680px,94vh);z-index:9994;background:var(--bg2);
   border:1px solid var(--border2);border-radius:16px;padding:0;overflow:hidden;
   font-family:'Inter',sans-serif;box-shadow:0 12px 48px rgba(0,0,0,0.4)">
 <div class="av-wrap">
@@ -7720,21 +7732,6 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
     <div id="etfTiPills" role="radiogroup" aria-label="Titulaire" style="display:flex;flex-wrap:wrap;gap:8px"></div>
   </div>
 
-  <!-- Classe (2.14.2.00) : facultative, mêmes classes que les fonds gérés des contrats ; sert à la vue « Par classe » du Portefeuille -->
-  <div id="etfClWrap" style="margin-bottom:26px">
-    <div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:8px">CLASSE · FACULTATIF</div>
-    <div id="etfClPills" role="radiogroup" aria-label="Classe" style="display:flex;flex-wrap:wrap;gap:8px"></div>
-    <div style="font-size:9px;color:var(--text3);margin-top:6px;line-height:1.5">Keep Your Folio trouve la classe d'après le nom de l'ETF ; changez-la seulement si elle ne convient pas. Sert à la vue « Par classe » du Portefeuille, ETF et fonds réunis.</div>
-  </div>
-
-  <!-- Total versé (PEA / PEA-PME) : facultatif, remplit la fiche Comptes titres, le plafond et la plus-value fiscale -->
-  <div id="etfVerseWrap" style="margin-bottom:26px;display:none">
-    <div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:8px">TOTAL VERSÉ SUR LE COMPTE (€) · FACULTATIF</div>
-    <input id="etfVerse" type="text" inputmode="decimal" placeholder="Ex : 20 000" autocomplete="off" oninput="kyfFormatMilliersInput(this)"
-      style="width:100%;box-sizing:border-box;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text);font-family:'Inter',sans-serif;font-size:11px;padding:10px 12px;border-radius:8px;outline:none">
-    <div style="font-size:9px;color:var(--text3);margin-top:6px;line-height:1.5;opacity:.85">Somme de tous vos versements depuis l'ouverture (les retraits ne la réduisent pas). Laissé vide, rien ne change.</div>
-  </div>
-
   <!-- Favori -->
   <div style="margin-bottom:26px" id="etfFavPickSlot"></div>
 
@@ -7837,7 +7834,22 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
     background:color-mix(in srgb,var(--red) 10%,transparent);border:1px solid color-mix(in srgb,var(--red) 30%,transparent);
     font-size:12px;color:var(--red)"></div>
 
-    </div></div>
+      <!-- Classe (2.14.2.00) : facultative, mêmes classes que les fonds gérés des contrats ; sert à la vue « Par classe » du Portefeuille -->
+  <div id="etfClWrap" style="margin-top:12px">
+    <div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:8px">CLASSE · FACULTATIF</div>
+    <div id="etfClPills" role="radiogroup" aria-label="Classe" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    <div style="font-size:9px;color:var(--text3);margin-top:6px;line-height:1.5">Keep Your Folio trouve la classe d'après le nom de l'ETF ; changez-la seulement si elle ne convient pas. Sert à la vue « Par classe » du Portefeuille, ETF et fonds réunis.</div>
+  </div>
+
+  <!-- Total versé (PEA / PEA-PME) : facultatif, remplit la fiche Comptes titres, le plafond et la plus-value fiscale -->
+  <div id="etfVerseWrap" style="margin-top:12px;display:none">
+    <div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-bottom:8px">TOTAL VERSÉ SUR LE COMPTE (€) · FACULTATIF</div>
+    <input id="etfVerse" type="text" inputmode="decimal" placeholder="Ex : 20 000" autocomplete="off" oninput="kyfFormatMilliersInput(this)"
+      style="width:100%;box-sizing:border-box;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text);font-family:'Inter',sans-serif;font-size:11px;padding:10px 12px;border-radius:8px;outline:none">
+    <div style="font-size:9px;color:var(--text3);margin-top:6px;line-height:1.5;opacity:.85">Somme de tous vos versements depuis l'ouverture (les retraits ne la réduisent pas). Laissé vide, rien ne change.</div>
+  </div>
+
+</div></div>
   <div class="av-foot" style="display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:12px 18px;border-top:1px solid var(--border);flex-shrink:0">
     <button type="button" id="etfCancelBtn" onclick="kyfAddCancel()" style="font-family:'Inter',sans-serif;font-size:9px;padding:8px 18px;border-radius:7px;border:1px solid var(--border2);background:none;color:var(--text3);cursor:pointer;transition:background .15s" onmouseover="this.style.background='var(--hov-bg)'" onmouseout="this.style.background='none'">ANNULER</button>
     <button type="button" id="etfAddBtn" onclick="confirmAddETFGate()" style="font-family:'Inter',sans-serif;font-size:9px;font-weight:700;padding:8px 18px;border-radius:7px;border:none;background:#f0b429;color:#000;cursor:pointer;transition:opacity .15s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">AJOUTER LA POSITION</button>
@@ -11332,6 +11344,11 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
         </thead>
         <tbody id="avCompTbody"></tbody>
       </table>
+      <div id="avCompPagination" style="display:none;align-items:center;justify-content:center;gap:14px;padding:10px 4px 4px;border-top:1px solid var(--border);margin-top:4px">
+        <button type="button" onclick="avCompPageGo(-1)" id="avCompPrevBtn" class="kyf-mini-btn">← PRÉC.</button>
+        <span id="avCompPageInfo" style="font-family:'Inter',sans-serif;font-size:11px;color:var(--text3)"></span>
+        <button type="button" onclick="avCompPageGo(1)" id="avCompNextBtn" class="kyf-mini-btn">SUIV. →</button>
+      </div>
     </div>
 
     <!-- Note bas -->
@@ -13378,6 +13395,8 @@ function closeAVComparateur(){
   if(idxB) idxB.style.visibility = idxB.dataset.prevVis || '';
 }
 
+let _avCompPage=1, _avCompCle='';
+function avCompPageGo(d){ _avCompPage+=d; avCompRender(); }
 function avCompRender(){
   const tbody=document.getElementById('avCompTbody');
   const nb=document.getElementById('avCompNb');
@@ -13412,7 +13431,11 @@ function avCompRender(){
   const thN=document.getElementById('avCompThNote'); if(thN) thN.style.display = showNote?'':'none';
   const starHtml = c => { const n=Number(c.note); if(!(n>0)) return '<span style="color:var(--text3)">–</span>'; const pc=Math.max(0,Math.min(100,n/5*100)); return `<span title="${n.toFixed(1)} / 5${c.label?' · label finance-heros':''}" style="font-size:14px;letter-spacing:1px;background:linear-gradient(90deg,var(--accent) ${pc}%,var(--border2) ${pc}%);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap">★★★★★</span>`; };
 
-  tbody.innerHTML=data.map(c=>{
+  const cle=[_avCompTab,[..._avCompFilters].join(),q,_avCompSort.col,_avCompSort.asc].join('|'); if(cle!==_avCompCle){ _avCompCle=cle; _avCompPage=1; }
+  const np=Math.max(1,Math.ceil(data.length/12)); _avCompPage=Math.min(np,Math.max(1,_avCompPage));
+  const pg=document.getElementById('avCompPagination'); if(pg){ pg.style.display=np>1?'flex':'none'; document.getElementById('avCompPageInfo').textContent='Page '+_avCompPage+' / '+np;
+    document.getElementById('avCompPrevBtn').disabled=_avCompPage<=1; document.getElementById('avCompNextBtn').disabled=_avCompPage>=np; }
+  tbody.innerHTML=data.slice((_avCompPage-1)*12,_avCompPage*12).map(c=>{
     const feColor  = c.fraisEntree===0?'var(--green)':'var(--red)';
     const fgColor  = c.fraisGestion<=0.5?'var(--green)':c.fraisGestion<=0.7?'var(--av-mid)':'var(--red)';
     const faColor  = !c.fraisArbitrage||c.fraisArbitrage===0?'var(--green)':'var(--av-mid)';
@@ -27180,7 +27203,7 @@ function renderKPIs(lp){
 
     // Immo KPI % du patrimoine
     const immoKpiPctEl = document.getElementById('immoKpiPct');
-    if(immoKpiPctEl) immoKpiPctEl.textContent = immoSharePct.toFixed(1)+'%';
+    if(immoKpiPctEl) immoKpiPctEl.textContent = (window._kyfAllocTotal > 0 ? immoGlobal / window._kyfAllocTotal * 100 : immoSharePct).toFixed(1)+'%';
 
     // ETF card
     const etfVal  = document.getElementById('assetEtfVal');
@@ -51645,6 +51668,8 @@ function renderAllocDonut(lp){
 
   const patrimoine = CLASSES.reduce((s,c)=>s+c.val, 0);
   if(patrimoine === 0) return;
+  window._kyfAllocTotal = patrimoine;   // la page Immobilier reprend ce total : même pourcentage partout
+  try{ const pi = document.getElementById('immoKpiPct'); if(pi) pi.textContent = (getImmoTotal()/patrimoine*100).toFixed(1)+'%'; }catch(e){}
 
   // Donut - seulement les classes avec valeur > 0
   const active = CLASSES.filter(c=>c.val > 0);
@@ -63739,6 +63764,9 @@ async function kyfLockRecover(ev){
 setInterval(() => { try{ const c = kyfLockCfg(); if(c && c.delay > 0 && !kyfLockIsOn_() && Date.now() - _kyfLockAct >= c.delay * 60000) kyfLockShow(); }catch(e){} }, 5000);
 // On retient la dernière activité au départ de la page, pour qu'une actualisation ne redemande pas le mot de passe avant le délai
 window.addEventListener('pagehide', () => { try{ if(kyfLockCfg() && !kyfLockIsOn_()) sessionStorage.setItem('kyf-lock-vu', String(_kyfLockAct)); else sessionStorage.removeItem('kyf-lock-vu'); }catch(e){} });
+// Fenêtres de saisie : un clic (gauche ou droit) sur le fond ne les ferme pas, la saisie serait perdue
+(function(){ const F = new Set(['autModalOverlay','etrModalOverlay','divOverlay','fraisManOverlay','dcaAddOverlay','avDCAOverlay','cfImpOverlay','peeOverlay','venteOverlay','venteOrOverlay','cashEditOverlay','creditRenegOverlay','avArbitrageOverlay','avLoyerOverlay','avRepOverlay','avCredOverlay','avValOverlay','kyfOpEditOverlay','livPdfNewOverlay','recCalImportOverlay']);
+  ['click','contextmenu'].forEach(ev => window.addEventListener(ev, e => { if(e.target && F.has(e.target.id)){ e.stopImmediatePropagation(); e.preventDefault(); } }, true)); })();
 // Verrouillé : le clavier ne doit rien atteindre derrière l'écran (raccourcis, saisie dans une fenêtre ouverte)
 document.addEventListener('keydown', e => { if(!kyfLockIsOn_()) return; const o = document.getElementById('kyfLock'); if(o && !o.contains(e.target)){ e.stopPropagation(); e.preventDefault(); const f = document.getElementById('kyfLockForm'), i = document.getElementById('kyfLockPw'); if(i && f && f.style.display !== 'none') i.focus(); } }, true);
 (function(){ const go = () => { try{ const c = kyfLockCfg(); if(window._kyfLockReload) _kyfLockAct = window._kyfLockReload; if(c && ((c.onOpen && !window._kyfLockReload) || localStorage.getItem(KYF_LOCK_FLAG) === '1')) kyfLockShow(); }catch(e){} };
@@ -86855,7 +86883,7 @@ let _kyfCap = null;
 function kyfNewCapCss_(){
   if(document.getElementById('kyfNewCapCss')) return;
   const st = document.createElement('style'); st.id = 'kyfNewCapCss';
-  st.textContent = '#kyfNewCap{position:fixed;top:52px;left:50%;z-index:10060;box-sizing:border-box;width:min(620px,calc(100vw - 24px));background:color-mix(in srgb,var(--bg2) 86%,transparent);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid var(--border2);border-radius:26px;box-shadow:0 15px 35px rgba(0,0,0,.28),inset 0 .5px 0 rgba(255,255,255,.12);font-family:\'Inter\',sans-serif;color:var(--text);overflow:hidden;transform:translateX(-50%);animation:kyfNcIn .8s cubic-bezier(.2,1.2,.4,1) both}'
+  st.textContent = '#kyfNewCap{position:fixed;top:52px;left:50%;z-index:9980;box-sizing:border-box;width:min(620px,calc(100vw - 24px));background:color-mix(in srgb,var(--bg2) 86%,transparent);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid var(--border2);border-radius:26px;box-shadow:0 15px 35px rgba(0,0,0,.28),inset 0 .5px 0 rgba(255,255,255,.12);font-family:\'Inter\',sans-serif;color:var(--text);overflow:hidden;transform:translateX(-50%);animation:kyfNcIn .8s cubic-bezier(.2,1.2,.4,1) both}'
     + '[data-theme="light"] #kyfNewCap{box-shadow:0 15px 35px rgba(0,0,0,.12),inset 0 .5px 0 rgba(255,255,255,.5)}'
     + '#kyfNewCap.kn-open{border-radius:18px}#kyfNewCap.kn-out{animation:kyfNcOut .55s cubic-bezier(.6,0,.9,.4) both;pointer-events:none}'
     + '#kyfNewCap .kn-row{display:flex;align-items:center;gap:8px;padding:5px 5px 5px 8px;min-height:36px;flex-wrap:wrap}'
@@ -86932,6 +86960,7 @@ function kyfNewCapBack_(on){
   document.body.appendChild(b);
 }
 function kyfNewCapShow(list){
+  if(window.__kyfDemo) return;   // un visiteur de la démo découvre : pas de « nouveautés »
   list = list || kyfNewPending_(); if(!list.length) return;
   const items = kyfNewItems_(list);
   if(!items.length){ kyfNewCapMarkSeen_(); return; }
@@ -98313,7 +98342,7 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
   </div>
 
 <footer style="text-align:center;padding:20px 16px 24px;font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);letter-spacing:.5px;border-top:1px solid var(--border);margin-top:24px;line-height:2">
-  <div style="margin-bottom:10px">© 2026 <span style="color:var(--text-hi);font-weight:700">Keep Your Folio</span> — Keep Your Folio. Code source public, licence PolyForm Noncommercial 1.0.0.</div>
+  <div style="margin-bottom:10px">© 2026 <span style="color:var(--text-hi);font-weight:700">Keep Your Folio</span>. Code source public, licence PolyForm Noncommercial 1.0.0.</div>
   <div style="margin-bottom:10px">
     <button onclick="document.getElementById('aboutPanel').style.display='flex';document.getElementById('aboutOverlay').style.display='block';document.body.style.overflow='hidden';document.querySelector('.topbar').classList.add('topbar--blurred')" style="background:none;border:none;color:var(--text3);cursor:pointer;font-family:'Inter',sans-serif;font-size:10px;text-decoration:underline;padding:0">À propos</button>
     <span style="margin:0 8px;opacity:0.3">·</span>
@@ -112247,7 +112276,7 @@ function renderImmo(){
   const parcTotal = totalVal + scpiVal + sciVal;
   // TRA-011 / IMM-011 : même patrimoine global que le tableau de bord (ETF + crypto + AV + immobilier + crowdfunding + livrets + or), posé par renderKPIs.
   // Avant : immobilier + AV seulement (les variables ETF / crypto n'étaient jamais renseignées) : ~98 % au lieu de ~90 %. Pas encore calculé : « - % », jamais un pourcentage fabriqué.
-  const patrimoineGlobal = (() => { try { return window._kyfTotalGlobal > 0 ? window._kyfTotalGlobal : 0; } catch(e){ return 0; } })();
+  const patrimoineGlobal = (() => { try { return window._kyfAllocTotal > 0 ? window._kyfAllocTotal : (window._kyfTotalGlobal > 0 ? window._kyfTotalGlobal : 0); } catch(e){ return 0; } })();
   const pctPatrimoine = patrimoineGlobal>0 ? (getImmoTotal()/patrimoineGlobal*100).toFixed(1) : '-';
   const el=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
   el('immoKpiValeur',    parcTotal>0?fmt(parcTotal,0)+' €':'- €');
