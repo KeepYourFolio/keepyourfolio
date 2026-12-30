@@ -26900,6 +26900,7 @@ function renderBilanPerf(){
     kv('bKpiPerfPrevSub', String(prevBilan.annee)+' - Gain Net Réel');
   }
   kv('bKpiVersements',     fmt(totalVers,0)+' €');
+  { const sub = document.querySelector('#bKpiVersements + .kpi-sub'), m = /^depuis le (\d\d\/\d\d\/\d{4})/.exec((bd[0] && bd[0].note) || ''); if(sub) sub.textContent = m && bd[0].debut > 0 ? 'Valeur au ' + m[1] + ' + apports' : 'Apports cumulés'; }
   // FRAIS CUMULÉS = tous les frais : ordres de bourse (achats + ventes) + crypto (même total que la carte Frais de la
   // page Cryptomonnaies, en euros). Le détail est donné en dessous.
   let fraisCrypto = 0;
@@ -30408,13 +30409,16 @@ function kyfAvTotalOf(d, claim){
 function kyfFamPatrimoine(){   // valeur actuelle par membre : positions du portefeuille (hors lignes déjà dans un contrat) + contrats AV/PER
   const out = { '':0 }; kyfFamLoad().forEach(m => { out[m.id] = 0; });
   const cle = t => (typeof t === 'string' && Object.prototype.hasOwnProperty.call(out, t)) ? t : '';
-  try{ const lp = window._lp || {}; const cl = kyfAvClaim(); (Array.isArray(ETF) ? ETF : []).forEach(e => { if(!e || cl.claimed.has(e)) return; const v = getEval(e, lp[e.ticker]); if(Number.isFinite(v)) out[cle(kyfFamTiOf(e))] += v; }); avLoad().forEach(d => { const v = kyfAvTotalOf(d, cl); if(Number.isFinite(v)) out[cle(d.titulaire)] += v; }); }catch(e){}
+  try{ const lp = window._lp || {}; const cl = kyfAvClaim(); (Array.isArray(ETF) ? ETF : []).forEach(e => { if(!e || cl.claimed.has(e)) return; const v = getEval(e, lp[e.ticker]); if(Number.isFinite(v)) out[cle(kyfFamTiOf(e))] += v; }); avLoad().forEach(d => { if(d.type === 'pee' && !kyfPeeCompte()) return; const v = kyfAvTotalOf(d, cl); if(Number.isFinite(v)) out[cle(d.titulaire)] += v; }); }catch(e){}
   try{ livLoad().forEach(d => { const v = livMine(d); if(Number.isFinite(v)) out[cle(d.titulaire)] += v; }); }catch(e){}
   try{ immoLoad().filter(b => b.statut !== 'vendu').forEach(d => { const v = parseFloat(d.valeur) || 0; out[cle(d.titulaire)] += v; }); }catch(e){}
   try{ const v = kyfCryValeur(); if(Number.isFinite(v) && v > 0) out[cle(kyfCryTitu())] += v; }catch(e){}
   try{ scpiLoad().forEach(d => { out[cle(d.titulaire)] += parseFloat(d.valActuel) || 0; }); }catch(e){}
   try{ sciLoad().forEach(d => { out[cle(d.titulaire)] += parseFloat(d.quotePart) || 0; }); }catch(e){}
   try{ const spot = window._orSpotPrices || {}; JSON.parse(localStorage.getItem('kyf-or') || '[]').forEach(d => { if(d.poids > 0 && spot[d.metal] > 0) out[cle(d.titulaire)] += (parseFloat(d.qty) || 0) * d.poids * spot[d.metal]; }); }catch(e){}
+  // autres actifs, crowdfunding, private equity, placements privés et espèces : même périmètre que le total du patrimoine
+  try{ if(kyfAutInclOn()) kyfAutLoadBase().filter(d => d.inclus !== false).forEach(d => { out[cle(d.titulaire)] += kyfAutNum(d.valeur); }); }catch(e){}
+  try{ kyfGrpItems().filter(it => it.c === 'cf' || it.c === 'pe' || it.c === 'plp' || it.c === 'cash').forEach(it => { out[''] += it.val || 0; }); }catch(e){}
   return out;
 }
 
@@ -51557,7 +51561,7 @@ function renderPerfByAsset(lp){
       const parts = parseFloat(s.parts)||0;
       const gpe = (va - pa) * parts;
       const valo = va * parts;
-      rows.push({ nom: s.nom||'SCPI', cat:'SCPI', gpp, gpe, valo });
+      rows.push({ nom: (s.nom||'SCPI') + ' · hors loyers', cat:'SCPI', gpp, gpe, valo });
     });
   } catch(e){}
 
@@ -76821,7 +76825,7 @@ const GUIDE_PAGES = [
         <div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg> Courbe de valorisation : votre patrimoine</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9">Le gros montant en haut à droite de la carte est la valeur de votre patrimoine à l'instant, <strong style="color:var(--text)">espèces comprises</strong> : vos placements, plus l'argent qui dort sur vos comptes PEA, CTO et compte courant. Les livrets et les stablecoins sont déjà dans leurs lignes, ils ne sont pas comptés deux fois. Juste dessous, le gain et la variation sur la période choisie avec les onglets du bas (5J à MAX).</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px"><strong style="color:var(--text)">Un clic sur ce montant</strong> ouvre sa composition : ce que pèse chaque famille d'actifs, puis vos espèces, vos crédits immobiliers si vous avez choisi de les déduire (Paramètres, onglet Immobilier), et le total. Dès que vous avez plus d'un an de suivi, une dernière ligne donne ce total en euros de votre première année, corrigé de l'inflation.</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px">Le menu à côté du titre choisit ce que dessine la courbe : <strong style="color:var(--text)">Total, espèces comprises</strong> ou <strong style="color:var(--text)">Hors espèces</strong> (vos seuls placements). Ce menu apparaît quand le sélecteur est sur <strong style="color:var(--text)">Total</strong> (il disparaît en vue ETF ou Crypto). Le petit « i » rappelle ce que montre le chiffre.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px">Le menu à côté du titre choisit ce que dessine la courbe : <strong style="color:var(--text)">Total, espèces comprises</strong> ou <strong style="color:var(--text)">Hors espèces</strong> (vos seuls placements). Ce menu apparaît quand le sélecteur est sur <strong style="color:var(--text)">Total</strong> (il disparaît en vue ETF ou Crypto). Le petit « i » rappelle ce que montre le chiffre. La carte <strong style="color:var(--text)">ATH</strong> (votre record) suit le même choix : avec les espèces de vos comptes, ou sans. Les jours enregistrés sans espèces comptent sans elles, et un apport d'argent peut créer un nouveau record.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px"><strong style="color:var(--text)">Et le passé ?</strong> Keep Your Folio note vos espèces chaque jour, mais il n'a pas pu le faire avant d'avoir cette fonction. Pour les jours plus anciens, il les <strong style="color:var(--text)">estime à partir de votre journal</strong> (versements, retraits, achats, ventes, dividendes) et les trace en <strong style="color:var(--text)">pointillés</strong> : ce sont des estimations, pas des valeurs enregistrées. Si votre journal se contredit (des espèces qui deviendraient négatives, un ancien achat sans débit connu), Keep Your Folio s'arrête avant plutôt que d'inventer.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px">Tant que vous n'avez pas deux jours de suivi, la carte affiche déjà votre montant et sa composition, la courbe se dessine dès la deuxième séance.</div>
       </div>
@@ -77976,7 +77980,7 @@ const GUIDE_PAGES = [
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Comparateur Assurance Vie / PER</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9">Dans <strong style="color:var(--text)">Mes contrats</strong>, le bouton <strong style="color:var(--text)">Outils</strong> ouvre Comparateur, Fiscalité AV, Comprendre mon PER et Historique arbitrages. Choisissez <strong style="color:var(--text)">Comparateur</strong> ; <strong style="color:var(--text)">Retour à mes contrats</strong> vous ramène. Elle classe les contrats selon les données de finance-heros.fr : frais d'entrée, de gestion et d'arbitrage, rendement du fonds euros, ETF et immobilier accessibles. Le bandeau du haut indique la date de mise à jour. Sur l'onglet Assurance vie, une colonne <strong style="color:var(--text)">NOTE</strong> affiche les étoiles de la rédaction (triable). Cochez 2 à 5 contrats puis <strong style="color:var(--text)">COMPARER</strong> : une fenêtre les met côte à côte, avec un trophée sur la meilleure valeur de chaque critère et le total de critères gagnés. Les données sont indicatives : vérifiez-les auprès du contrat avant de décider.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9">Dans <strong style="color:var(--text)">Mes contrats</strong>, le bouton <strong style="color:var(--text)">Outils</strong> ouvre Comparateur, Fiscalité AV, Comprendre mon PER et Historique arbitrages. Choisissez <strong style="color:var(--text)">Comparateur</strong> ; <strong style="color:var(--text)">Retour à mes contrats</strong> vous ramène. Elle classe les contrats selon les données de finance-heros.fr : frais d'entrée, de gestion et d'arbitrage, rendement du fonds euros, ETF et immobilier accessibles. Le bandeau du haut indique la date de mise à jour. Sur l'onglet Assurance vie, une colonne <strong style="color:var(--text)">NOTE</strong> affiche les étoiles de la rédaction (triable). La liste est découpée en pages de 12 contrats. Cochez 2 à 5 contrats, sur la même page ou non : le bouton <strong style="color:var(--text)">COMPARER</strong> déplie votre sélection, où un clic sur un nom le retire et <strong style="color:var(--text)">TOUT EFFACER</strong> la vide. Son bouton <strong style="color:var(--text)">COMPARER</strong> ouvre une fenêtre qui les met côte à côte, avec un trophée sur la meilleure valeur de chaque critère et le total de critères gagnés. Les données sont indicatives : vérifiez-les auprès du contrat avant de décider.</div>
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">PEE (plan d'épargne entreprise)</div>
@@ -85384,7 +85388,7 @@ function kyfGrpClean(o){
   });
   const a = {};
   if(kyfApPlain(o.a)) Object.keys(o.a).slice(0, 2000).forEach(k => {
-    if(/^(etf|cry|stb|liv|or|av|imm|scpi|sci|cf|pe|plp|cash):[\w.^=&\- ]{1,40}$/.test(k) && typeof o.a[k] === 'string' && ids.has(o.a[k]) && !KYF_AP_PROTO.test(k)) a[k] = o.a[k];
+    if(/^(etf|cry|stb|liv|or|aut|av|imm|scpi|sci|cf|pe|plp|cash):[\w.^=&\- ]{1,40}$/.test(k) && typeof o.a[k] === 'string' && ids.has(o.a[k]) && !KYF_AP_PROTO.test(k)) a[k] = o.a[k];
   });
   return { g, a };
 }
@@ -85420,7 +85424,8 @@ function kyfGrpItems(){
     const spot = window._orSpotPrices || {};
     JSON.parse(localStorage.getItem('kyf-or') || '[]').forEach(d => add('or', d.id, (d.produitLbl || d.metal || 'Métal'), (d.poids > 0 && spot[d.metal] > 0) ? d.qty * d.poids * spot[d.metal] : 0));
   }catch(e){}
-  try{ JSON.parse(localStorage.getItem('kyf-av') || '[]').forEach(d => add('av', d.id, d.contratNom || d.assureur || 'Contrat', (typeof avContratValue === 'function') ? avContratValue(d) : num(d.fondsEuros) + (d.ucDansETF ? 0 : num(d.uc)))); }catch(e){}
+  try{ if(kyfAutInclOn()) kyfAutLoadBase().filter(d => d.inclus !== false && kyfAutNum(d.valeur) > 0).forEach(d => add('aut', d.id, d.nom || 'Actif', kyfAutNum(d.valeur))); }catch(e){}
+  try{ JSON.parse(localStorage.getItem('kyf-av') || '[]').filter(d => d.type !== 'pee' || kyfPeeCompte()).forEach(d => add('av', d.id, d.contratNom || d.assureur || 'Contrat', (typeof avContratValue === 'function') ? avContratValue(d) : num(d.fondsEuros) + (d.ucDansETF ? 0 : num(d.uc)))); }catch(e){}
   try{ JSON.parse(localStorage.getItem('kyf-immo') || '[]').filter(b => b.statut !== 'vendu').forEach(d => add('imm', d.id, d.nom || 'Bien', num(d.valeur))); }catch(e){}
   try{ JSON.parse(localStorage.getItem('kyf-scpi') || '[]').forEach(d => add('scpi', d.id, d.nom || 'SCPI', num(d.valActuel))); }catch(e){}
   try{ JSON.parse(localStorage.getItem('kyf-sci') || '[]').forEach(d => add('sci', d.id, d.nom || 'SCI', num(d.quotePart))); }catch(e){}
@@ -86315,24 +86320,22 @@ function kyfEmptyChartsPlugin(){
 function kyfEmptySweep(){
   Object.keys(KYF_EMPTY_CHARTS).forEach(id => { const c = document.getElementById(id); if(c && c.closest('.page.active')) { try{ kyfEmptyChart(id); }catch(e){} } });
 }
-// ── Portefeuille 100 % crypto : PERFORMANCE MENSUELLE, Heatmap et PERFORMANCE ANNUELLE s'ouvrent sur AVEC CRYPTO ──
-// Sans ETF ni action, la vue ETF/ACTIONS ne montrait que des 0 %. Tant que l'utilisateur n'a pas cliqué lui-même sur le
-// sélecteur, KYF choisit la vue utile : AVEC CRYPTO s'il n'y a que de la crypto, ETF/ACTIONS sinon (comportement d'avant).
+// ── PERFORMANCE MENSUELLE, Heatmap et PERFORMANCE ANNUELLE : avec crypto dès qu'on en détient ──
+// Même vue par défaut que le journal des séances, pour que les mêmes jours affichent les mêmes chiffres. Un clic de l'utilisateur sur le sélecteur l'emporte.
 const _kyfModeByUser = {};
 const KYF_MODE_TOGGLES = {
   pm: { get: () => _perfMensuelleMode, set: v => { _perfMensuelleMode = v; } },
   hm: { get: () => _heatmapMode,       set: v => { _heatmapMode = v; } },
   ba: { get: () => _bilanMode,         set: v => { _bilanMode = v; } },
 };
-function kyfCryptoOnly(){
-  try{ if(JSON.parse(localStorage.getItem('pea-positions') || '[]').length) return false; }catch(e){ return false; }
+function kyfAvecCrypto(){
   try{
     const c = JSON.parse(localStorage.getItem('pea-crypto-v1') || '{}');
-    return (c.positions || []).length > 0 || (c.stables || []).some(x => (parseFloat(x.valeur) || 0) > 0);
+    return (c.positions || []).some(x => (parseFloat(x.qte) || 0) > 0) || (c.stables || []).some(x => (parseFloat(x.valeur) || 0) > 0);
   }catch(e){ return false; }
 }
 function kyfSyncCryptoOnlyModes(){
-  const want = kyfCryptoOnly() ? 'total' : 'etf';
+  const want = kyfAvecCrypto() ? 'total' : 'etf';
   Object.keys(KYF_MODE_TOGGLES).forEach(k => {
     if(_kyfModeByUser[k]) return;
     const t = KYF_MODE_TOGGLES[k];
@@ -113297,7 +113300,7 @@ function kyfImmoTriGlobal(biens, credits, revenus, info){
       if(info) info.inclus++;
       first = Math.min(first, startMs);
       cs.forEach(c => { const a = parseFloat(c.apport) || 0; if(a > 0) flows.push([new Date(c.dateDebut).getTime(), -a]); });
-      const netMens = (parseFloat(rev.netAn) || 0) / 12;
+      const netMens = (rev.loyer !== undefined ? (Number(rev.loyer) || 0) * (12 - Math.min(12, Math.max(0, Number(rev.vacance) || 0))) - ['charges','taxe','pno','agence','travaux'].reduce((a, k) => a + (Number(rev[k]) || 0), 0) : (parseFloat(rev.netAn) || 0)) / 12;
       for(let m = 1; ; m++){
         const d = kyfAddMonthsClamp(new Date(startMs), m); if(d.getTime() > now) break;
         flows.push([d.getTime(), netMens]);   // loyer net chaque mois (il continue après la fin du prêt)
