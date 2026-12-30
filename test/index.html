@@ -6112,7 +6112,7 @@ html.kyf-veille-on::-webkit-scrollbar{display:none}
   </div>
 </div>
 <script>try{var __t=Number(sessionStorage.getItem('kyf-lock-maj'))||0;sessionStorage.removeItem('kyf-lock-maj');window._kyfLockMaj=__t>0&&Date.now()-__t<120000}catch(e){}
-try{var __c=JSON.parse(localStorage.getItem('kyf-lock')||'null');if(__c&&__c.hash&&((__c.onOpen&&!window._kyfLockMaj)||localStorage.getItem('kyf-lock-on')==='1')){document.getElementById('kyfLock').style.display='flex';localStorage.setItem('kyf-lock-on','1');}}catch(e){}</script>
+try{var __c=JSON.parse(localStorage.getItem('kyf-lock')||'null');/* Actualisation volontaire avant le délai de verrouillage : pas de nouveau mot de passe (même onglet uniquement) */var __r=0;try{var __n=performance.getEntriesByType('navigation')[0],__s=+sessionStorage.getItem('kyf-lock-vu')||0,__d=__c&&__c.delay===undefined?5:(__c&&__c.delay);if(__n&&__n.type==='reload'&&__s&&Date.now()-__s<(__d>0?__d:60)*60000)__r=__s;sessionStorage.removeItem('kyf-lock-vu')}catch(e){}window._kyfLockReload=__r;if(__c&&__c.hash&&((__c.onOpen&&!__r&&!window._kyfLockMaj)||localStorage.getItem('kyf-lock-on')==='1')){document.getElementById('kyfLock').style.display='flex';localStorage.setItem('kyf-lock-on','1');}}catch(e){}</script>
 <!-- 2.13.0.21 : ÉCRAN DE CHARGEMENT (démarrage normal), phrase aléatoire parmi 20 -->
 <script>
 // Un bouton grisé ne reçoit pas « mousedown » : on bloque la sélection à partir de « pointerdown ».
@@ -64356,9 +64356,11 @@ async function kyfLockRecover(ev){
 // Inactivité : verrouille après le délai choisi sans souris, clavier ni toucher (horloge réelle, fiable même onglet en arrière-plan)
 ['mousemove', 'mousedown', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(ev => document.addEventListener(ev, () => { if(!kyfLockIsOn_()) _kyfLockAct = Date.now(); }, { capture: true, passive: true }));
 setInterval(() => { try{ const c = kyfLockCfg(); if(c && c.delay > 0 && !kyfLockIsOn_() && Date.now() - _kyfLockAct >= c.delay * 60000) kyfLockShow(); }catch(e){} }, 5000);
+// On retient la dernière activité au départ de la page, pour qu'une actualisation ne redemande pas le mot de passe avant le délai
+window.addEventListener('pagehide', () => { try{ if(kyfLockCfg() && !kyfLockIsOn_()) sessionStorage.setItem('kyf-lock-vu', String(_kyfLockAct)); else sessionStorage.removeItem('kyf-lock-vu'); }catch(e){} });
 // Verrouillé : le clavier ne doit rien atteindre derrière l'écran (raccourcis, saisie dans une fenêtre ouverte)
 document.addEventListener('keydown', e => { if(!kyfLockIsOn_()) return; const o = document.getElementById('kyfLock'); if(o && !o.contains(e.target)){ e.stopPropagation(); e.preventDefault(); const f = document.getElementById('kyfLockForm'), i = document.getElementById('kyfLockPw'); if(i && f && f.style.display !== 'none') i.focus(); } }, true);
-(function(){ const go = () => { try{ const c = kyfLockCfg(); if(c && ((c.onOpen && !window._kyfLockMaj) || localStorage.getItem(KYF_LOCK_FLAG) === '1')) kyfLockShow(); }catch(e){} };
+(function(){ const go = () => { try{ const c = kyfLockCfg(); if(window._kyfLockReload) _kyfLockAct = window._kyfLockReload; if(c && ((c.onOpen && !window._kyfLockReload && !window._kyfLockMaj) || localStorage.getItem(KYF_LOCK_FLAG) === '1')) kyfLockShow(); }catch(e){} };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); })();
 
 // ── Réglage : Paramètres > Verrouillage ──
@@ -79535,7 +79537,7 @@ const GUIDE_PAGES = [
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-bottom:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Activer le verrou</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9">Choisissez un mot de passe (8 caractères minimum) et confirmez-le. Réglez ensuite le délai : le verrou se met en place après 1, 5, 15, 30 minutes ou 1 heure d'inactivité, ou seulement quand vous le décidez (« Jamais (bouton seulement) »). Dans ce cas, comme dans tous les autres, vous pouvez verrouiller à la main d'un clic sur le <strong style="color:var(--text)">petit cadenas</strong> de la barre latérale (à droite de « Mon compte », ou sous l'icône du profil quand la barre est repliée), ou avec le bouton « Verrouiller maintenant » de Paramètres &rarr; Verrouillage. Le cadenas n'apparaît que lorsqu'un mot de passe est défini. Vous pouvez aussi cocher « Demander le mot de passe à chaque ouverture ». Tant que l'écran est verrouillé, aucun montant, aucun contrat ni aucune page n'est visible.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9">Choisissez un mot de passe (8 caractères minimum) et confirmez-le. Réglez ensuite le délai : le verrou se met en place après 1, 5, 15, 30 minutes ou 1 heure d'inactivité, ou seulement quand vous le décidez (« Jamais (bouton seulement) »). Dans ce cas, comme dans tous les autres, vous pouvez verrouiller à la main d'un clic sur le <strong style="color:var(--text)">petit cadenas</strong> de la barre latérale (à droite de « Mon compte », ou sous l'icône du profil quand la barre est repliée), ou avec le bouton « Verrouiller maintenant » de Paramètres &rarr; Verrouillage. Le cadenas n'apparaît que lorsqu'un mot de passe est défini. Vous pouvez aussi cocher « Demander le mot de passe à chaque ouverture ». <strong style="color:var(--text)">Actualiser la page</strong> ne redemande pas le mot de passe tant que le délai n'est pas dépassé (en verrouillage manuel : pendant 1 heure après la dernière activité). Il est redemandé si l'écran était déjà verrouillé, ou après avoir fermé l'onglet. Tant que l'écran est verrouillé, aucun montant, aucun contrat ni aucune page n'est visible.</div>
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-bottom:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">La clé de récupération</div>
