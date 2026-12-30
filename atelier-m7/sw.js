@@ -1,7 +1,7 @@
 /* Keep Your Folio Mobile 1.19 : fonctionnement hors ligne. 
    Ne met en cache que les fichiers de cette appli (même adresse). Les téléchargements vers
    d’autres sites (base publique) et tout le reste ne passent jamais par ce cache. */
-var CACHE="kyflab-3.117.3.01";
+var CACHE="kyflab-3.117.3.02";
 var FICHIERS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-512-maskable.png","apple-touch-icon.png","icon-dark-192.png","icon-mono-512.png","jsqr.js","avf.js","qr.js","countries.json","ds/finary.jpg","ds/tr.jpg","ds/bourso.jpg","ds/fortuneo.jpg"].concat(["logos/amundi.png","logos/bourso.png","logos/boursedirect.png","logos/eurazeo.png","logos/ishares.png","logos/bnp.png","logos/vanguard.png","logos/xtrackers.png","logos/wisdomtree.png","logos/berkshire.png","logos/elbit.png","logos/aave.png","logos/ada.png","logos/algo.png","logos/atom.png","logos/avax.png","logos/bch.png","logos/bnb.png","logos/btc.png","logos/dai.png","logos/dash.png","logos/doge.png","logos/dot.png","logos/etc.png","logos/eth.png","logos/fil.png","logos/icp.png","logos/leo.png","logos/link.png","logos/ltc.png","logos/paxg.png","logos/sol.png","logos/trx.png","logos/uni.png","logos/usdc.png","logos/usdt.png","logos/vet.png","logos/wbtc.png","logos/xlm.png","logos/xmr.png","logos/xrp.png","logos/zec.png"]);
 /* Installation rapide : seul le noyau est téléchargé avant l’activation (la bannière « Relancer » arrive plus vite).
    Le reste (logos, bibliothèques) est mis en cache ensuite, en arrière-plan ; au pire il l’est à la première utilisation. */
@@ -28,7 +28,9 @@ self.addEventListener("fetch",function(e){
       return Response.redirect(new URL("./?partage=1",self.registration.scope).href,303)})());
     return}
   if(r.method!=="GET"||u.origin!==self.location.origin)return;
-  if(/\/(ocr\/|pdf\/|kyf-pdf\.js$)/.test(u.pathname)){e.respondWith(caches.open("kyflab-lourd").then(function(c){return c.match(r).then(function(h){return (r.cache!=="reload"&&h)||fetch(r).then(function(rep){if(rep&&rep.ok)c.put(r,rep.clone());return rep})})}));return}
+  /* lecteur de relevés : réseau d'abord pour recevoir les nouvelles banques, cache si hors ligne */
+  if(/\/kyf-pdf\.js$/.test(u.pathname)){e.respondWith(caches.open("kyflab-lourd").then(function(c){return fetch(r,{cache:"no-cache"}).then(function(rep){if(rep&&rep.ok){c.put(r,rep.clone());return rep}return c.match(r).then(function(h){return h||rep})}).catch(function(){return c.match(r)})}));return}
+  if(/\/(ocr\/|pdf\/)/.test(u.pathname)){e.respondWith(caches.open("kyflab-lourd").then(function(c){return c.match(r).then(function(h){return (r.cache!=="reload"&&h)||fetch(r).then(function(rep){if(rep&&rep.ok)c.put(r,rep.clone());return rep})})}));return}
   if(u.search.indexOf("partage=")>-1){e.respondWith(fetch(r).catch(function(){return caches.match("index.html")}));return}
   /* logos de l'appli : servis depuis le cache d'abord (le cache change à chaque version), pour s'afficher tout de suite */
   if(/\/logos\/[a-z0-9]+\.png$/.test(u.pathname)){e.respondWith(caches.open(CACHE).then(function(c){return c.match(r).then(function(h){return h||fetch(r).then(function(rep){if(rep&&rep.ok)c.put(r,rep.clone());return rep})})}));return}

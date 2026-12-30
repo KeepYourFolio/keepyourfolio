@@ -866,7 +866,7 @@
     const buchungSection = text.slice(buchungIdx, buchungIdx + 250);
     const buchungMatch = buchungSection.match(/[A-Z]{2}[A-Z0-9]+\s+(\d{2}\.\d{2}\.\d{4})\s+(-?[\d.,]+)\s*EUR/);
     if (!buchungMatch) return null;
-    return { kind: 'transaction', date: parseTRCryptoDate(buchungMatch[1]), type: isSell ? 'vente' : 'achat', isin: row[2], nom: row[1].trim(), qty: parseTRCryptoNum(row[3]), prix: parseTRCryptoNum(row[4]), devise: row[5], montant: Math.abs(parseTRCryptoNum(buchungMatch[2])), montantDevise: 'EUR' };
+    return { kind: 'transaction', crypto: true, date: parseTRCryptoDate(buchungMatch[1]), type: isSell ? 'vente' : 'achat', isin: row[2], nom: row[1].trim(), qty: parseTRCryptoNum(row[3]), prix: parseTRCryptoNum(row[4]), devise: row[5], montant: Math.abs(parseTRCryptoNum(buchungMatch[2])), montantDevise: 'EUR' };
   }
   function parseTradeRepublicDocument(text) {
     if (!/Trade Republic/i.test(text)) return null;

@@ -1727,7 +1727,7 @@ document.addEventListener("click",function(e){try{var t=e.target&&e.target.close
 var KBT=0,_kv=null;try{_kv=navigator.vibrate?navigator.vibrate.bind(navigator):null;if(_kv)navigator.vibrate=function(p){return Date.now()-KBT<350?false:_kv(p)}}catch(e){}
 function kBackTick(){if(Date.now()-KBT<350)return;try{if(_kv)_kv(5)}catch(e){}KBT=Date.now()}
 document.addEventListener("click",function(e){try{if(e.target&&e.target.closest&&e.target.closest("#bk,button.bk"))kBackTick()}catch(x){}},true);
-var VER="3.117.3.01", K={ops:"kyfm-ops",phrase:"kyfm-phrase",tick:"kyfm-tickers",last:"kyfm-last",frais:"kyfm-frais",fam:"kyfm-fam",pour:"kyfm-pour",theme:"kyfm-theme",rec:"kyfm-rec",base:"kyfm-base",lastc:"kyfm-lastc",cpt:"kyfm-comptes",delay:"kyfm-delay",voice:"kyfm-voice",noms:"kyfm-noms",act:"kyfm-actifs",sent:"kyfm-envois",famon:"kyfm-famon"};
+var VER="3.117.3.02", K={ops:"kyfm-ops",phrase:"kyfm-phrase",tick:"kyfm-tickers",last:"kyfm-last",frais:"kyfm-frais",fam:"kyfm-fam",pour:"kyfm-pour",theme:"kyfm-theme",rec:"kyfm-rec",base:"kyfm-base",lastc:"kyfm-lastc",cpt:"kyfm-comptes",delay:"kyfm-delay",voice:"kyfm-voice",noms:"kyfm-noms",act:"kyfm-actifs",sent:"kyfm-envois",famon:"kyfm-famon"};
 var TYPES=[["ligne_suppr","Suppression de ligne"],["position_corr","Correction de position"],["plan_prog","Plan progressif"],["ticker_chg","Changement de cotation"],["groupe_projet","Projet"],["perecol_fonds","Fonds PERECOL"],["alerte_seuils","Seuils d’alerte"],["alerte_cible","Objectif de prix"],["achat","Acheter"],["vente","Vendre"],["dividende","Dividende"],["versement","Versement"],["retrait","Retrait"],["crypto_achat","Achat crypto"],["crypto_vente","Vente crypto"],["livret_depot","Dépôt livret"],["livret_retrait","Retrait livret"],["livret_virement","Virement entre livrets"],["arbitrage","Arbitrage"],["frais_av","Frais AV"],["av_versement","Versement AV ou PER"],["av_programme","Versement programmé"],["av_rachat","Rachat"],["av_valeur","Valeur du contrat"],["av_dividende","Dividende reçu"],["av_ligne_valeur","Valeur d’une ligne"],["av_ligne_creation","Nouvelle ligne ETF, action, SCPI"],["av_ligne_achat","Achat sur une ligne"],["av_ligne_nouvelle","Nouvelle ligne manuelle"],["livret_interets","Intérêts livret"],["actif_nouveau","Nouvel actif"],["renommage","Renommage"],["livret_taux","Taux du livret"],["fe_releve","Relevé du fonds en euros"],["livret_precaution","Épargne de précaution"],["actif_valeur","Valeur d’un actif"],["etranger_nouveau","Avoir à l’étranger"],["etranger_valeur","Valeur d’un avoir à l’étranger"],["crypto_swap","Swap crypto"],["crypto_transfert","Transfert crypto"],["crypto_frais","Frais crypto"],["immo_valeur","Valeur d’un bien"],["immo_loyer","Loyer d’un bien"],["or_achat","Achat d’or ou de métal"],["or_vente","Vente d’or ou de métal"],["crowd_projet","Nouveau projet"],["crowd_maj","Mise à jour d’un projet"],["cf_especes","Espèces de la plateforme"],["pe_placement","Nouveau placement"],["pe_maj","Mise à jour d’un placement"],["scpi_achat","Achat de parts de SCPI"],["scpi_vente","Vente de parts de SCPI"],["scpi_dividende","Dividende de SCPI"],["scpi_dividende_histo","Dividende de SCPI (historique)"],["scpi_maj","Mise à jour d’une SCPI"],["flux_recurrent","Flux récurrent"],["pee_versement","Versement PEE"],["pee_retrait","Retrait PEE"],["dca_plan","Plan DCA"],["cash_maj","Solde de liquidités"],["livret_dca","Versement programmé livret"],["solde_corr","Corriger le solde"],["plp_new","Nouveau placement privé"],["plp_op","Opération d’un placement privé"],["plp_opmod","Opération modifiée (placement privé)"],["plp_opdel","Opération supprimée (placement privé)"],["plp_set","Réglages d’un placement privé"]];
 var CRP=[["BTC","Bitcoin"],["ETH","Ethereum"],["SOL","Solana"],["USDC","USD Coin"],["USDT","Tether"],["DAI","Dai"],["EURC","Euro Coin"],["BNB","BNB"],["XRP","XRP"],["ADA","Cardano"],["DOGE","Dogecoin"],["LINK","Chainlink"],["DOT","Polkadot"],["AVAX","Avalanche"],["LTC","Litecoin"],["TRX","Tron"],["XLM","Stellar"],["ATOM","Cosmos"],["UNI","Uniswap"],["NEAR","Near"],["SHIB","Shiba Inu"],["XMR","Monero"]].map(function(a){return{ticker:a[0],isin:"",nom:a[1]}});
 var AVEC_TITRE=["achat","vente","dividende","crypto_achat","crypto_vente"];
@@ -5210,7 +5210,8 @@ function pdfItems(r,out){
   (r.transactions||[]).forEach(function(t){
     var dt=pdfIso(t.date),q=pdfNum(t.qty),p=pdfNum(t.prix);
     if(!dt||!q||q<=0||p==null||p<=0||!(t.isin||t.nom)){out.ign.push({l:(t.nom||t.isin||"Opération")+" ("+(t.date||"sans date")+")",w:"Informations incomplètes"});return}
-    out.it.push({t:t.type==="vente"?"vente":"achat",date:dt,isin:t.isin||"",nom:t.nom||"",qty:q,prix:p,montant:pdfNum(t.montant),devise:t.devise||"EUR",src:r.courtier})});
+    if(t.crypto&&t.devise&&t.devise!=="EUR"){out.ign.push({l:t.nom||t.isin,w:"Crypto en devise étrangère : à saisir à la main"});return}
+    out.it.push({t:t.type==="vente"?"vente":"achat",cry:!!t.crypto,sym:t.crypto?String(t.isin||"").toUpperCase():"",date:dt,isin:t.crypto?"":t.isin||"",nom:t.nom||"",qty:q,prix:p,montant:pdfNum(t.montant),devise:t.devise||"EUR",src:r.courtier})});
   (r.mouvements||[]).forEach(function(m){
     var dt=pdfIso(m.date),c=pdfNum(m.credit),d=pdfNum(m.debit),lib=String(m.libelle||"").trim(),ty="",mt=0,nom="";
     if(!dt){out.ign.push({l:lib||"Mouvement",w:"Date non lue"});return}
@@ -5225,27 +5226,32 @@ function pdfOp(it,E,cpt){
   if(it.t==="loyer"){var ml=dec(String(it.montant));if(ml===null||+ml<=0)return null;
     return{id:"O-"+stamp()+"-"+hms()+"-"+rnd(8),date:it.date,type:"scpi_dividende_histo",enveloppe:"SCPI",scpi_env:E==="PER"?"per":"av",nom:it.nom,ticker:"",isin:"",qty:"",prix:"",frais_c:0,montant_c:toC(ml),ticker_inconnu:false,historique:true,titulaire:pour(),compte:cpt?cpt.nom:"",compte_id:cpt&&cpt.kyf?cpt.kyf:"",note:"Import PDF"+(it.src?" "+it.src:"")}}
   var q=it.t==="achat"||it.t==="vente"||it.t==="dividende",qty="",prix="",mc,fr=0;
+  if(!it.cry&&(E==="AV"||E==="PER"))return null;
   if(q){qty=dec(String(it.qty));prix=dec(String(it.prix));if(qty===null||prix===null||+qty<=0)return null;mc=mulC(qty,prix);
     if(it.t!=="dividende"&&it.montant&&it.devise==="EUR"){var br=mc/100,df=it.t==="achat"?it.montant-br:br-it.montant;if(df>0&&df<br*.05)fr=toC(df.toFixed(2))}}
   else{var m=dec(String(it.montant));if(m===null||+m<=0)return null;mc=toC(m)}
   var ti=it.isin?(dcTitreIsin(it.isin)||{ticker:it.ticker||"",isin:it.isin,nom:it.nom,inconnu:!it.ticker}):{ticker:"",isin:"",nom:it.nom,inconnu:true};
   var o={id:"O-"+stamp()+"-"+hms()+"-"+rnd(8),date:it.date,type:it.t,enveloppe:E,ticker:q?(ti.ticker||""):"",isin:q?(ti.isin||it.isin||""):"",nom:q?(ti.nom||it.nom||""):"",qty:qty,prix:prix,frais_c:fr,montant_c:mc,ticker_inconnu:q?!!ti.inconnu:false,titulaire:pour(),compte:cpt?cpt.nom:"",compte_id:cpt&&cpt.kyf?cpt.kyf:"",note:"Import PDF"+(it.src?" "+it.src:"")};
+  if(it.cry){o.type="crypto_"+it.t;o.enveloppe="Crypto";o.ticker=it.sym;o.isin="";o.nom=it.nom||it.sym;o.ticker_inconnu=false;return o}
   if(q)o.devise=it.devise||"EUR";if(it.t==="dividende")o.reinvesti=false;
   return o}
 /* 3.117.2.08 : relevé de situation d’assurance vie (Spirica) : historique des revenus de SCPI, sans toucher aux montants */
 function pdfContrats(){return comptes().filter(function(c){return c.type==="AV"||c.type==="PER"})}
+function pdfCryptos(){return comptes().filter(function(c){return c.type==="Crypto"})}
 function pdfContrat(P){return pdfContrats().filter(function(c){return c.id===P.cid})[0]||null}
 function pdfDoubles(P){var ct=pdfContrat(P),vu={},n=function(d,m){var k=d+"|"+m;vu[k]=(vu[k]||0)+1};
   if(ct){ld(K.ops,[]).forEach(function(o){if(o&&/^(scpi_dividende|scpi_dividende_histo|av_dividende)$/.test(o.type)&&o.compte===ct.nom&&o.st!=="ignore")n(o.date,o.montant_c)});
     if(ct.kyf)pcRecus(ct.nom).forEach(function(r){n(r.d,r.m)})}
   P.it.forEach(function(x){if(x.t!=="loyer")return;var k=x.date+"|"+Math.round(x.montant*100),d=vu[k]>0;if(d)vu[k]--;x.dup=d;x.off=d})}
 function pdfHtml(){
-  var P=S.pi=S.pi||{st:"",env:"",it:[],ign:[],n:0},h="",E=["PEA","PEA-PME","CTO"];
+  var P=S.pi=S.pi||{st:"",env:"",it:[],ign:[],n:0},h="",E=["PEA","PEA-PME","CTO","AV"];
   h+=`${bigHead(`Relevé PDF`,`Lu sur ce téléphone`)}`;
   if(!P.env){var c0=comptes().filter(function(c){return E.indexOf(c.type)>-1})[0];P.env=c0?c0.type:"PEA"}
-  var AVM=P.st==="done"&&P.it.some(function(x){return x.t==="loyer"}),C=AVM?pdfContrats():comptes().filter(function(c){return c.type===P.env});if(C.length&&!C.some(function(c){return c.id===P.cid}))P.cid=C[0].id;
-  h+=AVM?`<div class="cd">`+(C.length?`<label class="sr">Contrat qui reçoit les dividendes<select id="piv">${C.map(function(c){return `<option value="${esc(c.id)}"${P.cid===c.id?" selected":""}>${esc(dnC(c.nom))}</option>`}).join("")}</select></label>`:`<small class="hint">Aucun contrat d’assurance vie ou PER : créez-le d’abord.</small>`):`<div class="cd"><label class="sr">Compte qui reçoit les opérations<select id="pie">${E.map(function(e){return `<option value="${e}"${P.env===e?" selected":""}>${esc(ENVL[e]||e)}</option>`}).join("")}</select></label>`;
-  if(!AVM&&C.length>1)h+=`<label class="sr">Compte<select id="pic">${C.map(function(c){return `<option value="${esc(c.id)}"${P.cid===c.id?" selected":""}>${esc(dnC(c.nom))}</option>`}).join("")}</select></label>`;
+  var AVM=P.st==="done"&&P.it.some(function(x){return x.t==="loyer"}),CRY=P.st==="done"&&P.it.length>0&&P.it.every(function(x){return x.cry}),AV=P.env==="AV",C=AVM||(AV&&!CRY)?pdfContrats():CRY?pdfCryptos():comptes().filter(function(c){return c.type===P.env});if(C.length&&!C.some(function(c){return c.id===P.cid}))P.cid=C[0].id;
+  h+=AVM?`<div class="cd">`+(C.length?`<label class="sr">Contrat qui reçoit les dividendes<select id="piv">${C.map(function(c){return `<option value="${esc(c.id)}"${P.cid===c.id?" selected":""}>${esc(dnC(c.nom))}</option>`}).join("")}</select></label>`:`<small class="hint">Aucun contrat d’assurance vie ou PER : créez-le d’abord.</small>`):CRY?`<div class="cd">`+(C.length?"":`<small class="hint">Ces opérations iront dans Crypto.</small>`):`<div class="cd"><label class="sr">Compte qui reçoit les opérations<select id="pie">${E.map(function(e){return `<option value="${e}"${P.env===e?" selected":""}>${e==="AV"?"Assurance vie et PER":esc(ENVL[e]||e)}</option>`}).join("")}</select></label>`;
+  if(P.titres&&P.st==="done"&&!CRY)h+=`<small class="hint" role="status"><b>Ce fichier contient des titres : vérifiez le compte choisi.</b></small>`;
+  if(AV&&!AVM&&!CRY&&!C.length)h+=`<small class="hint">Aucun contrat d’assurance vie ou PER : créez-le d’abord.</small>`;
+  if(!AVM&&C.length>(AV||CRY?0:1))h+=`<label class="sr">${CRY?"Compte crypto":AV?"Contrat":"Compte"}<select id="pic">${C.map(function(c){return `<option value="${esc(c.id)}"${P.cid===c.id?" selected":""}>${esc(dnC(c.nom))}</option>`}).join("")}</select></label>`;
   h+=`<button class="p" id="pichoose"${P.st==="load"?" disabled":""}>${I.file} Choisir un ou plusieurs PDF</button><input type="file" id="pifile" accept="application/pdf,.pdf,.xml,.txt" multiple hidden>`;
   h+=P.st==="load"?`<small class="hint" role="status">${P.res?"Recherche de "+P.res+" titre(s) inconnu(s)…":"Lecture en cours"+(P.n?" : "+P.n+" fichier(s)":"")+"…"}</small>`:txtChev("Relevés lus et confidentialité","Boursorama, Trade Republic, Fortuneo, Bourse Direct, Saxo, DEGIRO, Revolut, HelloBank, N26, Interactive Brokers, Suravenir et Spirica (Historique des opérations, puis Relevé de situation).<br>Le fichier reste sur le téléphone. Seuls l’ISIN et le nom d’un titre inconnu sont envoyés au serveur Keep Your Folio.<br>Premier usage : 1,5 Mo à charger, puis hors ligne.");
   h+=`</div>`+msgHtml();
@@ -5272,7 +5278,8 @@ function pdfBind(){
   Array.prototype.forEach.call(app.querySelectorAll("[data-prow]"),function(r){r.onclick=function(){var x=P.it[+r.getAttribute("data-prow")];if(x){x.off=!x.off;render()}}});
   if($("piadd"))$("piadd").onclick=function(){
     var l=ld(K.ops,[]),C=comptes().filter(function(c){return c.type===P.env}),cpt=C.filter(function(c){return c.id===P.cid})[0]||null,av=pdfContrat(P),add=[],bad=0;
-    P.it.forEach(function(x){if(x.off)return;if(x.t==="loyer"&&!av){bad++;return}var o=x.t==="loyer"?pdfOp(x,av.type,av):pdfOp(x,P.env,cpt);if(!o||opBig(o)){bad++;return}cleanOp(o);add.push(o)});
+    var CC=pdfCryptos(),cc=CC.filter(function(c){return c.id===P.cid})[0]||CC[0]||null;
+    P.it.forEach(function(x){if(x.off)return;if(x.t==="loyer"&&!av){bad++;return}var o=x.t==="loyer"?pdfOp(x,av.type,av):pdfOp(x,P.env,x.cry?cc:cpt);if(!o||opBig(o)){bad++;return}cleanOp(o);add.push(o)});
     if(!add.length){msg="Aucune opération valide à ajouter.";msgOk=false;return render()}
     if(todo(l)+add.length>200){msg="Le paquet dépasserait 200 opérations. Envoyez-le d’abord, ou décochez des lignes.";msgOk=false;return render()}
     add.forEach(function(o){l.push(o);majRec(o)});
@@ -5289,10 +5296,12 @@ async function pdfLire(fs){
   if(S.pi!==P||P.tok!==tok)return;
   var inc=[],vu={};out.it.forEach(function(x){if(x.isin&&!vu[x.isin]&&!dcTitreIsin(x.isin)){vu[x.isin]=1;inc.push(x)}});
   if(inc.length){P.res=inc.length;render();var nr=0;for(var q=0;q<Math.min(inc.length,20);q++){var rr=await idxResoudre(inc[q].isin,inc[q].nom);if(S.pi!==P||P.tok!==tok)return;if(rr){nr++;out.it.forEach(function(y){if(y.isin===inc[q].isin){y.ticker=rr.ticker;if(rr.name)y.nom=rr.name}})}}P.res=0;P.nres=nr}
+  /* « Assurance vie et PER » choisi mais le fichier contient des titres : retour sur un compte-titres */
+  if(P.env==="AV"&&out.it.some(function(x){return x.t!=="loyer"&&!x.cry})){var c1=comptes().filter(function(c){return c.type==="PEA"||c.type==="PEA-PME"||c.type==="CTO"})[0];P.env=c1?c1.type:"PEA";P.cid="";P.titres=1}else P.titres=0;
   var ex={};ld(K.ops,[]).forEach(function(o){ex[pdfCle(o)]=1});
   out.it.forEach(function(x){var o=pdfOp(x,P.env||"PEA",null);if(o&&ex[pdfCle(o)]){x.dup=true;x.off=true}});
   P.it=out.it;P.ign=out.ign;P.src=srcs.join(", ");P.st="done";
-  var ly=P.it.filter(function(x){return x.t==="loyer"});if(ly.length){var CT=pdfContrats(),nk=function(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"")},vis=nk(ly[0].contrat),m=CT.filter(function(c){var a=nk(c.nom);return a&&vis&&(vis.indexOf(a)>-1||a.indexOf(vis)>-1)})[0]||CT[0];P.cid=m?m.id:"";pdfDoubles(P)}
+  var ly=P.it.filter(function(x){return x.t==="loyer"});if(ly.length){var CT=pdfContrats(),nk=function(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"")},vis=nk(ly[0].contrat),m=CT.filter(function(c){var a=nk(c.nom);return a&&vis&&(vis.indexOf(a)>-1||a.indexOf(vis)>-1)})[0]||CT[0];if(!(P.env==="AV"&&pdfContrat(P)))P.cid=m?m.id:"";pdfDoubles(P)}
   render()}
 
 /* ===== Étape 2 : lecture d'une capture d'écran (OCR local, Tesseract.js) =====
