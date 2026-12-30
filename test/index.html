@@ -5853,7 +5853,7 @@ button[onmousedown*="kyfSpinStart"]:active { background: var(--kyf-spin-active) 
 /* 2.20.1.13 : toutes les notifications du bas ont la même largeur (comme sur iPhone) ; quand l'une part, les autres glissent pour reprendre sa place */
 .kyf-glass-notif { width: 380px !important; max-width: calc(100vw - 32px) !important; min-height: 58px; box-sizing: border-box; }
 /* 2.20.1.16 : les notifications qui n'ont pas la classe commune (synchro, rattrapage, annuler, version, Google) prennent la même largeur, sinon celle de synchro restait plus large */
-#kyfSyncToast:not(.kyf-pile-back), #kyfRitToast:not(.kyf-pile-back), #_catchupBanner:not(.kyf-pile-back), #kyfUndoToast:not(.kyf-pile-back), #kyfVerBar:not(.kyf-pile-back), #kyfPullBanner:not(.kyf-pile-back), #kyfQuickToast:not(.kyf-pile-back), #_scheduleToast:not(.kyf-pile-back) { width: 380px !important; min-width: 0 !important; max-width: calc(100vw - 32px) !important; min-height: 58px; box-sizing: border-box; border-radius: 22px; }
+#kyfSyncToast:not(.kyf-pile-back), #kyfRitToast:not(.kyf-pile-back), #_catchupBanner:not(.kyf-pile-back), #kyfUndoToast:not(.kyf-pile-back), #kyfVerBar:not(.kyf-pile-back), #kyfPullBanner:not(.kyf-pile-back), #kyfQuickToast:not(.kyf-pile-back), #_scheduleToast:not(.kyf-pile-back), #kyfBackupNudge:not(.kyf-pile-back) { width: 380px !important; min-width: 0 !important; max-width: calc(100vw - 32px) !important; min-height: 58px; box-sizing: border-box; border-radius: 22px; }
 /* 2.20.1.18 : les croix de fermeture sont toutes à la même place, au bord droit de la notification (pas collées au texte), pour fermer vite en visant toujours le même endroit */
 .kyf-glass-notif, #kyfSyncToast:not(.kyf-pile-back), #kyfRitToast:not(.kyf-pile-back), #_catchupBanner:not(.kyf-pile-back) { padding-right: 12px !important; }
 .kyf-glass-notif > span:not(.kyf-toast-icon), #kyfSyncToast > span:not(.kyf-toast-icon), #kyfRitToast > span:not(.kyf-toast-icon), #_catchupBanner > span:not(.kyf-toast-icon), #kyfPullBanner > div { flex: 1 1 auto; min-width: 0; }
@@ -17724,18 +17724,22 @@ function kyfBackupNudge(){
     if(window.__kyfDemo || document.getElementById('kyfBackupNudge')) return;
     try{ if(sessionStorage.getItem('kyf-nudge-off') === '1') return; }catch(e){}
     const st = kyfBackupNudgeState(); if(!st.show) return;
+    if(!st.blocked && localStorage.getItem('kyf-oauth-sheetid')){
+      if(window._kyfSessionExpired) return;   // la bulle « Reconnectez-vous » suffit
+      if(window._kyfStartupPull && window._kyfStartupPull.pending){ setTimeout(kyfBackupNudge, 1500); return; }   // on attend la lecture de Google
+      if(window._kyfGoogleLu) return;   // Google lu : rien à rappeler
+    }
     if(!st.blocked && kyfSurAccueil()){ setTimeout(kyfBackupNudge, 1500); return; }   // stockage bloqué : indispensable, affiché tout de suite
     const b = document.createElement('div'); b.id = 'kyfBackupNudge'; b.setAttribute('role', 'status');
-    b.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:100000;width:min(560px,94vw);box-sizing:border-box;background:var(--bg2);border:1px solid var(--or,#f0b429);border-radius:12px;padding:14px 16px;font-family:Inter,sans-serif;font-size:12px;line-height:1.6;color:var(--text2);box-shadow:0 10px 36px rgba(0,0,0,.35)';
-    const head = st.blocked ? 'Votre navigateur bloque le stockage : rien ne sera conservé.' : st.never ? 'Vos données ne sont pas encore sauvegardées.' : 'Dernière sauvegarde il y a ' + st.days + ' jours.';
-    const body = st.blocked ? 'Enregistrez un fichier de sauvegarde avant de fermer, et autorisez le stockage du site dans les réglages du navigateur.'
-      : 'Keep Your Folio garde vos données uniquement dans ce navigateur, sans compte ni serveur. Si le navigateur efface les données des sites à la fermeture (ou en navigation privée), tout disparaît. Un fichier de sauvegarde vous permet de tout restaurer.'
-        + (st.notPersisted ? ' Votre navigateur n\'a pas confirmé la conservation durable des données.' : '')
-        + (st.syncOn && !st.never ? ' Votre synchronisation en ligne n\'a pas abouti depuis ' + st.days + ' jours : vérifiez-la dans les options avancées.' : '');
-    b.innerHTML = '<div style="font-weight:700;color:var(--text);font-size:13px;margin-bottom:4px">' + head + '</div><div>' + body + '</div>'
-      + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" id="kyfNudgeLater" onclick="kyfBackupNudgeClose()" style="font-family:Inter,sans-serif;font-size:11px;font-weight:700;padding:8px 14px;border-radius:8px;border:1px solid var(--border2);background:none;color:var(--text2);cursor:pointer">Plus tard</button>'
-      + '<button type="button" id="kyfNudgeNow" onclick="kyfBackupNudgeNow()" style="font-family:Inter,sans-serif;font-size:11px;font-weight:700;padding:8px 14px;border-radius:8px;border:none;background:var(--or,#f0b429);color:var(--onor,#000);cursor:pointer">Sauvegarder maintenant</button></div>';
+    const head = st.blocked ? 'Votre navigateur bloque le stockage' : st.never ? 'Données pas encore sauvegardées' : 'Dernière sauvegarde il y a ' + st.days + ' jours';
+    const body = st.blocked ? 'Enregistrez un fichier avant de fermer.' : 'Un fichier de sauvegarde permet de tout restaurer.';
+    b.className = 'kyf-glass-notif'; b.style.cssText = 'bottom:22px;z-index:2147483000';
+    b.innerHTML = '<span class="kyf-toast-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>'
+      + '<span><b style="display:block">' + head + '</b><span style="display:block;font-size:10px;color:var(--text2);font-weight:400">' + body + '</span></span>'
+      + '<button type="button" class="kyf-toast-undo" id="kyfNudgeNow" onclick="kyfBackupNudgeNow()">Sauvegarder</button>'
+      + '<button type="button" class="kyf-toast-close" id="kyfNudgeLater" onclick="kyfBackupNudgeClose()" aria-label="Plus tard"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
     document.body.appendChild(b);
+    requestAnimationFrame(() => b.classList.add('kyf-toast-visible'));
   }catch(e){}
 }
 document.addEventListener('DOMContentLoaded', () => setTimeout(() => { try{ kyfBackupNudge(); }catch(e){} }, 6000));
@@ -19571,7 +19575,8 @@ async function sheetsSyncPushOAuth(opts){
     if(localStorage.getItem('kyf-sync-suspended')){ localStorage.removeItem('kyf-sync-suspended'); try{ kyfSheetsBanner(); }catch(e){} try{ kyfSetSyncRing('ok', 'Sauvegarde Google Sheets rétablie'); }catch(e){} }
     const el = document.getElementById('sheetsLastSync');
     if(el) el.textContent='Dernière sync : '+new Date(ts).toLocaleString('fr-FR');
-    sheetsSyncSetStatus(kyfStatusIcon('ok')+`${rows.length} clés sauvegardées`,'var(--green)'); try{ if(window.KYFMobile) KYFMobile.sheetCheck(); }catch(_){}   // paquets Mobile déposés dans le classeur ?
+    sheetsSyncSetStatus(kyfStatusIcon('ok')+`${rows.length} clés sauvegardées`,'var(--green)'); try{ if(!kyfBackupNudgeState().show) kyfBackupNudgeClose(); }catch(_){}   // le rappel « pas encore sauvegardées » n'a plus lieu d'être
+    try{ if(window.KYFMobile) KYFMobile.sheetCheck(); }catch(_){}   // paquets Mobile déposés dans le classeur ?
   } catch(e){ sheetsSyncSetStatus(kyfStatusIcon('err')+'Erreur : '+escapeHtml(e.message),'#ff4560'); }
 }
 
@@ -19767,7 +19772,20 @@ function sheetsUpdateBadge(status, label, version){
   updateSheetsIndicator();
 }
 
+// Messages Google : le jargon (anglais, codes HTTP) est remplacé par une phrase simple. Le détail technique reste dans le journal.
+function kyfGoogleErrFr_(msg){
+  const m = String(msg == null ? '' : msg);
+  if(!/Erreur|Échec/.test(m)) return m;
+  return m.replace(/Failed to fetch|Load failed|NetworkError[^<]*/i, 'pas de connexion à Google. Vérifiez internet puis réessayez.')
+    .replace(/[^:<>]*invalid_grant[^<]*|HTTP 401[^<]*|Invalid Credentials[^<]*/i, ' la session Google est terminée. Reconnectez-vous.')
+    .replace(/HTTP 403[^<]*/i, 'Google refuse l\u2019accès au fichier. Reconnectez-vous en cochant la case Google Drive.')
+    .replace(/HTTP 429[^<]*/i, 'trop de demandes à Google. Réessayez dans une minute.')
+    .replace(/HTTP 5\d\d[^<]*/i, 'Google est momentanément indisponible. Réessayez plus tard.')
+    .replace(/signal timed out|The operation was aborted[^<]*|TimeoutError[^<]*/i, 'Google met trop de temps à répondre. Réessayez.')
+    .replace(/ {2,}/g, ' ');
+}
 function sheetsSetStatus(msg, color){
+  msg = kyfGoogleErrFr_(msg);
   const el = document.getElementById('sheetsStatus');
   if(el){ el.innerHTML=msg; el.style.color=color||'var(--text3)'; }
 }
@@ -19811,6 +19829,7 @@ function kyfSheetsBanner(){
   document.getElementById('sheetsConflictText').textContent = (c && su.n ? su.n + (su.n > 1 ? ' données différentes. ' : ' donnée différente. ') : '') + 'Rien n\u2019a été écrasé. Quelle version garder ?';
 }
 function sheetsSyncSetStatus(msg, color){
+  msg = kyfGoogleErrFr_(msg);
   const el = document.getElementById('sheetsSyncStatus');
   if(el){ el.innerHTML=kyfEmoSvg(msg); el.style.color=color||'var(--text3)'; }
 }
@@ -37766,12 +37785,13 @@ async function kyfFlushGAS(queue){
     _catchupBanner: el => el.classList.contains('kyf-toast-visible'),
     _scheduleToast: el => el.classList.contains('kyf-toast-visible'),
     kyfQuickToast: el => el.classList.contains('kyf-toast-visible'),
+    kyfBackupNudge: el => el.classList.contains('kyf-toast-visible'),
     kyfVerBar: el => el.classList.contains('kyf-toast-visible'),
     intradayWidget: el => el.style.display !== 'none',
     kyfStatsInvite: el => el.classList.contains('on'),
     kyfSafariWarn: el => el.classList.contains('on')
   };
-  const CENTRE = ['kyfDemoBar','kyfUndoToast','kyfPullBanner','kyfVerBar','kyfSyncToast','kyfRitToast','_catchupBanner','_scheduleToast','kyfQuickToast'];
+  const CENTRE = ['kyfDemoBar','kyfUndoToast','kyfPullBanner','kyfVerBar','kyfSyncToast','kyfRitToast','_catchupBanner','_scheduleToast','kyfQuickToast','kyfBackupNudge'];
   const COIN = ['intradayWidget','kyfStatsInvite','kyfSafariWarn'];
   // Écran large : deux piles (centre et coin droit). Écran étroit : le coin et le centre se toucheraient, donc une seule pile, widget en bas.
   const groups = () => window.innerWidth < 900 ? [{ base: 16, ids: COIN.slice(0,1).concat(CENTRE, COIN.slice(1)) }] : [{ base: window.innerHeight < 820 ? 12 : 24, ids: CENTRE }, { base: 20, ids: COIN }];   // 2.20.1.11 : portable 15 pouces (écran peu haut) : les notifications se collent plus bas, moins de place prise sur les fenêtres
@@ -37821,7 +37841,7 @@ async function kyfFlushGAS(queue){
   }catch(e){} }, 3500);
   // Pile (2.20.1.02) : à partir de deux notifications « messages » (hors Annuler, qui reste toujours devant), elles forment une pile avec un compteur.
   // Un clic déploie la liste (Réduire, Tout effacer, une croix par notification). La plus récente est devant.
-  const PILE = ['kyfUndoToast','kyfPullBanner','kyfVerBar','kyfSyncToast','kyfRitToast','_catchupBanner','_scheduleToast','kyfQuickToast'];
+  const PILE = ['kyfUndoToast','kyfPullBanner','kyfVerBar','kyfSyncToast','kyfRitToast','_catchupBanner','_scheduleToast','kyfQuickToast','kyfBackupNudge'];
   const arrival = new WeakMap(); let seq = 0, expanded = false, expandedAt = 0;
   const XSVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
   const CHEV = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
@@ -37832,7 +37852,9 @@ async function kyfFlushGAS(queue){
       watch(el);
       if(on[id](el)){ if(!arrival.has(el)) arrival.set(el, ++seq); out.push(el); } else arrival.delete(el);
     });
-    return out.sort((a, b) => arrival.get(a) - arrival.get(b));
+    // Devant la pile : « Annuler » (limité dans le temps), puis « Données plus récentes sur Google » (il faut agir), puis le reste par ordre d'arrivée
+    const pr = e => e.id === 'kyfUndoToast' ? 2 : e.id === 'kyfPullBanner' ? 1 : 0;
+    return out.sort((a, b) => pr(a) - pr(b) || arrival.get(a) - arrival.get(b));
   }
   // 2.20.1.28 : bouton animations (pour un PC lent) : désactivé = la pile s'ouvre et se ferme sans animation ; réglage gardé sur cet appareil
   function animOn(){ try{ return localStorage.getItem('kyf-notif-anim') !== '0'; }catch(e){ return true; } }
@@ -37873,6 +37895,7 @@ async function kyfFlushGAS(queue){
     try{
       if(el.id === 'kyfPullBanner'){ const x = document.getElementById('kyfPullBannerX'); if(x){ x.click(); return; } }
       if(el.id === 'kyfUndoToast'){ kyfUndoToastHideAll(); return; }
+      if(el.id === 'kyfBackupNudge'){ kyfBackupNudgeClose(); return; }
       if(el.id === 'kyfVerBar'){ const x = document.getElementById('kyfVerClose'); if(x){ x.click(); return; } }
       [ '_t', '_h', '_timer' ].forEach(k => { if(el[k]) clearTimeout(el[k]); });
       el.classList.remove('kyf-toast-visible'); if(el.id === 'kyfSyncToast') el._shownAt = 0;
@@ -37989,7 +38012,7 @@ async function kyfFlushGAS(queue){
 // 2.10.1.09 : une notification du bas ne se range jamais tant que la souris est dessus (on peut la relire) ; 1,5 s après le départ de la souris, elle se range.
 // Une fermeture voulue (clic, touche) passe toujours. Chaque notification a son propre état : plusieurs à l'écran ne se gênent pas (l'empilement existant les décale).
 (function(){
-  const SEL = '#kyfUndoToast,#kyfPullBanner,#kyfSyncToast,#kyfRitToast,#_catchupBanner,#_scheduleToast,#kyfQuickToast,#kyfVerBar';
+  const SEL = '#kyfUndoToast,#kyfPullBanner,#kyfSyncToast,#kyfRitToast,#_catchupBanner,#_scheduleToast,#kyfQuickToast,#kyfVerBar,#kyfBackupNudge';
   const VIS = el => el.id === 'kyfPullBanner' ? 'kpb-in' : 'kyf-toast-visible';
   const held = new Map(), watched = new WeakSet(); let iv = 0, lastAct = 0;
   const inside = new Set();   // notifications sous la souris : suivi à la main, car :hover s'éteint dès que la notification perd sa classe (pointer-events: none)
@@ -38212,6 +38235,7 @@ async function kyfPullOnStartup(){
     const rows = (d.values||[]).slice(1);
     // Partagé avec kyfInitialPush() pour lui éviter de relire KYF_Data!A:A
     // séparément juste après (même colonne déjà présente dans A:D ci-dessus).
+    if(!(d && d.error)) window._kyfGoogleLu = true;
     window._kyfSheetDataRows   = rows;
     window._kyfSheetDataRowsTs = Date.now();
     const ts   = kyfTsLoad();
@@ -38441,6 +38465,7 @@ async function kyfPullSnapshotsMissing(){
         try {
           const ex = JSON.parse(existing);
           if(!ex.total || ex.total === 0) shouldRestore = true;
+          else if(ex._catchup){ const rm = JSON.parse(snapJson); if(rm && !rm._catchup && rm.total > 0) shouldRestore = true; }   // estimation locale -> vraie journée d'un autre appareil
         } catch(e){ shouldRestore = true; }
       }
       if(shouldRestore){
@@ -38458,6 +38483,7 @@ async function kyfPullSnapshotsMissing(){
       idx.sort();
       localStorage.setItem('kyf-snapshots-index', JSON.stringify(idx));
       console.log(`[KYF Snapshots OAuth] ${restored} snapshots restaurés depuis Sheets`);
+      try{ HIST = []; refreshAfterCatchup(); }catch(e){}
     }
   } catch(e){
     // Meme logique que kyfPullOnStartup : une panne reseau au reveil ne
@@ -60889,8 +60915,17 @@ async function catchUpSnapshots() {
     window._catchupDone = true;
     return;
   }
-  console.log('[KYF Catchup] ' + daysToFetch + ' jours manquants depuis ' + last);
-  showCatchupBanner(daysToFetch);
+  // Appareil connecté à Google : on reprend d'abord les journées enregistrées par les autres appareils, on ne calcule que ce qui manque ensuite
+  let aCalculer = daysToFetch;
+  if(localStorage.getItem('kyf-oauth-sheetid')){
+    try{ await kyfPullSnapshotsMissing(); }catch(e){}
+    let have = []; try{ have = JSON.parse(localStorage.getItem('kyf-snapshots-index') || '[]'); }catch(e){}
+    aCalculer = 0;
+    for(let i = daysToFetch; i >= 1; i--){ const date = kyfParisNow(new Date(Date.now() - i * 86400000)).date; if(!have.includes(date) && !kyfNoSessionOn(date)) aCalculer++; }
+    if(!aCalculer){ window._catchupDone = true; return; }
+  }
+  console.log('[KYF Catchup] ' + aCalculer + ' jours manquants depuis ' + last);
+  showCatchupBanner(aCalculer);
 
   try {
     // ── 1 et 2. Historiques ETF/Actions (GAS) et crypto (CoinGecko) ──
@@ -78534,6 +78569,7 @@ const GUIDE_PAGES = [
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
         <div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Si l'autre appareil a sauvegardé entre-temps</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9">Keep Your Folio ne recharge plus la page tout seul quand vous l'utilisez déjà. Si un autre appareil a sauvegardé entre-temps, un bandeau « Données plus récentes sur Google » vous propose d'actualiser : rien n'est écrasé.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9">Après plusieurs jours sans ouvrir un appareil connecté à Google, Keep Your Folio lit d'abord votre sauvegarde : les journées enregistrées par vos autres appareils sont reprises, et seules celles qui manquent sont reconstituées. Le rappel de sauvegarde ne s'affiche pas quand Google a été lu ; si la session est terminée, seul « Reconnectez-vous » apparaît.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:10px">Règle de la synchronisation : <strong style="color:var(--text)">le plus récent gagne</strong>. Une donnée plus ancienne que celle du Sheet ne l'écrase pas, et un appareil qui n'a jamais eu de données ne peut pas envoyer de valeur vide par-dessus votre sauvegarde Google. Ces protections apparaissent dans l'onglet AUTO de la cloche avec la mention « Rien à faire ».</div>
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
