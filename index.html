@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.22.3.35
+  @version     : Beta 2.22.3.36
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5952,7 +5952,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.22.3.35</div>
+  <div class="kl-ver">Beta 2.22.3.36</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8895,7 +8895,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.22.3.35</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.22.3.36</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -65358,7 +65358,7 @@ function executeReset(){
 }
 
 async function resetAll(){
-  if(!(await kyfAsk('TOUT EFFACER : toutes vos données Keep Your Folio seront supprimées (positions, transactions, crypto, historique, préférences), ainsi que les points de restauration de cet appareil. Cette action est irréversible.'))) return;
+  if(!(await kyfAsk('TOUT EFFACER : toutes vos données Keep Your Folio seront supprimées (positions, transactions, crypto, historique, préférences), ainsi que les points de restauration de cet appareil. Cette action est irréversible.' + (localStorage.getItem('kyf-oauth-sheetid') ? '\n\nVotre Google Sheet n\u2019est pas vidé.' : '')))) return;
   kyfRpDeleteAll();
   try{ kyfImpDraftDeleteAll(); }catch(e){}
   try{ window.kyfFinaDraft && window.kyfFinaDraft.deleteAll(); }catch(e){}
@@ -66063,12 +66063,42 @@ function openSelectiveResetModal(){
   document.querySelectorAll('#selResetList .kyf-reset-check').forEach(cb => cb.checked = false);
   document.getElementById('selResetToggleAllBtn').textContent = 'Tout sélectionner';
   try{ kyfResetRecap(); }catch(e){}
+  kyfResetGoogleUi(true);
   const fb = document.getElementById('selResetFeedback');
   if(fb) fb.style.display = 'none';
   try{ kyfSnapDelUiRender(); }catch(e){}
   document.getElementById('selResetModal').style.display = 'flex';
   document.getElementById('selResetOverlay').style.display = 'block';
   document.body.style.overflow = 'hidden';
+}
+// Réinitialisation et Google : sans la case cochée, le Sheet garde sa copie ; cochée, les lignes correspondantes y sont supprimées
+function kyfResetGoogleUi(ouverture){
+  const row = document.getElementById('selResetGoogleRow'), c = document.getElementById('selResetGoogle'), t = document.getElementById('selResetWarnTxt');
+  if(!row || !c || !t) return;
+  const on = !!localStorage.getItem('kyf-oauth-sheetid'), lecture = !!window.KYF_LECTURE;
+  if(ouverture) c.checked = false;
+  row.style.display = on ? 'flex' : 'none';
+  c.disabled = lecture;
+  if(lecture) document.getElementById('selResetGoogleLbl').textContent = 'Google : page test, jamais modifié';
+  t.textContent = !on ? 'Suppression définitive sur cet appareil. Un point de restauration est créé juste avant.'
+    : c.checked ? 'Suppression sur cet appareil et dans votre Google Sheet. Un autre appareil qui a encore ces données peut les renvoyer.'
+    : 'Suppression sur cet appareil. Google garde sa copie : elle peut revenir sur un nouvel appareil.';
+}
+async function kyfResetDansGoogle_(vise){
+  for(let n = 0; _isSyncing; n++){ if(n > 100) throw new Error('synchro occupée'); await new Promise(r => setTimeout(r, 200)); }
+  _isSyncing = true;   // aucun envoi pendant la suppression ; reste bloqué jusqu'au rechargement si elle réussit
+  try{
+    clearTimeout(_saveDebounce);
+    const base = 'https://sheets.googleapis.com/v4/spreadsheets/' + kyfSafeSheetId_(localStorage.getItem('kyf-oauth-sheetid'));
+    const lus = await (await kyfFetchAuth(base + '/values/KYF_Data!A:A', {}, { timeoutMs:20000 })).json();
+    const lignes = []; (lus.values || []).forEach((r, i) => { if(i > 0 && r && r[0] && vise(r[0])) lignes.push(i); });
+    if(!lignes.length) return;
+    const md = await (await kyfFetchAuth(base + '?fields=sheets.properties(sheetId,title)', {}, { timeoutMs:20000 })).json();
+    const sh = (md.sheets || []).find(z => z.properties && z.properties.title === 'KYF_Data');
+    if(!sh) throw new Error('onglet KYF_Data introuvable');
+    const requests = lignes.sort((a, b) => b - a).map(i => ({ deleteDimension:{ range:{ sheetId:sh.properties.sheetId, dimension:'ROWS', startIndex:i, endIndex:i + 1 } } }));
+    await kyfFetchAuth(base + ':batchUpdate', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ requests }) }, { timeoutMs:20000 });
+  }catch(e){ _isSyncing = false; throw e; }
 }
 function closeSelectiveResetModal(){
   document.getElementById('selResetModal').style.display = 'none';
@@ -66092,7 +66122,7 @@ function kyfResetRecap(){
       const row = cb.closest('.kyf-reset-row'), nm = row.querySelector('.kyf-rr-n'), ds = row.querySelector('.kyf-rr-d');
       return '<div style="padding:7px 0;border-bottom:1px solid var(--border)"><div style="font-size:12px;font-weight:700;color:' + (cb.dataset.module === 'historique' ? '#ff4560' : 'var(--text)') + '">' + (nm ? nm.innerHTML : '') + '</div><div style="font-size:11px;color:var(--text3);line-height:1.5;margin-top:2px">' + (ds ? ds.innerHTML : '') + '</div></div>';
     }).join('')
-    : '<div style="display:flex;flex-wrap:wrap;gap:5px;padding-top:6px">' + checked.map(cb => { const nm = cb.closest('.kyf-reset-row').querySelector('.kyf-rr-n'), h = cb.dataset.module === 'historique'; return '<span style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(255,69,96,' + (h ? '0.22' : '0.1') + ');border:1px solid rgba(255,69,96,' + (h ? '0.7' : '0.3') + ');color:' + (h ? '#ff4560' : 'var(--text2)') + '">' + (nm ? nm.innerHTML : '') + '</span>'; }).join('') + '</div>';
+    : '<div style="display:flex;flex-wrap:wrap;gap:5px;padding-top:6px">' + checked.map(cb => { const nm = cb.closest('.kyf-reset-row').querySelector('.kyf-rr-n'), h = cb.dataset.module === 'historique'; return '<span style="font-size:10px;font-weight:700;letter-spacing:.3px;padding:4px 8px;border-radius:5px;background:' + (h ? '#ff4560' : 'var(--text2)') + ';color:' + (h ? '#fff' : 'var(--bg)') + '">' + (nm ? nm.innerHTML : '') + '</span>'; }).join('') + '</div>';
   if(btn){ const rest = [...document.querySelectorAll('#selResetList .kyf-reset-check')].filter(cb => cb.dataset.module !== 'historique'); btn.textContent = rest.length && rest.every(cb => cb.checked) ? 'Tout désélectionner' : 'Tout sélectionner'; }
 }
 document.addEventListener('change', e => { try{ if(e.target && e.target.classList && e.target.classList.contains('kyf-reset-check')) kyfResetRecap(); }catch(_){} });
@@ -66110,9 +66140,23 @@ async function confirmSelectiveReset(){
     return;
   }
 
+  const googleAussi = !window.KYF_LECTURE && !!localStorage.getItem('kyf-oauth-sheetid') && !!document.getElementById('selResetGoogle')?.checked;
+  const jetons = checked.flatMap(cb => (cb.dataset.keys || '').split(',').map(s => s.trim()).filter(Boolean));
+  const vise = k => jetons.some(t => t.endsWith('-') ? k.startsWith(t) : k === t);
   const moduleNames = checked.map(cb => cb.closest('.kyf-reset-row').querySelector('div > div').textContent.trim());
-  if(!(await kyfAsk('Réinitialiser ' + checked.length + ' module(s) sélectionné(s) :\n\n' + moduleNames.join('\n') + '\n\nUn point de restauration est créé juste avant (INFORMATIONS → Données locales → Points de restauration).'))) return;
+  if(!(await kyfAsk('Réinitialiser ' + checked.length + ' module(s) sélectionné(s) :\n\n' + moduleNames.join('\n') + (googleAussi ? '\n\nCes données seront aussi supprimées de votre Google Sheet. Les points de restauration gardés dans Google restent.' : '') + '\n\nUn point de restauration est créé juste avant (INFORMATIONS → Données locales → Points de restauration).'))) return;
+  const bouton = document.getElementById('selResetConfirmBtn');
+  if(bouton) bouton.disabled = true;
   await kyfRpTake('avant-reinit');
+  if(googleAussi){
+    try{ await kyfResetDansGoogle_(vise); }
+    catch(e){
+      fb.textContent = 'Google n\u2019a pas répondu : rien n\u2019a été supprimé. Réessayez.';
+      fb.style.background = kyfSc('rgba(255,69,96,0.15)'); fb.style.border = '1px solid rgba(255,69,96,0.4)'; fb.style.color = '#ff4560'; fb.style.fontWeight = '700'; fb.style.display = 'block';
+      if(bouton) bouton.disabled = false;
+      return;
+    }
+  }
   try{ if(checked.some(cb => (cb.dataset.keys || '').indexOf('kyf-snapshots-index') > -1)){ let _ix = []; try{ _ix = JSON.parse(localStorage.getItem('kyf-snapshots-index') || '[]'); }catch(e){} const _t = kyfSnapToday_(); kyfSnapDeletedAdd_(_ix.filter(d => d < _t)); } }catch(e){}
 
   // Cases cochées → clés exactes et préfixes à supprimer (les tokens
@@ -66152,6 +66196,9 @@ async function confirmSelectiveReset(){
       }
     } catch(e){}
   }
+
+  // La copie en attente d'envoi est vidée elle aussi : sinon elle partirait plus tard vers Google
+  const file = kyfQueueLoad(); Object.keys(file).forEach(k => { if(vise(k)) delete file[k]; }); kyfQueueSave(file);
 
   addLog('infos', 'Modules réinitialisés', 'io', 'ok');
   fb.textContent = 'Modules réinitialisés. Rechargement...';
@@ -89246,6 +89293,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.36 &middot; 30/12/2026</div>
+        <div style="color:var(--text2);font-size:10px;">&middot; Réinitialisation par module : nouvelle case « Supprimer aussi dans Google ».</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.35 &middot; 30/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Appareil partagé : effacement amélioré et message plus précis.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.34 &middot; 30/12/2026</div>
@@ -98103,7 +98152,9 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       #selResetModal .kyf-rg-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
       #selResetModal .kyf-reset-row{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:7px;border:1px solid transparent;cursor:pointer;transition:background .15s}
       #selResetModal .kyf-reset-row:hover{background:var(--hov-bg)}
-      #selResetModal .kyf-reset-row:has(input:checked){background:rgba(255,69,96,0.08);border-color:rgba(255,69,96,0.25)}
+      #selResetModal .kyf-reset-row:has(input:checked){background:var(--hov-bg);border-color:var(--border2)}
+      :root:not([data-theme="dark"]) #selResetModal .kyf-reset-row:not(:has(input:checked)):not(:hover):not(.kyf-reset-hist){background:#fff;border-color:var(--border)}
+      @media (max-height:690px){#selResetRecap span{padding:1px 6px !important}#selResetWarnHist,#selResetWarnGen{margin:6px 0 !important}#selResetGoogleRow{margin-top:4px !important}}
       #selResetModal .kyf-reset-row input{accent-color:var(--accent);flex-shrink:0;margin:0}
       #selResetModal .kyf-rr-n{font-size:12px;font-weight:600;color:var(--text2);line-height:1.3}
       #selResetModal .kyf-rr-d{display:none}
@@ -98157,8 +98208,9 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
         <div id="selResetCount" style="font-size:22px;font-weight:700;color:var(--text);margin:4px 0 6px">0 module</div>
         <div id="selResetRecap" style="flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain"><div style="font-size:11px;color:var(--text3);line-height:1.6;padding-top:6px">Aucun module sélectionné.</div></div>
         <div id="selResetFeedback" style="font-size:10px;margin:8px 0 0;display:none;padding:8px 10px;border-radius:6px"></div>
-        <div id="selResetWarnHist" style="display:none;background:rgba(255,69,96,0.12);border:1px solid rgba(255,69,96,0.6);border-radius:8px;padding:9px 11px;margin:10px 0;font-size:11px;line-height:1.5;color:var(--text2)"><div style="font-weight:700;color:#ff4560;margin-bottom:3px">Historique de patrimoine : conséquences</div>Toutes les séances sont supprimées : courbes, Heatmap, Bilans, Date à date et Journal repartent de zéro. Vos positions et transactions restent, l'historique se reconstruit ensuite jour après jour. Retour possible uniquement par le point de restauration créé juste avant (INFORMATIONS, Points de restauration).</div>
-        <div id="selResetWarnGen" style="display:flex;gap:8px;align-items:flex-start;background:rgba(255,69,96,0.09);border:1px solid rgba(255,69,96,0.35);border-radius:8px;padding:9px 11px;margin:10px 0;font-size:11px;line-height:1.55;color:var(--text2)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ff4560" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Suppression définitive sur cet appareil. Un point de restauration est créé juste avant.</span></div>
+        <div id="selResetWarnHist" style="display:none;background:rgba(255,69,96,0.12);border:1px solid rgba(255,69,96,0.6);border-radius:8px;padding:9px 11px;margin:10px 0;font-size:11px;line-height:1.5;color:var(--text2)"><div style="font-weight:700;color:#ff4560;margin-bottom:3px">Historique de patrimoine : conséquences</div>Courbes, bilans et journal repartent de zéro. Retour possible seulement par le point de restauration.</div>
+        <label class="kyf-reset-row" id="selResetGoogleRow" style="display:none;margin:10px 0 0"><input type="checkbox" id="selResetGoogle" onchange="kyfResetGoogleUi()"><div class="kyf-rr-n" id="selResetGoogleLbl">Supprimer aussi dans Google</div></label>
+        <div id="selResetWarnGen" style="display:flex;gap:8px;align-items:flex-start;background:rgba(255,69,96,0.09);border:1px solid rgba(255,69,96,0.35);border-radius:8px;padding:9px 11px;margin:10px 0;font-size:11px;line-height:1.55;color:var(--text2)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ff4560" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span id="selResetWarnTxt">Suppression définitive sur cet appareil. Un point de restauration est créé juste avant.</span></div>
         <div style="display:flex;flex-direction:column;gap:8px">
           <button id="selResetConfirmBtn" onclick="confirmSelectiveReset()" style="width:100%;background:rgba(255,69,96,0.15);border:1px solid rgba(255,69,96,0.4);color:#ff4560;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;padding:10px 18px;border-radius:6px;cursor:pointer;transition:background .15s" onmouseover="this.style.background='rgba(255,69,96,0.25)'" onmouseout="this.style.background='rgba(255,69,96,0.15)'">Réinitialiser la sélection</button>
           <button onclick="closeSelectiveResetModal()" style="width:100%;background:none;border:1px solid var(--border2);border-radius:8px;padding:9px 16px;font-family:'Inter',sans-serif;font-size:11px;color:var(--text2);cursor:pointer;transition:background .15s" onmouseover="this.style.background='var(--hov-bg)'" onmouseout="this.style.background='none'">Annuler</button>
