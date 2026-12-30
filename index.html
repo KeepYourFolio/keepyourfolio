@@ -63321,7 +63321,9 @@ select.kyf-rit-in:hover{border-color:var(--accent)}
 .kyf-view-btn.kyf-view-del:hover{color:var(--red)}
 .kyf-sch-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;vertical-align:middle;border:1px solid rgba(128,128,128,.4)}
 [data-theme="light"] .kyf-sch-dot.kyf-sch-g{ background:#008060 !important; }
-.kyf-scheme-btn{display:flex;align-items:center;justify-content:center;gap:0;padding:8px 6px!important}
+[data-theme="light"] .kyf-sch-dot.kyf-sch-r{ background:#e03050 !important; }
+.kyf-scheme-btn{display:flex;align-items:center;justify-content:center;gap:0;padding:8px 6px!important;text-align:center}
+.kyf-scheme-perso{cursor:default}
 .kyf-scheme-btn .kyf-sch-dot:nth-child(2){margin-right:7px}
 .kyf-sc-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)}
 .kyf-sc-label{flex:1;min-width:0;font-family:'Inter',sans-serif;font-size:11px;color:var(--text2);line-height:1.4}
@@ -64676,6 +64678,13 @@ function kyfColorSchemeSync(){
     const sc = KYF_COLOR_SCHEMES[b.dataset.scheme];
     b.classList.toggle('sw-active', !!sc && (b.dataset.scheme === 'asia' ? ((g === '#ff4560' && r === '#00d4aa') || (g === '#e03050' && r === '#008060')) : b.dataset.scheme === 'kyf' ? (KYF_SC_DEF.g.indexOf(g) >= 0 && KYF_SC_DEF.r.indexOf(r) >= 0) : (sc[0] === g && sc[1] === r)));
   });
+  // Aucun schéma ne correspond : la case « Personnalisé » montre les couleurs en cours
+  const perso = document.querySelector('.kyf-scheme-perso');
+  if(perso){
+    const custom = !document.querySelector('.kyf-scheme-btn.sw-active:not(.kyf-scheme-perso)');
+    perso.style.display = custom ? '' : 'none';
+    perso.classList.toggle('sw-active', custom);
+  }
 }
 // Schéma Asie : en thème clair, le vert (baisse) et le rouge (hausse) sont les versions foncées, lisibles sur fond clair
 function kyfAsiaCols(){ return document.documentElement.getAttribute('data-theme') === 'light' ? ['#e03050', '#008060'] : ['#ff4560', '#00d4aa']; }
@@ -88303,11 +88312,12 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       <div class="ed-section">POSITIF / NÉGATIF</div>
       <p style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);margin:0 0 8px;line-height:1.7">Schémas prêts à l'emploi pour les gains et les pertes. Bleu / Orange et Bleu / Rouge restent lisibles en cas de daltonisme rouge-vert.</p>
       <div id="kyfSchemeGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
-        <button type="button" class="ed-choice kyf-scheme-btn" data-scheme="kyf" onclick="kyfColorScheme('kyf')"><span class="kyf-sch-dot kyf-sch-g" style="background:#00d4aa"></span><span class="kyf-sch-dot" style="background:#ff4560"></span>Vert / Rouge (défaut)</button>
+        <button type="button" class="ed-choice kyf-scheme-btn" data-scheme="kyf" onclick="kyfColorScheme('kyf')"><span class="kyf-sch-dot kyf-sch-g" style="background:#00d4aa"></span><span class="kyf-sch-dot kyf-sch-r" style="background:#ff4560"></span>Vert / Rouge (défaut)</button>
         <button type="button" class="ed-choice kyf-scheme-btn" data-scheme="sober" onclick="kyfColorScheme('sober')"><span class="kyf-sch-dot" style="background:#1a7a40"></span><span class="kyf-sch-dot" style="background:#c0392b"></span>Vert / Rouge sobre</button>
         <button type="button" class="ed-choice kyf-scheme-btn" data-scheme="cb-orange" onclick="kyfColorScheme('cb-orange')"><span class="kyf-sch-dot" style="background:#4d9fff"></span><span class="kyf-sch-dot" style="background:#ff8c42"></span>Bleu / Orange</button>
         <button type="button" class="ed-choice kyf-scheme-btn" data-scheme="cb-red" onclick="kyfColorScheme('cb-red')"><span class="kyf-sch-dot" style="background:#3b82f6"></span><span class="kyf-sch-dot" style="background:#ff4560"></span>Bleu / Rouge</button>
         <button type="button" class="ed-choice kyf-scheme-btn" data-scheme="asia" onclick="kyfColorScheme('asia')" title="Convention asiatique : la hausse en rouge, la baisse en vert"><span class="kyf-sch-dot" style="background:#ff4560"></span><span class="kyf-sch-dot kyf-sch-g" style="background:#00d4aa"></span>Asie (hausse en rouge)</button>
+        <button type="button" class="ed-choice kyf-scheme-btn kyf-scheme-perso" data-scheme="perso" style="display:none" title="Couleurs choisies à la main avec les pastilles ci-dessous"><span class="kyf-sch-dot" style="background:var(--green)"></span><span class="kyf-sch-dot" style="background:var(--red)"></span>Personnalisé</button>
       </div>
       <div class="ed-row2" style="margin-bottom:8px"><span class="ed-lbl">Positif</span><div class="ed-swatches">
         <div class="ed-seg">
