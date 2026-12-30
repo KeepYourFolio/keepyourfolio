@@ -1003,7 +1003,19 @@
     return { transactions, mouvements };
   }
 
+  /* Relevé de situation Spirica (Linxea Spirit 2…) : pour l'instant, seuls les revenus de SCPI sont lus. */
+  function parseSpiricaLoyers(text){
+    if(!/spirica/i.test(text)||!/Distribution de revenus de SCPI/i.test(text))return null;
+    const loyers=[],re=/Distribution de revenus de SCPI\s+Date de valeur\s*:\s*(\d{2}\/\d{2}\/\d{4})\s+Montant brut\s*:\s*(\d[\d\s]*,\d{2})[\s\S]*?Distribution de revenus de SCPI du support\s+(?:SCPI\s+)?([^\n]+)/g;
+    let m;
+    while((m=re.exec(text))){const v=parseFloat(m[2].replace(/\s/g,'').replace(',','.'));if(v>0)loyers.push({date:m[1],montant:v,scpi:m[3].trim().slice(0,80)})}
+    const c=/Votre contrat\s+([^\n]+)/.exec(text);
+    return {loyers,contrat:c?c[1].trim().slice(0,60):''};
+  }
+
   function analyserTexte(text){
+    let sp=null;try{sp=parseSpiricaLoyers(text)}catch(e){sp=null}
+    if(sp&&sp.loyers.length)return{courtier:'Spirica',transactions:[],mouvements:[],loyers:sp.loyers,contrat:sp.contrat};
     const ibkr=parseIBKRDocument(text);
     const chain=[
       ['Interactive Brokers',()=>ibkr],
