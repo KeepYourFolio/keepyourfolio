@@ -18174,6 +18174,23 @@ function kyfHideReconnectBubble(resetDismiss){
   const a = document.getElementById('topbarAvatar');
   if(a && a.dataset.title){ a.setAttribute('title', a.dataset.title); delete a.dataset.title; }
 }
+// Rechargement demandé par Keep Your Folio après une lecture Google : sur appareil partagé, l'accès d'1 h ne vit qu'en mémoire.
+// Il est passé à la page suivante par le stockage de l'onglet, effacé dès la réouverture (sinon l'écran « Appareil partagé » revenait).
+function kyfReloadGarderSession(){
+  try{
+    const t = window._kyfOAuthCache.token;
+    if(t && kyfOAuthShared() && Date.now() < Number(localStorage.getItem('kyf-oauth-expires') || 0)) sessionStorage.setItem('kyf-oauth-passage', JSON.stringify({ t: t, at: Date.now() }));
+  }catch(e){}
+  location.reload();
+}
+function kyfReprendreSession_(){
+  try{
+    const raw = sessionStorage.getItem('kyf-oauth-passage'); if(!raw) return;
+    sessionStorage.removeItem('kyf-oauth-passage');
+    const p = JSON.parse(raw), exp = Number(localStorage.getItem('kyf-oauth-expires') || 0);
+    if(kyfOAuthShared() && p.t && Date.now() - p.at < 60000 && Date.now() < exp){ window._kyfOAuthCache.token = p.t; kyfArmSessionTimer(exp); }
+  }catch(e){}
+}
 // Amorçage au démarrage : déchiffre une seule fois dans le cache mémoire.
 // Doit être attendu (await) avant le premier appel à oauthCheckOnLoad().
 async function kyfSecureBootstrap(){
@@ -18182,6 +18199,7 @@ async function kyfSecureBootstrap(){
     const rawRefresh = localStorage.getItem('kyf-oauth-refresh');
     window._kyfOAuthCache.token   = await kyfSecureDecrypt(rawToken);
     window._kyfOAuthCache.refresh = await kyfSecureDecrypt(rawRefresh);
+    kyfReprendreSession_();
     const rawGithub = localStorage.getItem('kyf-github-token');
     window._kyfGithubCache.token  = await kyfSecureDecrypt(rawGithub);
     window._kyfGithubCache.pwd    = await kyfSecureDecrypt(localStorage.getItem('kyf-github-secret'));   // S03
@@ -18644,7 +18662,7 @@ async function oauthRestoreFromSheets(){
   }
   sheetsSetStatus(kyfStatusIcon('ok')+'Sauvegarde restaurée (' + (_p.appliquees||0) + ' données appliquées, ' + (_p.identiques||0) + ' déjà à jour)','var(--green)');
   addLog('infos', 'Restauration depuis Google Sheets réussie', 'io', 'ok');
-  setTimeout(()=>location.reload(), 1200);
+  setTimeout(()=>kyfReloadGarderSession(), 1200);
 }
 
 /**
@@ -18769,7 +18787,7 @@ async function sheetsDeleteConfirmed(){
     keys.forEach(k => localStorage.removeItem(k));
     if(statusEl) statusEl.innerHTML = kyfStatusIcon('ok')+'Sauvegarde distante et données locales supprimées. Rechargement...';
     addLog('infos', 'Sauvegarde distante et données locales supprimées', 'io', 'ok');
-    setTimeout(()=>location.reload(), 1200);
+    setTimeout(()=>kyfReloadGarderSession(), 1200);
   } catch(e){
     if(statusEl) statusEl.innerHTML = kyfStatusIcon('err')+'Échec de la suppression : '+escapeHtml(e.message);
   }
@@ -19390,7 +19408,7 @@ async function sheetsSyncPullOAuth(opts){
     kyfFlagIntradayRestoreIfNew_();
     sheetsSyncSetStatus(kyfStatusIcon('ok')+`${count} clés restaurées, rechargement...`,'var(--green)');
     addLog('infos', `Restauration depuis Google Sheets réussie : ${count} clés restaurées`, 'io', 'ok');
-    setTimeout(()=>location.reload(), 1500);
+    setTimeout(()=>kyfReloadGarderSession(), 1500);
   } catch(e){ sheetsSyncSetStatus(kyfStatusIcon('err')+'Erreur : '+escapeHtml(e.message),'#ff4560'); }
 }
 
@@ -35777,7 +35795,7 @@ async function kyfPullApplyDeferredDo(){
   kyfTsSave(ts);
   window._kyfPullDeferred = {};
   try{ sessionStorage.setItem('kyf-pull-reload', String(Date.now())); sessionStorage.setItem('kyf-pull-reload-toast','1'); sessionStorage.setItem('kyf-pull-reload-keys', keys.join(',')); }catch(e){}
-  location.reload();
+  kyfReloadGarderSession();
 }
 // Filet : la porte s'ouvre quoi qu'il arrive au bout de 30 s (réseau très lent, script interrompu…)
 setTimeout(()=>{ try{ kyfStartupPullDone(); }catch(e){} }, 30000);
@@ -37999,7 +38017,7 @@ async function kyfPullOnStartup(){
         try{ sessionStorage.setItem('kyf-pull-reload', String(Date.now())); sessionStorage.setItem('kyf-pull-reload-toast','1'); sessionStorage.setItem('kyf-pull-reload-keys', reloadKeys.join(',')); }catch(e){}
         console.info('[KYF Sync] Rechargement après restauration depuis Google, clés modifiées :', reloadKeys.join(', '));
         window._kyfStartupPull.pending = false;
-        location.reload();
+        kyfReloadGarderSession();
         return;
       }
     }
