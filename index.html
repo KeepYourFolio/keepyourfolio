@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.22.3.32
+  @version     : Beta 2.22.3.33
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5952,7 +5952,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.22.3.32</div>
+  <div class="kl-ver">Beta 2.22.3.33</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8895,7 +8895,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.22.3.32</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.22.3.33</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -63528,6 +63528,7 @@ function toggleEditor(){
   edOpen=!edOpen;
   try{ edToggleNight(false); }catch(e){}   // le test nuit / jour ne reste pas actif d'une ouverture à l'autre
   if(edOpen){
+    { const _c = document.getElementById('edTab-couleurs'); if(_c && _c.style.display !== 'none') kyfEdPrevOrder('couleurs'); }   // dès la première ouverture, sans cliquer d'onglet
     setTimeout(syncActiveStates,80);
     // Charger dépense mensuelle
     const dep = document.getElementById('paramDepenseMens');
@@ -64023,17 +64024,20 @@ function kyfVeilleSet(on, delay){ kyfVeilleDraft_(); if(on !== null) window._kyf
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 
+// Couleurs : les gains et pertes de l'aperçu remontent sous les cartes, pour voir le changement sans défiler
+function kyfEdPrevOrder(name){
+  const ep = document.getElementById('edPreview'), two = ep && ep.querySelector('.ed-prev-two'); if(!two) return;
+  const cible = ep.querySelector(name === 'couleurs' ? '.ed-prev-card' : '.ed-prev-foot');
+  if(cible && cible !== two && !two.contains(cible)) ep.insertBefore(two, cible);
+  if(name === 'couleurs') ep.scrollTop = 0;
+}
 function showEdTab(name,btn){
   if(KYF_ED_APP.indexOf(name) >= 0) kyfEdAppOpen(true);
   if(name === 'affichage' || name === 'affichage2') kyfEdAffOpen(true);
   if(name === 'kpi'){ try{ kyfKpiSetFill(); kyfKpiChipFill(); kyfNewBadgeSeen('kpiset'); }catch(e){} }
   if(name === 'affichage' || name === 'affichage2'){ try{ kyfAffichagePrep(); kyfRelaysSync(); }catch(e){ console.warn('[KYF] affichage', e); } }
   { const _ep = document.getElementById('edPanel'); if(_ep) _ep.classList.toggle('ed-api-wide', name === 'api' || name === 'affichage' || name === 'affichage2'); }   // onglet Google et avancé : pas d'aperçu en direct, la place sert aux modes avancés
-  // Couleurs : les gains et pertes de l'aperçu remontent sous les cartes, pour voir le changement sans défiler
-  { const ep = document.getElementById('edPreview'), two = ep && ep.querySelector('.ed-prev-two');
-    if(two){ const cible = ep.querySelector(name === 'couleurs' ? '.ed-prev-card' : '.ed-prev-foot');
-      if(cible && cible !== two && !two.contains(cible)) ep.insertBefore(two, cible);
-      if(name === 'couleurs') ep.scrollTop = 0; } }
+  kyfEdPrevOrder(name);
   if(name==='donuts'){ window._edDnForce=true; setTimeout(function(){try{edPreviewDraw()}catch(e){}},60); }
   document.querySelectorAll('.ed-tab-content').forEach(t=>{ if(t) t.style.display='none'; });
   document.querySelectorAll('.ed-tab').forEach(t=>t.classList.remove('active'));
@@ -89242,6 +89246,8 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.33 &middot; 30/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Paramètres : le donut et les positions sont visibles dans l'aperçu dès la première ouverture.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.32 &middot; 30/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Accueil sur ordinateur portable : première fenêtre plus grande, deuxième sans ascenseur.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.31 &middot; 30/12/2026</div>
