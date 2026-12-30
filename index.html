@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.22.3.29
+  @version     : Beta 2.22.3.31
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5952,7 +5952,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.22.3.29</div>
+  <div class="kl-ver">Beta 2.22.3.31</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8878,7 +8878,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.22.3.29</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.22.3.31</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -21978,7 +21978,7 @@ function kyfHmLegToggle(){
   }
 }
 function kyfChevronHoverBg(){
-  return document.documentElement.getAttribute('data-theme')==='light' ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.05)';
+  return 'var(--hov-bg)'; // même gris que les boutons
 }
 // Fond de survol des boutons déjà teintés en var(--btn-secondary-bg) (7%).
 // Un survol qui ajoute seulement +0.01 d'opacité est invisible en thème
@@ -37762,14 +37762,15 @@ async function kyfPullOnStartup(){
         // qui repartira vers le Sheet et réparera la sauvegarde.
         if(localRaw && kyfIsEmptyData(key, jsonData) && !kyfIsEmptyData(key, localRaw)){
           console.warn('[KYF Sync] Sauvegarde vide ignorée pour', key, ': les données de cet appareil sont conservées et renvoyées');
-          if(!queue[key]){ queue[key] = { data: localRaw, ts: Date.now() }; queueTouched = true; }
+          ts[key] = sheetsTs; kyfTsSave(ts);   // version lue : la réparation ci-dessous doit pouvoir la remplacer
+          queue[key] = { data: localRaw, ts: Date.now() }; queueTouched = true;
           return;
         }
         { const _se = kyfShapeError(key, jsonData); if(_se){
           console.warn('[KYF Sync] Ignoré : ' + _se + ' (copie de cet appareil gardée)');
           // Si la copie de cet appareil est saine, elle repart vers le Sheet et répare la sauvegarde abîmée
           let _loc = ''; try{ _loc = localRaw ? kyfShapeError(key, localRaw) : 'absente'; }catch(e){ _loc = 'illisible'; }
-          if(localRaw && !_loc){ if(!queue[key]){ queue[key] = { data: localRaw, ts: Date.now() }; queueTouched = true; } }
+          if(localRaw && !_loc){ ts[key] = sheetsTs; kyfTsSave(ts); queue[key] = { data: localRaw, ts: Date.now() }; queueTouched = true; }
           else {
             // un seul message visible par donnée et par séance, avec la ligne à corriger
             window._kyfSyncMsgVu = window._kyfSyncMsgVu || {};
@@ -63286,12 +63287,16 @@ body.kyf-reorg [data-kyf-key]:not(.kyf-card-chosen):not(.sortable-drag){animatio
 #edTab-charts .ed-section:first-child{margin-top:2px!important}
 #edTab-charts .ed-slider-row{margin-top:16px!important;margin-bottom:8px}
 #edTab-charts .ed-range{margin-bottom:8px}
+#edTabs .ed-tab:not(.active):hover{background:var(--hov-bg);color:var(--text)}
 #edTab-tableaux .kyf-tdb{border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:12px}
 #edTab-tableaux .kyf-tdb-h{display:flex;align-items:center;gap:14px}
 #edTab-tableaux .kyf-tdb-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--or,#f0b429);color:var(--onor,#000);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
 #edTab-tableaux .kyf-tdb-t{font-weight:700;font-size:13px;color:var(--text)}
 #edTab-tableaux .kyf-tdb-d{font-size:11px;color:var(--text2);line-height:1.6;margin-top:2px}
 #edTab-tableaux .kyf-tdb-b{margin-top:14px}
+#edTab-tableaux .kyf-tdb-h .ed-choice{flex:none;padding:8px 12px;white-space:nowrap}
+#edTab-tableaux .kyf-tdb-chev{margin-left:6px;vertical-align:-1px;transition:transform .15s}
+#edTab-tableaux [aria-expanded="true"] .kyf-tdb-chev{transform:rotate(180deg)}
 #edTab-tableaux .kyf-tdb-adv{background:none;border:0;border-radius:6px;padding:7px 10px;transition:background .15s;cursor:pointer;font-family:Inter,sans-serif;font-size:11px;color:var(--text2)}
 #edTab-tableaux .kyf-tdb-adv{font-size:12px;font-weight:700;margin:4px 0 12px -10px}
 #edTab-tableaux .kyf-tdb-adv::before{content:"\203A";margin-right:6px}
@@ -88278,11 +88283,10 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
     <div id="edTab-tableaux" class="ed-tab-content" style="display:none">
       <div class="ed-section">MON TABLEAU DE BORD</div>
       <div class="kyf-tdb">
-        <div class="kyf-tdb-h"><span class="kyf-tdb-n">1</span><div style="flex:1;min-width:0"><div class="kyf-tdb-t">Ranger</div><div class="kyf-tdb-d">Déplacez ou masquez les blocs de chaque page.</div></div><button type="button" class="ed-choice" onclick="kyfReorgStart()" title="Raccourci : Alt + R">Réorganiser</button></div>
+        <div class="kyf-tdb-h"><span class="kyf-tdb-n">1</span><div style="flex:1;min-width:0"><div class="kyf-tdb-t">Ranger</div><div class="kyf-tdb-d">Déplacez ou masquez les blocs de chaque page.</div></div><button type="button" class="ed-choice" onclick="kyfLayoutResetAll()" title="Remettre tous les blocs à leur place d'origine">Tout réinitialiser</button><button type="button" class="ed-choice" onclick="kyfReorgStart()" title="Raccourci : Alt + R">Réorganiser</button></div>
       </div>
-      <div style="text-align:right;margin:-6px 0 10px"><button type="button" class="ed-choice" style="padding:7px 10px" onclick="kyfLayoutResetAll()">Tout réinitialiser</button></div>
       <div class="kyf-tdb">
-        <div class="kyf-tdb-h"><span class="kyf-tdb-n">2</span><div style="flex:1;min-width:0"><div class="kyf-tdb-t">Ajouter</div><div class="kyf-tdb-d">Un graphique, un total ou une note sur le tableau de bord.</div></div><button type="button" class="ed-choice" aria-expanded="false" aria-controls="kyfTdb2" onclick="kyfTdbOpen('kyfTdb2')">+ Ajouter un bloc</button></div>
+        <div class="kyf-tdb-h"><span class="kyf-tdb-n">2</span><div style="flex:1;min-width:0"><div class="kyf-tdb-t">Ajouter</div><div class="kyf-tdb-d">Un graphique, un total ou une note sur le tableau de bord.</div></div><button type="button" class="ed-choice" aria-expanded="false" aria-controls="kyfTdb2" onclick="kyfTdbOpen('kyfTdb2')">Ajouter un bloc<svg class="kyf-tdb-chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
         <div id="kyfTdb2" class="kyf-tdb-b" style="display:none">
       <div id="kyfWgList"></div>
       <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">
@@ -88297,7 +88301,7 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
         </div>
       </div>
       <div class="kyf-tdb">
-        <div class="kyf-tdb-h"><span class="kyf-tdb-n">3</span><div style="flex:1;min-width:0"><div class="kyf-tdb-t">Garder la disposition</div><div class="kyf-tdb-d">Donnez-lui un nom pour la retrouver : c'est une vue.</div></div><button type="button" class="ed-choice" aria-expanded="false" aria-controls="kyfTdb3" onclick="kyfTdbOpen('kyfTdb3')">Mes vues</button></div>
+        <div class="kyf-tdb-h"><span class="kyf-tdb-n">3</span><div style="flex:1;min-width:0"><div class="kyf-tdb-t">Garder la disposition</div><div class="kyf-tdb-d">Donnez-lui un nom pour la retrouver : c'est une vue.</div></div><button type="button" class="ed-choice" aria-expanded="false" aria-controls="kyfTdb3" onclick="kyfTdbOpen('kyfTdb3')">Mes vues<svg class="kyf-tdb-chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
         <div id="kyfTdb3" class="kyf-tdb-b" style="display:none">
       <div id="kyfViewsList"></div>
       <div style="display:flex;gap:6px;margin-top:10px">
@@ -88463,6 +88467,7 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
     <div id="edTab-themes" class="ed-tab-content" style="display:none">
 
       <div class="ed-section">INFOBULLES</div>
+      <p style="font-family:'Inter',sans-serif;font-size:11px;color:var(--text2);margin:0 0 14px;line-height:1.6">La petite bulle qui s'affiche quand vous passez la souris sur une courbe.</p>
       <div class="ed-row2" style="margin:8px 0 4px"><span class="ed-lbl">Style des infobulles<span class="kyf-new-badge" data-new="tipstyle" style="display:none;font-size:7px;font-weight:800;letter-spacing:.4px;padding:1px 4px;border-radius:999px;background:#f0b429;color:#000;pointer-events:none;vertical-align:middle;margin-left:4px">NOUVEAU</span></span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
           <button class="ed-choice" style="flex:none;white-space:nowrap;padding:7px 10px;text-align:center" onclick="applyTooltip('spark','sobre')" data-tipspark="sobre" title="Fond du thème, fine bordure, coins arrondis">Sobre Keep Your Folio</button>
@@ -88472,7 +88477,6 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
           <button class="ed-choice" style="flex:none;white-space:nowrap;padding:7px 10px;text-align:center;display:none" onclick="applyTooltip('spark','saison')" data-tipspark="saison" title="Style secret : les couleurs suivent la période de l'année">Saison</button>
         </div>
       </div>
-      <p id="edTipBgNote" style="font-family:'Inter',sans-serif;font-size:11px;color:var(--text3);margin:0 0 12px;line-height:1.5;text-align:right"></p>
       <div class="ed-row2" style="margin:8px 0 4px"><span class="ed-lbl">Forme</span>
         <div style="display:flex;gap:6px">
           <button class="ed-choice" style="flex:none;min-width:64px;white-space:nowrap;padding:7px 8px;display:flex;align-items:center;justify-content:center;gap:6px" onclick="applyTooltip('radius',4)" data-tipradius="4"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="1"/></svg><span>Carré</span></button>
@@ -89221,6 +89225,11 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.31 &middot; 30/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Paramètres : boutons mieux rangés dans « Mon tableau de bord », et les infobulles sont expliquées.</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Même survol gris sur les boutons et les chevrons.</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.30 &middot; 30/12/2026</div>
+      <div style="color:var(--text2);font-size:10px;">&middot; Synchro Google : correction d'un message « donnée plus récente » qui revenait en boucle.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.29 &middot; 30/12/2026</div>
       <div style="color:var(--text2);font-size:10px;">&middot; Aperçu des Paramètres : le donut garde ses couleurs quand on change positif / négatif.</div>
       <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.22.3.28 &middot; 30/12/2026</div>
