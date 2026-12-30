@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.53.1.68
+  @version     : Beta 2.53.1.69
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -6111,6 +6111,30 @@ html.kyf-veille-on::-webkit-scrollbar{display:none}
 <script>try{var __t=Number(sessionStorage.getItem('kyf-lock-maj'))||0;sessionStorage.removeItem('kyf-lock-maj');window._kyfLockMaj=__t>0&&Date.now()-__t<120000}catch(e){}
 try{var __c=JSON.parse(localStorage.getItem('kyf-lock')||'null');if(__c&&__c.hash&&((__c.onOpen&&!window._kyfLockMaj)||localStorage.getItem('kyf-lock-on')==='1')){document.getElementById('kyfLock').style.display='flex';localStorage.setItem('kyf-lock-on','1');}}catch(e){}</script>
 <!-- 2.13.0.21 : ÉCRAN DE CHARGEMENT (démarrage normal), phrase aléatoire parmi 20 -->
+<script>
+// Un bouton grisé ne reçoit pas « mousedown » : on bloque la sélection à partir de « pointerdown ».
+let kyfSurBoutonGrise = false;
+document.addEventListener('pointerdown', function(e){ kyfSurBoutonGrise = !!(e.target.closest && e.target.closest('button:disabled')); }, true);
+document.addEventListener('selectstart', function(e){ if(kyfSurBoutonGrise) e.preventDefault(); }, true);
+// Clics répétés à côté du texte ou sur un bouton, un chevron : le navigateur ne doit pas surligner la page.
+// Le double-clic directement sur un mot continue de le sélectionner (pour copier).
+document.addEventListener('mousedown', function(e){
+  if(e.button !== 0 || e.detail < 2) return;
+  const t = e.target.nodeType === 1 ? e.target : e.target.parentElement;
+  if(!t || t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),.textLayer')) return;
+  if(!t.closest('button,[role="button"],summary,[onclick]')){
+    let n = null;
+    if(document.caretRangeFromPoint){ const r = document.caretRangeFromPoint(e.clientX, e.clientY); n = r && r.startContainer; }
+    else if(document.caretPositionFromPoint){ const p = document.caretPositionFromPoint(e.clientX, e.clientY); n = p && p.offsetNode; }
+    if(n && n.nodeType === 3 && n.textContent.trim() && getComputedStyle(n.parentElement).userSelect !== 'none'){
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      if(Array.from(rg.getClientRects()).some(c => e.clientX >= c.left && e.clientX <= c.right && e.clientY >= c.top && e.clientY <= c.bottom)) return;
+    }
+  }
+  e.preventDefault();
+}, true);
+</script>
+<style id="kyfNoSelCss">button,summary,button *{-webkit-user-select:none;user-select:none}</style>
 <style id="kyfLoadCss">
 #kyfLoad{display:none;position:fixed;inset:0;z-index:99990;flex-direction:column;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:var(--kl-bg);color:var(--kl-tx);font-family:'Inter',system-ui,sans-serif;transition:opacity .45s ease}
 html.kyf-load #kyfLoad{display:flex}
@@ -6160,7 +6184,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.53.1.68</div>
+  <div class="kl-ver">Beta 2.53.1.69</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -9084,7 +9108,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.53.1.68</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.53.1.69</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -89825,7 +89849,9 @@ document.addEventListener('DOMContentLoaded', renderCashKPI);
       style="font-family:'Inter',sans-serif;font-size:10px;color:var(--text3);
       line-height:1.9;padding-right:6px;padding-bottom:14px;
       scrollbar-width:thin;scrollbar-color:var(--border2) transparent">
-      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.68 &middot; 30/12/2026</div>
+      <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.69 &middot; 30/12/2026</div>
+<div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Des clics répétés à côté d'un texte ne surlignent plus la page.</div>
+<div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.68 &middot; 30/12/2026</div>
 <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Écran de chargement aux couleurs cuivre, en clair et en sombre.</div>
 <div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:6px">&#9656; Beta 2.53.1.67 &middot; 30/12/2026</div>
 <div style="color:var(--text2);font-size:11px;line-height:1.6;margin-top:2px">Courbes : achats, ventes, swaps et dividendes affichés sur deux lignes.</div>
