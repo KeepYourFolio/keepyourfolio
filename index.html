@@ -107657,7 +107657,7 @@ function kyfScpiLoyersData_(s){
     const nom = m._avContratNom || c.contratNom || c.assureur || 'Contrat';
     let ant = 0; try{ const p = avPosLoad(c.id).find(x => x && String(x.id) === String(m.id)); ant = Math.max(0, parseFloat(p && p.loyersAnt) || 0); }catch(e){}
     ctr.push({ cid:String(c.id), nom, ant });
-    (Array.isArray(c.loyers) ? c.loyers : []).filter(r => r && String(r.posId) === String(m.id) && /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || ''))).forEach(r => rows.push({ d:String(r.date), m:parseFloat(r.montant) || 0, cid:String(c.id), rid:String(r.id), nom, src:r.src === 'tel' ? 'tel' : 'pc' }));
+    (Array.isArray(c.loyers) ? c.loyers : []).filter(r => r && String(r.posId) === String(m.id) && /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || ''))).forEach(r => rows.push({ d:String(r.date), m:parseFloat(r.montant) || 0, cid:String(c.id), rid:String(r.id), nom, src:r.src === 'tel' ? 'tel' : 'pc', memo:!!r.hist }));
   });
   rows.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
   return { rows, ctr };
@@ -107695,7 +107695,7 @@ function kyfScpiLoyersMenu_(r){
   const item = (fn, ic, t, red) => (red ? '<div class="kyf-menu-sep" role="separator"></div>' : '') + '<div role="menuitem" tabindex="0" onclick="' + fn + '(' + arg + ')" style="padding:8px 12px;font-family:Inter,sans-serif;font-size:10px;color:' + (red ? '#ff4560' : 'var(--text)') + ';cursor:pointer;display:flex;align-items:center;gap:6px" onmouseover="this.style.background=\'var(--hov-bg-soft)\'" onmouseout="this.style.background=\'\'">' + ic + ' ' + t + '</div>';
   return '<span style="position:relative;display:inline-flex;justify-content:flex-end;margin:-6px 0"><button type="button" onclick="event.stopPropagation();avJrnMenu(\'' + key + '\')" class="ljr-dots" title="Actions" aria-label="Actions sur ce loyer">⋯</button>'
     + '<div id="avActionsMenu-' + key + '" style="display:none;position:absolute;top:calc(100% + 4px);right:0;width:max-content;z-index:50;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.4);overflow:hidden;min-width:200px">'
-    + item('kyfScpiLoyersMod', KYF_ICONS.edit, 'Modifier l\'opération') + item('kyfScpiLoyersDel', KYF_ICONS.trash, 'Supprimer', true) + '</div></span>';
+    + item('kyfScpiLoyersMod', KYF_ICONS.edit, 'Modifier l\'opération') + (r.memo ? item('kyfScpiLoyersCred', KYF_ICONS.euro, 'Ajouter au fonds euros') : '') + item('kyfScpiLoyersDel', KYF_ICONS.trash, 'Supprimer', true) + '</div></span>';
 }
 function kyfScpiLoyersMod(key, cid, rid){
   avCloseActionsMenu(key); kyfScpiLoyersClose();
@@ -107706,6 +107706,22 @@ async function kyfScpiLoyersDel(key, cid, rid){
   avCloseActionsMenu(key);
   if(cid === 'direct'){ const d = divLoad().find(x => String(x.id) === rid); if(d) await deleteDividende(d.id); }
   else { const c = avLoad().find(x => String(x.id) === cid); if(c) await avLoyerDelete(c.id, rid); }
+  kyfScpiLoyersMaj_();
+}
+// Un loyer noté pour mémoire est ajouté au fonds euros, après confirmation
+async function kyfScpiLoyersCred(key, cid, rid){
+  avCloseActionsMenu(key);
+  const trouve = () => { const cs = avLoad(), c = cs.find(x => String(x.id) === cid), r = c && (c.loyers || []).find(x => String(x.id) === rid); return r && r.hist ? { cs, c, r } : null; };
+  let t = trouve(); if(!t) return;
+  const avant = avFeValue(t.c, t.c.id, '');
+  const ok = await kyfDialog({ q:'Ajouter ce loyer au fonds euros ?', d:'Loyer ' + (t.r.posNom || 'SCPI') + ' de ' + fmt(t.r.montant, 2) + ' € (' + avFrDate(t.r.date) + ').\nFonds euros : ' + fmt(avant, 2) + ' € → ' + fmt(avant + t.r.montant, 2) + ' €.\nÀ faire seulement si ce montant n’y est pas déjà.', ok:'Ajouter', cancel:'Annuler' });
+  if(!ok) return;
+  t = trouve(); if(!t) return;
+  const fe = avPosLoad(t.c.id).find(p => p.type === 'fe');
+  delete t.r.hist; t.r.fe = fe ? String(fe.id) : '';
+  avFeAdjust(t.c, t.c.id, t.r.montant, t.r.fe); avSave(t.cs);
+  try{ renderAV(); }catch(e){} try{ if(typeof kyfOnDataChanged === 'function') kyfOnDataChanged(); }catch(e){}
+  try{ showToast(fmt(t.r.montant, 2) + ' € ajoutés au fonds euros'); }catch(e){}
   kyfScpiLoyersMaj_();
 }
 function kyfScpiLoyersMaj_(){ if(document.getElementById('scpiLoyOv')) kyfScpiLoyersRender_(false); }
@@ -107735,6 +107751,8 @@ function kyfScpiLoyersRender_(first){
   const antTot = D.ctr.filter(c => !_scpiLoyFilt || c.cid === _scpiLoyFilt).reduce((a, c) => a + c.ant, 0);
   const perC = D.ctr.map(c => '<div style="display:flex;justify-content:space-between;gap:10px;font-size:11px"><span style="color:#9b6dff;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(c.nom) + '</span><strong style="color:var(--green);white-space:nowrap">' + fmt((byC[c.cid] || 0) + c.ant, 0) + ' €</strong></div>').join('');
   const pill = src => '<span style="display:inline-block;padding:2px 9px;border-radius:9px;background:' + (src === 'tel' ? '#1fa85a' : '#3b9eff') + ';color:#fff;font-size:9px;font-weight:700;letter-spacing:.3px">' + (src === 'tel' ? 'TÉLÉPHONE' : 'PC') + '</span>';
+  // loyer noté pour mémoire : il est dans l'historique mais n'a jamais été ajouté au fonds euros
+  const memo = l => { const n = l.filter(r => r.memo).length; return n ? '<span title="Noté pour mémoire : le fonds euros n’a pas bougé" style="display:inline-block;padding:2px 7px;border-radius:4px;background:#6b7280;color:#fff;font-size:9px;font-weight:700;letter-spacing:.3px;white-space:nowrap">' + (l.length > 1 ? n + ' ' : '') + 'POUR MÉMOIRE</span>' : ''; };
   const chip = (cid, lab) => { const on = _scpiLoyFilt === cid; return '<button type="button" class="kyf-mini-btn' + (on ? ' kyf-toggle-active' : '') + '"' + (on ? ' style="background:#f0b429;color:#000;border-color:#f0b429"' : '') + ' onclick="kyfScpiLoyersFilt(\'' + cid + '\')" aria-pressed="' + on + '">' + escapeHtml(lab) + '</button>'; };
   const chips = multi ? '<div style="display:flex;flex-wrap:wrap;gap:8px">' + chip('', 'Tous les contrats') + D.ctr.map(c => chip(c.cid, c.nom)).join('') + '</div>' : '';
   // vue « Par mois » (une année à la fois) ou « Par année » : la liste tient sans défiler
@@ -107745,7 +107763,7 @@ function kyfScpiLoyersRender_(first){
   const tools = rowsC.length ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div style="display:flex;gap:8px">' + tog('m', 'Par mois') + tog('a', 'Par année') + '</div>' + nav + '</div>' : '';
   const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
   const par = _scpiLoyMode === 'a' ? 'a' : 'm';
-  const GR = par === 'a' ? '110px minmax(0,1fr) 110px' : (multi ? 'minmax(0,1.3fr) minmax(0,1fr) 128px 90px 28px' : 'minmax(0,1fr) 140px 100px 28px');
+  const GR = par === 'a' ? '110px minmax(0,1fr) 110px' : (multi ? 'minmax(0,1fr) minmax(0,.8fr) 180px 90px 28px' : 'minmax(0,1fr) 200px 100px 28px');
   const th = (t, right) => '<span' + (right ? ' style="text-align:right"' : '') + '>' + t + '</span>';
   const head = '<div style="display:grid;grid-template-columns:' + GR + ';gap:12px;font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text3);padding:0 4px 10px;border-bottom:1px solid var(--border)">' + (par === 'a' ? th('ANNÉE') + th('LOYERS REÇUS') + th('TOTAL', 1) : th('MOIS') + (multi ? th('CONTRAT') : '') + th('ORIGINE') + th('LOYER', 1) + th('')) + '</div>';
   const line = 'display:grid;grid-template-columns:' + GR + ';gap:12px;align-items:center;padding:var(--loy-pad,9px) 4px;border-bottom:1px solid var(--border);font-size:12px';
@@ -107763,8 +107781,8 @@ function kyfScpiLoyersRender_(first){
     if(!l.length) return '';
     const several = l.length > 1, open = several && _scpiLoyOpenM === k, noms = uniq(l, 'nom');
     const chev = several ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0' + (open ? ';transform:rotate(180deg)' : '') + '"><path d="M6 9l6 6 6-6"/></svg>' : '';
-    let h = '<div style="' + line + (several ? ';cursor:pointer' : '') + '"' + (several ? clic('kyfScpiLoyersMois(\'' + k + '\')') + ' aria-expanded="' + open + '"' : '') + '><span style="display:flex;align-items:center;gap:8px;color:var(--text2);white-space:nowrap">' + MOIS[i] + '<span style="font-size:10px;color:var(--text3);font-variant-numeric:tabular-nums">' + (several ? nb(l.length) : avFrDate(l[0].d).slice(0, 5)) + '</span>' + chev + '</span>' + (multi ? cNom(noms.length > 1 ? noms.length + ' contrats' : noms[0]) : '') + '<span style="display:flex;gap:4px;flex-wrap:wrap">' + uniq(l, 'src').map(pill).join('') + '</span>' + amt(sum(l)) + (several ? '<span></span>' : kyfScpiLoyersMenu_(l[0])) + '</div>';
-    if(open) h += l.map(r => '<div style="' + line + ';background:var(--bg3)"><span style="color:var(--text2);padding-left:12px;font-variant-numeric:tabular-nums">' + avFrDate(r.d) + '</span>' + (multi ? cNom(r.nom) : '') + '<span>' + pill(r.src) + '</span>' + amt(r.m) + kyfScpiLoyersMenu_(r) + '</div>').join('');
+    let h = '<div style="' + line + (several ? ';cursor:pointer' : '') + '"' + (several ? clic('kyfScpiLoyersMois(\'' + k + '\')') + ' aria-expanded="' + open + '"' : '') + '><span style="display:flex;align-items:center;gap:8px;color:var(--text2);white-space:nowrap">' + MOIS[i] + '<span style="font-size:10px;color:var(--text3);font-variant-numeric:tabular-nums">' + (several ? nb(l.length) : avFrDate(l[0].d).slice(0, 5)) + '</span>' + chev + '</span>' + (multi ? cNom(noms.length > 1 ? noms.length + ' contrats' : noms[0]) : '') + '<span style="display:flex;gap:4px;flex-wrap:wrap">' + uniq(l, 'src').map(pill).join('') + memo(l) + '</span>' + amt(sum(l)) + (several ? '<span></span>' : kyfScpiLoyersMenu_(l[0])) + '</div>';
+    if(open) h += l.map(r => '<div style="' + line + ';background:var(--bg3)"><span style="color:var(--text2);padding-left:12px;font-variant-numeric:tabular-nums">' + avFrDate(r.d) + '</span>' + (multi ? cNom(r.nom) : '') + '<span style="display:flex;gap:4px;flex-wrap:wrap">' + pill(r.src) + memo([r]) + '</span>' + amt(r.m) + kyfScpiLoyersMenu_(r) + '</div>').join('');
     return h;
   }).join('');
   const canAdd = !multi || !!_scpiLoyFilt;
@@ -237838,6 +237856,8 @@ function scpiAvHistoAppliquer(o){
 function scpiAvLoyerAnnuler(ref){
   try{
     var cs = avLoad(), cc = cs.find(function(x){ return String(x.id) === String(ref.cid); }); if(!cc) return false;
+    var r0 = (cc.loyers || []).filter(function(x){ return String(x.id) === String(ref.rid); })[0];
+    if(r0 && !r0.hist && !r0.dest && !ref.re && !ref.montant) ref = { cid:ref.cid, rid:ref.rid, fe:r0.fe, montant:r0.montant };
     var n = (cc.loyers || []).length; cc.loyers = (cc.loyers || []).filter(function(x){ return String(x.id) !== String(ref.rid); });
     if(cc.loyers.length === n) return false;
     if(ref.re) avReinv_(cc.id, ref.pid, ref.parts, ref.montant, -1); else avFeAdjust(cc, cc.id, -ref.montant, ref.fe);
