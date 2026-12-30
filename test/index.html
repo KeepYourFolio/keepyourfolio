@@ -172,6 +172,7 @@ button,[role="button"],a,summary,label,select,input,tr,td,th,.card,.kyf-pl-tile,
       return { id:'rec_demo' + i, label:x[0], amount:x[1], day:x[2], cat:x[3], type:x[4], compteId:null, creditId:null, bienId:null, freq:'mensuel', mois:null, excludeMois:null }; }));
     data['kyf-etranger'] = J([{ id:'etr_demo1', nom:'Compte courant (exemple)', pays:'Suisse', type:'compte', montant:3200, devise:'CHF', date:j0(1, 2), notes:'' },
       { id:'etr_demo2', nom:'Actions (exemple)', pays:'États-Unis', type:'titres', montant:1850, devise:'USD', date:j0(1, 2), notes:'' }]);
+    data['kyf-crowdfunding'] = J([{ id:'cf_demo1', nom:'Résidence (exemple)', plateforme:'Plateforme (exemple)', montant:2000, taux:9, dateSouscription:j0(8, 10), dureeM:24, dateEcheance:j0(-16, 10), statut:'en-cours', montantPercu:0, montantPerdu:0 }]);
     data['kyf-prive-pe'] = J([{ id:'prv_demo1', nom:'Fonds non coté (exemple)', gestionnaire:'Gestionnaire (exemple)', type:'fcpr', statut:'actif', montant:5000, valeur:5600, valeurDate:j0(2, 1), montantPercu:0, dateSouscription:j0(30, 5), dateEcheance:'' }]);
     data['pea-positions'] = J([
       { name:'Amundi MSCI World', ticker:'CW8.PA', isin:'LU1681043599', pru:468.3, qty:42, montant:19668.6, enveloppe:'PEA', color:'#4d9fff' },
@@ -11454,10 +11455,11 @@ html:not([data-theme="light"]) body:not([data-theme="light"]) #sheetsTutoModal .
           style="font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:6px 14px;border-radius:7px;border:1px solid var(--border2);background:var(--btn-secondary-bg);color:var(--text3);cursor:pointer;transition:background .15s,color .15s" onmouseover="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--hov-bg)';this.style.color='var(--text)'}" onmouseout="if(!this.classList.contains('kyf-toggle-active')){this.style.background='var(--btn-secondary-bg)';this.style.color='var(--text3)'}">
           <svg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-1px'><line x1='3' y1='21' x2='21' y2='21'/><line x1='5' y1='21' x2='5' y2='10'/><line x1='19' y1='21' x2='19' y2='10'/><polygon points='12 2 21 9 3 9'/><line x1='9' y1='21' x2='9' y2='10'/><line x1='15' y1='21' x2='15' y2='10'/></svg> PER
         </button>
-        <div id="avCompareBtnWrapper" style="display:none;margin-left:6px">
-          <button onclick="openAVComparateur()" style="font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:6px 14px;border-radius:7px;border:1px solid var(--accent);background:var(--or,#f0b429);color:var(--onor,#000);cursor:pointer;transition:opacity .15s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity=''">
-            <svg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='#000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-1px'><line x1='12' y1='3' x2='12' y2='21'/><path d='M5 7h6l-3 8a3 3 0 0 1-3-8z'/><path d='M19 7h-6l3 8a3 3 0 0 0 3-8z'/><path d='M5 21h14'/></svg> COMPARER <span id="avCompareCount">0</span>/5 contrats sélectionnés
+        <div id="avCompareBtnWrapper" style="display:none;margin-left:6px;position:relative">
+          <button id="avCmpBtn" type="button" aria-haspopup="true" aria-expanded="false" onclick="avCmpMenu()" style="font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:6px 14px;border-radius:7px;border:1px solid var(--accent);background:var(--or,#f0b429);color:var(--onor,#000);cursor:pointer;transition:opacity .15s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity=''">
+            <svg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='#000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-1px'><line x1='12' y1='3' x2='12' y2='21'/><path d='M5 7h6l-3 8a3 3 0 0 1-3-8z'/><path d='M19 7h-6l3 8a3 3 0 0 0 3-8z'/><path d='M5 21h14'/></svg> COMPARER <span id="avCompareCount">0</span>/5 contrats sélectionnés <svg id="avCmpChev" aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-left:6px;transition:transform .15s"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
+          <div id="avCmpMenu" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:50;width:380px;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.45);font-family:'Inter',sans-serif"></div>
         </div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
@@ -13426,6 +13428,33 @@ function renderDivCapitalisants(){
 // ══ FIN DIVIDENDES ════════════════════════════════════════════════
 let _avCompareSelection = new Set();
 
+// Sélection du comparateur : liste dépliée sous le bouton (retrait d'un contrat depuis n'importe quelle page)
+function avCmpMenu(ouvrir){
+  const m=document.getElementById('avCmpMenu'), b=document.getElementById('avCmpBtn'); if(!m||!b) return;
+  if(ouvrir===undefined) ouvrir=m.style.display==='none';
+  m.style.display=ouvrir?'block':'none'; b.setAttribute('aria-expanded',ouvrir?'true':'false');
+  const ch=document.getElementById('avCmpChev'); if(ch) ch.style.transform=ouvrir?'rotate(180deg)':'';
+  if(ouvrir) avCmpListe();
+}
+function avCmpListe(){
+  const m=document.getElementById('avCmpMenu'); if(!m) return;
+  const noms=[..._avCompareSelection], x='<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  const sur='onmouseover="this.style.background=\'var(--hov-bg)\'" onmouseout="this.style.background=\'\'" onfocus="this.style.background=\'var(--hov-bg)\'" onblur="this.style.background=\'\'"';
+  m.innerHTML='<div style="padding:8px 10px;font-size:9px;letter-spacing:.5px;color:var(--text3)">SÉLECTION '+noms.length+'/5</div>'+
+    noms.map(n=>'<button type="button" class="av-cmp-ligne" data-nom="'+escapeHtml(n)+'" title="Retirer de la sélection" onclick="toggleAVCompare(this.dataset.nom)" '+sur+' style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;border:none;border-radius:7px;background:transparent;font-family:inherit;font-size:11px;text-align:left;color:var(--text);cursor:pointer"><span>'+escapeHtml(n)+'</span><span style="color:var(--text3);display:inline-flex">'+x+'</span></button>').join('')+
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4px 4px;border-top:1px solid var(--border);margin-top:4px"><button type="button" class="kyf-mini-btn" onclick="avCmpVider()">TOUT EFFACER</button>'+
+    '<button type="button" onclick="avCmpMenu(false);openAVComparateur()" '+(noms.length<2?'disabled ':'')+'style="font-family:inherit;font-size:10px;font-weight:700;padding:6px 14px;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:'+(noms.length<2?'default;opacity:.45':'pointer')+'">COMPARER</button></div>';
+}
+function avCmpVider(){ [..._avCompareSelection].forEach(n=>toggleAVCompare(n)); }
+document.addEventListener('mousedown',e=>{ const w=document.getElementById('avCompareBtnWrapper'); if(w&&!w.contains(e.target)&&!(e.target.closest&&e.target.closest('#kyfDlgOv'))) avCmpMenu(false); });
+document.addEventListener('keydown',e=>{
+  const m=document.getElementById('avCmpMenu'); if(!m||m.style.display==='none'||!m.offsetParent) return;
+  if(e.key==='Escape'){ avCmpMenu(false); document.getElementById('avCmpBtn').focus(); return; }
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp') return;
+  const l=[...m.querySelectorAll('button:not([disabled])')]; if(!l.length) return; e.preventDefault();
+  let k=l.indexOf(document.activeElement); k=e.key==='ArrowDown'?(k+1)%l.length:(k<=0?l.length-1:k-1); l[k].focus();
+});
+
 function toggleAVCompare(nom){
   if(_avCompareSelection.has(nom)) _avCompareSelection.delete(nom);
   else {
@@ -13437,6 +13466,7 @@ function toggleAVCompare(nom){
   const c = document.getElementById('avCompareCount');
   if(w) w.style.display = n > 0 ? 'block' : 'none';
   if(c) c.textContent  = n;
+  const mn = document.getElementById('avCmpMenu'); if(mn && mn.style.display !== 'none'){ if(n) avCmpListe(); else avCmpMenu(false); }
   document.querySelectorAll('.av-compare-cb').forEach(el=>{
     const sel = _avCompareSelection.has(el.dataset.nom);
     el.classList.toggle('compare-cb-selected', sel);
@@ -13492,17 +13522,17 @@ function openAVComparateur(){
 
   content.innerHTML = `
     <div style="font-size:12px;color:var(--text3);margin:0 0 14px">${selected.length} contrats comparés · le trophée <span style="display:inline-block;vertical-align:-1px">${trophy.replace('margin-left:4px','margin-left:0')}</span> marque la meilleure valeur de chaque critère</div>
-    <table style="width:100%;border-collapse:separate;border-spacing:0;font-size:13px;min-width:${180+selected.length*200}px">
+    <table style="width:100%;border-collapse:separate;border-spacing:0;font-size:13px;min-width:${180+selected.length*140}px">
       <thead><tr>
         <th style="width:24%;padding:12px 14px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--text3);border-bottom:2px solid var(--border)">CRITÈRE</th>
         ${selected.map((c,i)=>`<th style="padding:12px 10px;text-align:center;vertical-align:bottom;border-bottom:2px solid var(--border)">
           <div style="font-weight:700;color:var(--text);font-size:13px;line-height:1.35">${escapeHtml(c.nom)}</div>
-          <div style="margin-top:6px"><span style="display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:.5px;padding:2px 8px;border-radius:20px;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text2)">${c.type==='per'?icoPER+' PER':icoAV+' ASSURANCE VIE'}</span></div>
+          <div style="margin-top:6px"><span style="display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:.5px;padding:2px 8px;border-radius:20px;white-space:nowrap;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text2)">${c.type==='per'?icoPER+' PER':icoAV+' ASSURANCE VIE'}</span></div>
         </th>`).join('')}
       </tr></thead>
       <tbody>${ROWS.map((row,ri)=>`
         <tr style="${ri%2===0?'background:color-mix(in srgb,var(--accent) 7%,transparent)':''}">
-          <td style="padding:13px 14px;font-size:12px;font-weight:600;color:var(--text2);border-bottom:1px solid var(--border);white-space:nowrap">${row.label}</td>
+          <td style="padding:13px 14px;font-size:12px;font-weight:600;color:var(--text2);border-bottom:1px solid var(--border)">${row.label}</td>
           ${selected.map((c,i)=>{
             const isBest = cells[ri] && cells[ri][i];
             const disp = row.fmt(c[row.key], c);
@@ -27333,7 +27363,8 @@ function renderKPIs(lp){
     const athDateEl = document.getElementById('kAthDate');
     if(snaps.length > 0){
       // Même définition que la valorisation live : ETF + crypto + livrets, or, crowdfunding (kyfSnapView) quand le snapshot les contient
-      const _athV = s => kyfSnapView(s, 'all').val || 0;
+      const _athEsp = (()=>{ try{ return localStorage.getItem('kyf-pf-cash') !== 'hors'; }catch(e){ return true; } })();
+      const _athV = s => (kyfSnapView(s, 'all').val || 0) + (_athEsp ? (s.cash || 0) : 0);
       const athSnap = snaps.reduce((best,s) => _athV(s) > _athV(best) ? s : best, snaps[0]);
       const athVal  = _athV(athSnap);
       // Format compact : K / M / Md selon magnitude
@@ -27565,7 +27596,7 @@ function renderKPIs(lp){
 
     // Immo KPI % du patrimoine
     const immoKpiPctEl = document.getElementById('immoKpiPct');
-    if(immoKpiPctEl) immoKpiPctEl.textContent = (window._kyfAllocTotal > 0 ? immoGlobal / window._kyfAllocTotal * 100 : immoSharePct).toFixed(1)+'%';
+    if(immoKpiPctEl) immoKpiPctEl.textContent = (window._kyfAllocTotal > 0 ? (immoGlobal + (()=>{ try{ return kyfCrowdfundingTotal() || 0; }catch(e){ return 0; } })()) / window._kyfAllocTotal * 100 : immoSharePct).toFixed(1)+'%';
 
     // ETF card
     const etfVal  = document.getElementById('assetEtfVal');
@@ -38475,7 +38506,7 @@ function kyfPfCashToggle(ev){
 function kyfPfCashPick(v){
   _pfCash = v === 'hors' ? 'hors' : 'tot';
   try{ localStorage.setItem('kyf-pf-cash', _pfCash); }catch(e){}
-  kyfPfCashClose(); renderPfFullChart();
+  kyfPfCashClose(); renderPfFullChart(); try{ renderKPIs(window._lp || {}); }catch(e){}
 }
 // ── Espèces du passé : estimation d'après le journal ──────────────────────────────────────────
 // Les séances d'avant la version 148 n'ont pas les espèces. On les estime en remontant le temps depuis un point connu :
@@ -52257,7 +52288,7 @@ function renderAllocDonut(lp){
   const patrimoine = CLASSES.reduce((s,c)=>s+c.val, 0);
   if(patrimoine === 0) return;
   window._kyfAllocTotal = patrimoine;   // la page Immobilier reprend ce total : même pourcentage partout
-  try{ const pi = document.getElementById('immoKpiPct'); if(pi) pi.textContent = (getImmoTotal()/patrimoine*100).toFixed(1)+'%'; }catch(e){}
+  try{ const pi = document.getElementById('immoKpiPct'); if(pi) pi.textContent = ((getImmoTotal()+(()=>{ try{ return kyfCrowdfundingTotal() || 0; }catch(e){ return 0; } })())/patrimoine*100).toFixed(1)+'%'; }catch(e){}
 
   // Donut - seulement les classes avec valeur > 0
   const active = CLASSES.filter(c=>c.val > 0);
@@ -107202,17 +107233,17 @@ function openComparateur(){
   const icoImmo = "<svg width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-1px'><path d='M3 21h18'/><path d='M5 21V7l7-4 7 4v14'/><path d='M9 21v-6h6v6'/></svg>";
   content.innerHTML = `
     <div style="font-size:12px;color:var(--text3);margin:0 0 14px">${selected.length} SCPI comparées · le trophée <span style="display:inline-block;vertical-align:-1px">${trophy.replace('margin-left:4px','margin-left:0')}</span> marque la meilleure valeur de chaque critère</div>
-    <table style="width:100%;border-collapse:separate;border-spacing:0;font-size:13px;min-width:${180+selected.length*200}px">
+    <table style="width:100%;border-collapse:separate;border-spacing:0;font-size:13px;min-width:${180+selected.length*140}px">
       <thead><tr>
         <th style="width:24%;padding:12px 14px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--text3);border-bottom:2px solid var(--border)">CRITÈRE</th>
         ${selected.map(s=>`<th style="padding:12px 10px;text-align:center;vertical-align:bottom;border-bottom:2px solid var(--border)">
           <div style="font-weight:700;color:var(--text);font-size:13px;line-height:1.35">${escapeHtml(s.nom)}</div>
-          <div style="margin-top:6px"><a href="${escapeHtml(kyfSafeHref(s.url))}" target="_blank" rel="noopener noreferrer" class="scpi-source-link" style="display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:.5px;padding:2px 8px;border-radius:20px;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text2);text-decoration:none">${icoImmo} portail-scpi.fr ↗</a></div>
+          <div style="margin-top:6px"><a href="${escapeHtml(kyfSafeHref(s.url))}" target="_blank" rel="noopener noreferrer" class="scpi-source-link" style="display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:.5px;padding:2px 8px;border-radius:20px;white-space:nowrap;background:var(--btn-secondary-bg);border:1px solid var(--border2);color:var(--text2);text-decoration:none">${icoImmo} portail-scpi.fr ↗</a></div>
         </th>`).join('')}
       </tr></thead>
       <tbody>${ROWS.map((row,ri)=>`
         <tr style="${ri%2===0?'background:color-mix(in srgb,var(--accent) 7%,transparent)':''}">
-          <td style="padding:13px 14px;font-size:12px;font-weight:600;color:var(--text2);border-bottom:1px solid var(--border);white-space:nowrap">${row.label}</td>
+          <td style="padding:13px 14px;font-size:12px;font-weight:600;color:var(--text2);border-bottom:1px solid var(--border)">${row.label}</td>
           ${selected.map((s,i)=>{
             const isBest = cells[ri] && cells[ri][i];
             const disp = row.fmt(s[row.key], s);
@@ -113326,7 +113357,9 @@ function renderImmo(){
   // TRA-011 / IMM-011 : même patrimoine global que le tableau de bord (ETF + crypto + AV + immobilier + crowdfunding + livrets + or), posé par renderKPIs.
   // Avant : immobilier + AV seulement (les variables ETF / crypto n'étaient jamais renseignées) : ~98 % au lieu de ~90 %. Pas encore calculé : « - % », jamais un pourcentage fabriqué.
   const patrimoineGlobal = (() => { try { return window._kyfAllocTotal > 0 ? window._kyfAllocTotal : (window._kyfTotalGlobal > 0 ? window._kyfTotalGlobal : 0); } catch(e){ return 0; } })();
-  const pctPatrimoine = patrimoineGlobal>0 ? (getImmoTotal()/patrimoineGlobal*100).toFixed(1) : '-';
+  const cfPart = (()=>{ try{ return kyfCrowdfundingTotal() || 0; }catch(e){ return 0; } })();
+  const pctPatrimoine = patrimoineGlobal>0 ? ((getImmoTotal()+cfPart)/patrimoineGlobal*100).toFixed(1) : '-';
+  { const sub = document.querySelector('#immoKpiPct + .kpi-sub'); if(sub) sub.textContent = cfPart > 0 ? 'Crowdfunding compris' : 'Du patrimoine global'; }
   const el=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
   el('immoKpiValeur',    parcTotal>0?fmt(parcTotal,0)+' €':'- €');
   el('immoKpiCRD',       totalCRD>0?fmt(totalCRD,0)+' €':'- €');
