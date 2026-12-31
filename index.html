@@ -28618,7 +28618,8 @@ function dcaAddPlansOfType(){ return _dcaPlans.filter(p => _dcaType === 'crypto'
 function kyfDcaSourceRender(){
   const wrap = document.getElementById('dcaSourceWrap'); if(!wrap) return;
   const hid = document.getElementById('dcaPlanSource');
-  let lv = []; try{ lv = livLoad().filter(c => c && c.id); }catch(e){}
+  const choisi = document.getElementById('dcaPlanSource')?.value || '';
+  let lv = []; try{ lv = livLoad().filter(c => c && c.id && kyfPeutPayer(c, choisi)); }catch(e){}
   const tk = document.getElementById('dcaActifEtf')?.value || '';
   const line = tk ? ETF.find(e => e.ticker === tk && !e.contratId) : null;
   const isCry = _dcaType === 'crypto';   // 2.8.9.13 : une crypto peut aussi être payée par un livret
@@ -75523,11 +75524,14 @@ function transTickerSugKey(e){
   else if(e.key === 'Tab'){ transTickerSugClose(); }
 }
 
-// ── Achat payé depuis un livret : choix de la source (espèces de l'enveloppe, ou un livret) ──
+// ── Achat payé depuis un compte : choix de la source (espèces de l'enveloppe, ou un compte) ──
+// Les livrets réglementés ne paient pas un achat ; une source déjà enregistrée sur l'un d'eux reste affichée.
+function kyfPeutPayer(c, choisi){ return !['Livret A','LDDS','LEP','PEL','CEL'].includes(c.type) || String(c.id) === choisi; }
 function kyfTransSourceRender(){
   const wrap = document.getElementById('transSourceWrap'); if(!wrap) return;
   const env = document.getElementById('transInputEnv')?.value || 'PEA';
-  let lv = []; try{ lv = livLoad().filter(c => c && c.id); }catch(e){}
+  const choisi = document.getElementById('transInputSource')?.value || '';
+  let lv = []; try{ lv = livLoad().filter(c => c && c.id && kyfPeutPayer(c, choisi)); }catch(e){}
   const hid = document.getElementById('transInputSource');
   const show = _transType === 'achat' && (env === 'PEA' || env === 'CTO') && lv.length > 0;
   wrap.style.display = show ? 'block' : 'none';
@@ -76609,7 +76613,7 @@ const GUIDE_PAGES = [
       </div>
       <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-top:14px">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px">Payer un achat depuis un livret</div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.9">Pour un achat ETF/Actions en PEA ou CTO, le choix <strong style="color:var(--text)">« Prélever sur »</strong> propose les espèces de l'enveloppe ou l'un de vos livrets (par exemple le compte espèces d'un courtier comme Trade Republic). Avec un livret, son solde baisse du montant de l'achat, frais compris, et une ligne « Achat ... » apparaît dans son journal.</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9">Pour un achat ETF/Actions en PEA ou CTO, le choix <strong style="color:var(--text)">« Prélever sur »</strong> propose les espèces de l'enveloppe ou l'un de vos comptes (par exemple le compte espèces d'un courtier comme Trade Republic). Les Livret A, LDDS, LEP, PEL et CEL ne sont pas proposés. Avec un compte, son solde baisse du montant de l'achat, frais compris, et une ligne « Achat ... » apparaît dans son journal.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">Si le solde du livret ne couvre pas l'achat, Keep Your Folio refuse l'enregistrement. Supprimer ou annuler l'achat rend la somme au livret.</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;margin-top:8px">Le même choix existe pour un <strong style="color:var(--text)">plan DCA</strong> ETF/Actions : le livret est débité quand vous confirmez le cours réellement payé, la liste des plans indique « prélevé sur ... », et si le solde est insuffisant l'échéance reste en attente. Les plans Crypto, Assurance Vie et PER ne sont pas concernés.</div>
       </div>
