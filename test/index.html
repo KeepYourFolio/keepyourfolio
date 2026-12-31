@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.53.3.04
+  @version     : Beta 2.53.3.07
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -6200,7 +6200,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.53.3.04</div>
+  <div class="kl-ver">Beta 2.53.3.07</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -9216,7 +9216,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.53.3.04</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.53.3.07</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -236775,7 +236775,7 @@ async function valider(pi, oi, opt){
   var pre = !vide, pme = o.enveloppe === 'PEA-PME' && o.type !== 'versement' && o.type !== 'retrait', cptKo = compteManquant(o), nettoie = function(){};
   var q0 = Number(o.qty) || 0, p0 = Number(o.prix) || 0, cible = o.enveloppe;
   // Achat PEA / CTO : avertir (sans bloquer) si les espèces ne couvrent pas l'achat ; KYF ne débite jamais sous zéro
-  if(o.type === 'achat' && pre && !hors(o) && (o.enveloppe === 'PEA' || o.enveloppe === 'CTO')){
+  if(o.type === 'achat' && !o.deja && pre && !hors(o) && (o.enveloppe === 'PEA' || o.enveloppe === 'CTO')){
     var net = (o.montant_c + (o.frais_c || 0)) / 100, dispo = 0;
     try{ dispo = kyfCashCur(o.enveloppe, { enveloppe: o.enveloppe, compte: cptKo ? '' : (o.enveloppe === 'PEA' ? (kyfMobPeaCpt(o, false) || 'p1') : (o.compte_id || '')) }); }catch(e){}
     var livLie = 0;   // espèces placées sur le livret lié du PEA / CTO (ex. Trade Republic) : elles comptent comme espèces, comme dans la fenêtre Cash
@@ -236831,6 +236831,7 @@ async function valider(pi, oi, opt){
     if(cptKo){ var avc = nettoie; var gc = garde('modalAddTransaction', function(){ return true; }, 'Compte introuvable dans Keep Your Folio : choisissez-le avant de valider.'); nettoie = function(){ avc(); gc(); }; }
     if(pre && cible === 'CTO' && o.compte_id && !cptKo){ try{ if(kyfCtoComptes().some(function(c){ return String(c.id) === String(o.compte_id); })){ window._transCpt = o.compte_id; kyfTransCptRender(); } }catch(e){} }
     if(pre && cible === 'PEA' && kyfMobPeaOn(o)){ try{ window._transCpt = kyfMobPeaCpt(o, true); kyfTransCptRender(); }catch(e){} }   // plusieurs PEA : le PEA de l'opération
+    if(o.type === 'achat' && o.deja){ window._kyfSansCash = true; var avD = nettoie; nettoie = function(){ avD(); window._kyfSansCash = false; }; }   // déjà détenu : les espèces ne sont pas touchées
     surveiller('modalAddTransaction', function(){
       var nv = etfTransLoad().filter(function(t){ return !avant[t.id] && t.type === o.type; });
       return nv.length ? nv[nv.length - 1] : null;
@@ -237115,7 +237116,7 @@ function popRendu(){
   var lg = function(c){ return el('div', 'flex:1;height:2px;margin-top:14px;background:' + c); };
   var pcIc = E.s === 'ok' ? ok : E.s === 'busy' ? SVG('<path d="M12 3a9 9 0 1 0 9 9"/>', 13).replace('<svg ', '<svg class="kyf-spin" ') : E.s === 'warn' ? SVG('<path d="M12 6v8M12 18h.01"/>', 13) : SVG('<path d="M6 6l12 12M18 6L6 18"/>', 12);
   st.appendChild(etape(vert, 'Téléphone', 'saisie envoyée', ok)); st.appendChild(lg(vert));
-  st.appendChild(shOk() ? etape(vert, 'Classeur', 'Google', ok) : etape(vert, 'Réception', 'fichier ou QR', ok));   // 2.16.1.29 : sans Google, on n'affiche plus « Classeur Google »
+  st.appendChild(shOk() ? etape(vert, 'Classeur', 'Google', ok) : etape(vert, 'Réception', 'fichier ou texte', ok));   // 2.16.1.29 : sans Google, on n'affiche plus « Classeur Google »
    st.appendChild(lg(col));
   st.appendChild(etape(col, 'Ce PC', E.s === 'ok' ? 'à jour' : E.s === 'busy' ? 'en cours' : E.s === 'warn' ? 'à valider' : 'erreur', pcIc));
   p.appendChild(st);
@@ -237970,7 +237971,7 @@ function friseEtapes(q){
   var anyAtt = false, need4 = false;
   q.paquets.forEach(function(pq){ var r = pq.ops.filter(function(x){ return x.etat === 'attente'; }).length; if(r > 0) anyAtt = true; else if(pq.ops.length && !pq.confirme) need4 = true; });
   var st = !q.paquets.length ? [1, 0, 0, 0] : anyAtt ? [2, 2, 1, 0] : need4 ? [2, 2, 2, 1] : [2, 2, 2, 2];   // 0 à venir, 1 en cours, 2 fait
-  var TX = [['Envoyer', 'Depuis l\u2019appli mobile'], ['Déposer', shOk() ? 'Reçu tout seul par votre classeur Google' : 'Fichier ou texte glissé ici'], ['Valider', 'Vous contrôlez chaque opération'], ['Confirmer', 'Le téléphone sait que c\u2019est fait']];
+  var TX = [['Envoyer', 'Depuis l\u2019appli mobile'], ['Déposer', shOk() ? 'Reçu tout seul par votre classeur Google' : 'Fichier ou texte de l\u2019envoi'], ['Valider', 'Vous contrôlez chaque opération'], ['Confirmer', 'Le téléphone sait que c\u2019est fait']];
   var box = el('div', 'margin-bottom:14px'), row = el('div', 'display:flex;flex-direction:column');   // 2.16.1.26 : frise à la verticale, plus lisible
   TX.forEach(function(t, i){
     var s2 = st[i], col = s2 === 2 ? '#3ecf8e' : s2 === 1 ? '#f0b429' : 'var(--border2)', dernier = i === TX.length - 1;
@@ -237982,6 +237983,9 @@ function friseEtapes(q){
     c.appendChild(lf); c.appendChild(tx); row.appendChild(c);
   });
   box.appendChild(row);
+  if(!q.paquets.length && !shOk()){   // sans Google : le champ du fichier est à un clic
+    var bf = el('div', 'display:flex;justify-content:flex-end;margin-top:12px'); bf.appendChild(btn('CHOISIR LE FICHIER', 'kyf-ia-pri', function(){ _onglet = 'params'; _pcat = 'main'; rendu(); })); box.appendChild(bf);
+  }
   var cap = anyAtt ? 'Rien n\u2019est enregistré avant votre clic sur VALIDER.' : need4 ? 'Dernière étape : cliquez ENVOYER LA CONFIRMATION sous l\u2019envoi, sinon le téléphone garde ces opérations en attente.' : '';
   if(cap) box.appendChild(el('div', 'margin-top:16px;font-size:12px;color:var(--text2);line-height:1.6', cap));
   return box;
@@ -237989,7 +237993,7 @@ function friseEtapes(q){
 function guideConnexion(){
   var gd = el('div', 'text-align:left;border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:12px');
       gd.appendChild(sect(IC_LIST, 'PREMIÈRE CONNEXION EN 3 ÉTAPES'));
-      [['Installez l’appli sur le téléphone', 'Bouton « Installer mon téléphone » en haut de la fenêtre : rien à télécharger dans une boutique.'], ['Reliez le même compte Google des deux côtés', 'Sur le téléphone et dans Keep Your Folio. Vos données passent par votre propre classeur, jamais par nos serveurs.'], ['Saisissez une opération sur le téléphone', 'Elle arrive ici et s’applique toute seule. Vous pouvez la corriger ou l’annuler.']].forEach(function(e, i){
+      [['Installez l’appli sur le téléphone', 'Bouton bleu « Installer mon téléphone », en bas à gauche : rien à prendre dans une boutique.'], ['Avec ou sans Google', 'Avec : le même compte des deux côtés, par votre propre classeur. Sans : un fichier envoyé par le téléphone, à déposer ici.'], ['Saisissez une opération sur le téléphone', 'Elle arrive ici, seule avec Google, par le fichier sinon. Vous pouvez la corriger ou l’annuler.']].forEach(function(e, i){
         var r = el('div', 'display:flex;gap:12px;align-items:flex-start;margin-bottom:10px');
         r.appendChild(el('span', 'flex-shrink:0;width:22px;height:22px;border-radius:50%;background:var(--or,#f0b429);color:var(--onor,#000);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center', String(i + 1)));
         var tx = el('div', 'min-width:0'); tx.appendChild(el('div', 'font-size:12px;font-weight:700;color:var(--text)', e[0])); tx.appendChild(el('div', 'font-size:11px;color:var(--text2);line-height:1.5;margin-top:2px', e[1])); r.appendChild(tx); gd.appendChild(r);
@@ -238003,7 +238007,7 @@ function noteCode(){
   return n;
 }
 function labelPhrase(){ return el('div', 'font-size:12px;font-weight:700;color:var(--text);margin:12px 0 4px', 'Phrase secrète du téléphone'); }
-function aidePhrase(){ return el('div', 'font-size:11px;color:var(--text2);line-height:1.5;margin-bottom:8px', 'Celle créée avec le coffre de l’appli (12 caractères minimum). Elle sert à ouvrir les envois du téléphone.'); }
+function aidePhrase(){ return el('div', 'font-size:11px;color:var(--text2);line-height:1.5;margin-bottom:8px', 'Sur le téléphone : Réglages, Sécurité, « Afficher ma phrase secrète ».'); }
 // 2.13.0.137 : nom du téléphone envoyé par le mobile (garde le dernier reçu)
 function telPC(n){ n = String(n || '').replace(/[<>"`&]/g, '').trim().slice(0, 30); if(n){ try{ localStorage.setItem('kyf-mobile-tel', n); }catch(e){} } }
 function telNomPC(){ try{ return localStorage.getItem('kyf-mobile-tel') || ''; }catch(e){ return ''; } }
@@ -239564,23 +239568,25 @@ function peeOpPlan(o){
 function peeOpMotif(o){
   if(!(o.montant_c > 0)) return 'Montant invalide.';
   if(parseFloat(o.abondement_c) > 0) return 'Abondement de l\'employeur : à saisir à la main.';
-  var r = peeOpPlan(o); if(!r.length) return 'Plan PEE introuvable dans Keep Your Folio.';
+  var r = peeOpPlan(o); if(!r.length && peeLoad().length) return 'Plan PEE introuvable dans Keep Your Folio.';
   if(r.length > 1) return 'Plusieurs plans PEE portent ce nom : choisissez-le vous-même.';
   return '';
 }
 function peeOpAppliquer(o){
   try{
     var mot = peeOpMotif(o); if(mot) return { err:mot };
-    var d = peeLoad(), p0 = peeOpPlan(o)[0], i = d.findIndex(function(x){ return x.id === p0.id; }), avant = JSON.parse(JSON.stringify(d[i])), m = Math.round(o.montant_c) / 100, p = d[i];
+    var d = peeLoad(), p0 = peeOpPlan(o)[0], cree = !p0;
+    if(cree){ p0 = { id:'pee' + Date.now().toString(36), type:'pee', nom:String(o.nom || 'PEE').slice(0, 80), gestionnaire:'', valeur:0, versements:0, dateOuv:o.date || '', dateDispo:'', note:'' }; d.push(p0); }
+    var i = d.findIndex(function(x){ return x.id === p0.id; }), avant = JSON.parse(JSON.stringify(d[i])), m = Math.round(o.montant_c) / 100, p = d[i];
     p.versements = Math.round(((parseFloat(p.versements) || 0) + m) * 100) / 100;
     if(Array.isArray(p.versList) && p.versList.length) p.versList.push({ date:o.date, montant:m, nature:'Versement (téléphone)' });
     if(!(Array.isArray(p.fonds) && p.fonds.length)) p.valeur = Math.round(((parseFloat(p.valeur) || 0) + m) * 100) / 100;
     peeSave(d); try{ renderPee(); }catch(e){}
-    return { ok:true, ref:{ k:'peeop', id:p.id, avant:avant } };
+    return { ok:true, ref:{ k:'peeop', id:p.id, avant:avant, cree:cree } };
   }catch(e){ return { err:'Erreur : ' + String(e && e.message || e).slice(0, 80) }; }
 }
 function peeOpAnnuler(ref){
-  try{ var d = peeLoad(), i = d.findIndex(function(x){ return x.id === ref.id; }); if(i < 0) return false; d[i] = ref.avant; peeSave(d); try{ renderPee(); }catch(e){} return true; }catch(e){ return false; }
+  try{ var d = peeLoad(), i = d.findIndex(function(x){ return x.id === ref.id; }); if(i < 0) return false; if(ref.cree) d.splice(i, 1); else d[i] = ref.avant; peeSave(d); try{ renderPee(); }catch(e){} return true; }catch(e){ return false; }
 }
 // ── 2.14.2.202 : SCPI en direct ou en SCI saisies sur le téléphone (achat, vente, distribution, nouveau prix de retrait ou taux). Les SCPI rangées dans un contrat AV / PER et la nue-propriété restent à saisir à la main.
 function scpiOpTrouve(o){
