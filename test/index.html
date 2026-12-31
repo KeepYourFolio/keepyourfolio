@@ -8169,7 +8169,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
     <span style="color:var(--red);font-weight:700">Elle ne sera plus affichée.</span>
   </div>
   <div style="background:rgba(255,165,0,0.08);border:1px solid rgba(255,165,0,0.3);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:9px;color:var(--text2);line-height:1.8">
-    <span style="display:inline-flex;align-items:flex-start;gap:4px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <span style="font-weight:700">Évitez le copier-coller</span> - tapez-la à la main dans :</span><br>
+    <span style="display:inline-flex;align-items:flex-start;gap:4px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <span style="font-weight:700">Rangez-la dans un gestionnaire de mots de passe</span> :</span><br>
     <span style="color:var(--text3)"><svg aria-hidden="true" style="vertical-align:-.18em;flex-shrink:0" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2"/><path d="M17 6l3 3"/><path d="M14 9l2 2"/></svg> RoboForm · KeePass · 1Password</span>
   </div>
   <div id="recoveryKeyDisplay" style="background:var(--btn-secondary-bg);border:1px solid var(--border2);
@@ -17719,6 +17719,15 @@ function kyfApresAccueil(fn){
 }
 function kyfBackupNudgeClose(){ document.getElementById('kyfBackupNudge')?.remove(); try{ sessionStorage.setItem('kyf-nudge-off', '1'); }catch(e){} }
 function kyfBackupNudgeNow(){ kyfBackupNudgeClose(); try{ exportConfig({ quick:true }); }catch(e){ kyfQuickToast('Sauvegarde impossible : ' + e.message); } }
+// Une fenêtre est ouverte (voile plein écran) : le rappel de sauvegarde attend qu'elle soit fermée
+function kyfFenetreOuverte_(){
+  return [...document.body.children].some(e => {
+    if(e.id === 'kyfNotifPileVeil' || e.id === 'kyfBackupNudge') return false;
+    const c = getComputedStyle(e);
+    return c.position === 'fixed' && c.display !== 'none' && c.visibility !== 'hidden' && c.pointerEvents !== 'none' && +c.opacity > 0.1 && +c.zIndex >= 1000
+      && e.offsetWidth >= window.innerWidth * 0.98 && e.offsetHeight >= window.innerHeight * 0.9;
+  });
+}
 function kyfBackupNudge(){
   try{
     if(window.__kyfDemo || document.getElementById('kyfBackupNudge')) return;
@@ -17739,6 +17748,9 @@ function kyfBackupNudge(){
       + '<button type="button" class="kyf-toast-undo" id="kyfNudgeNow" onclick="kyfBackupNudgeNow()">Sauvegarder</button>'
       + '<button type="button" class="kyf-toast-close" id="kyfNudgeLater" onclick="kyfBackupNudgeClose()" aria-label="Plus tard"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
     document.body.appendChild(b);
+    const suivre = () => { const d = kyfFenetreOuverte_() ? 'none' : ''; if(b.style.display !== d) b.style.display = d; };
+    suivre();
+    const veille = setInterval(() => { if(!b.isConnected) return clearInterval(veille); suivre(); }, 300);
     requestAnimationFrame(() => b.classList.add('kyf-toast-visible'));
   }catch(e){}
 }
@@ -17812,6 +17824,7 @@ async function decryptAndImport(){
     if(typeof kyfFlagIntradayRestoreIfNew_ === 'function') kyfFlagIntradayRestoreIfNew_();
 
     addLog('infos', `Import sécurisé réussi : ${keys.length} clés restaurées`, 'io', 'lock');
+    try{ localStorage.setItem('kyf-last-backup', payload.meta?.date || new Date().toISOString()); }catch(e){}
     localStorage.setItem('kyf-has-imported', '1');
     try{ localStorage.setItem(WELCOME_KEY, '1'); localStorage.setItem(ONBOARDING_CHOICE_KEY, '1'); }catch(e){}   // 2.16.2.10 : sauvegarde chiffrée restaurée = on saute les étapes d'accueil
     document.getElementById('importSecureForm').style.display = 'none';
@@ -22098,6 +22111,7 @@ function importConfig(input){
       catch(err){ alert(kyfRestoreFailMsg(err)); return; }
 
       addLog('infos', `Import réussi : ${imported} clés restaurées`, 'io', 'ok');
+      try{ localStorage.setItem('kyf-last-backup', raw.meta?.date || new Date().toISOString()); }catch(e){}   // le fichier restauré est une sauvegarde
       localStorage.setItem('kyf-has-imported', '1');
       try{ localStorage.setItem(WELCOME_KEY, '1'); localStorage.setItem(ONBOARDING_CHOICE_KEY, '1'); }catch(e){}   // 2.16.2.10 : sauvegarde restaurée = on saute les étapes d'accueil
       { const _p = document.getElementById('ioPanel'); if(_p && _p.style.display === 'block') toggleIOPanel(); }
@@ -22107,7 +22121,7 @@ function importConfig(input){
       setTimeout(() => location.reload(), 800);
 
     } catch(err){
-      alert('Erreur de lecture : ' + err.message);
+      alert(err instanceof SyntaxError ? 'Fichier illisible : il est abîmé ou ce n\'est pas une sauvegarde Keep Your Folio. Rien n\'a été modifié.' : 'Erreur de lecture : ' + err.message);
     }
   };
   reader.readAsText(file);
