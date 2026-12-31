@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.22.4.03
+  @version     : Beta 2.22.4.04
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -5965,7 +5965,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.22.4.03</div>
+  <div class="kl-ver">Beta 2.22.4.04</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -8974,7 +8974,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.22.4.03</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.22.4.04</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -237072,7 +237072,7 @@ async function maLire(){
     var op = null; if(act !== 'del'){ try{ op = JSON.parse(String(r[4] || '')); }catch(e){ op = null; } }
     var ref = null; try{ ref = r[7] ? JSON.parse(String(r[7])) : null; }catch(e){ ref = null; }
     if(r[8]) telPC(String(r[8]));
-    ev.push({ ligne:i + 1, id:id, act:act, opid:opid, op:op, statut:String(r[6] || ''), ref:ref });
+    ev.push({ ligne:i + 1, id:id, act:act, tel:String(r[8] || ''), sig:op ? maSig(op) : '', opid:opid, op:op, statut:String(r[6] || ''), ref:ref });
   });
   try{ scpiAvLoyersMigreEv_(ev); }catch(e){}
   try{ avArbMigreEv_(ev); }catch(e){}   // 2.16.1.20
@@ -237087,6 +237087,21 @@ function maRef(ev, opid){
   return ref;
 }
 // Contrôle avant application automatique : retourne '' si tout est sûr, sinon le motif qui renvoie l'opération en validation manuelle
+// Même saisie (type, compte, titre, date, quantité, prix, montant) déjà reçue d'un AUTRE téléphone : on demande avant de la compter deux fois
+function maSig(o){ return [o.type, o.enveloppe, o.compte_id || o.compte, o.ticker || o.isin || o.nom, o.date, Number(o.qty) || 0, Number(o.prix) || 0, Number(o.montant_c) || 0].join('|'); }
+function maDoubleTel(evs, i){
+  var e = evs[i], o = e.op; if(!e.tel || !o || !(Number(o.montant_c) > 0 || Number(o.qty) > 0)) return '';
+  var sig = e.sig;
+  for(var j = 0; j < i; j++){
+    var z = evs[j];
+    if(z.act !== 'add' || !z.op || !z.tel || z.tel === e.tel || z.opid === e.opid || !/^appliqué|^en file/.test(z.statut) || z.sig !== sig) continue;
+    if(evs.some(function(y){ return y.act === 'del' && y.opid === z.opid; })) continue;
+    return 'La même saisie a déjà été reçue d’un autre téléphone (' + z.tel.replace(/[<>"'`&]/g, '').slice(0, 30) + '). Validez seulement s’il y a bien eu deux opérations.';
+  }
+  return '';
+}
+// Un doublon possible porte sa raison : sans elle, la file l'appliquerait toute seule au passage suivant
+function maRetenir(id, raison){ var q = queue(); q.paquets.forEach(function(pq){ pq.ops.forEach(function(x){ if(x.op && x.op.id === id && x.etat === 'attente') x.alertes = [raison]; }); }); sv(QK, q); }
 function maMotif(o){
   if(!o || typeof o !== 'object') return 'Opération illisible.';
   var e = checkOp(o, 0); if(e) return e === 'TYPE' ? 'Type d’opération inconnu de cette version de Keep Your Folio.' : e;
@@ -239014,8 +239029,8 @@ async function maAuto(){
         // 2.21.3.03 : le téléphone peut renvoyer la même saisie (réponse de Google perdue) : même numéro d'opération déjà traité et non supprimé depuis, on recopie son statut sans rien réappliquer
         var dj = null; for(var j = 0; j < i; j++){ var z = evs[j]; if(z.opid !== e.opid) continue; if(z.act === 'add' && /^en file|^appliqué/.test(z.statut)) dj = z; else if(z.act === 'del' && z.statut) dj = null; }
         if(dj){ e.statut = dj.statut; e.ref = dj.ref; maFaitSet(e, dj.statut, dj.ref); maj.push({ range: OPS_TAB + '!G' + e.ligne + ':H' + e.ligne, values:[[dj.statut, dj.ref ? JSON.stringify(dj.ref) : '']] }); continue; }
-        var mot = maMotif(e.op);
-        if(mot){ var f = maEnFile(e.op || {}, mot); st = f.ok ? 'en file : ' + mot : 'erreur : ' + (f.err || mot); ref = f.ok ? { k:'file', id:e.opid } : null; if(f.ok) nFile++; }
+        var motM = maMotif(e.op), dbl = motM ? '' : maDoubleTel(evs, i), mot = motM || dbl;
+        if(mot){ var f = maEnFile(e.op || {}, mot); if(dbl && f.ok) maRetenir(e.opid, dbl); st = f.ok ? 'en file : ' + mot : 'erreur : ' + (f.err || mot); ref = f.ok ? { k:'file', id:e.opid } : null; if(f.ok) nFile++; }
         else { var a = await maAppliquer(e.op); if(a.ok){ st = 'appliqué'; ref = a.ref; nOk++; } else { var f2 = maEnFile(e.op, a.err); st = f2.ok ? 'en file : ' + a.err : 'erreur : ' + a.err; ref = f2.ok ? { k:'file', id:e.opid } : null; if(f2.ok) nFile++; } }
       } else if(e.act === 'mod'){
         var wasC = null;
