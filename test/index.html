@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.53.3.00
+  @version     : Beta 2.53.3.01
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -6200,7 +6200,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.53.3.00</div>
+  <div class="kl-ver">Beta 2.53.3.01</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -9216,7 +9216,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.53.3.00</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.53.3.01</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -242051,6 +242051,34 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   document.addEventListener('animationend', demander, true);
   document.addEventListener('transitionend', demander, true);
   demander();
+})();
+</script>
+<script id="kyf-kmm">
+/* 2.53.3.01 : à partir de 100 000, les montants affichés s'écrivent en K et en M (le montant exact reste au survol). Les tableaux et les cases de saisie gardent le montant entier. */
+(function(){
+  var S='[\\u00a0\\u202f ]', N='(\\d{1,3}(?:'+S+'\\d{3})+|\\d{6,})(,\\d+)?';
+  var RE=new RegExp('(^|[^\\d,.])'+N+S+'?(€|\\$|CHF\\b|£)','g'), SEUL=new RegExp('^(\\s*[+−–-]?'+S+'?)'+N+'\\s*$'), FIN=new RegExp('^'+S+'*(,\\d+)?'+S+'*(€|\\$|CHF|£)\\s*$');
+  var HORS='table,input,textarea,select,option,[contenteditable="true"],script,style,code,pre,[data-kyf-exact]';
+  function val(e,c){ return Number(e.replace(/\D/g,'')+(c?c.replace(',','.'):'')); }
+  function court(n,u){ var m=n>=999950, v=m?n/1e6:n/1e3, t=String(Math.round(v*(m?100:10))/(m?100:10)).replace('.',',');
+    if(m) t=t.replace(/\B(?=(\d{3})+(?!\d))(?=[^,]*(,|$))/g,'\u202f'); return t+'\u202f'+(m?'M':'K')+(u==='CHF'?'\u00a0':'')+u; }
+  function exact(el,t){ if(el && !el.title) el.title=t.replace(/\s+/g,' ').trim(); }
+  function noeud(x){
+    var t=x.nodeValue, p=x.parentNode; if(!t || !p || !/\d/.test(t) || (p.closest && p.closest(HORS))) return;
+    var r=t.replace(RE,function(tout,av,e,c,u){ var n=val(e,c); return n<1e5 ? tout : av+court(n,u); });
+    if(r!==t){ exact(p,t); x.nodeValue=r; return; }
+    var m=SEUL.exec(t); if(!m || val(m[2],m[3])<1e5) return;
+    var s=x.nextSibling||p.nextElementSibling, f=s && FIN.exec(s.textContent||''); if(!f) return;
+    exact(x.nextSibling?p:p.parentNode, t+s.textContent); x.nodeValue=m[1]+court(val(m[2],m[3]||f[1]),f[2]); s.textContent='';
+  }
+  function tout(r){ if(r.nodeType===3){ noeud(r); return; } if(r.nodeType!==1) return;
+    var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT), L=[], x; while((x=w.nextNode())) L.push(x); L.forEach(noeud); }
+  function axes(){ if(!window.Chart||!Chart.register) return; Chart.register({ id:'kyfkmm', afterLayout:function(c){ Object.keys(c.scales).forEach(function(k){ var sc=c.scales[k];
+      (sc.ticks||[]).forEach(function(t){ if(typeof t.label==='string') t.label=t.label.replace(RE,function(tout,av,e,cc,u){ var n=val(e,cc); return n<1e5 ? tout : av+court(n,u); }); }); sc._labelItems=null; }); } }); }
+  function go(){ axes(); tout(document.body);
+    new MutationObserver(function(M){ M.forEach(function(m){ if(m.type==='characterData') noeud(m.target); else [].forEach.call(m.addedNodes,tout); }); })
+      .observe(document.body,{childList:true,subtree:true,characterData:true}); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();
 </script>
 </body>
