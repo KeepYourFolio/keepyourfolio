@@ -7576,7 +7576,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
   <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);flex-shrink:0">
     <div>
       <span style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:12px;color:var(--text);letter-spacing:0.5px" id="etfModalTitle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> AJOUTER UN ACTIF</span>
-      <div style="font-size:9px;color:var(--text3);margin-top:3px">Position à ajouter à votre portefeuille</div>
+      <div style="font-size:9px;color:var(--text3);margin-top:3px">Ligne de votre portefeuille</div>
     </div>
     <button type="button" onclick="kyfAddCancel()" class="kyf-modal-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
   </div>
@@ -9476,6 +9476,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
         </div>
       </div>
       <div id="pfInfoPop" role="note" style="display:none;position:absolute;left:16px;top:58px;z-index:998;max-width:340px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-family:'Inter',sans-serif;font-size:11px;line-height:1.55;color:var(--text2)"></div>
+      <div class="ct-note" id="kyfSansCours" role="status" style="display:none;width:fit-content;margin:-6px 0 8px auto;color:var(--accent);font-weight:600"></div>
       <div class="cw s" id="pfFullWrap">
         <canvas id="pfFullChart"></canvas>
         <!-- État vide (nouvel utilisateur) : courbe d'exemple qui se construit, un petit personnage la gravit -->
@@ -24684,6 +24685,8 @@ function showPage(id,tab,fromPopstate){
   // Toujours re-rendre à chaque visite
   if(id==='portfolio') try{renderMensuelBarChart(); renderStatsBlock();}catch(e){}
   if(id==='dashboard' && window._pfAPlusTard && renderedPages.has(id)) try{ renderPfFullChart(); }catch(e){}
+  // Un livret ou un bien ajouté depuis le dernier passage : total et répartition sont recalculés
+  if(id==='dashboard' && renderedPages.has(id)){ try{ renderKPIs(window._lp||{}); }catch(e){} try{ renderDonut(); }catch(e){} try{ renderAllocDonut(window._lp||{}); }catch(e){} }
   if(!renderedPages.has(id)){
     renderedPages.add(id);
     if(id==='dashboard') try{renderPfFullChart(); renderAllocDonut(window._lp||{}); }catch(e){}
@@ -44809,7 +44812,7 @@ function kyfAsk(msg, o){
   if(nl > 0){ q = text.slice(0, nl).trim(); d = text.slice(nl + 1).trim(); }
   else { const m = text.match(/^(.*?\?)\s+(\S[\s\S]*)$/); if(m){ q = m[1]; d = m[2]; } else { const m2 = text.match(/^(.*\.)\s+([^.]*\?)$/); if(m2){ q = m2[2]; d = m2[1]; } } }
   o = o || {};
-  if(o.corbeille){ d = (d ? d + '\n' : '') + 'Vous pourrez la restaurer depuis la corbeille.'; }
+  if(o.corbeille){ d = (d ? d + '\n' : '') + 'Restauration possible depuis la corbeille.'; }
   const danger = o.kind ? o.kind === 'danger' : /^(Supprimer|Vider|TOUT EFFACER|Réinitialiser)|irréversible/i.test(text);
   const ok = o.ok || (/^Supprimer/i.test(text) ? 'Supprimer' : /^Vider/i.test(text) ? 'Vider' : /^TOUT EFFACER/i.test(text) ? 'Tout effacer' : /^Réinitialiser/i.test(text) ? 'Réinitialiser' : /^Désactiver/i.test(text) ? 'Désactiver' : /^Déconnecter/i.test(text) ? 'Déconnecter' : 'Continuer');
   return new Promise(function(res){
@@ -51762,6 +51765,8 @@ function renderAllocDonut(lp){
 
   const patrimoine = CLASSES.reduce((s,c)=>s+c.val, 0);
   if(patrimoine === 0) return;
+  try{ const _n = ETF.filter(e => kyfEtfNoPrice(e, lp||{})).length, _z = document.getElementById('kyfSansCours');
+    if(_z){ _z.textContent = _n + (_n > 1 ? ' lignes sans cours ne sont pas comptées dans le total' : ' ligne sans cours n\'est pas comptée dans le total'); _z.style.display = _n ? '' : 'none'; } }catch(e){}
   window._kyfAllocTotal = patrimoine;   // la page Immobilier reprend ce total : même pourcentage partout
   try{ const pi = document.getElementById('immoKpiPct'); if(pi) pi.textContent = ((getImmoTotal()+(()=>{ try{ return kyfCrowdfundingTotal() || 0; }catch(e){ return 0; } })())/patrimoine*100).toFixed(1)+'%'; }catch(e){}
 
@@ -98579,7 +98584,7 @@ async function activateBeta(){
   <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);flex-shrink:0">
     <div>
       <div style="display:flex;align-items:center"><span style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--text);letter-spacing:1px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> AJOUTER UNE CRYPTO</span></div>
-      <div style="font-size:9px;color:var(--text3);margin-top:3px">Position à ajouter à votre portefeuille crypto</div>
+      <div style="font-size:9px;color:var(--text3);margin-top:3px">Ligne de votre portefeuille crypto</div>
     </div>
     <button type="button" onclick="closeAddCryptoPosition()" class="kyf-modal-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
   </div>
@@ -102055,7 +102060,8 @@ function avOpenRetrait(id){
     const it = document.getElementById('avRetIntro'); if(it){ if(!it.dataset.def) it.dataset.def = it.innerHTML; it.innerHTML = cfg.rachat ? 'Un rachat est de <strong>l\'argent qui sort du contrat</strong>. Keep Your Folio retire le montant des lignes choisies (parts vendues au cours en direct), l\'ajoute au total racheté et garde la date. Keep Your Folio n\'effectue aucun virement et ne calcule aucun impôt.' : it.dataset.def; } }
   document.getElementById('avRetTitre').textContent = '· ' + (c.contratNom || c.assureur || 'Contrat');
   const sel = document.getElementById('avRetMotif');
-  sel.innerHTML = '<option value="">-- Choisir le motif --</option>' + cfg.cas.map((t,i) => '<option value="'+i+'">'+escapeHtml(t)+'</option>').join('');
+  { const l = document.getElementById('avRetMotifLbl'); if(l) l.textContent = cfg.rachat ? 'TYPE DE RACHAT' : 'MOTIF DU DÉBLOCAGE'; }
+  sel.innerHTML = '<option value="">-- Choisir ' + (cfg.rachat ? 'le type' : 'le motif') + ' --</option>' + cfg.cas.map((t,i) => '<option value="'+i+'">'+escapeHtml(t)+'</option>').join('');
   sel.value = '';
   try{ if(typeof kyfPgInit === 'function') kyfPgInit(sel); if(typeof kyfPgLabel === 'function') kyfPgLabel(sel); }catch(e){}
   document.getElementById('avRetMontant').value = '';
@@ -120910,8 +120916,7 @@ function avPortalMenu(menu, anchor){
     document.body.appendChild(menu);
   }
   menu.style.position = 'fixed';
-  menu.style.zIndex = '100000';
-  { let _a = anchor, _z = 0; while(_a && _a !== document.body){ if(_a.style.position === 'fixed'){ const zz = parseInt(_a.style.zIndex, 10); if(zz > _z) _z = zz; } _a = _a.parentElement; } if(_z >= 100000) menu.style.zIndex = String(_z + 20); }   // menu ouvert depuis une fenêtre : il reste au-dessus d'elle
+  menu.style.zIndex = '2147483002';   // devant les bandeaux et notifications du bas
   menu.style.right = 'auto'; menu.style.left = 'auto'; menu.style.bottom = 'auto';
   menu.style.display = 'block';
   menu.style.maxHeight = ''; menu.style.overflowY = '';
@@ -123157,7 +123162,7 @@ function orInlineEdit(id, td, currentVal){
     <div style="font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.5px;margin-bottom:12px">+ NOUVEAU RETRAIT EXCEPTIONNEL</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-bottom:10px">
       <div style="grid-column:span 2">
-        <div style="font-size:9px;color:var(--text3);margin-bottom:4px;letter-spacing:.5px">MOTIF DU DÉBLOCAGE</div>
+        <div style="font-size:9px;color:var(--text3);margin-bottom:4px;letter-spacing:.5px" id="avRetMotifLbl">MOTIF DU DÉBLOCAGE</div>
         <select id="avRetMotif" data-kyf-pg-look="field" onchange="avRetInfo()" style="width:100%;font-size:11px"></select>
       </div>
       <div>
