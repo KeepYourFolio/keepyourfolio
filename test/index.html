@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.53.5.03
+  @version     : Beta 2.53.5.04
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -6200,7 +6200,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.53.5.03</div>
+  <div class="kl-ver">Beta 2.53.5.04</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -9216,7 +9216,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.53.5.03</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.53.5.04</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -239158,8 +239158,42 @@ function cryAnnuler(ref){
   }catch(e){ return false; }
 }
 // Applique une opération avec les formulaires et fonctions de KYF, sans clic. Retourne { ok, ref } ou { err }
+// 2.53.5.04 (page Test) : annuler une saisie d'assurance vie remettait une photo d'avant, et effaçait donc les saisies faites APRÈS elle.
+// Un seul code : on ne retire que ce que la saisie avait ajouté ou enlevé. « ajout » = false pour les valeurs saisies telles quelles (la plus récente gagne).
+function kyfDefaire_(cur, av, ap, ajout){
+  var pareil = function(a, b){ return JSON.stringify(a) === JSON.stringify(b); }, rd = function(v){ return Math.round(v * 1e6) / 1e6; }, q = parseFloat(cur.qty) || 0, pru = cur.pru;
+  var cles = Object.keys(Object.assign({}, av, ap)).filter(function(k){ return !pareil(av[k], ap[k]); });
+  cles.forEach(function(k){
+    if(k === 'pru') return;
+    if(pareil(cur[k], ap[k])){ if(av[k] === undefined) delete cur[k]; else cur[k] = JSON.parse(JSON.stringify(av[k])); }
+    else if(ajout && typeof cur[k] === 'number' && typeof ap[k] === 'number') cur[k] = Math.max(0, rd(cur[k] + (Number(av[k]) || 0) - ap[k]));
+  });
+  if(cles.indexOf('pru') < 0) return;
+  if(pareil(pru, ap.pru) && pareil(q, Number(ap.qty) || 0)){ cur.pru = av.pru; return; }   // rien depuis : on retrouve exactement l'état d'avant
+  var nq = parseFloat(cur.qty) || 0, cout = q * (Number(pru) || 0) - ((Number(ap.qty) || 0) * (Number(ap.pru) || 0) - (Number(av.qty) || 0) * (Number(av.pru) || 0));
+  if(nq > 1e-9 && cout > 0) cur.pru = Math.round(cout / nq * 1e4) / 1e4;
+}
+function kyfLigneAv_(cid, pid){ return avPosLoad(cid).filter(function(z){ return z.id === pid; })[0] || null; }
+// note l'état juste après la saisie, dans sa trace d'annulation
+function kyfRefApres_(ref){
+  if(!ref) return;
+  var copie = function(x){ return JSON.parse(JSON.stringify(x)); }, change = function(av, ap){ var o = {a:{}, b:{}}; Object.keys(Object.assign({}, av, ap)).forEach(function(k){ if(JSON.stringify(av[k]) !== JSON.stringify(ap[k])){ o.a[k] = av[k]; o.b[k] = ap[k]; } }); return o; };
+  if(ref.k === 'avpos' || ref.k === 'avlval'){ var p = kyfLigneAv_(ref.cid, ref.pid); if(p){ ref.q1 = p.qty; ref.pru1 = p.pru; ref.v1 = p.valeur; } }
+  else if(ref.k === 'avposnew' || ref.k === 'avlnew'){ var n = kyfLigneAv_(ref.cid, ref.pid); if(n) ref.ap = copie(n); }
+  else if(ref.k === 'avval' && ref.c){ var v = avLoad().filter(function(x){ return x.id === ref.cid; })[0]; if(v) ref.d = copie({ c:change(ref.c, v) }); }
+  else if(ref.k === 'avrach' && ref.c && ref.pos){
+    var c = avLoad().filter(function(x){ return x.id === ref.cid; })[0], pos = avPosLoad(ref.cid); if(!c) return;
+    var ids = {}; ref.pos.concat(pos).forEach(function(z){ ids[z.id] = 1; });
+    var d = { c:change(ref.c, c), p:{} };
+    Object.keys(ids).forEach(function(id){
+      var a = ref.pos.filter(function(z){ return String(z.id) === id; })[0], b = pos.filter(function(z){ return String(z.id) === id; })[0];
+      if(a && b){ if(JSON.stringify(a) !== JSON.stringify(b)) d.p[id] = change(a, b); } else d.p[id] = { a:a || null, b:b || null };
+    });
+    ref.d = copie(d);
+  }
+}
 var _maApp = 0;
-async function maAppliquer(o){ _maApp++; try{ return await maAppliquerRaw(o); } finally{ _maApp--; } }
+async function maAppliquer(o){ _maApp++; try{ var res = await maAppliquerRaw(o); try{ kyfRefApres_(res && res.ref); }catch(e){} return res; } finally{ _maApp--; } }
 // 2.16.0.127 : achat d'un plan DCA validé sur le téléphone (o.dca) : même écriture que l'enregistrement automatique (ligne dans « Historique DCA », transaction marquée DCA), pour que la page DCA et l'historique le montrent. Rien en double si l'échéance est déjà enregistrée.
 function maCorrOf(ref){ try{ if(ref && ref.k === 'trans' && ref.dh){ var l = _dcaHistory.find(function(h){ return h && h.id === ref.dh; }); return (l && l.modif) ? l : null; } }catch(e){} return null; }
 function maCorrApres(ref, wasC){
@@ -239318,7 +239352,9 @@ function avLigneAchatAppliquer(o){
 function avLigneAchatAnnuler(ref){
   try{
     var pos = avPosLoad(ref.cid), p = pos.filter(function(z){ return z.id === ref.pid; })[0]; if(!p) return false;
-    p.qty = ref.q0; p.pru = ref.pru0; p.valeur = ref.v0; avPosSave(ref.cid, pos);
+    if(ref.q1 === undefined){ p.qty = ref.q0; p.pru = ref.pru0; p.valeur = ref.v0; }   // trace d'une ancienne version
+    else kyfDefaire_(p, { qty:ref.q0, pru:ref.pru0, valeur:ref.v0 }, { qty:ref.q1, pru:ref.pru1, valeur:ref.v1 }, true);
+    avPosSave(ref.cid, pos);
     try{ renderAV(); }catch(e){}
     return true;
   }catch(e){ return false; }
@@ -239462,7 +239498,7 @@ function avValeurAppliquer(o){
   }catch(e){ return { err:'Erreur : ' + String(e && e.message || e).slice(0, 80) }; }
 }
 function avValeurAnnuler(ref){
-  try{ var cs = avLoad(), ci = cs.findIndex(function(x){ return x.id === ref.cid; }); if(ci < 0) return false; cs[ci] = ref.c; avSave(cs); try{ renderAV(); }catch(e){} try{ renderKPIs(); }catch(e){} return true; }catch(e){ return false; }
+  try{ var cs = avLoad(), ci = cs.findIndex(function(x){ return x.id === ref.cid; }); if(ci < 0) return false; if(ref.d) kyfDefaire_(cs[ci], ref.d.c.a, ref.d.c.b, false); else cs[ci] = ref.c; avSave(cs); try{ renderAV(); }catch(e){} try{ renderKPIs(); }catch(e){} return true; }catch(e){ return false; }
 }
 // ── 2.14.2.202 : rachat sur un contrat AV / PER saisi sur le téléphone. Appliqué seul uniquement quand la ligne rachetée est précisée et ne dépend pas d'un cours en bourse (fonds en euros, SCPI, fonds non coté...) :
 // sa valeur baisse du montant (et ses parts au prorata), et le total racheté du contrat monte. Une ligne cotée, ou un rachat sans ligne, reste à traiter (il faudrait connaître le nombre de parts vendues).
@@ -239505,7 +239541,21 @@ function avRachatAppliquer(o){
 function avRachatAnnuler(ref){
   try{
     var cs = avLoad(), ci = cs.findIndex(function(x){ return x.id === ref.cid; }); if(ci < 0) return false;
-    cs[ci] = ref.c; avSave(cs); avPosSave(ref.cid, ref.pos);
+    if(!ref.d){ cs[ci] = ref.c; avSave(cs); avPosSave(ref.cid, ref.pos); }   // trace d'une ancienne version
+    else {
+      kyfDefaire_(cs[ci], ref.d.c.a, ref.d.c.b, true); avSave(cs);
+      var pos = avPosLoad(ref.cid);
+      Object.keys(ref.d.p).forEach(function(id){
+        var x = ref.d.p[id], i = pos.findIndex(function(z){ return String(z.id) === id; });
+        if(x.b === null){ if(i < 0 && x.a) pos.push(x.a); }
+        else if(x.a === null){   // ligne créée par cette saisie
+          if(i < 0) return;
+          if(JSON.stringify(pos[i]) === JSON.stringify(x.b)) pos.splice(i, 1); else kyfDefaire_(pos[i], { qty:0, pru:0, valeur:0 }, { qty:x.b.qty, pru:x.b.pru, valeur:x.b.valeur }, true);
+        }
+        else if(i >= 0) kyfDefaire_(pos[i], x.a, x.b, true);
+      });
+      avPosSave(ref.cid, pos);
+    }
     if(ref.tel){ try{ localStorage.setItem(AV_ARB_KEY, JSON.stringify(avArbLoadAll().filter(function(e){ return !(e && e.tel === ref.tel); }))); }catch(e){} }   // 2.16.1.20 : l'annulation retire aussi la ligne de l'historique
     try{ renderAV(); }catch(e){}
     return true;
@@ -240139,6 +240189,7 @@ function avLigneValeurAppliquer(o){
 function avLigneValeurAnnuler(ref){
   try{
     var pos = avPosLoad(ref.cid), p = pos.filter(function(z){ return z.id === ref.pid; })[0]; if(!p) return false;
+    if(ref.v1 !== undefined && p.valeur !== ref.v1) return true;   // une valeur plus récente a été saisie depuis : elle reste
     if(ref.v0 === undefined) delete p.valeur; else p.valeur = ref.v0;
     avPosSave(ref.cid, pos); try{ renderAV(); }catch(e){}
     return true;
@@ -240176,8 +240227,12 @@ function avLigneCreationAppliquer(o){
 }
 function avLigneCreationAnnuler(ref){
   try{
-    var pos = avPosLoad(ref.cid), n = pos.length;
-    pos = pos.filter(function(z){ return z.id !== ref.pid; }); if(pos.length === n) return false;
+    var pos = avPosLoad(ref.cid);
+    var L = pos.filter(function(z){ return z.id === ref.pid; })[0];
+    if(L && ref.ap && (L.qty !== ref.ap.qty || L.valeur !== ref.ap.valeur) && (parseFloat(L.qty) || 0) > (parseFloat(ref.ap.qty) || 0) + 1e-9)
+      kyfDefaire_(L, { qty:0, pru:0, valeur:0 }, { qty:ref.ap.qty, pru:ref.ap.pru, valeur:ref.ap.valeur }, true);   // des parts ont été achetées depuis : la ligne reste avec elles
+    else pos = pos.filter(function(z){ return z.id !== ref.pid; });
+    if(!L) return false;
     avPosSave(ref.cid, pos);
     try{ renderAV(); }catch(e){}
     return true;
