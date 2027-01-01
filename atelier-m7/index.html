@@ -1878,7 +1878,7 @@ document.addEventListener("click",function(e){try{var t=e.target&&e.target.close
 var KBT=0,_kv=null;try{_kv=navigator.vibrate?navigator.vibrate.bind(navigator):null;if(_kv)navigator.vibrate=function(p){return Date.now()-KBT<350?false:_kv(p)}}catch(e){}
 function kBackTick(){if(Date.now()-KBT<350)return;try{if(_kv)_kv(5)}catch(e){}KBT=Date.now()}
 document.addEventListener("click",function(e){try{if(e.target&&e.target.closest&&e.target.closest("#bk,button.bk"))kBackTick()}catch(x){}},true);
-var VER="3.117.4.41", K={ops:"kyfm-ops",phrase:"kyfm-phrase",tick:"kyfm-tickers",last:"kyfm-last",frais:"kyfm-frais",fam:"kyfm-fam",pour:"kyfm-pour",theme:"kyfm-theme",rec:"kyfm-rec",base:"kyfm-base",lastc:"kyfm-lastc",cpt:"kyfm-comptes",delay:"kyfm-delay",voice:"kyfm-voice",noms:"kyfm-noms",act:"kyfm-actifs",sent:"kyfm-envois",famon:"kyfm-famon"};
+var VER="3.117.4.43", K={ops:"kyfm-ops",phrase:"kyfm-phrase",tick:"kyfm-tickers",last:"kyfm-last",frais:"kyfm-frais",fam:"kyfm-fam",pour:"kyfm-pour",theme:"kyfm-theme",rec:"kyfm-rec",base:"kyfm-base",lastc:"kyfm-lastc",cpt:"kyfm-comptes",delay:"kyfm-delay",voice:"kyfm-voice",noms:"kyfm-noms",act:"kyfm-actifs",sent:"kyfm-envois",famon:"kyfm-famon"};
 var TYPES=[["ligne_suppr","Suppression de ligne"],["position_corr","Correction de position"],["plan_prog","Plan progressif"],["ticker_chg","Changement de cotation"],["groupe_projet","Projet"],["perecol_fonds","Fonds PERECOL"],["alerte_seuils","Seuils d’alerte"],["alerte_cible","Objectif de prix"],["achat","Acheter"],["vente","Vendre"],["dividende","Dividende"],["versement","Versement"],["retrait","Retrait"],["crypto_achat","Achat crypto"],["crypto_vente","Vente crypto"],["livret_depot","Dépôt livret"],["livret_retrait","Retrait livret"],["livret_virement","Virement entre livrets"],["arbitrage","Arbitrage"],["frais_av","Frais AV"],["av_versement","Versement AV ou PER"],["av_programme","Versement programmé"],["av_rachat","Rachat"],["av_valeur","Valeur du contrat"],["av_dividende","Dividende reçu"],["av_ligne_valeur","Valeur d’une ligne"],["av_ligne_creation","Nouvelle ligne ETF, action, SCPI"],["av_ligne_achat","Achat sur une ligne"],["av_ligne_nouvelle","Nouvelle ligne manuelle"],["livret_interets","Intérêts livret"],["actif_nouveau","Nouvel actif"],["renommage","Renommage"],["livret_taux","Taux du livret"],["fe_releve","Relevé du fonds en euros"],["livret_precaution","Épargne de précaution"],["actif_valeur","Valeur d’un actif"],["etranger_nouveau","Avoir à l’étranger"],["etranger_valeur","Valeur d’un avoir à l’étranger"],["crypto_swap","Swap crypto"],["crypto_transfert","Transfert crypto"],["crypto_frais","Frais crypto"],["immo_valeur","Valeur d’un bien"],["immo_loyer","Loyer d’un bien"],["or_achat","Achat d’or ou de métal"],["or_vente","Vente d’or ou de métal"],["crowd_projet","Nouveau projet"],["crowd_maj","Mise à jour d’un projet"],["cf_especes","Espèces de la plateforme"],["pe_placement","Nouveau placement"],["pe_maj","Mise à jour d’un placement"],["scpi_achat","Achat de parts de SCPI"],["scpi_vente","Vente de parts de SCPI"],["scpi_dividende","Dividende de SCPI"],["scpi_dividende_histo","Dividende de SCPI (historique)"],["scpi_maj","Mise à jour d’une SCPI"],["flux_recurrent","Flux récurrent"],["pee_versement","Versement PEE"],["pee_retrait","Retrait PEE"],["dca_plan","Plan DCA"],["cash_maj","Solde de liquidités"],["livret_dca","Versement programmé livret"],["solde_corr","Corriger le solde"],["plp_new","Nouveau placement privé"],["plp_op","Opération d’un placement privé"],["plp_opmod","Opération modifiée (placement privé)"],["plp_opdel","Opération supprimée (placement privé)"],["plp_set","Réglages d’un placement privé"]];
 var CRP=[["BTC","Bitcoin"],["ETH","Ethereum"],["SOL","Solana"],["USDC","USD Coin"],["USDT","Tether"],["DAI","Dai"],["EURC","Euro Coin"],["BNB","BNB"],["XRP","XRP"],["ADA","Cardano"],["DOGE","Dogecoin"],["LINK","Chainlink"],["DOT","Polkadot"],["AVAX","Avalanche"],["LTC","Litecoin"],["TRX","Tron"],["XLM","Stellar"],["ATOM","Cosmos"],["UNI","Uniswap"],["NEAR","Near"],["SHIB","Shiba Inu"],["XMR","Monero"]].map(function(a){return{ticker:a[0],isin:"",nom:a[1]}});
 var AVEC_TITRE=["achat","vente","dividende","crypto_achat","crypto_vente"];
@@ -2374,11 +2374,12 @@ function kvSpd(){try{var v=localStorage.getItem("kyfm-kvs");return v==="lent"||v
 function kvDur(){var v=kvSpd();return v==="lent"?10:v==="rapide"?4.5:7}
 
 function kvHide(){clearTimeout(KV_T);var e=document.getElementById("kvd");if(e){e.remove();try{ntfNext()}catch(_){}}}
-function kvLg(tk,nom,k){try{return lg(tk,nom,k)}catch(_){return'<span class="lg"><b>'+esc(String(nom||"?").slice(0,2).toUpperCase())+"</b></span>"}}
+/* jamais de « ? » : fonds en euros = la pièce dorée ; sans nom, pas de pastille (le visuel garde la coche) */
+function kvLg(tk,nom,k){try{if(!tk&&(!nom||nom==="?"))return"";if(k==="titre"&&!tk&&kyfIsFe({nom:nom}))return'<span class="lg kfe" style="display:flex;align-items:center;justify-content:center">'+kyfFeCoin(44).replace("<svg",'<svg style="width:72%;height:72%;flex:none"')+"</span>";return lg(tk,nom,k)}catch(_){return'<span class="lg"><b>'+esc(String(nom||"?").slice(0,2).toUpperCase())+"</b></span>"}}
 function kvSpec(ops){var x=ops[0]||{},t=x.type||"",n=ops.length,cp=x.compte||x.enveloppe||"",E='<span class="kvc">€</span>',fr=x.frais_c?" · frais "+eur(x.frais_c):"",sp={ti:"Opération validée",a:"",b:"",l1:libType(t),l2:"",bg:kvLg("",cp,"compte"),loc:x.st==="local"};
  if(t==="crypto_swap"){sp.ti="Swap validé";sp.a=kvLg(x.nom,x.nom,"crypto");sp.b=kvLg(x.nom2,x.nom2,"crypto");sp.l1=x.qty+" "+x.nom+" → "+x.qty2+" "+x.nom2;sp.l2=(x.valeur_c?eur(x.valeur_c):"")+(x.frais_c?(x.valeur_c?" · ":"")+"frais "+eur(x.frais_c):"");sp.bg=sp.b}
  else if(t==="crypto_achat"||t==="crypto_vente"){var c=kvLg(x.ticker||"",x.nom||x.ticker||"?","crypto"),q=x.qty+" "+(x.nom||x.ticker||""),m=eur(x.montant_c);if(t==="crypto_achat"){sp.ti="Achat validé";sp.a=E;sp.b=c;sp.l1=m+" → "+q}else{sp.ti="Vente validée";sp.a=c;sp.b=E;sp.l1=q+" → "+m}sp.l2=(cp?cp:"")+fr;sp.bg=c;sp.hr=[c]}
- else if(t==="arbitrage"||n>1){sp.ti="Arbitrage validé";var y=ops[n-1];sp.a=kvLg(x.ticker||x.isin||"",x.nom||"?","titre");sp.b=n>1?kvLg(y.ticker||y.isin||"",y.nom||"?","titre"):"";sp.l1=n>1?(x.nom||"…")+" → "+(y.nom||"…"):(x.nom||libType(t));sp.l2=(x.montant_c?eur(x.montant_c):"")+(cp?(x.montant_c?" · ":"")+cp:"")}
+ else if(t==="arbitrage"||n>1){sp.ti="Arbitrage validé";var y=ops[n-1],de=x.source||x.nom||"",va=t==="arbitrage"?(y.destination||(n>1?y.nom:"")||""):(n>1?y.nom||"":""),tit=function(v){return kyfFeTitre({nom:v},v)};sp.a=kvLg(x.source?"":x.ticker||x.isin||"",de,"titre");sp.b=va?kvLg(y.destination?"":y.ticker||y.isin||"",va,"titre"):"";sp.l1=va?(tit(de)||"…")+" → "+tit(va):(tit(de)||libType(t));sp.l2=(x.montant_c?eur(x.montant_c):"")+(cp?(x.montant_c?" · ":"")+cp:"")}
  else{sp.ti=/^(achat|av_ligne_achat|or_achat)$/.test(t)?"Achat validé":/^(vente|or_vente)$/.test(t)?"Vente validée":/versement/.test(t)?"Versement validé":/retrait|rachat/.test(t)?"Retrait validé":t==="dividende"?"Dividende validé":"Opération validée";sp.a=(x.ticker||x.isin)?kvLg(x.ticker||x.isin,x.nom,"titre"):/^scpi/.test(t)?kvLg("",x.nom||"?","scpi"):kvLg("",cp,"compte");sp.l1=libType(t)+(x.nom?" · "+x.nom:"");sp.l2=(x.montant_c?eur(x.montant_c):"")+(cp?(x.montant_c?" · ":"")+cp:"")}
  if(S.d&&S.d.deja&&ops.length===1&&/achat$/.test(t)){sp.ti="Ajouté à votre compte";sp.l1=x.nom||x.ticker||""}
  return sp}
@@ -2754,7 +2755,7 @@ function lvtSheet(ac){if(document.getElementById("lvtsh"))return;var cl=comptes(
     if(brut){var OT=ld("kyfm-lvt",{})||{};OT[cl.kyf]={t:tx,l0:cl.lt==null?"":cl.lt,d:dt};sv("kyfm-lvt",OT)}
     if(prCh){var OP=ld("kyfm-lvp",{})||{};OP[cl.kyf]={p:pr,l0:!!cl.pr};sv("kyfm-lvp",OP)}
     S.file=null;f();msg=brut?"Taux enregistré. Envoyé aussi à Keep Your Folio PC.":pr?"Ce livret compte comme épargne de précaution. Envoyé aussi à Keep Your Folio PC.":"Ce livret ne compte plus comme épargne de précaution. Envoyé aussi à Keep Your Folio PC.";msgOk=true;render()}}
-(function(){var st=document.createElement("style");st.textContent="#esps{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:8px 4px 0;font-size:.85rem;color:var(--mut);font-weight:700}#esps b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}html.kp-sm #esps{display:none}";document.head.appendChild(st)})();
+(function(){var st=document.createElement("style");st.textContent="#sld{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:8px 4px 0;font-size:.85rem;color:var(--mut);font-weight:700}#sld b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}#sld b.manque{color:var(--err)}.sw2>#sld{grid-column:1/-1;margin:-8px 0 2px}.trbig>#sld{grid-column:1/-1;width:100%;box-sizing:border-box;margin:10px 0 2px}";document.head.appendChild(st)})();
 /* 3.117.3.10 : espèces en haut du compte PEA, PEA-PME, CTO. Espèces du compte, sinon le livret lié (compté dans Livrets) */
 function espLies(ac,L5,GRPK){var CL5=[],EL5=GRPK?null:espLv(ac);if(EL5){var pe5=patSel(EL5.nom);CL5.push({n:EL5.nom,v:pe5?pe5.tV:0,real:1})}if(!EL5&&!GRPK&&L5.length&&L5[0].m.env==="CTO"){var pf5=nkM(String(dnC(ac)||ac).split("·").slice(1).join(" ")||"");if(pf5.length>2)comptes().forEach(function(y){if(y&&y.type==="Livret"&&y.nom&&nkM(y.nom).indexOf(pf5)>-1&&/esp[eè]ces|cash|liquid/i.test(y.nom)){var pl5=patSel(y.nom);if(pl5&&pl5.tV>0)CL5.push({n:y.nom,v:pl5.tV})}})};return CL5}
 function espTete(ac,L5,GRPK){if(GRPK)return null;var c=comptes().filter(function(y){return y.nom===ac})[0],t=(c&&c.type)||(L5.length?L5[0].m.env:"");if(!/^(PEA|PEA-PME|CTO)$/.test(t||""))return null;
@@ -8466,10 +8467,38 @@ function detenu(o){try{var T=String(o.ticker||"").toUpperCase(),I9=String(o.isin
 function tropVendu(o,avant){if(!o||o.type!=="vente"||!/^(PEA|PEA-PME|CTO)$/.test(o.enveloppe||""))return"";var h=detenu(o);if(h===null)return"";if(avant&&avant.type==="vente"&&(avant.compte||"")===(o.compte||""))h+=nf(avant.qty);
   if(nf(o.qty)<=h+1e-6)return"";return h>1e-9?"Vente impossible : vous n’en détenez que "+String(Math.round(h*1e6)/1e6).replace(".",",")+" sur ce compte.":"Vente impossible : vous n’en détenez plus sur ce compte."}
 function espDispo(ac,livret){try{var n=0,f=0;patCalc(patLedger()).forEach(function(y){var m=y.m;if(livret?(m.compte!==livret||m.env!=="Livret"):(m.compte!==ac||m.nom!=="Espèces"))return;n+=(m.nom==="Espèces"||m.cost!=null&&!(y.val>0)?m.cost:y.val)||0;f=1});return f?Math.round(n*100):null}catch(e){return null}}
+/* 3.117.4.43 : UN SEUL solde « avant → après » sous le montant, pour les espèces, livrets, fonds euro, lignes d’un contrat et cryptos (stablecoins compris) */
 function espAp(type,env,ac,livret,mc,fc){if((type!=="achat"&&type!=="vente")||!/^(PEA|PEA-PME|CTO)$/.test(env||"")||!ac)return null;var av=espDispo(ac,livret);if(av===null)return null;var d=mc?(type==="achat"?-(mc+fc):mc-fc):0,ap=av+d;return{lb:livret?"Espèces · "+dnC(livret):"Espèces "+env,av:av,ap:ap,mv:d}}
 function espTxt(r){if(!r.mv)return eur(r.av);if(r.ap<0)return'<span style="color:var(--err)">'+eur(r.av)+" · il manque "+eur(-r.ap)+"</span>";return eur(r.av)+" → "+eur(r.ap)}
-function espSaisie(mc,fc){var t=$("tot"),e=$("esps");if(!t)return;var d=S.d||{},lv=d.type==="achat"&&d.lv?comptes().filter(function(c){return c.id===d.lv})[0]:null,r=d.cpt&&!d.deja&&!(d.dev&&d.dev!=="EUR")?espAp(d.type,d.env,d.cpt.nom,lv?lv.nom:"",mc,fc):null;
-  if(!r){if(e)e.remove();return}if(!e){e=document.createElement("p");e.id="esps";e.setAttribute("aria-live","polite");var k=document.querySelector(".kpd")||t;k.parentNode.insertBefore(e,k)}var h="<span>"+esc(r.lb)+"</span><b>"+espTxt(r)+"</b>";if(e.__h!==h){e.__h=h;e.innerHTML=h}}
+function sldNum(v){return parseFloat(String(v||"").replace(/[\s\u00a0\u202f]/g,"").replace(",","."))||0}
+function sldQt(n){return(Math.round(n*1e8)/1e8).toLocaleString("fr-FR",{maximumFractionDigits:8})}
+function sldLigne(ac,nom){try{var n=0,f=null;patCalc(patLedger()).forEach(function(y){var m=y.m;if(m.compte!==ac||!(nkM(m.nom)===nkM(nom)||dnL(ac,m.nom)===nom))return;n+=y.val||0;f=f||m});return f?{av:Math.round(n*100),fe:kyfIsFe(f)}:null}catch(e){return null}}
+function sldCrypto(sym){var ac=S.d&&S.d.cpt&&S.d.cpt.nom,T=sym.replace(/-(EUR|USD)$/,""),n=0,f=0;patLedger().forEach(function(m){if(m.env!=="Crypto"||(ac&&m.compte!==ac))return;if(String(m.st?m.sy||m.nom:m.ticker||m.nom||"").toUpperCase().replace(/-(EUR|USD)$/,"")!==T)return;n+=m.st&&isFinite(m.lq)?+m.lq:+m.qty||0;f=1});return f?n:null}
+function sldEur(lb,av,d){return av===null?null:{lb:lb,av:av,d:Math.round(d),f:eur,eps:.5}}
+function sldInfo(){var d=S.d||{},t=d.type,ac=d.cpt&&d.cpt.nom,g=$;
+  var cr=S.v==="cr"&&g("q1")&&(t==="crypto_swap"||(t==="crypto_transfert"&&d.cr&&d.cr.sens==="sortant"))?["n1","q1"]:t==="crypto_vente"&&g("qt")?["tk","qt"]:null;
+  if(cr){var sy=String((g(cr[0])||{}).value||(t==="crypto_vente"?d.ticker:"")||"").trim().toUpperCase().replace(/-(EUR|USD)$/,""),n=sy?sldCrypto(sy):null;return n===null?null:{lb:"Solde "+sy,av:n,d:-sldNum(g(cr[1]).value),f:sldQt,eps:1e-9,in:t==="crypto_swap"?g("q1").closest(".sw2"):null}}
+  if(g("lvq")){var id=d.lv&&d.lv.from,lv=comptes().filter(function(c){return c.id===id})[0];return lv?sldEur(dnC(lv.nom),espDispo("",lv.nom),-sldNum(g("lvq").value)*100):null}
+  if(!ac)return null;
+  if(S.v==="arb"&&g("am")){var a=d.arb||{},L=a.src?sldLigne(ac,a.src):null,q=sldNum(g("am").value);return L?sldEur(L.fe?"Fonds euro":"Sur la ligne",L.av,a.unite==="pct"?-L.av*q/100:-q*100):null}
+  if(g("vmt")&&t==="av_rachat"){var nm=(g("vl")||{}).value,R=nm?sldLigne(ac,nm):null,tv=nm?null:patSel(ac).tV;return sldEur(R?(R.fe?"Fonds euro":"Sur la ligne"):"Contrat",R?R.av:tv>0?Math.round(tv*100):null,-sldNum(g("vmt").value)*100)}
+  if(S.v!=="montant")return null;
+  var mt=g("mt")?toC(sldNum(g("mt").value)):0;
+  if(/^livret_(depot|retrait|interets)$/.test(t))return sldEur(dnC(ac),espDispo("",ac),t==="livret_retrait"?-mt:mt);
+  if(!/^(PEA|PEA-PME|CTO)$/.test(d.env||""))return null;
+  if(t==="retrait"||t==="versement")return sldEur("Espèces "+d.env,espDispo(ac,""),t==="retrait"?-mt:mt);
+  if((t!=="achat"&&t!=="vente")||d.deja||(d.dev&&d.dev!=="EUR"))return null;
+  var lp=t==="achat"&&d.lv?comptes().filter(function(c){return c.id===d.lv})[0]:null,qa=dec((g("qt")||{}).value||""),pp=dec((g("pr")||{}).value||""),fr=dec((g("fr")||{}).value||""),r=espAp(t,d.env,ac,lp?lp.nom:"",qa&&pp?mulC(qa,pp):0,fr?toC(fr):0);
+  return r?sldEur(r.lb,r.av,r.mv):null}
+function sldMaj(){try{var r=sldInfo(),e=$("sld");if(!r){if(e)e.remove();return}
+  var ap=r.av+r.d,manque=r.d<0&&ap<-r.eps,h="<span>"+esc(r.lb)+"</span><b"+(manque?' class="manque"':"")+">"+r.f(r.av)+(!r.d?"":manque?" · il manque "+r.f(-ap):" → "+r.f(Math.max(0,ap)))+"</b>";
+  if(!e){e=document.createElement("p");e.id="sld";e.setAttribute("aria-live","polite")}
+  var i=document.querySelector("#am,#vmt,#mt,#qt,#q1,#lvq"),box=r.in||$("tpb")||(i&&i.closest(".sw2,.trbig"));
+  if(box){if(e.parentNode!==box)box.appendChild(e)}else if(i){var bl=i.closest("label")||i;if(bl.nextSibling!==e)bl.parentNode.insertBefore(e,bl.nextSibling)}
+  if(e.__h!==h){e.__h=h;e.innerHTML=h}}catch(x){}}
+(function(){var t=0;function plus(){if(!t)t=setTimeout(function(){t=0;sldMaj()},30)}
+  function init(){var app=document.getElementById("app");if(!app)return;new MutationObserver(plus).observe(app,{childList:true,subtree:true});document.addEventListener("input",plus,true);document.addEventListener("click",plus,true);plus()}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();
 function majTot(){crSync();var t=$("tot");if(!t)return;
   if($("frh")&&$("qt")){var on0=document.querySelector("[data-na].on"),na0=on0?on0.getAttribute("data-na"):"qt";if(na0==="fr")S.d.frMan=1;var qa0=dec($("qt").value),pp0=dec($("pr").value),h0=$("frh");
     if(qa0&&pp0){var r0=frsCalc(S.d,mulC(qa0,pp0));if(r0){if(!S.d.frMan)$("fr").value=r0.e;h0.textContent=S.d.frMan?"Modifiés à la main · "+r0.why:"Auto · "+r0.why+" · touchez pour corriger"}else h0.textContent=""}else h0.textContent=""}
@@ -8483,7 +8512,6 @@ function majTot(){crSync();var t=$("tot");if(!t)return;
   function recap(){if(rc){rc.innerHTML=mc?"Montant <b>"+eur(mc)+"</b>"+(f?" · frais <b class=\"frr\">"+eur(f)+"</b>":""):"Montant et frais ici";t.textContent=mc?pu:"";}else t.textContent=mc?"Montant "+eur(mc)+(f?" · frais "+eur(f):"")+(pu?" · "+pu:""):"Saisissez les montants pour voir le total.";
     var kx=document.querySelector(".kpxn");if(kx){var sm=document.documentElement.classList.contains("kp-sm"),sh=sm&&rc&&mc?"<span>Suivant</span><small class=\"kpxs\"><span>"+eur(mc)+"</span>"+(f?"<b>+ "+eur(f)+" frais</b>":"")+"</small>":"Suivant";if(kx.getAttribute("data-rs")!==sh){kx.setAttribute("data-rs",sh);kx.innerHTML=sh}}}
   recap();
-  espSaisie(mc,f);
   if(!sq&&S.d.qA&&$("qt").value===S.d.qA&&$("pr")){var pn=dec($("pr").value),mn=parseFloat(String(S.d.dcaMt||"").replace(",","."));if(pn&&+pn>0&&mn>0){var qn=dcaQtDe(mn,+pn);$("qt").value=qn;S.d.qA=qn;a=dec($("qt").value);mc=(a&&pn)?mulC(a,pn):0;recap()}}
   if(!sq&&S.d.pxA&&$("pr")&&$("pr").value===S.d.pxA&&mc){t.textContent+=" · "+(S.d.pxL||"cours du jour")+" proposé, corrigez si besoin";t.textContent=t.textContent.replace(/^ · /,"")}
   if(!sq&&S.d.dcaMt){var a0=dec($("qt").value),p0=dec($("pr").value),m0=dec(String(S.d.dcaMt).replace(",","."));
@@ -10850,26 +10878,6 @@ window.addEventListener("resize",place);place()})();
       .observe(document.body,{childList:true,subtree:true,characterData:true}); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();
-</script>
-<script>/* 3.117.4.35 : solde de la crypto qu'on déduit (swap, envoi, vente), comme les espèces d'un PEA : avant puis après */
-(function(){
-  function fq(n){return(Math.round(n*1e8)/1e8).toLocaleString("fr-FR",{maximumFractionDigits:8})}
-  function dispo(sym){var ac=S.d&&S.d.cpt&&S.d.cpt.nom,T=sym.toUpperCase().replace(/-(EUR|USD)$/,""),n=0,f=0;patLedger().forEach(function(m){if(m.env!=="Crypto"||(ac&&m.compte!==ac))return;var k=String(m.st?m.sy||m.nom:m.ticker||m.nom||"").toUpperCase().replace(/-(EUR|USD)$/,"");if(k!==T)return;n+=m.st&&isFinite(m.lq)?+m.lq:+m.qty||0;f=1});return f?n:null}
-  function cible(){var t=S.d&&S.d.type,g=function(i){return document.getElementById(i)};
-    if(S.v==="cr"&&t==="crypto_swap"&&g("q1"))return{s:(g("n1")||{}).value,q:g("q1").value,in:g("q1").closest(".sw2")};
-    if(S.v==="cr"&&t==="crypto_transfert"&&g("q1")&&S.d.cr&&S.d.cr.sens==="sortant"){var b=g("q1").closest(".trbig");return b?{s:(g("n1")||{}).value,q:g("q1").value,apres:b}:null}
-    if(t==="crypto_vente"&&g("qt")){var a=document.querySelector("#app .kpd");return a?{s:(g("tk")||{}).value||S.d.ticker,q:g("qt").value,avant:a}:null}
-    return null}
-  function solde(){try{if(typeof S==="undefined")return;var c=cible(),e=document.getElementById("crsol"),n=c&&c.s?dispo(String(c.s).trim()):null;
-    if(n===null){if(e)e.remove();return}
-    var sym=String(c.s).trim().toUpperCase().replace(/-(EUR|USD)$/,""),q=parseFloat(String(c.q||"").replace(/[\s\u00a0\u202f]/g,"").replace(",",".")),ap=n-q,txt="Solde : "+fq(n)+" "+sym,manque=q>0&&ap<-1e-9;
-    if(q>0)txt+=manque?" · il manque "+fq(-ap):" → "+fq(Math.max(0,ap));
-    if(!e){e=document.createElement("p");e.id="crsol";e.setAttribute("aria-live","polite")}
-    if(c.in){if(e.parentNode!==c.in)c.in.appendChild(e)}else if(c.apres){if(c.apres.nextSibling!==e)c.apres.parentNode.insertBefore(e,c.apres.nextSibling)}else if(e.nextSibling!==c.avant)c.avant.parentNode.insertBefore(e,c.avant);
-    if(e.textContent!==txt)e.textContent=txt;e.classList.toggle("manque",manque)}catch(x){}}
-  var t=0;function plus(){if(!t)t=setTimeout(function(){t=0;solde()},30)}
-  function init(){var app=document.getElementById("app");if(!app)return;var st=document.createElement("style");st.textContent="#crsol{margin:0;font-size:.8rem;font-weight:700;color:var(--mut);text-align:right}#crsol.manque{color:var(--err)}.sw2>#crsol{grid-column:1/-1;margin:-8px 0 2px}";document.head.appendChild(st);new MutationObserver(plus).observe(app,{childList:true,subtree:true});document.addEventListener("input",plus,true);document.addEventListener("click",plus,true);plus()}
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();
 </script>
 </body>
 </html>
