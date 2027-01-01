@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.53.5.00
+  @version     : Beta 2.53.5.01
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -6200,7 +6200,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.53.5.00</div>
+  <div class="kl-ver">Beta 2.53.5.01</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -9216,7 +9216,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.53.5.00</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.53.5.01</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -66764,20 +66764,23 @@ async function kyfRpAcctRestore(id){
     });
     if(d.x && extras[m.id]) extras[m.id].set(d.x);
   }
+  // 2.53.5.01 (page Test) : la reprise est une case cuivre avec la date et l'heure dans l'onglet du coin, à gauche des boutons
   function offer(m, d){
-    if(m.querySelector('.kyf-draft-banner')) return;
+    if(m.querySelector('.kyf-draft-coin')) return;
     offered.add(m.id); pending[m.id] = d;
-    const _dt = new Date(d.ts), when = _dt.toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit' }) + ' à ' + _dt.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
-    const b = document.createElement('div'); b.className = 'kyf-draft-banner';
-    b.innerHTML = '<div class="kdb-ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 9 8 9"/><polyline points="12 7 12 12 15 14"/></svg></div><div class="kdb-tx"><div class="kdb-t">Saisie non terminée</div><div class="kdb-s">Commencée le ' + when + ', non enregistrée.</div></div>';
-    const mk = (txt, fn, main) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = txt; x.className = 'kyf-draft-btn' + (main ? ' is-main' : ''); x.onclick = fn; return x; };
-    b.appendChild(mk('Reprendre', () => { fill(m, pending[m.id] || d); delete pending[m.id]; b.remove(); }, true));
-    b.appendChild(mk('Ignorer', () => { const o = load(); delete o[m.id]; save(o); delete pending[m.id]; b.remove(); }));
-    let host = m.querySelector(':scope > [role="dialog"]') || m;
-    if(host === m){ const cs = getComputedStyle(m), k = [...m.children].filter(c => !/^(STYLE|SCRIPT)$/.test(c.tagName));   // fond centré (flex) à une seule fenêtre : le bandeau va dedans
-      if(k.length === 1 && cs.display === 'flex' && cs.flexDirection === 'row') host = k[0]; }   // 2.16.0.145 : la bannière va dans la fenêtre, pas à côté (fond flex)
-    try{ if((parseFloat(getComputedStyle(host).paddingLeft) || 0) < 8) b.classList.add('is-flush'); }catch(e){}   // fenêtre sans marge intérieure : le bandeau garde ses propres marges
-    host.insertBefore(b, host.firstChild);
+    const _dt = new Date(d.ts), jour = _dt.toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit' }), h = _dt.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'kyf-draft-coin'; b.setAttribute('data-enter-skip', '1');
+    b.title = 'Reprendre la saisie'; b.setAttribute('aria-label', b.title);   // title = infobulle commune du site
+    b.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 9 8 9"/><polyline points="12 7 12 12 15 14"/></svg><span class="kdc-q"><span>' + jour + '</span><span>' + h + '</span></span>';
+    b.onclick = ev => { ev.stopPropagation(); fill(m, pending[m.id] || d); delete pending[m.id]; b.remove(); };
+    placerCoin(m, b);
+  }
+  // l'onglet du coin peut arriver après : la case y est rangée dès qu'il existe, sinon juste avant la croix
+  function placerCoin(m, b){
+    const g = m.querySelector('.kyf-fen-grp');
+    if(g){ if(b.parentNode !== g) g.insertBefore(b, g.firstChild); return; }
+    if(b.parentNode) return;
+    const x = m.querySelector('.kyf-modal-close'); if(x) x.parentNode.insertBefore(b, x);
   }
   function tick(){
     const o = load(); let ch = false;
@@ -66785,6 +66788,7 @@ async function kyfRpAcctRestore(id){
       if(SKIP_MODAL.test(id)){ delete o[id]; ch = true; return; }   // 2.16.0.145 : pop-up d'ajout de ligne sans brouillon (la bannière décalait le pop-up)
       const m = document.getElementById(id), vis = shown(m);
       if(vis){
+        const c = m.querySelector('.kyf-draft-coin'); if(c) placerCoin(m, c);
         if(!seen.has(id) && !offered.has(id)) offer(m, o[id]);
       } else if(seen.has(id)){ delete o[id]; ch = true; seen.delete(id); offered.delete(id); }   // fenêtre fermée : brouillon inutile
       else offered.delete(id);
@@ -66817,10 +66821,10 @@ async function kyfRpAcctRestore(id){
     const d = load()[id]; if(!d) return false;
     seen.add(id); offered.add(id);   // pas de bandeau « Reprendre / Ignorer » en plus : on reprend déjà
     try{ window[OPENERS[id]](); }catch(e){ console.warn('[KYF] reprise de saisie :', e); return false; }
-    setTimeout(() => { try{ const m = document.getElementById(id); if(m && shown(m)){ fill(m, d); m.querySelectorAll('.kyf-draft-banner').forEach(x => x.remove()); } }catch(e){} }, 300);
+    setTimeout(() => { try{ const m = document.getElementById(id); if(m && shown(m)){ fill(m, d); m.querySelectorAll('.kyf-draft-coin').forEach(x => x.remove()); } }catch(e){} }, 300);
     return true;
   };
-  window.kyfDraftDrop = id => { try{ clearTimeout(timers[id]); }catch(e){} const o = load(); delete o[id]; save(o); try{ window._kyfDraftSig = null; }catch(e){} delete pending[id]; offered.delete(id); seen.delete(id); document.querySelectorAll('.kyf-draft-banner').forEach(b => b.remove()); };
+  window.kyfDraftDrop = id => { try{ clearTimeout(timers[id]); }catch(e){} const o = load(); delete o[id]; save(o); try{ window._kyfDraftSig = null; }catch(e){} delete pending[id]; offered.delete(id); seen.delete(id); document.querySelectorAll('.kyf-draft-coin').forEach(b => b.remove()); };
   setTimeout(() => { try{ updateNotifBadge(); }catch(e){} }, 3000);
 })();
 
@@ -241679,6 +241683,9 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     + '.kyf-fen-coin>button+button,.kyf-fen-coin>.kyf-new-badge+button{border-left:1px solid var(--border2)!important}.kyf-fen-coin>button:first-child{border-left:0!important}'
     + '.kyf-fen-coin .kyf-fen-btn,.kyf-fen-coin .kyf-modal-close{color:var(--text2)}.kyf-fen-coin .kyf-fen-btn:hover,.kyf-fen-coin .kyf-fen-btn:focus-visible{color:var(--accent)}.kyf-fen-coin .kyf-modal-close:hover{color:var(--red)}'
     + '.kyf-fen-coin>.kyf-new-badge{align-self:center;margin:0 6px!important}'
+    + '.kyf-draft-coin{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-family:inherit;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;flex-shrink:0;transition:filter .15s}.kyf-draft-coin:hover,.kyf-draft-coin:focus-visible{filter:brightness(1.1);color:#fff}'
+    + '.kyf-draft-coin{gap:6px;padding:0 9px}.kyf-draft-coin .kdc-q{display:flex;flex-direction:column;align-items:flex-start;font-size:10px;line-height:11px}'
+    + '.kyf-fen-coin>button.kyf-draft-coin{width:auto!important;padding:0 9px!important;border-radius:0!important}'
     + '[data-kyf-actif] .kyf-fen-coin{background:color-mix(in srgb,var(--text) 9%,var(--bg2))}'
     + '[data-kyf-inactif]{filter:brightness(.8);transition:filter .15s}'
     + '#kyfFenBar .kyf-fen-t.actif .kyf-fen-ic{background:rgba(var(--or-rgb,240,180,41),.24);transition:background .15s}[data-theme="dark"] #kyfFenBar .kyf-fen-t.actif .kyf-fen-ic{background:rgba(251,146,60,.26)}'
@@ -241716,7 +241723,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     var x = c.querySelector('.kyf-modal-close'); if(!x) return;
     var g = document.createElement('span'); g.className = 'kyf-fen-grp';
     x.parentNode.insertBefore(g, x);
-    function b(lbl, ic, fn){ var e = document.createElement('button'); e.type = 'button'; e.className = 'kyf-fen-btn'; e.setAttribute('aria-label', lbl); e.setAttribute('data-enter-skip', '1'); e.innerHTML = svg(ic, 14); e.onclick = function(ev){ ev.stopPropagation(); fn(); }; g.appendChild(e); }
+    function b(lbl, ic, fn){ var e = document.createElement('button'); e.type = 'button'; e.className = 'kyf-fen-btn'; e.title = lbl; e.setAttribute('aria-label', lbl); e.setAttribute('data-enter-skip', '1'); e.innerHTML = svg(ic, 14); e.onclick = function(ev){ ev.stopPropagation(); fn(); }; g.appendChild(e); }
     if(f.id !== 'modalContact' && !f.seul){ b('Côte à côte', '<path d="M17 10V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5"/><rect x="10" y="10" width="11" height="11" rx="2"/>', function(){ choisir(f.id, g.querySelector('.kyf-duo-btn')); });
     g.lastChild.className += ' kyf-duo-btn'; }
     b('Réduire', '<path d="M5 12h14"/>', function(){ reduire(f.id); });
