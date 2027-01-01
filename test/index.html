@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.53.5.01
+  @version     : Beta 2.53.5.03
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -6200,7 +6200,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.53.5.01</div>
+  <div class="kl-ver">Beta 2.53.5.03</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -9216,7 +9216,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.53.5.01</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.53.5.03</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -15078,9 +15078,17 @@ function ctEtabBlur(el){
 // 2.16.0.96 : une ligne ne compte dans « aujourd'hui » que si sa Bourse a déjà coté aujourd'hui. Avant l'ouverture (ex. une valeur américaine le matin
 // en France), le cours et la « veille » reçus sont ceux de la séance d'HIER : sa variation n'est pas celle du jour. Heure du dernier échange (lt) fournie par le script de prix.
 // 2.20.4.22 : jour de référence de la variation : aujourd'hui, ou la dernière séance quand la Bourse est fermée toute la journée (week-end, jour férié)
+// 2.53.5.02 (page Test) : même règle que le mobile, le jour de référence est la séance la plus récente des lignes détenues (date du dernier échange)
+function kyfSeanceCours_(j){
+  const c = kyfSeanceCours_.c; if(c && Math.abs(Date.now() - c.t) < 300) return c.v;
+  let v = ''; const today = j(Date.now());
+  try{ const lp = window._lp || {}; (ETF || []).forEach(e => { const p = lp[e.ticker]; if(!p || !(p.lt > 0) || !(p.price > 0) || p._stale || p.source === 'cache' || p.source === 'google' || kyfEtfFundCode_(e) || !(kyfEtfHeldQty(e) > 0)) return; const d = j(p.lt * 1000); if(d > v && d <= today) v = d; }); }catch(e){}
+  kyfSeanceCours_.c = { t:Date.now(), v:v }; return v;
+}
 function kyfSeanceRef_(){
   const j = t => new Date(t).toLocaleDateString('fr-CA', { timeZone:'Europe/Paris' });
   try{
+    const vu = kyfSeanceCours_(j); if(vu) return vu;
     if(typeof intradayStatusInfo === 'function' && intradayStatusInfo().jourFerme){
       const fer = d => { const m = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); if(['01-01','05-01','12-25','12-26'].indexOf(m) >= 0) return true;
         const pa = intradayCalculerPaques(d.getFullYear()), v = new Date(pa), l = new Date(pa); v.setDate(pa.getDate() - 2); l.setDate(pa.getDate() + 1);
@@ -15197,7 +15205,7 @@ function kyfVarJLine(e, lp){
   else if(p._stale) why = 'cours périmé';
   else if(p.source === 'cache') why = 'cours en cache';
   else if(p.source === 'google') why = 'cours de la source Google';
-  else if(!kyfEtfFundCode_(e) && kyfLtPasAujourdhui_(p)) why = 'Bourse pas encore ouverte aujourd\'hui';   // un fonds (code 0P…) n'a pas de cotation en continu : sa dernière valeur liquidative reste sa variation (comme sur le mobile)
+  else if(!kyfEtfFundCode_(e) && kyfLtPasAujourdhui_(p)) why = p.lt > 0 ? 'dernière séance le ' + new Date(p.lt * 1000).toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit', timeZone:'Europe/Paris' }) : 'Bourse pas encore ouverte aujourd\'hui';   // un fonds (code 0P…) n'a pas de cotation en continu : sa dernière valeur liquidative reste sa variation (comme sur le mobile)
   else if(kyfEtfFundCode_(e) && kyfValDate_(p) && kyfValDate_(p) < kyfSeanceRef_()){ const v = kyfValDate_(p); why = 'dernière valeur du ' + v.slice(8, 10) + '/' + v.slice(5, 7); }   // 2.16.0.102 : un fonds dont la valeur n'est pas datée d'aujourd'hui ne compte pas (son taux est celui d'un jour passé)
   else if(!(p.change !== undefined && isFinite(p.change))) why = 'pas de clôture de la veille';
   if(why) return { ok:false, d:0, b:0, why };
@@ -76626,10 +76634,44 @@ function kyfLegacyCashAsk(env, net, tx){
   }catch(e){}
 }
 // Annule l'effet d'une transaction sur la position (quantité, PRU) et sur le cash
+// 2.53.5.03 (page Test) : un achat retiré ou corrigé alors qu'une partie est déjà vendue laissait des parts en trop.
+// Un seul code : les ventes faites depuis cet achat sont d'abord retirées, puis reposées une fois l'achat retiré ou remplacé.
+function kyfLigneDe_(tx){
+  const tk = String(tx.ticker||'').toUpperCase(), env = tx.enveloppe || null;
+  return ETF.find(e => e.ticker?.toUpperCase() === tk && (!env || (e.enveloppe||'PEA') === env) && (!(kyfMcEnv(env) && tx.compte) || kyfCptOf(env, e) === tx.compte));
+}
+function kyfVentesRetirer(tx){
+  if(!tx || tx.type !== 'achat' || !tx.ticker || tx.assetClass === 'or') return [];
+  const tk = tx.ticker.toUpperCase(), all = etfTransLoad();
+  const v = all.filter(t => t.type === 'vente' && t.assetClass !== 'or' && String(t.ticker||'').toUpperCase() === tk && (t.enveloppe||'PEA') === (tx.enveloppe||'PEA') && (!tx.compte || !t.compte || t.compte === tx.compte) && String(t.date) >= String(tx.date))
+    .sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : Number(a.id) - Number(b.id));
+  if(!v.length) return [];
+  etfTransSave(all.filter(t => v.every(x => x.id !== t.id)));
+  v.slice().reverse().forEach(kyfTradeRevert);
+  return v;
+}
+function kyfVentesRemettre(ventes){
+  if(!ventes || !ventes.length) return;
+  ventes.forEach(v => {
+    const line = kyfLigneDe_(v), q = line ? (parseFloat(line.qty)||0) : 0, pris = Math.min(q, v.qty);
+    v.manque = v.qty - pris > 1e-9 ? v.qty - pris : 0;   // parts vendues qui n'ont plus d'achat : rien à leur redonner si la vente est supprimée
+    if(!v.manque) delete v.manque;
+    if(line){
+      if(line.pru > 0){ v.pru = line.pru; if(v.gainNet !== undefined) v.gainNet = parseFloat(((parseFloat(v.net)||0) - line.pru * v.qty).toFixed(2)); }
+      if(q - pris <= 1e-9){ ETF.splice(ETF.indexOf(line), 1); kyfEtfTombAdd(v.ticker, v.enveloppe || 'PEA'); }
+      else { line.qty = q - pris; line.montant = parseFloat((line.qty * (line.pru||0)).toFixed(2)); }
+    }
+    kyfTradeCash(v, 1);
+    const all = etfTransLoad(); all.push(v); etfTransSave(all);
+  });
+  etfSave();
+  try{ loadEtfTransactions(); renderTransactions(); renderETFTable(window._lp||{}); renderDonut(); renderKPIs(window._lp||{}); }catch(_){}
+}
 function kyfTradeRevert(tx){
   if(!tx || !tx.ticker) return;
+  const ventes = kyfVentesRetirer(tx);
   const tk = tx.ticker.toUpperCase(), env = tx.enveloppe || null;
-  const line = ETF.find(e => e.ticker?.toUpperCase() === tk && (!env || (e.enveloppe||'PEA') === env) && (!(kyfMcEnv(env) && tx.compte) || kyfCptOf(env, e) === tx.compte));
+  const line = kyfLigneDe_(tx);
   if(tx.type === 'achat'){
     if(line){
       const q = parseFloat(line.qty)||0, nq = q - tx.qty;
@@ -76642,18 +76684,21 @@ function kyfTradeRevert(tx){
     }
   } else if(tx.type === 'vente'){
     const pru = tx.pru || tx.prix || 0;
-    if(line){
-      const q = parseFloat(line.qty)||0, nq = q + tx.qty;
-      line.pru = parseFloat(((q * (line.pru||0) + tx.qty * (tx.pru || line.pru || tx.prix || 0)) / nq).toFixed(4));
+    const rendu_ = tx.qty - (tx.manque || 0);
+    if(!(rendu_ > 1e-9)){ /* rien à rendre : l'achat de ces parts a été retiré */ }
+    else if(line){
+      const q = parseFloat(line.qty)||0, nq = q + rendu_;
+      line.pru = parseFloat(((q * (line.pru||0) + rendu_ * (tx.pru || line.pru || tx.prix || 0)) / nq).toFixed(4));
       line.qty = nq; line.montant = parseFloat((nq * line.pru).toFixed(2));
     } else {
-      ETF.push({ name: tx.nom || tx.ticker, ticker: tx.ticker, pru: parseFloat((+pru).toFixed(4)), qty: tx.qty,
-        montant: parseFloat((tx.qty * pru).toFixed(2)), enveloppe: env || 'PEA', compte: (kyfMcEnv(env) && tx.compte) ? tx.compte : undefined, color: _etfColors[ETF.length % _etfColors.length] });
+      ETF.push({ name: tx.nom || tx.ticker, ticker: tx.ticker, pru: parseFloat((+pru).toFixed(4)), qty: rendu_,
+        montant: parseFloat((rendu_ * pru).toFixed(2)), enveloppe: env || 'PEA', compte: (kyfMcEnv(env) && tx.compte) ? tx.compte : undefined, color: _etfColors[ETF.length % _etfColors.length] });
       kyfEtfTombDel(tx.ticker, env || 'PEA');
     }
   }
   kyfTradeCash(tx, -1);
   etfSave();
+  kyfVentesRemettre(ventes);
   try{ renderETFTable(window._lp||{}); renderDonut(); renderKPIs(window._lp||{}); }catch(_){}
 }
 // Annule la vente d'un métal précieux : la quantité revient dans la position (ou celle-ci est recréée) et le cash est repris
@@ -237117,7 +237162,7 @@ async function majAppliquer(){
     } else if(x && x.etat === 'validee' && !ref){
       if(JSON.stringify(x.op) !== JSON.stringify(m.op)){ try{ showToast('Une saisie modifiée sur le téléphone est à corriger à la main sur le PC.'); }catch(e){} }
     } else if(ref && !(x && JSON.stringify(x.op) === JSON.stringify(m.op))){
-      var wasC = maCorrOf(ref);
+      var wasC = maCorrOf(ref), vtes = maVentesDe(ref);
       if(maAnnuler(ref)){
         removeId(m.opid);
         var mot = maMotif(m.op), a = mot ? { ok:false, err:mot } : await maAppliquer(m.op);
@@ -237128,6 +237173,7 @@ async function majAppliquer(){
         else { x.etat = 'attente'; x.ref = null; x.alertes = [a.err || 'Correction à vérifier.']; }   // rien n'est perdu : la nouvelle version attend d'être validée
         sv(QK, q);
       }
+      kyfVentesRemettre(vtes);
     }
     faits = ld('kyf-qr-maj', {}); faits[m.opid] = { ts:m.ts, del:m.act === 'del' ? 1 : 0 };
     var cles = Object.keys(faits); cles.slice(0, Math.max(0, cles.length - 500)).forEach(function(k){ delete faits[k]; });
@@ -237636,6 +237682,8 @@ async function jrnCorriger(id, act, neuf){
       if(!jrnFile(id, function(x){ if(x.etat !== 'attente') return; if(act === 'del'){ x.etat = 'ignoree'; x.ref = null; } else { x.op = neuf; x.ecart = false; x.alertes = []; } })) return { err:'Opération introuvable dans la file de ce navigateur.' };
       nref = act === 'del' ? null : ref;
     } else {
+      var vtes = act === 'mod' ? maVentesDe(ref) : [];
+      try{
       window._jrSansCorb = true; var oteOk; try{ oteOk = maAnnuler(ref); }finally{ window._jrSansCorb = false; }
       if(!oteOk) return { err:'Déjà retirée de votre patrimoine : rien n’a été changé.' };
       removeId(id);
@@ -237650,6 +237698,7 @@ async function jrnCorriger(id, act, neuf){
         nref = a.ref || null; addId(id);
         jrnFile(id, function(x){ x.op = neuf; x.ref = nref; x.etat = 'validee'; x.montant_c_reel = neuf.montant_c; });
       } else jrnFile(id, function(x){ x.etat = 'ignoree'; x.ref = null; });
+      }finally{ kyfVentesRemettre(vtes); }
     }
     jrnNoter(id, act, act === 'del' ? null : neuf, nref, act === 'mod');
     if(act === 'del' && old) kyfCorbeillePush('opTel', id, 0, { op:old, file:ref.k === 'file', nom:jrnLib(old), montant:old.montant_c ? old.montant_c / 100 : undefined, date:old.date }, 'Opération du téléphone');
@@ -240199,6 +240248,8 @@ function avVersAnnuler(ref){
   }catch(e){ return false; }
 }
 // Annule ce qui a été appliqué (suppression ou avant une modification). Retourne true si fait, false si introuvable (déjà supprimé sur le PC)
+// 2.53.5.03 : pour une correction, sortir les ventes AVANT d'annuler l'achat, et les reposer après le nouveau
+function maVentesDe(ref){ if(!ref || ref.k !== 'trans') return []; return kyfVentesRetirer(etfTransLoad().find(function(t){ return String(t.id) === String(ref.id); })); }
 function maAnnuler(ref){
   try{
     if(ref.k === 'dcaplan'){ planDcaPoser(ref.dca, ref.id, !ref.actif); return true; }
@@ -240819,14 +240870,15 @@ async function maAuto(){
         if(mot){ var f = maEnFile(e.op || {}, mot); if(dbl && f.ok) maRetenir(e.opid, dbl); st = f.ok ? 'en file : ' + mot : 'erreur : ' + (f.err || mot); ref = f.ok ? { k:'file', id:e.opid } : null; if(f.ok) nFile++; }
         else { var a = await maAppliquer(e.op); if(a.ok){ st = 'appliqué'; ref = a.ref; nOk++; } else { var f2 = maEnFile(e.op, a.err); st = f2.ok ? 'en file : ' + a.err : 'erreur : ' + a.err; ref = f2.ok ? { k:'file', id:e.opid } : null; if(f2.ok) nFile++; } }
       } else if(e.act === 'mod'){
-        var wasC = null;
+        var wasC = null, vtes = [];
         var old = maRef(evs, e.opid) || (function(){ var x = evs.filter(function(z){ return z.opid === e.opid && z.ref && /^appliqué|^en file/.test(z.statut); }); return x.length ? x[x.length - 1].ref : null; })();
         if(!old){ st = 'ignoré : opération introuvable sur le PC'; nIgn++; }
         else if(old.k === 'file'){
           var qf = queue(), tr = false; qf.paquets.forEach(function(pq){ pq.ops.forEach(function(x){ if(x.op.id === e.opid && x.etat === 'attente'){ x.op = e.op; tr = true; } }); }); if(tr){ sv(QK, qf); st = 'en file : modifiée'; ref = old; nFile++; } else { st = 'ignoré : déjà traitée dans KYF'; nIgn++; }
         }
-        else if((wasC = maCorrOf(old), !maAnnuler(old))){ st = 'ignoré : supprimée sur le PC'; nIgn++; }
+        else if((wasC = maCorrOf(old), vtes = maVentesDe(old), !maAnnuler(old))){ st = 'ignoré : supprimée sur le PC'; nIgn++; }
         else { var mot2 = maMotif(e.op); if(mot2){ var f3 = maEnFile(e.op, mot2); st = f3.ok ? 'en file : ' + mot2 : 'erreur : ' + (f3.err || mot2); ref = f3.ok ? { k:'file', id:e.opid } : null; nFile++; } else { var a2 = await maAppliquer(e.op); if(a2.ok){ st = 'appliqué'; ref = a2.ref; nOk++; maCorrApres(a2.ref, wasC); } else { st = 'erreur : ' + a2.err; } } }
+        kyfVentesRemettre(vtes);
       } else if(e.act === 'del'){
         var rf = (function(){ var x = evs.filter(function(z){ return z.opid === e.opid && z.ref && /^appliqué|^en file/.test(z.statut); }); return x.length ? x[x.length - 1].ref : null; })();
         if(!rf){ st = 'ignoré : opération introuvable sur le PC'; nIgn++; }
