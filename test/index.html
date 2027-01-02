@@ -3,7 +3,7 @@
   @file        : KYF_SHARE_beta_2_12_2_03.html
   @application : Keep Your Folio (KYF)
   @description : Dashboard de suivi de portefeuille financier
-  @version     : Beta 2.53.5.04
+  @version     : Beta 2.53.5.05
   @author      : Keep Your Folio
   @copyright   : © 2026 Keep Your Folio (KYF).
   @license     : SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
@@ -6200,7 +6200,7 @@ html.kyf-load body{overflow:hidden}
   <div class="kl-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--kl-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     <div><div class="kl-tt">LA PROMESSE DE KEEP</div><div class="kl-tx" id="klTx"></div></div></div>
   <div class="kl-thx"><div class="kl-stack" aria-hidden="true"><span>GN</span><span>IZ</span><span>SM</span><span>GU</span><span>PM</span></div><span class="kl-thx-t">Merci à GN37 et à tous ceux qui font vivre Keep Your Folio</span><a class="kl-thx-a" id="klThxA" href="#">Voir les remerciements &#8594;</a></div>
-  <div class="kl-ver">Beta 2.53.5.04</div>
+  <div class="kl-ver">Beta 2.53.5.05</div>
 </div>
 <script>
 function kyfDecorFond(host,md,dark){
@@ -9216,7 +9216,7 @@ html.kyf-pop-open .card, html.kyf-pop-open .kpi, html.kyf-pop-open #sidebar, htm
 
   <!-- Micro-footer sidebar -->
   <div id="sbFooter">
-    <span id="versionBadge" class="sbf-version">Beta 2.53.5.04</span>
+    <span id="versionBadge" class="sbf-version">Beta 2.53.5.05</span>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo" title="Essayer Keep Your Folio avec des données fictives : vos vraies données ne sont pas touchées"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Essayer la démo</a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openContactForm();return false;" class="sbf-contact" title="Contact &amp; Bugs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="sbf-lbl-long">Contact &amp; Bugs</span><span class="sbf-lbl-short">Contact</span></a>
     <a role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="kyfDemoAsk();return false;" class="sbf-demo-mini" title="Essayer la démo (données fictives)" aria-label="Essayer la démo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></a>
@@ -14763,7 +14763,7 @@ function ctEtatLigne(env, cpt){   // lignes de l'enveloppe (cpt : un seul compte
   const lp = window._lp || {};
   const lignes = ETF.filter(e => (e.enveloppe || 'PEA') === KYF_CT_META[env].tag && (!cpt || kyfCptOf(KYF_CT_META[env].tag, e) === cpt));
   const ok = lignes.filter(e => !kyfEtfNoPrice(e, lp));
-  return { lp, lignes, ok, sansCours: lignes.length - ok.length,
+  return { lp, lignes, ok, sansCours: lignes.length - ok.length, auPrix: ok.filter(e => kyfEtfAtCost(e, lp)).length,
     val: ok.reduce((a, e) => a + getEval(e, lp[e.ticker]), 0), cout: ok.reduce((a, e) => a + etfInvestOf(e), 0) };
 }
 function ctDuree(m){ return m < 1 ? 'moins d\'un mois' : (m >= 12 ? Math.floor(m / 12) + ' an' + (m >= 24 ? 's' : '') + (m % 12 ? ' ' + (m % 12) + ' mois' : '') : m + ' mois'); }
@@ -14793,7 +14793,7 @@ function ctRenderBand(){
     set('ctBandTot', ctSigne(g)); const col = g >= 0 ? 'var(--green)' : 'var(--red)'; if(tot) tot.style.color = col; if(pct) pct.style.color = col;
     set('ctBandPct', c > 0 ? (g >= 0 ? '+' : '') + (g / c * 100).toFixed(1).replace('.', ',') + ' %' : '');
   }
-  set('ctBandNote', sans > 0 && sans < nb ? (sans + (sans > 1 ? ' lignes sans cours ne sont pas comptées' : ' ligne sans cours n\'est pas comptée') + ' : le total est sous-évalué. Espèces non comprises.') : (c > 0 ? 'Sur ' + fmt(c, 0) + ' € payés pour ces titres. ' : '') + 'Gain = valeur actuelle moins prix d\'achat, espèces non comprises.');
+  set('ctBandNote', sans > 0 && sans < nb ? (sans + (sans > 1 ? ' lignes sans cours ne sont pas comptées' : ' ligne sans cours n\'est pas comptée') + ' : le total est sous-évalué. Espèces non comprises.') : (c > 0 ? 'Sur ' + fmt(c, 0) + ' € payés pour ces titres. ' : '') + 'Gain = valeur actuelle moins prix d\'achat, espèces non comprises.' + (n => n ? ' ' + kyfAtCostMsg(n) + '.' : '')(ETF.filter(e => kyfEtfAtCost(e, window._lp || {})).length));
   { const bb = document.getElementById('ctBandInfoBtn'); if(bb){ const w = sans > 0 && sans < nb; if(w) bb.dataset.warn = '1'; else delete bb.dataset.warn; bb.title = w ? 'Total sous-évalué : voir le détail' : 'Comment est calculé ce gain'; } }   // alerte visible même replié : le point info passe en orange
 }
 function ctRender(){
@@ -14915,7 +14915,7 @@ function ctRender(){
   if(cpt){ const lv = document.getElementById('ctCashLiv'); if(lv) lv.style.display = 'none'; } else ctRenderCashLiv(env);
   const plaf = document.getElementById('ctF_plaf'); if(plaf) plaf.textContent = '';   // le plafond a sa propre carte (ctSec2)
   set('ctS_titres', tousSans ? 'indisponible' : eur(titres)); set('ctS_cout', tousSans ? 'indisponible' : eur(E.cout)); set('ctS_nb', String(nb));
-  set('ctNote', E.sansCours > 0 && !tousSans ? (E.sansCours + (E.sansCours > 1 ? ' lignes sans cours ne sont pas comptées' : ' ligne sans cours n\'est pas comptée') + ' : valeur et plus-value sont sous-évaluées.') : (tousSans ? 'Aucun cours connu pour ces lignes : valeur et plus-value ne sont pas calculées.' : (tot ? 'Espèces ' + M.titre + ' : somme des espèces de chaque compte.' : '')));
+  set('ctNote', E.sansCours > 0 && !tousSans ? (E.sansCours + (E.sansCours > 1 ? ' lignes sans cours ne sont pas comptées' : ' ligne sans cours n\'est pas comptée') + ' : valeur et plus-value sont sous-évaluées.') : (tousSans ? 'Aucun cours connu pour ces lignes : valeur et plus-value ne sont pas calculées.' : (E.auPrix > 0 ? kyfAtCostMsg(E.auPrix) + '.' : (tot ? 'Espèces ' + M.titre + ' : somme des espèces de chaque compte.' : ''))));
   set('ctBtnFisc', M.cinq ? 'Fiscalité et retrait' : 'Fiscalité');
   if(env === 'PEA') window._peaFiscCpt = cpt || null;   // la fiche fiscale suit le PEA affiché
 }
@@ -15519,6 +15519,7 @@ function peaFiscSituation(cpt){
   const _lpP = window._lp || {};
   const sansCours = positionsPEA.filter(e => kyfEtfNoPrice(e, _lpP)).length;
   const posOk = positionsPEA.filter(e => !kyfEtfNoPrice(e, _lpP));
+  const auPrix = positionsPEA.filter(e => kyfEtfAtCost(e, _lpP)).length;
   const valeur = posOk.reduce((s,e)=> s + getEval(e, _lpP[e.ticker]), 0) + cash;
   // Base de la plus-value : le total versé saisi quand il existe (définition fiscale : valeur - versements, arbitrages
   // internes compris) ; sinon coût des titres + espèces, approximation qui ignore les gains déjà arbitrés en espèces
@@ -15531,14 +15532,14 @@ function peaFiscSituation(cpt){
   const plusValue = valeur - investi;
   // Plus-value des lignes seules (valeur des titres - coût des titres) : c'est le chiffre du tableau Portefeuille, sans espèces
   const pvLignes = posOk.reduce((s,e)=> s + getEval(e, _lpP[e.ticker]) - etfInvestOf(e), 0);
-  return { valeur, investi, plusValue, pvLignes, retraits: verse > 0 ? retraits : 0, pvTotale: plusValue + (verse > 0 ? retraits : 0), cash, baseVerse: verse > 0, sansCours };
+  return { auPrix, valeur, investi, plusValue, pvLignes, retraits: verse > 0 ? retraits : 0, pvTotale: plusValue + (verse > 0 ? retraits : 0), cash, baseVerse: verse > 0, sansCours };
 }
 
 function peaFiscSimuler(){
   const dateOuverture = document.getElementById('peaFisc_dateOuverture')?.value;
   const montant = kyfParseMilliers(document.getElementById('peaFisc_montant')?.value) || 0;
-  const { valeur, investi, plusValue, pvLignes, baseVerse, sansCours, retraits, pvTotale } = peaFiscSituation();
-  const noteCours = sansCours > 0 ? (baseVerse ? sansCours + (sansCours > 1 ? ' lignes sans cours non comptées dans la valeur : la plus-value est sous-évaluée' : ' ligne sans cours non comptée dans la valeur : la plus-value est sous-évaluée') : kyfNoPriceMsg(sansCours)) : '';
+  const { valeur, investi, plusValue, pvLignes, baseVerse, sansCours, auPrix, retraits, pvTotale } = peaFiscSituation();
+  const noteCours = [sansCours > 0 ? (baseVerse ? sansCours + (sansCours > 1 ? ' lignes sans cours non comptées dans la valeur : la plus-value est sous-évaluée' : ' ligne sans cours non comptée dans la valeur : la plus-value est sous-évaluée') : kyfNoPriceMsg(sansCours)) : '', kyfAtCostMsg(auPrix)].filter(Boolean).join(', ');
 
   const set = (id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
   set('peaFiscValeur',   fmt(valeur,2)+' €');
@@ -15674,20 +15675,21 @@ function pmeFiscSituation(){
   const _lpP = window._lp || {};
   const sansCours = positionsPEA.filter(e => kyfEtfNoPrice(e, _lpP)).length;
   const posOk = positionsPEA.filter(e => !kyfEtfNoPrice(e, _lpP));
+  const auPrix = positionsPEA.filter(e => kyfEtfAtCost(e, _lpP)).length;
   const valeur = posOk.reduce((s,e)=> s + getEval(e, _lpP[e.ticker]), 0) + cash;
   // Base de la plus-value : le total versé saisi quand il existe (définition fiscale : valeur - versements, arbitrages
   // internes compris) ; sinon coût des titres + espèces, approximation qui ignore les gains déjà arbitrés en espèces
   const verse = kyfParseMilliers(document.getElementById('pmeFisc_totalVerse')?.value) || 0;
   const investi = verse > 0 ? verse : posOk.reduce((s,e)=> s + etfInvestOf(e), 0) + cash;   // frais inclus, comme le tableau Portefeuille
   const pvLignes = posOk.reduce((s,e)=> s + getEval(e, _lpP[e.ticker]) - etfInvestOf(e), 0);   // chiffre du tableau Portefeuille (valeur - coût des lignes)
-  return { valeur, investi, plusValue: valeur - investi, pvLignes, cash, baseVerse: verse > 0, sansCours };
+  return { auPrix, valeur, investi, plusValue: valeur - investi, pvLignes, cash, baseVerse: verse > 0, sansCours };
 }
 
 function pmeFiscSimuler(){
   const dateOuverture = document.getElementById('pmeFisc_dateOuverture')?.value;
   const montant = kyfParseMilliers(document.getElementById('pmeFisc_montant')?.value) || 0;
-  const { valeur, investi, plusValue, pvLignes, baseVerse, sansCours } = pmeFiscSituation();
-  const noteCours = sansCours > 0 ? (baseVerse ? sansCours + (sansCours > 1 ? ' lignes sans cours non comptées dans la valeur : la plus-value est sous-évaluée' : ' ligne sans cours non comptée dans la valeur : la plus-value est sous-évaluée') : kyfNoPriceMsg(sansCours)) : '';
+  const { valeur, investi, plusValue, pvLignes, baseVerse, sansCours, auPrix } = pmeFiscSituation();
+  const noteCours = [sansCours > 0 ? (baseVerse ? sansCours + (sansCours > 1 ? ' lignes sans cours non comptées dans la valeur : la plus-value est sous-évaluée' : ' ligne sans cours non comptée dans la valeur : la plus-value est sous-évaluée') : kyfNoPriceMsg(sansCours)) : '', kyfAtCostMsg(auPrix)].filter(Boolean).join(', ');
 
   const set = (id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
   set('pmeFiscValeur',   fmt(valeur,2)+' €');
@@ -17198,7 +17200,7 @@ function renderCryptoPfView(){
     const pos = (cState.positions||[]).filter(p=>p.qte>0);
     const cPricesLocal = (typeof cryptoPrices !== 'undefined') ? cryptoPrices : {};
     if(pos.length === 0){ tb.innerHTML='<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--text3)">Aucune position</td></tr>'; return; }
-    const totalEval = pos.reduce((s,p)=>{ const prix=cPricesLocal[p.ticker]?.eur||0; return s+prix*p.qte; },0);
+    const totalEval = pos.reduce((s,p)=>s+kyfCryValEur(p, cPricesLocal[p.ticker]?.eur||0),0);
     const totalInvesti = pos.reduce((s,p)=>s+p.pru*p.qte, 0);
     const totalGp      = totalEval - totalInvesti;
     const totalGpPct   = totalInvesti > 0 ? (totalGp/totalInvesti*100) : 0;
@@ -17206,9 +17208,9 @@ function renderCryptoPfView(){
     tb.innerHTML = pos.map(p=>{
       const data  = cPricesLocal[p.ticker] || {};
       const prix  = data.eur || 0;
-      const evalV = prix * p.qte;
-      const gp    = evalV - p.pru * p.qte;
-      const gpPct = p.pru > 0 ? (prix/p.pru - 1)*100 : 0;
+      const evalV = kyfCryValEur(p, prix);
+      const gp    = prix > 0 ? evalV - p.pru * p.qte : 0;
+      const gpPct = p.pru > 0 && prix > 0 ? (prix/p.pru - 1)*100 : 0;
       const var24 = data.change24h || 0;
       const repart = totalEval > 0 ? (evalV/totalEval*100) : 0;
       const gpCol  = gp    >= 0 ? 'var(--green)' : 'var(--red)';
@@ -27220,7 +27222,13 @@ function etfInvestOf(e){ const m = e && e.montant; return (m !== undefined && m 
 // elle n'entre pas dans le gain (avant, elle comptait comme si elle valait 0 € → perte fictive de tout l'investi).
 // 2.12.1.14 : valeur de base d'une ligne = valeur saisie, sinon (ligne d'un contrat AV/PER sans cours coté) valeur du relevé du contrat
 function kyfEtfBase(e){ if(!e) return 0; if(e.evalBase) return e.evalBase; try{ return (e.contratId && typeof kyfAvLineRefValue === 'function') ? kyfAvLineRefValue(e) : 0; }catch(_){ return 0; } }
-function kyfEtfNoPrice(e, lp){ return (parseFloat(e && e.qty) || 0) > 0 && !(lp && lp[e.ticker]) && !kyfEtfBase(e) || kyfEtfFxMissing(e, lp); }
+function kyfEtfSansCours(e, lp){ return (parseFloat(e && e.qty) || 0) > 0 && !(lp && lp[e.ticker]) && !kyfEtfBase(e) || kyfEtfFxMissing(e, lp); }
+// Sans cours mais coût connu : comptée au prix d'achat (même règle que le téléphone), au lieu de faire chuter le total
+function kyfEtfAtCost(e, lp){ return (parseFloat(e && e.qty) || 0) > 0 && !(lp && lp[e.ticker]) && !kyfEtfBase(e) && etfInvestOf(e) > 0; }
+function kyfEtfNoPrice(e, lp){ return kyfEtfSansCours(e, lp) && !kyfEtfAtCost(e, lp); }   // valeur réellement inconnue
+function kyfAtCostMsg(n){ return n > 0 ? n + (n > 1 ? ' lignes sans cours comptées au prix d\'achat' : ' ligne sans cours comptée au prix d\'achat') : ''; }
+function kyfCryValEur(p, prix){ return prix > 0 ? prix * (parseFloat(p.qte) || 0) : kyfCryCout(p); }
+function kyfOrVal(d, spot){ if(!d || !(d.poids > 0)) return 0; const c = spot && spot[d.metal]; return c > 0 ? (parseFloat(d.qty) || 0) * d.poids * c : (parseFloat(d.prixAchat) || 0); }
 // R17 : ligne cotée dont aucun taux de change n'est connu (ni du jour ni dernier connu), sans valeur saisie : valeur en euros inconnue
 function kyfEtfFxMissing(e, lp){
   const q = lp && e && lp[e.ticker];
@@ -27240,12 +27248,13 @@ function kyfJoinMsg(){ return [].slice.call(arguments).filter(Boolean).join(' ·
 // TRA-006 / CRY-005 : cryptos et lots d'or sans cours sont comptés à 0 dans le total : la mention le dit (seulement quand d'autres cours sont bien arrivés, pas pendant le chargement)
 function kyfNoPriceExtraMsg(cryNo, cryPriced){
   const out = [];
-  if(cryNo > 0 && cryPriced > 0) out.push(cryNo + (cryNo > 1 ? ' cryptos sans cours non comptées' : ' crypto sans cours non comptée'));
+  if(cryNo > 0 && cryPriced > 0) out.push(cryNo + (cryNo > 1 ? ' cryptos sans cours comptées au prix d\'achat' : ' crypto sans cours comptée au prix d\'achat'));
   try{
     const spot = window._orSpotPrices || {};
     if(Object.values(spot).some(v => v > 0)){
-      const n = JSON.parse(localStorage.getItem('kyf-or')||'[]').filter(d => !((parseFloat(d.qty)||0) > 0 && d.poids > 0 && spot[d.metal] > 0)).length;
-      if(n > 0) out.push(n + (n > 1 ? ' lots d\'or sans cours ou sans poids non comptés' : ' lot d\'or sans cours ou sans poids non compté'));
+      const L = JSON.parse(localStorage.getItem('kyf-or')||'[]'), n = L.filter(d => !((parseFloat(d.qty)||0) > 0 && d.poids > 0)).length, a = L.filter(d => (parseFloat(d.qty)||0) > 0 && d.poids > 0 && !(spot[d.metal] > 0)).length;
+      if(a > 0) out.push(a + (a > 1 ? ' lots d\'or sans cours comptés au prix d\'achat' : ' lot d\'or sans cours compté au prix d\'achat'));
+      if(n > 0) out.push(n + (n > 1 ? ' lots d\'or sans poids non comptés' : ' lot d\'or sans poids non compté'));
     }
   }catch(e){}
   return out.join(' · ');
@@ -27332,7 +27341,7 @@ function kyfStaleTitle(p){
 const KYF_STALE_ICO = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
 const KYF_AV_LINE_GUARD = 3;   // 2.16.0.35 : écart maximal toléré entre le cours d'une ligne de contrat et la valeur de son relevé (avant : 20 fois), même règle pour la séance du jour et les jours reconstitués
 function getEval(e, lp){ 
-  if (!lp) return kyfEtfBase(e);
+  if (!lp) return kyfEtfBase(e) || ((parseFloat(e && e.qty) || 0) > 0 ? etfInvestOf(e) : 0);
   const cur = lp.currency || getTickerCurrency(e.ticker, lp);
   const v = toEUR(lp.price * e.qty, cur);
   // Cours ou quantité absents : un NaN contaminerait toutes les sommes (valorisation, gain, donut). On retombe sur la valeur saisie, ou 0.
@@ -27440,7 +27449,7 @@ function kyfLivretsTotal(){ try{ return JSON.parse(localStorage.getItem('kyf-liv
 function kyfOrTotal(){
   try{
     const spot = window._orSpotPrices || {}; let t = 0;
-    JSON.parse(localStorage.getItem('kyf-or')||'[]').forEach(d => { if(d.poids > 0 && spot[d.metal] > 0) t += (parseFloat(d.qty)||0) * d.poids * spot[d.metal]; });
+    JSON.parse(localStorage.getItem('kyf-or')||'[]').forEach(d => { t += kyfOrVal(d, spot); });
     return t;
   }catch(e){ return 0; }
 }
@@ -27544,6 +27553,8 @@ function renderKPIs(lp){
   const _noValEtf    = ETF.filter(e=>kyfEtfNoPrice(e, lp));
   const investiNoVal = _noValEtf.reduce((s,e)=>s+etfInvestOf(e),0);
   const investiGain  = investi - investiNoVal;
+  const _auPrix = ETF.filter(e=>kyfEtfAtCost(e, lp));
+  const _auPrixInv = _auPrix.reduce((s,e)=>s+etfInvestOf(e),0);
   // Aucun cours du tout = cours encore en chargement (ou hors ligne) : pas de mention, sinon elle clignoterait au démarrage
   let   noValMsg     = ETF.some(e=>lp && lp[e.ticker]) ? kyfNoPriceMsg(_noValEtf.filter(e => !kyfEtfFxMissing(e, lp)).length) : '';
   const _fxMsg = kyfFxMissingMsg(lp);
@@ -27564,6 +27575,7 @@ function renderKPIs(lp){
     (cState.positions || []).forEach(p => {
       const prix = cPricesLocal[p.ticker]?.eur || cPricesLocal[p.id]?.eur || 0;
       if(prix > 0){ cryptoTotal += prix * p.qte; cryptoInvestiPriced += kyfCryCout(p); cryptoUnkVal += prix * kyfCryQteSansCout(p); }   // CRY-008 : la quantité à coût inconnu compte dans le patrimoine mais pas dans le gain
+      else { const _c = kyfCryCout(p); cryptoTotal += _c; cryptoUnkVal += _c; }   // sans cours : au prix d'achat dans le total, hors gain
       if(prix > 0) cryptoPricedN++; else if((parseFloat(p.qte) || 0) > 0) cryptoNoPriceN++;   // TRA-006 : crypto sans cours = comptée à 0, à signaler
       cryptoInvesti += kyfCryCout(p);
     });
@@ -27636,7 +27648,7 @@ function renderKPIs(lp){
   // ETF-015 : une valeur INCONNUE n'est pas un zéro. Variation du jour : connue seulement si la source globale ou au moins une ligne en fournit une ;
   // gain : mesurable seulement s'il existe au moins une ligne avec cours et coût (sinon « cours en attente », pas « +0,00 € »).
   const varJKnown  = (window.PORTFOLIO_VARJ_EUR !== undefined && window.PORTFOLIO_VARJ_EUR !== null) || ETF.some(e => kyfVarJLine(e, lp).ok);
-  const gainUnknown = ETF.some(e => (parseFloat(e.qty) || 0) > 0) && !(investiGainGlobal > 0);
+  const gainUnknown = ETF.some(e => (parseFloat(e.qty) || 0) > 0) && !(investiGainGlobal - _auPrixInv > 0);
   const kv=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
   window._kLiveNominal = totalGlobal; // mémorisé pour le bouton bascule nominal/réel
   window._kLiveImmoDette = (typeof getImmoNetTotal === 'function') ? Math.max(0, immoGlobal - getImmoNetTotal()) : 0;   // crédits immobiliers en cours, déduits seulement si le réglage est actif
@@ -27646,7 +27658,7 @@ function renderKPIs(lp){
   ];
   kyfRenderKLive();
   animateKpi('kGain',    gainUnknown ? '-' : (gain>=0?'+':'')+fmt(gain,2)+' €');
-  kyfSetGainSub(document.getElementById('kGainSub'), gainUnknown ? 'Gain indisponible : cours en attente' : (gain>=0?'+':'')+(investiGainGlobal>0?(gain/investiGainGlobal*100).toFixed(2):0)+'% depuis ouverture', kyfJoinMsg(noValMsg, noCostMsg, noInvMsg, kyfNoPriceExtraMsg(cryptoNoPriceN, cryptoPricedN), _fxMsg));
+  kyfSetGainSub(document.getElementById('kGainSub'), gainUnknown ? 'Gain indisponible : cours en attente' : (gain>=0?'+':'')+(investiGainGlobal>0?(gain/investiGainGlobal*100).toFixed(2):0)+'% depuis ouverture', kyfJoinMsg(noValMsg, ETF.some(e=>lp && lp[e.ticker]) ? kyfAtCostMsg(_auPrix.length) : '', noCostMsg, noInvMsg, kyfNoPriceExtraMsg(cryptoNoPriceN, cryptoPricedN), _fxMsg));
   kyfRenderTwrKPI();
 
   // INVESTI NET (ETF + Crypto)
@@ -30543,7 +30555,7 @@ function kyfFamPatrimoine(){   // valeur actuelle par membre : positions du port
   try{ const v = kyfCryValeur(); if(Number.isFinite(v) && v > 0) out[cle(kyfCryTitu())] += v; }catch(e){}
   try{ scpiLoad().forEach(d => { out[cle(d.titulaire)] += parseFloat(d.valActuel) || 0; }); }catch(e){}
   try{ sciLoad().forEach(d => { out[cle(d.titulaire)] += parseFloat(d.quotePart) || 0; }); }catch(e){}
-  try{ const spot = window._orSpotPrices || {}; JSON.parse(localStorage.getItem('kyf-or') || '[]').forEach(d => { if(d.poids > 0 && spot[d.metal] > 0) out[cle(d.titulaire)] += (parseFloat(d.qty) || 0) * d.poids * spot[d.metal]; }); }catch(e){}
+  try{ const spot = window._orSpotPrices || {}; JSON.parse(localStorage.getItem('kyf-or') || '[]').forEach(d => { out[cle(d.titulaire)] += kyfOrVal(d, spot); }); }catch(e){}
   // autres actifs, crowdfunding, private equity, placements privés et espèces : même périmètre que le total du patrimoine
   try{ if(kyfAutInclOn()) kyfAutLoadBase().filter(d => d.inclus !== false).forEach(d => { out[cle(d.titulaire)] += kyfAutNum(d.valeur); }); }catch(e){}
   try{ kyfGrpItems().filter(it => it.c === 'cf' || it.c === 'pe' || it.c === 'plp' || it.c === 'cash').forEach(it => { out[''] += it.val || 0; }); }catch(e){}
@@ -30791,7 +30803,7 @@ function kyfClsExtraLines(k){
     if(k === 'scpid') scpiLoad().forEach(x => { if(x && x.enveloppe === 'direct' && kyfFamFiltreOk(x.titulaire)){ const v = parseFloat(x.valActuel) || 0; if(v > 0) out.push({ nom:String(x.nom || 'SCPI'), env:'SCPI en direct', val:v }); } });
     if(k === 'immod') JSON.parse(localStorage.getItem('kyf-immo') || '[]').forEach(b => { if(b && b.statut !== 'proprio' && b.statut !== 'vendu' && kyfFamFiltreOk(b.titulaire)){ const v = parseFloat(b.valeur) || 0; if(v > 0) out.push({ nom:String(b.nom || 'Bien'), env:'Immobilier', val:v }); } });
     if(k === 'cryd'){ const v = kyfCryValeur(); if(v > 0 && kyfFamFiltreOk(kyfCryTitu())) out.push({ nom:'Crypto', env:'Crypto', val:Math.round(v * 100) / 100 }); }
-    if(k === 'orp'){ const spot = window._orSpotPrices || {}; JSON.parse(localStorage.getItem('kyf-or') || '[]').forEach(d => { if(d && d.poids > 0 && spot[d.metal] > 0 && kyfFamFiltreOk(d.titulaire)){ const v = (parseFloat(d.qty) || 0) * d.poids * spot[d.metal]; if(v > 0) out.push({ nom:String(d.nom || d.metal || 'Or'), env:'Or et métaux', val:rd(v) }); } }); }
+    if(k === 'orp'){ const spot = window._orSpotPrices || {}; JSON.parse(localStorage.getItem('kyf-or') || '[]').forEach(d => { if(d && kyfFamFiltreOk(d.titulaire)){ const v = kyfOrVal(d, spot); if(v > 0) out.push({ nom:String(d.nom || d.metal || 'Or'), env:'Or et métaux', val:rd(v) }); } }); }
     if(k === 'ppv'){ try{ cfLoad().filter(d => d.statut !== 'rembourse' && d.statut !== 'defaut-total' && kyfFamFiltreOk(d.titulaire)).forEach(d => { const v = cfCapitalRestant(d); if(v > 0) out.push({ nom:String(d.nom || d.projet || d.plateforme || 'Crowdfunding'), env:'Placements privés', val:rd(v) }); }); }catch(_){} try{ prvLoad().filter(p => kyfFamFiltreOk(p.titulaire)).forEach(p => { const v = prvValeur(p); if(v > 0) out.push({ nom:String(p.nom || 'Private equity'), env:'Placements privés', val:rd(v) }); }); }catch(_){} }
     if(k === 'aut'){ if(kyfAutInclOn()) kyfAutLoadBase().forEach(d => { if(d.inclus !== false && kyfFamFiltreOk(d.titulaire)){ const v = kyfAutNum(d.valeur); if(v > 0) out.push({ nom:String(d.nom || 'Actif'), env:'Autres actifs', val:rd(v) }); } }); }
     if(k === 'etr') kyfEtrLoad().forEach(d => { const r = d.devise === 'EUR' ? 1 : kyfFxRate(d.devise); if(r > 0){ const v = d.montant * r; if(v > 0) out.push({ nom:String(d.nom || d.pays || 'Avoir') + (d.devise !== 'EUR' ? ' (' + d.devise + ')' : ''), env:"Avoirs à l'étranger", val:rd(v) }); } });
@@ -51611,7 +51623,8 @@ function renderETFTable(lp){
     const boughtToday = (parseFloat(e.qty)||0) - heldQ;
     const varJPct = p && p.pct    !== undefined ? p.pct : null;
     const fxMiss  = kyfEtfFxMissing(e, lp); // R17 : cours connu mais aucun taux de change : valeur en euros inconnue
-    const noVal   = (!p && !kyfEtfBase(e)) || fxMiss; // aucun cours ni valeur de base : gain inconnu (pas -100 %)
+    const auPrix  = !fxMiss && !p && !kyfEtfBase(e) && invest > 0;   // sans cours : au prix d'achat
+    const noVal   = (!p && !kyfEtfBase(e) && !auPrix) || fxMiss; // aucun cours ni valeur de base : gain inconnu (pas -100 %)
     const stale   = !!(p && p._stale); // dernier cours connu, pas de cours frais : variation du jour inconnue
     const hasLive = p && p.price !== undefined;
     // Répartition calculée dynamiquement
@@ -51630,7 +51643,7 @@ function renderETFTable(lp){
       ${showCol('investi')?`<td style="font-weight:500;letter-spacing:0.3px;cursor:pointer" onclick="etfInlineEdit(${ETF.indexOf(e)}, this, 'montant', ${kyfJsNum(invest)}, {type:'number', step:'0.01', min:0, width:'100px'})"><span>${fmt(invest,2)} €</span></td>`:''}
       ${showCol('pru')?`<td style="cursor:pointer" onclick="etfInlineEdit(${ETF.indexOf(e)}, this, 'pru', ${kyfJsNum(e.pru)}, {type:'number', step:'0.001', min:0, width:'90px'})"><span>${fmt(e.pru,3)}</span></td>`:''}
       ${showCol('qte')?`<td style="cursor:pointer" onclick="etfInlineEdit(${ETF.indexOf(e)}, this, 'qty', ${kyfJsNum(e.qty)}, {type:'number', step:'1', min:0, width:'80px'})"><span>${kyfQteTxt(e.qty) || '-'}</span></td>`:''}
-      ${showCol('eval')?(fxMiss?`<td style="color:var(--text2)" title="${kyfEscAttrStale(kyfFxNote(p.currency || getTickerCurrency(e.ticker, p)))}">indisponible</td>`:(noVal?`<td style="color:var(--text2)${(!hasLive&&!e.contratId)?';cursor:pointer':''}" title="${(!hasLive&&!e.contratId)?'Cours indisponible : cliquez pour saisir':'Cours indisponible'}"${(!hasLive&&!e.contratId)?` onclick="etfInlineEdit(${ETF.indexOf(e)}, this, 'evalBase', 0, {type:'number', step:'0.01', min:0, width:'110px'})"`:''}><span>indisponible</span></td>`:((!hasLive&&!e.contratId&&kyfEtfBase(e)>0)?`<td style="cursor:pointer" title="Valeur saisie à la main : cliquez pour la modifier" onclick="etfInlineEdit(${ETF.indexOf(e)}, this, 'evalBase', ${kyfJsNum(kyfEtfBase(e))}, {type:'number', step:'0.01', min:0, width:'110px'})"><span>${fmt(evalV,2)} €</span></td>`:`<td>${fmt(evalV,2)} €</td>`))):''}
+      ${showCol('eval')?(fxMiss?`<td style="color:var(--text2)" title="${kyfEscAttrStale(kyfFxNote(p.currency || getTickerCurrency(e.ticker, p)))}">indisponible</td>`:(noVal?`<td style="color:var(--text2)${(!hasLive&&!e.contratId)?';cursor:pointer':''}" title="${(!hasLive&&!e.contratId)?'Cours indisponible : cliquez pour saisir':'Cours indisponible'}"${(!hasLive&&!e.contratId)?` onclick="etfInlineEdit(${ETF.indexOf(e)}, this, 'evalBase', 0, {type:'number', step:'0.01', min:0, width:'110px'})"`:''}><span>indisponible</span></td>`:(auPrix?`<td style="${e.contratId?'':'cursor:pointer'}" title="${e.contratId?'Cours indisponible : compté au prix d\'achat':'Cours indisponible : compté au prix d\'achat. Cliquez pour saisir la valeur'}"${e.contratId?'':` onclick="etfInlineEdit(${ETF.indexOf(e)}, this, 'evalBase', 0, {type:'number', step:'0.01', min:0, width:'110px'})"`}><span>${fmt(evalV,2)} €</span></td>`:((!hasLive&&!e.contratId&&kyfEtfBase(e)>0)?`<td style="cursor:pointer" title="Valeur saisie à la main : cliquez pour la modifier" onclick="etfInlineEdit(${ETF.indexOf(e)}, this, 'evalBase', ${kyfJsNum(kyfEtfBase(e))}, {type:'number', step:'0.01', min:0, width:'110px'})"><span>${fmt(evalV,2)} €</span></td>`:`<td>${fmt(evalV,2)} €</td>`)))):''}
       ${showCol('cours')?`<td id="cours-${String(e.ticker||'').replace(/[^a-zA-Z0-9]/g,'_')}" style="white-space:nowrap;text-align:center">${hasLive?`
         <div style="font-weight:700;color:var(--text)"${kyfVolTitle(p)?` title="${kyfEscAttrStale(kyfVolTitle(p))}"`:''}>${fmt(p.price,3)} ${getCurrencySymbol(p.currency||getTickerCurrency(e.ticker,p))}</div>
         <div style="font-size:10px;margin-top:2px;display:flex;align-items:center;justify-content:center;${kyfMktStHtml(e.ticker,p)?'flex-wrap:wrap;':''}font-weight:${p.pct>=0?'700':'400'};${p.pct>=0?'color:var(--green)':'color:var(--red)'}">
@@ -52409,7 +52422,7 @@ function renderAllocDonut(lp){
     const cPricesLocal = (typeof cryptoPrices !== 'undefined') ? cryptoPrices : {};
     (cState.positions || []).filter(p => p.qte > 0).forEach(p => {
       const prix = cPricesLocal[p.ticker]?.eur || cPricesLocal[p.id]?.eur || 0;
-      cryptoTotal += prix * p.qte;
+      cryptoTotal += kyfCryValEur(p, prix);
     });
     if(typeof kyfCryStablesTotal === 'function') cryptoTotal += kyfCryStablesTotal();   // CRY-006b : stablecoins = patrimoine crypto
   } catch(e){}
@@ -52424,7 +52437,7 @@ function renderAllocDonut(lp){
     const orData = JSON.parse(localStorage.getItem('kyf-or')||'[]');
     const spot = window._orSpotPrices || {};
     orData.forEach(d=>{
-      if(d.poids > 0 && spot[d.metal] > 0) orTotal += d.qty * d.poids * spot[d.metal];
+      orTotal += kyfOrVal(d, spot);
     });
   } catch(e){}
 
@@ -52471,8 +52484,9 @@ function renderAllocDonut(lp){
 
   const patrimoine = CLASSES.reduce((s,c)=>s+c.val, 0);
   if(patrimoine === 0) return;
-  try{ const _n = ETF.filter(e => kyfEtfNoPrice(e, lp||{})).length, _z = document.getElementById('kyfSansCours');
-    if(_z){ _z.textContent = _n + (_n > 1 ? ' lignes sans cours ne sont pas comptées dans le total' : ' ligne sans cours n\'est pas comptée dans le total'); _z.style.display = _n ? '' : 'none'; } }catch(e){}
+  try{ const _n = ETF.filter(e => kyfEtfNoPrice(e, lp||{})).length, _p = ETF.filter(e => kyfEtfAtCost(e, lp||{})).length, _z = document.getElementById('kyfSansCours');
+    const _t = [_n ? _n + (_n > 1 ? ' lignes sans cours ne sont pas comptées dans le total' : ' ligne sans cours n\'est pas comptée dans le total') : '', kyfAtCostMsg(_p)].filter(Boolean).join(' · ');
+    if(_z){ _z.textContent = _t; _z.style.display = _t ? '' : 'none'; } }catch(e){}
   window._kyfAllocTotal = patrimoine;   // la page Immobilier reprend ce total : même pourcentage partout
   try{ const pi = document.getElementById('immoKpiPct'); if(pi) pi.textContent = ((getImmoTotal()+(()=>{ try{ return kyfCrowdfundingTotal() || 0; }catch(e){ return 0; } })())/patrimoine*100).toFixed(1)+'%'; }catch(e){}
 
@@ -56676,7 +56690,8 @@ function kyfCorbeilleGetStore(storeKey){
             if(nq <= 1e-9) d.splice(d.indexOf(pos),1); else { pos.prixAchat = Math.max(0, parseFloat(((parseFloat(pos.prixAchat)||0) - pu*tx.qty).toFixed(2))); pos.qty = nq; } }
           orSave(d); kyfOrCashApply(tx, +1);
           try{ renderOr(); renderKPIs(window._lp||{}); renderDonut(); }catch(_){}
-        } else if(rev){ kyfSyncPositionFromTransaction(tx); kyfTradeCash(tx, +1); try{ renderETFTable(window._lp||{}); renderDonut(); renderKPIs(window._lp||{}); }catch(_){} }
+        } else if(rev){ const _vs = tx.type === 'achat' ? kyfVentesRetirer(tx) : [];   // 2.53.5.05 : les ventes venues après cet achat sont recalculées, comme à la suppression
+          kyfSyncPositionFromTransaction(tx); kyfTradeCash(tx, +1); kyfVentesRemettre(_vs); try{ renderETFTable(window._lp||{}); renderDonut(); renderKPIs(window._lp||{}); }catch(_){} }
         loadEtfTransactions(); renderTransactions();
       } },
     livTxLoad:    { load: livTxLoad,    save: livTxSave,    render: function(){ const el = document.getElementById('livJournalCompteId'); if(el) renderLivretJournalList(el.value); }, label: 'Transaction livret',
@@ -59671,7 +59686,7 @@ function kyfSnapExtras(etfInvesti, cryptoInvesti){
   try{ immo = getImmoTotal(); }catch(e){}
   try{
     const spot = window._orSpotPrices || {};
-    JSON.parse(localStorage.getItem('kyf-or')||'[]').forEach(d => { if(d.poids > 0 && spot[d.metal] > 0) orCost += parseFloat(d.prixAchat)||0; });
+    JSON.parse(localStorage.getItem('kyf-or')||'[]').forEach(d => { if(d.poids > 0) orCost += parseFloat(d.prixAchat)||0; });
     autres = liv + kyfOrTotal() + cf + kyfPrvTotalSafe() + kyfPlpTotalSafe() + kyfAutresTotalSafe();
   }catch(e){}
   try{
@@ -59989,7 +60004,7 @@ function kyfRealignLastEtf(today){
   const sn = kyfSnapStored(date);
   if(!sn || sn._etfAlign || !((sn.valorisation || 0) > 0)) return;
   const lp = window._lp || {};
-  if(ETF.some(e => kyfEtfNoPrice(e, lp)) || kyfFxMissingCcy(lp).length) return;
+  if(ETF.some(e => kyfEtfSansCours(e, lp)) || kyfFxMissingCcy(lp).length) return;
   const tr = (typeof etfTransLoad === 'function') ? etfTransLoad() : [];
   if(ETF.some(e => Math.abs(kyfEtfQtyAt(e, date, tr) - (parseFloat(e.qty) || 0)) > 1e-9)) return;   // achat ou vente depuis la séance
   const have = new Set(ETF.map(e => e.ticker));
@@ -60142,7 +60157,7 @@ function tryDailySnapshot(){
     const stables     = (typeof cryptoState !== 'undefined' && cryptoState) ? (cryptoState.stables||[]) : [];
     kyfCryRememberPrices();
     const _cryLast    = kyfCryLastLoad();
-    const cryptoEur   = pos.reduce((s,p)=>{ const price=kyfCryPriceForSnap(p.ticker, _cryLast); return s+price*p.qte; },0);   // prix manquant : dernier connu, jamais 0 par panne
+    const cryptoEur   = pos.reduce((s,p)=>{ return s+kyfCryValEur(p, kyfCryPriceForSnap(p.ticker, _cryLast)); },0);   // prix manquant : dernier connu, jamais 0 par panne
     const stableEur   = stables.reduce((s,p)=>s+(p.valeur||0),0);
     const cryptoTotal = cryptoEur + stableEur;
     const cryptoInvesti = (typeof cryptoState!=='undefined' && cryptoState && cryptoState.global?.investiNet)
@@ -60224,7 +60239,7 @@ function tryDailySnapshot(){
     if(!frozenEtf){
       let _prevP = {};
       try{ const _ix = JSON.parse(localStorage.getItem('kyf-snapshots-index') || '[]').filter(d => d < today); const _ps = _ix.length ? kyfSnapStored(_ix[_ix.length - 1]) : null; _prevP = (_ps && _ps._etfp) || {}; }catch(e){}
-      if(ETF.some(e => kyfEtfNoPrice(e, lp) && _prevP[e.ticker]) || kyfFxMissingCcy(lp).length){ try{ kyfDgRefus_(kyfFxMissingCcy(lp).length ? 'taux de change absent' : 'cours absent pour au moins une ligne'); }catch(e){} return; }
+      if(ETF.some(e => kyfEtfSansCours(e, lp) && _prevP[e.ticker]) || kyfFxMissingCcy(lp).length){ try{ kyfDgRefus_(kyfFxMissingCcy(lp).length ? 'taux de change absent' : 'cours absent pour au moins une ligne'); }catch(e){} return; }
     }
 
     // Aucun cours ETF disponible (réseau coupé, cache vide) alors que la séance précédente avait une valorisation ETF : la bourse serait
@@ -69632,6 +69647,8 @@ function cryptoLoad(){
 }
 
 function cryptoSave(){
+  // 2.53.5.05 : une ligne venue d'un import ou du carnet n'avait pas de symbole : le téléphone ne l'affichait pas
+  try{ (cryptoState.positions || []).forEach(x => { if(!x || x.symbol) return; const t = String(x.ticker || '').toLowerCase(), op = (cryptoState.operations || []).find(o => o && o.symbol && String(o.ticker || '').toLowerCase() === t), sy = op ? op.symbol : Object.keys(CRYPTO_SYMBOL_IDS).find(k => CRYPTO_SYMBOL_IDS[k] === t); if(sy) x.symbol = String(sy).toUpperCase(); }); }catch(e){}
   try{ const rz = kyfCryRealiseCompute(); if(rz) cryptoState.realise = rz; }catch(e){}   // ventes réalisées : lu par KYF Mobile via le Sheet
   try{ const _old = JSON.parse(localStorage.getItem(CRYPTO_KEY) || 'null'); kyfSnapStaleFrom_((_old && _old.operations) || [], cryptoState.operations || [], x => { const d = kyfCryptoOpDateISO(x && x.date); return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : ''; }); }catch(e){}
   try{ localStorage.setItem(CRYPTO_KEY, JSON.stringify(cryptoState)); }catch(e){}
@@ -70538,7 +70555,7 @@ function getEurUsdRate(){ return window._cryptoEurUsdRate || 1.08; } // fallback
 function convertToDevise(eurAmount){ 
   return window._cryptoDevise === 'usd' ? eurAmount * getEurUsdRate() : eurAmount;
 }
-function getEvalCrypto(p){ return getCours(p.ticker) * p.qte; }
+function getEvalCrypto(p){ const c = getCours(p.ticker); return c > 0 ? c * p.qte : convertToDevise(kyfCryCout(p)); }
 
 const CRYPTO_INTRADAY_KEY = 'pea-crypto-intraday';
 
@@ -70889,7 +70906,7 @@ function renderCryptoKPIs(){
   // Même base que le montant G/P (latent + ventes réalisées) : le pourcentage a toujours le même signe que le montant
   const _perfBase = investi - _cryMissCost;
   const perfPct = _perfBase > 0 ? gpTotal / _perfBase * 100 : 0;
-  const _cryNoteMiss = (_cryMiss.length ? ' · ' + _cryMiss.length + ' sans cours' : '') + (_cryUnk.length ? ' · ' + _cryUnk.length + ' coût inconnu' : '');
+  const _cryNoteMiss = (_cryMiss.length ? ' · ' + _cryMiss.length + ' sans cours, au prix d\'achat' : '') + (_cryUnk.length ? ' · ' + _cryUnk.length + ' coût inconnu' : '');
 
   const set = (id,val,col) => {
     const el = document.getElementById(id);
@@ -75730,6 +75747,7 @@ function kyfRptFis(){
   if(byC.cry > 0 && cryInv > 0) rows.push(['Crypto', kyfRptE(byC.cry), kyfRptE(cryInv), byC.cry - cryInv, cryInv]);
   h += '<h2>Gains et pertes latents <span>non réalisés</span></h2>';
   if(_nSansCours > 0) h += '<p class="mu">' + escapeHtml(kyfNoPriceMsg(_nSansCours)) + ' (valeur inconnue).</p>';
+  { const _ap = ETF.filter(e => kyfEtfAtCost(e, _lpR)).length; if(_ap > 0) h += '<p class="mu">' + escapeHtml(kyfAtCostMsg(_ap)) + '.</p>'; }
   h += rows.length ? kyfRptTable(['Classe', 'Valeur', 'Investi', 'G/P €', 'G/P %'], rows.map(r => [r[0], r[1], r[2], '<span class="' + kyfRptGpCls(r[3]) + '">' + kyfRptE(r[3]) + '</span>', '<span class="' + kyfRptGpCls(r[3]) + '">' + kyfRptP(r[3] / r[4] * 100) + '</span>']), [1, 2, 3, 4]) : '<p class="mu">Pas de prix de revient renseigné.</p>';
   // Dividendes par année
   let dv = []; try{ dv = divLoad(); }catch(e){}
@@ -85654,7 +85672,7 @@ function kyfGrpItems(){
   try{
     const cs = JSON.parse(localStorage.getItem('pea-crypto-v1') || '{}');
     const cp = (typeof cryptoPrices !== 'undefined') ? cryptoPrices : {};
-    (cs.positions || []).filter(p => p.qte > 0).forEach(p => add('cry', p.ticker, p.nom || p.ticker, (cp[p.ticker]?.eur || cp[p.id]?.eur || 0) * p.qte));
+    (cs.positions || []).filter(p => p.qte > 0).forEach(p => add('cry', p.ticker, p.nom || p.ticker, kyfCryValEur(p, cp[p.ticker]?.eur || cp[p.id]?.eur || 0)));
   }catch(e){}
   try{ (JSON.parse(localStorage.getItem('pea-crypto-v1') || '{}').stables || []).forEach(d => add('stb', d.id, d.nom || d.symbol || 'Stablecoin', num(d.valeur))); }catch(e){}
   try{ cfLoad().filter(d => d.statut !== 'rembourse' && d.statut !== 'defaut-total').forEach(d => add('cf', d.id, d.nom || 'Projet', cfCapitalRestant(d))); }catch(e){}
@@ -85667,7 +85685,7 @@ function kyfGrpItems(){
   try{ JSON.parse(localStorage.getItem('kyf-livrets') || '[]').forEach(d => add('liv', d.id, (d.banque || 'Livret') + (d.type ? ' · ' + d.type : ''), num(livMine(d)))); }catch(e){}
   try{
     const spot = window._orSpotPrices || {};
-    JSON.parse(localStorage.getItem('kyf-or') || '[]').forEach(d => add('or', d.id, (d.produitLbl || d.metal || 'Métal'), (d.poids > 0 && spot[d.metal] > 0) ? d.qty * d.poids * spot[d.metal] : 0));
+    JSON.parse(localStorage.getItem('kyf-or') || '[]').forEach(d => add('or', d.id, (d.produitLbl || d.metal || 'Métal'), kyfOrVal(d, spot)));
   }catch(e){}
   try{ if(kyfAutInclOn()) kyfAutLoadBase().filter(d => d.inclus !== false && kyfAutNum(d.valeur) > 0).forEach(d => add('aut', d.id, d.nom || 'Actif', kyfAutNum(d.valeur))); }catch(e){}
   try{ JSON.parse(localStorage.getItem('kyf-av') || '[]').filter(d => d.type !== 'pee' || kyfPeeCompte()).forEach(d => add('av', d.id, d.contratNom || d.assureur || 'Contrat', (typeof avContratValue === 'function') ? avContratValue(d) : num(d.fondsEuros) + (d.ucDansETF ? 0 : num(d.uc)))); }catch(e){}
@@ -100444,6 +100462,7 @@ function livBanqueKeydown(e){
 
 function getLivretLogo(banque, size){
   size = size || 22;
+  if(!banque) return '';   // 2.53.5.05 : un livret sans banque ne doit pas bloquer la page
   // Certains appelants (ex. crédit démo "Crédit Agricole (DÉMO)") ajoutent un
   // suffixe entre parenthèses en plus du nom de banque réel : on l'ignore pour
   // le matching contre LIV_BANK_DOMAINS, sans jamais toucher au texte affiché.
@@ -124505,8 +124524,7 @@ function renderOr(){
   function getValeur(item){
     if(!item.poids || item.poids===0) return 0; // ETF - pas de valorisation spot
     const spot = getSpot(item.metal);
-    if(!spot) return 0;
-    return item.qty * item.poids * spot;
+    return kyfOrVal(item, { [item.metal]: spot });
   }
 
   // KPIs
@@ -239158,27 +239176,51 @@ function cryAnnuler(ref){
   }catch(e){ return false; }
 }
 // Applique une opération avec les formulaires et fonctions de KYF, sans clic. Retourne { ok, ref } ou { err }
-// 2.53.5.04 (page Test) : annuler une saisie d'assurance vie remettait une photo d'avant, et effaçait donc les saisies faites APRÈS elle.
-// Un seul code : on ne retire que ce que la saisie avait ajouté ou enlevé. « ajout » = false pour les valeurs saisies telles quelles (la plus récente gagne).
-function kyfDefaire_(cur, av, ap, ajout){
-  var pareil = function(a, b){ return JSON.stringify(a) === JSON.stringify(b); }, rd = function(v){ return Math.round(v * 1e6) / 1e6; }, q = parseFloat(cur.qty) || 0, pru = cur.pru;
+// 2.53.5.05 (page Test) : annuler une saisie remettait une photo d'avant, et effaçait donc les saisies faites APRÈS elle.
+// Un seul code : on ne retire que ce que la saisie avait ajouté ou enlevé.
+// « ajout » : true = tous les nombres s'additionnent ; liste = seuls ces champs s'additionnent ; les autres sont des valeurs saisies telles quelles (la plus récente gagne).
+// « prix » : [quantité, prix moyen] à recalculer ensemble.
+function kyfDefaire_(cur, av, ap, ajout, prix){
+  var pareil = function(a, b){ return JSON.stringify(a) === JSON.stringify(b); }, rd = function(v){ return Math.round(v * 1e6) / 1e6; }, copie = function(v){ return v === undefined ? v : JSON.parse(JSON.stringify(v)); };
+  prix = prix || ['qty', 'pru']; av = av || {}; ap = ap || {};
+  var qk = prix[0], pk = prix[1], q = parseFloat(cur[qk]) || 0, pu = cur[pk], debut = copie(cur);
   var cles = Object.keys(Object.assign({}, av, ap)).filter(function(k){ return !pareil(av[k], ap[k]); });
+  var plus = function(k){ return ajout === true || (Array.isArray(ajout) && ajout.indexOf(k) > -1); };
   cles.forEach(function(k){
-    if(k === 'pru') return;
-    if(pareil(cur[k], ap[k])){ if(av[k] === undefined) delete cur[k]; else cur[k] = JSON.parse(JSON.stringify(av[k])); }
-    else if(ajout && typeof cur[k] === 'number' && typeof ap[k] === 'number') cur[k] = Math.max(0, rd(cur[k] + (Number(av[k]) || 0) - ap[k]));
+    if(k === pk) return;
+    var base = /Date$/.test(k) ? k.slice(0, -4) : '';
+    if(base && base in ap && !pareil(debut[base], ap[base])) return;   // la valeur plus récente reste : sa date aussi
+    if(pareil(cur[k], ap[k])){ if(av[k] === undefined) delete cur[k]; else cur[k] = copie(av[k]); }
+    else if(Array.isArray(ap[k]) && Array.isArray(cur[k])){   // listes (historique, retraits) : seules les entrées ajoutées par cette saisie partent
+      var aj = ap[k].filter(function(x){ return !(av[k] || []).some(function(y){ return pareil(x, y); }); });
+      cur[k] = cur[k].filter(function(x){ return !aj.some(function(y){ return pareil(x, y); }); });
+    }
+    else if(plus(k) && typeof ap[k] === 'number') cur[k] = Math.max(0, rd((parseFloat(cur[k]) || 0) + (Number(av[k]) || 0) - ap[k]));
   });
-  if(cles.indexOf('pru') < 0) return;
-  if(pareil(pru, ap.pru) && pareil(q, Number(ap.qty) || 0)){ cur.pru = av.pru; return; }   // rien depuis : on retrouve exactement l'état d'avant
-  var nq = parseFloat(cur.qty) || 0, cout = q * (Number(pru) || 0) - ((Number(ap.qty) || 0) * (Number(ap.pru) || 0) - (Number(av.qty) || 0) * (Number(av.pru) || 0));
-  if(nq > 1e-9 && cout > 0) cur.pru = Math.round(cout / nq * 1e4) / 1e4;
+  if((cles.indexOf(pk) < 0 && cles.indexOf(qk) < 0) || ap[pk] === undefined) return;
+  if(pareil(pu, ap[pk]) && pareil(q, Number(ap[qk]) || 0)){ cur[pk] = av[pk]; return; }   // rien depuis : on retrouve exactement l'état d'avant
+  var nq = parseFloat(cur[qk]) || 0, cout = q * (Number(pu) || 0) - ((Number(ap[qk]) || 0) * (Number(ap[pk]) || 0) - (Number(av[qk]) || 0) * (Number(av[pk]) || 0));
+  if(nq > 1e-9 && cout > 0) cur[pk] = Math.round(cout / nq * 1e4) / 1e4;
 }
+// corrections (solde, position) : la dernière faite sur un même compte ou une même ligne l'emporte
+function kyfCorrNoter_(cle, n){ try{ var m = JSON.parse(localStorage.getItem('kyf-ma-corr') || '{}'); if(n === undefined) return m[cle]; m[cle] = n; localStorage.setItem('kyf-ma-corr', JSON.stringify(m)); }catch(e){} }
+function kyfSoldeLu_(ref){ if(ref.liv){ var c = livLoad().find(function(x){ return String(x.id) === String(ref.liv); }); return c ? parseFloat(c.solde) || 0 : null; } return ref.env === 'PEA-PME' ? getCashPme() : kyfCptCashOf(ref.env, ref.cpt || undefined); }
+function kyfSoldeCle_(ref){ return ref.liv ? 'liv:' + ref.liv : 'esp:' + ref.env + ':' + (ref.cpt || ''); }
+function kyfSansImages_(x){ if(!x) return x; var y = JSON.parse(JSON.stringify(x)); delete y.img; delete y.docs; return y; }
 function kyfLigneAv_(cid, pid){ return avPosLoad(cid).filter(function(z){ return z.id === pid; })[0] || null; }
 // note l'état juste après la saisie, dans sa trace d'annulation
 function kyfRefApres_(ref){
   if(!ref) return;
   var copie = function(x){ return JSON.parse(JSON.stringify(x)); }, change = function(av, ap){ var o = {a:{}, b:{}}; Object.keys(Object.assign({}, av, ap)).forEach(function(k){ if(JSON.stringify(av[k]) !== JSON.stringify(ap[k])){ o.a[k] = av[k]; o.b[k] = ap[k]; } }); return o; };
   if(ref.k === 'avpos' || ref.k === 'avlval'){ var p = kyfLigneAv_(ref.cid, ref.pid); if(p){ ref.q1 = p.qty; ref.pru1 = p.pru; ref.v1 = p.valeur; } }
+  else if(ref.k === 'soldecorr'){ ref.apres = kyfSoldeLu_(ref); ref.n = Date.now() + Math.random(); kyfCorrNoter_(kyfSoldeCle_(ref), ref.n); }
+  else if(ref.k === 'cashop'){ if(ref.sub) kyfRefApres_(ref.sub); else ref.apres = getCashCcp(); }
+  else if(ref.k === 'poscorr'){ var L = posCorrLigne(ref.o); if(L){ ref.q1 = L.k === 'cry' ? L.p.qte : L.p.qty; ref.p1 = L.p.pru; ref.v1 = L.p.valeur; ref.n = Date.now() + Math.random(); kyfCorrNoter_(JSON.stringify(ref.o), ref.n); } }
+  else if(ref.k === 'scpiop'){ var sc = JSON.parse(localStorage.getItem('kyf-scpi') || '[]').filter(function(x){ return x.id === ref.id; })[0]; ref.apres = sc ? copie(sc) : null; }
+  else if(ref.k === 'peeop'){ var pe = peeLoad().filter(function(x){ return x.id === ref.id; })[0]; if(pe) ref.apres = copie(pe); }
+  else if(ref.k === 'immoop'){ var bi = immoLoad().filter(function(x){ return x.id === ref.id; })[0]; if(bi) ref.apres = { valeur:bi.valeur, loyerMensuel:bi.loyerMensuel }; }
+  else if(ref.k === 'autop'){ var au = kyfAutLoad().filter(function(x){ return x.id === ref.id; })[0]; ref.avant = kyfSansImages_(ref.avant); if(au) ref.apres = kyfSansImages_(au); }
+  else if(ref.k === 'altop'){ var al = (ref.cf ? cfLoad() : prvLoad()).filter(function(x){ return x.id === ref.id; })[0]; if(al) ref.apres = copie(al); }
   else if(ref.k === 'avposnew' || ref.k === 'avlnew'){ var n = kyfLigneAv_(ref.cid, ref.pid); if(n) ref.ap = copie(n); }
   else if(ref.k === 'avval' && ref.c){ var v = avLoad().filter(function(x){ return x.id === ref.cid; })[0]; if(v) ref.d = copie({ c:change(ref.c, v) }); }
   else if(ref.k === 'avrach' && ref.c && ref.pos){
@@ -239592,7 +239634,9 @@ function autOpAppliquer(o){
 function autOpAnnuler(ref){
   try{
     var data = kyfAutLoad(), i = data.findIndex(function(x){ return x.id === ref.id; }); if(i < 0) return false;
-    if(ref.avant){ var av = ref.avant; av.img = data[i].img; av.docs = data[i].docs; data[i] = av; } else data.splice(i, 1);
+    if(!ref.avant) data.splice(i, 1);
+    else if(!ref.apres){ var av = ref.avant; av.img = data[i].img; av.docs = data[i].docs; data[i] = av; }
+    else kyfDefaire_(data[i], ref.avant, ref.apres, false);
     kyfAutSave(data); try{ kyfAutRender(); }catch(e){} try{ renderKPIs(); }catch(e){}
     return true;
   }catch(e){ return false; }
@@ -239664,7 +239708,7 @@ function altOpAppliquer(o){
 function altOpAnnuler(ref){
   try{
     var data = ref.cf ? cfLoad() : prvLoad(), i = data.findIndex(function(x){ return x.id === ref.id; }); if(i < 0) return false;
-    if(ref.avant) data[i] = ref.avant; else data.splice(i, 1);
+    if(!ref.avant) data.splice(i, 1); else if(!ref.apres) data[i] = ref.avant; else kyfDefaire_(data[i], ref.avant, ref.apres, false);
     if(ref.especes) cfCashAdd(ref.especes.pl, -ref.especes.delta);
     if(ref.cf){ cfSave(data); try{ renderCrowdfunding(); }catch(e){} } else { prvSave(data); try{ renderPrive(); }catch(e){} }
     try{ renderKPIs(); }catch(e){}
@@ -239771,9 +239815,17 @@ function immoOpAppliquer(o){
 function immoOpAnnuler(ref){
   try{
     var d = immoLoad(), b = d.find(function(x){ return x.id === ref.id; }); if(!b) return false;
-    b.valeur = ref.avant.valeur; b.loyerMensuel = ref.avant.loyerMensuel; if(ref.avant.rendBrut === undefined) delete b.rendBrut; else b.rendBrut = ref.avant.rendBrut;
+    var loyerGarde = false;
+    if(!ref.apres){ b.valeur = ref.avant.valeur; b.loyerMensuel = ref.avant.loyerMensuel; if(ref.avant.rendBrut === undefined) delete b.rendBrut; else b.rendBrut = ref.avant.rendBrut; }
+    else {
+      loyerGarde = b.loyerMensuel !== ref.apres.loyerMensuel;
+      var exact = b.valeur === ref.apres.valeur && !loyerGarde;
+      kyfDefaire_(b, { valeur:ref.avant.valeur, loyerMensuel:ref.avant.loyerMensuel }, ref.apres, false);
+      if(exact){ if(ref.avant.rendBrut === undefined) delete b.rendBrut; else b.rendBrut = ref.avant.rendBrut; }
+      else if(parseFloat(b.loyerMensuel) > 0 && parseFloat(b.valeur) > 0) b.rendBrut = ((b.loyerMensuel * 12) / b.valeur * 100).toFixed(2);
+    }
     immoSave(d);
-    if(ref.loyer){
+    if(ref.loyer && !loyerGarde){
       if(ref.rev){ revenuSave(ref.rev); try{ renderRevenus(); }catch(e){} }
       try{ revenuSyncRecurrents(b.id, parseFloat(b.loyerMensuel) || 0); }catch(e){}
     }
@@ -239842,6 +239894,7 @@ function cashOpAppliquer(o){
 function cashOpAnnuler(ref){
   try{
     if(ref.sub) return soldeCorrAnnuler(ref.sub);
+    if(ref.apres !== undefined && Math.abs(getCashCcp() - ref.apres) > 0.005) return true;   // un solde plus récent a été saisi : il reste
     setCashCcp(ref.ccp); try{ renderCashKPI(); }catch(e){} try{ renderKPIs(); }catch(e){}
     return true;
   }catch(e){ return false; }
@@ -239909,7 +239962,11 @@ function peeOpAppliquer(o){
   }catch(e){ return { err:'Erreur : ' + String(e && e.message || e).slice(0, 80) }; }
 }
 function peeOpAnnuler(ref){
-  try{ var d = peeLoad(), i = d.findIndex(function(x){ return x.id === ref.id; }); if(i < 0) return false; if(ref.cree) d.splice(i, 1); else d[i] = ref.avant; peeSave(d); try{ renderPee(); }catch(e){} return true; }catch(e){ return false; }
+  try{ var d = peeLoad(), i = d.findIndex(function(x){ return x.id === ref.id; }); if(i < 0) return false; var plus = ['versements', 'valeur', 'rachats'];
+    if(!ref.apres){ if(ref.cree) d.splice(i, 1); else d[i] = ref.avant; }
+    else if(ref.cree){ if((parseFloat(d[i].versements) || 0) > (parseFloat(ref.apres.versements) || 0) + 0.005) kyfDefaire_(d[i], { versements:0, valeur:0 }, { versements:ref.apres.versements, valeur:ref.apres.valeur }, plus); else d.splice(i, 1); }
+    else kyfDefaire_(d[i], ref.avant, ref.apres, plus);
+    peeSave(d); try{ renderPee(); }catch(e){} return true; }catch(e){ return false; }
 }
 // ── 2.14.2.202 : SCPI en direct ou en SCI saisies sur le téléphone (achat, vente, distribution, nouveau prix de retrait ou taux). Les SCPI rangées dans un contrat AV / PER et la nue-propriété restent à saisir à la main.
 function scpiOpTrouve(o){
@@ -240055,8 +240112,15 @@ function scpiOpAppliquer(o){
 function scpiOpAnnuler(ref){
   try{
     var data = JSON.parse(localStorage.getItem('kyf-scpi') || '[]'), i = data.findIndex(function(x){ return x.id === ref.id; });
-    if(ref.avant){ if(i >= 0) data[i] = ref.avant; else data.push(ref.avant); }
-    else { if(i < 0) return false; data.splice(i, 1); }
+    if(ref.apres === undefined){ if(ref.avant){ if(i >= 0) data[i] = ref.avant; else data.push(ref.avant); } else { if(i < 0) return false; data.splice(i, 1); } }   // trace d'une ancienne version
+    else if(ref.apres === null){   // la saisie avait vendu toute la ligne
+      if(i < 0){ if(ref.avant) data.push(ref.avant); }
+      else { var x = data[i], nq = (parseFloat(x.parts) || 0) + (parseFloat(ref.avant.parts) || 0); x.prixAchat = Math.round((x.parts * x.prixAchat + ref.avant.parts * ref.avant.prixAchat) / nq * 1e4) / 1e4; x.parts = Math.round(nq * 1e6) / 1e6; }
+    } else {
+      if(i < 0) return false;
+      if(!ref.avant && !((parseFloat(data[i].parts) || 0) > (parseFloat(ref.apres.parts) || 0) + 1e-9)) data.splice(i, 1);
+      else kyfDefaire_(data[i], ref.avant || { parts:0, prixAchat:0 }, ref.avant ? ref.apres : { parts:ref.apres.parts, prixAchat:ref.apres.prixAchat }, ['parts'], ['parts', 'prixAchat']);
+    }
     scpiSave(data); try{ renderSCPI(); }catch(e){}
     return true;
   }catch(e){ return false; }
@@ -240305,8 +240369,39 @@ function avVersAnnuler(ref){
 // Annule ce qui a été appliqué (suppression ou avant une modification). Retourne true si fait, false si introuvable (déjà supprimé sur le PC)
 // 2.53.5.03 : pour une correction, sortir les ventes AVANT d'annuler l'achat, et les reposer après le nouveau
 function maVentesDe(ref){ if(!ref || ref.k !== 'trans') return []; return kyfVentesRetirer(etfTransLoad().find(function(t){ return String(t.id) === String(ref.id); })); }
+// 2.53.5.05 : ces deux saisies n'avaient pas de trace : les supprimer sur le téléphone ne changeait rien sur le PC
+function precautionAnnuler(ref){
+  var d = livLoad(), c = d.find(function(x){ return String(x.id) === ref.id; }); if(!c) return false;
+  if(!!c.precaution === !!ref.apres){ if(ref.avant) c.precaution = true; else delete c.precaution; livSave(d); try{ renderLivrets(); }catch(_){} }
+  return true;
+}
+function feReleveAnnuler(ref){
+  var st = avSuiviLoad(), ent = st.items[ref.key]; if(!ent || !ent.mois[ref.mois]) return false;
+  if(Math.abs(ent.mois[ref.mois].m - ref.apM.m) > 0.005) return true;   // un relevé plus récent du même mois l'a remplacé : il reste
+  if(ref.avM) ent.mois[ref.mois] = ref.avM; else delete ent.mois[ref.mois];
+  var reste = Object.keys(ent.mois).sort();
+  if(!reste.length){ if(ref.neuf) delete st.items[ref.key]; else ent.base = ref.base; }
+  else { ent.mois[reste[0]].f = 0; if(reste[0] > ref.mois) ent.base = ent.mois[reste[0]].m; }
+  avSuiviSave(st);
+  if(ref.valAp !== null){   // ce relevé avait fixé la valeur affichée
+    var v = reste.length ? ent.mois[reste[reste.length - 1]].m : ref.valAv, cur;
+    if(ref.pid){ var poss = avPosLoad(ref.cid); cur = poss.find(function(x){ return String(x.id) === ref.pid; }); if(cur && Math.abs((cur.valeur || 0) - ref.valAp) < 0.005){ cur.valeur = v; avPosSave(ref.cid, poss); } }
+    else { var cs = avLoad(); cur = cs.find(function(x){ return String(x.id) === ref.cid; }); if(cur && Math.abs((cur.fondsEuros || 0) - ref.valAp) < 0.005){ cur.fondsEuros = v; avSave(cs); } }
+  }
+  try{ if(typeof renderAV === 'function') renderAV(); }catch(_){}
+  return true;
+}
 function maAnnuler(ref){
   try{
+    if(ref.k === 'precaution') return precautionAnnuler(ref);
+    if(ref.k === 'alerte' && 'apres' in ref){   // 2.53.5.05 : objectif de prix supprimé ou modifié sur le téléphone
+      var ac = alerteCibles(), ici = ac.filter(function(c){ return c && c.id === ref.id; })[0] || null;
+      if(JSON.stringify(ici) !== JSON.stringify(ref.apres)) return true;   // changé depuis sur le PC : on n'y touche pas
+      ac = ac.filter(function(c){ return c && c.id !== ref.id; }); if(ref.avant) ac.push(ref.avant);
+      localStorage.setItem('kyf-alerts-cibles', JSON.stringify(ac)); try{ if(typeof renderAlertes === 'function') renderAlertes(); }catch(e){}
+      return true;
+    }
+    if(ref.k === 'ferel') return feReleveAnnuler(ref);
     if(ref.k === 'dcaplan'){ planDcaPoser(ref.dca, ref.id, !ref.actif); return true; }
     if(ref.k === 'trans'){
       var all = etfTransLoad(), i = all.findIndex(function(t){ return String(t.id) === String(ref.id); }); if(i < 0) return false;
@@ -240324,7 +240419,15 @@ function maAnnuler(ref){
       divSave(divLoad().filter(function(x){ return x.id !== ref.id; })); try{ renderDividendes(); }catch(e){}
       return true;
     }
-    if(ref.k === 'livtaux'){ var ld2 = livLoad(), lc = ld2.find(function(x){ return String(x.id) === String(ref.id); }); if(!lc) return false; if(ref.h) lc.tauxHistory = ref.h; else delete lc.tauxHistory; lc.taux = ref.t; lc.plafond = ref.p; livSave(ld2); try{ renderLivrets(); }catch(_){} return true; }
+    if(ref.k === 'livtaux'){ var ld2 = livLoad(), lc = ld2.find(function(x){ return String(x.id) === String(ref.id); }); if(!lc) return false;
+      var H = Array.isArray(lc.tauxHistory) ? lc.tauxHistory : [], ici = ref.e ? H.filter(function(h){ return h.date === ref.e.date; })[0] : null;
+      if(ref.e && ici && (ici.taux !== ref.e.taux || ici.plafond !== ref.e.plafond)) return true;   // un taux saisi ensuite à la même date le remplace : il reste
+      var reste = H.filter(function(h){ return !ref.e || h.date !== ref.e.date; }), avantE = ref.e ? (ref.h || []).filter(function(h){ return h.date === ref.e.date; })[0] : null;
+      if(avantE){ reste.push(avantE); reste.sort(function(a, b){ return String(a.date).localeCompare(String(b.date)); }); }
+      if(!ref.e || JSON.stringify(reste) === JSON.stringify(ref.h || [])){ if(ref.h) lc.tauxHistory = ref.h; else delete lc.tauxHistory; lc.taux = ref.t; lc.plafond = ref.p; }
+      else { lc.tauxHistory = reste; var der = reste[reste.length - 1]; lc.taux = der.taux; lc.plafond = der.plafond; }
+      if(lc.plafond === undefined) delete lc.plafond;
+      livSave(ld2); try{ renderLivrets(); }catch(_){} return true; }
     if(ref.k === 'etr'){ var el = kyfEtrLoad(); if(!el.some(function(x){ return x.id === ref.id; })) return false; kyfEtrSave(kyfEtrClean(el.filter(function(x){ return x.id !== ref.id; }))); try{ kyfEtrRender(); }catch(_){} return true; }
     if(ref.k === 'etrval'){ var ev2 = kyfEtrLoad(), ec = ev2.find(function(x){ return x.id === ref.id; }); if(!ec) return false; ec.montant = ref.m; ec.devise = ref.d; ec.date = ref.t; kyfEtrSave(kyfEtrClean(ev2)); try{ kyfEtrRender(); }catch(_){} return true; }
     if(ref.k === 'cry') return cryAnnuler(ref);
@@ -240376,6 +240479,7 @@ function alerteAppliquer(o){
       saveAlertsSeuils(sv1); return { ok:true, ref:{ k:'alerte', id:'seuils' } };
     }
     var l = alerteCibles().filter(function(c){ return c && c.id !== o.cible_id; });
+    var cibleAv = alerteCibles().filter(function(c){ return c && c.id === o.cible_id; })[0] || null;
     if(!o.suppr){
       if(l.length >= 100) return { err:'100 objectifs au maximum.' };
       l.push({ id:o.cible_id, t:String(o.ticker || '').toUpperCase().replace(/[^A-Z0-9.\-^=]/g, '').slice(0, 20), n:String(o.nom || '').replace(/[<>"`&]/g, '').slice(0, 100), s:o.sens, p:Number(o.prix), d:String(o.date || '') });
@@ -240385,7 +240489,7 @@ function alerteAppliquer(o){
     }
     localStorage.setItem('kyf-alerts-cibles', JSON.stringify(l));
     try{ if(typeof renderAlertes === 'function') renderAlertes(); }catch(e){}
-    return { ok:true, ref:{ k:'alerte', id:o.cible_id } };
+    return { ok:true, ref:{ k:'alerte', id:o.cible_id, avant:cibleAv, apres:l.filter(function(c){ return c.id === o.cible_id; })[0] || null } };
   }catch(e){ return { err:'Erreur : ' + String(e && e.message || e).slice(0, 80) }; }
 }
 // 2.13.0.37 : fonds PERECOL envoyé par Keep Your Folio Mobile (parts, montant investi, nom). Un retrait enlève le fonds de la liste suivie.
@@ -240466,7 +240570,8 @@ function feReleveAppliquer(o){
     var pid = pos ? String(pos.id) : 'fe';
     if(!pos && !(parseFloat(c.fondsEuros) > 0)) return { err:'Aucun fonds en euros dans ce contrat.' };
     var key = cid + '|' + pid, m = avSuiviRound2(o.valeur_c / 100), mv = avSuiviRound2((o.mouv_c || 0) / 100), d = String(o.date), k = d.slice(0, 7);
-    var st = avSuiviLoad(), ent = st.items[key] || (st.items[key] = { c:cid, p:pid, nom:(pos && pos.nom) || o.ligne || 'Fonds en euros', isin:'', fe:1, base:0, mois:{} });
+    var st = avSuiviLoad(), entAv = st.items[key] ? JSON.parse(JSON.stringify(st.items[key])) : null, valAv = pos ? pos.valeur : c.fondsEuros;
+    var ent = st.items[key] || (st.items[key] = { c:cid, p:pid, nom:(pos && pos.nom) || o.ligne || 'Fonds en euros', isin:'', fe:1, base:0, mois:{} });
     ent.fe = 1;
     var prev = Object.keys(ent.mois).filter(function(x){ return x !== k; }).sort(), first = !prev.length || k < prev[0];
     if(first) ent.base = m; else if(!(ent.base > 0)) ent.base = m;
@@ -240479,7 +240584,7 @@ function feReleveAppliquer(o){
       else { var cs = avLoad(), cc = cs.find(function(x){ return String(x.id) === cid; }); if(cc){ cc.fondsEuros = m; avSave(cs); } }
       try{ if(typeof renderAV === 'function') renderAV(); }catch(_){}
     }
-    return { ok:true };
+    return { ok:true, ref:{ k:'ferel', key:key, cid:cid, pid:pos ? pid : '', mois:k, avM:entAv ? (entAv.mois[k] || null) : null, apM:ent.mois[k], neuf:!entAv, base:entAv ? entAv.base : 0, valAv:valAv, valAp:last === k ? m : null } };
   }catch(e){ return { err:'Erreur : ' + String(e && e.message || e).slice(0, 80) }; }
 }
 // 2.14.2.141 : correction de solde saisie sur le téléphone (livret, compte bancaire, espèces du PEA ou du CTO). Le solde réel REMPLACE celui de KYF :
@@ -240517,6 +240622,15 @@ function soldeCorrAppliquer(o){
 }
 function soldeCorrAnnuler(ref){
   try{
+    if(ref.apres !== undefined){
+      var cur = kyfSoldeLu_(ref); if(cur === null) return false;
+      var recente = kyfCorrNoter_(kyfSoldeCle_(ref)) !== ref.n, ecart = kyfRound2(ref.apres - ref.avant);
+      if(recente){   // une correction plus récente a fixé le solde : il reste ; son écart, au journal, reprend celui qu'on retire
+        if(ref.liv && ref.tx){ var j = livTxLoad(), k = j.findIndex(function(t){ return t.id === ref.tx; }); if(k >= 0){ var suiv = j.slice(k + 1).filter(function(t){ return String(t.compteId) === String(ref.liv) && t.src === 'solde-corr'; })[0]; if(suiv) suiv.amount = kyfRound2(suiv.amount + j[k].amount); j.splice(k, 1); livTxSave(j); try{ renderLivrets(); }catch(_){} } }
+        return true;
+      }
+      if(Math.abs(cur - ref.apres) > 0.005) ref = Object.assign({}, ref, { avant:Math.max(0, kyfRound2(cur - ecart)) });   // des mouvements depuis : on ne retire que l'écart de la correction
+    }
     if(ref.liv){
       var data = livLoad(), c = data.find(function(x){ return String(x.id) === String(ref.liv); }); if(!c) return false;
       c.solde = ref.avant; livSave(data);
@@ -240569,9 +240683,9 @@ function precautionAppliquer(o){
   try{
     var data = livLoad(), c = data.find(function(x){ return String(x.id) === String(o.compte_id); });
     if(!c) return { err:'Livret introuvable dans Keep Your Folio PC.' };
-    c.precaution = !!o.precaution; livSave(data);
+    var avP = !!c.precaution; c.precaution = !!o.precaution; livSave(data);
     try{ renderLivrets(); }catch(_){}
-    return { ok:true };
+    return { ok:true, ref:{ k:'precaution', id:String(c.id), avant:avP, apres:c.precaution } };
   }catch(e){ return { err:'Erreur : ' + String(e && e.message || e).slice(0, 80) }; }
 }
 function livretTauxAppliquer(o){
@@ -240588,7 +240702,7 @@ function livretTauxAppliquer(o){
     c.taux = der.taux; c.plafond = der.plafond;
     livSave(data);
     try{ renderLivrets(); }catch(_){}
-    return { ok:true, ref:{ k:'livtaux', id:String(c.id), h:prevH, t:prevT, p:prevP } };
+    return { ok:true, ref:{ k:'livtaux', id:String(c.id), h:prevH, t:prevT, p:prevP, e:{ date:o.date, taux:taux, plafond:plaf } } };
   }catch(e){ return { err:'Erreur : ' + String(e && e.message || e).slice(0, 80) }; }
 }
 // ── 2.14.2.49 : correction de la quantité et du prix de revient d'une ligne, saisie sur le téléphone (PEA, CTO, AV, PER, crypto). Aucune espèce n'est touchée : c'est une correction, pas un achat ni une vente.
@@ -240726,6 +240840,17 @@ function tickerChgAppliquer(o){
 function posCorrAnnuler(ref){
   try{
     var L = posCorrLigne(ref.o); if(!L) return false; var p = L.p;
+    if(ref.n !== undefined){
+      if(kyfCorrNoter_(JSON.stringify(ref.o)) !== ref.n) return true;   // une correction plus récente de cette ligne l'emporte
+      var qk = L.k === 'cry' ? 'qte' : 'qty';
+      if(p[qk] !== ref.q1 || p.pru !== ref.p1){   // des achats ou des ventes depuis : on ne retire que l'effet de la correction
+        var av = {}, ap = {}; av[qk] = ref.q0; av.pru = ref.p0; ap[qk] = ref.q1; ap.pru = ref.p1;
+        kyfDefaire_(p, av, ap, true, [qk, 'pru']);
+        if(L.k === 'etf'){ p.montant = Math.round(p.qty * p.pru * 100) / 100; etfSave(); } else if(L.k === 'av') avPosSave(L.r.c.id, L.r.pos); else cryptoSave();
+        try{ renderPortfolio(); }catch(e){}
+        return true;
+      }
+    }
     if(L.k === 'etf'){ p.qty = ref.q0; p.pru = ref.p0; if(ref.n0 !== undefined) p.pruNote = ref.n0; if(ref.s0 !== undefined) p.pruSrc = ref.s0; etfSave(); ['renderETFTable', 'renderDonut', 'renderKPIs'].forEach(function(f){ try{ if(typeof window[f] === 'function') window[f](window._lp || {}); }catch(e){} }); }
     else if(L.k === 'av'){ p.qty = ref.q0; p.pru = ref.p0; p.valeur = ref.v0; avPosSave(L.r.c.id, L.r.pos); try{ renderAV(); }catch(e){} }
     else { p.qte = ref.q0; p.pru = ref.p0; try{ cryptoSave(); }catch(e){} ['renderCryptoPage', 'renderCrypto'].forEach(function(f){ try{ if(typeof window[f] === 'function') window[f](); }catch(e){} }); }
