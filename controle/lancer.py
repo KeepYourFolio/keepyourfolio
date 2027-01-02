@@ -1,7 +1,7 @@
 # Lance les contrôles et n'affiche qu'un résumé. Usage : python3 -I controle/lancer.py [argent] [reseau] [ecrans]
 import os,subprocess,sys
 D=os.path.dirname(os.path.abspath(__file__))
-GROUPES={'argent':['argent_pea','argent_av','argent_ordre','argent_qr','argent_comptes','argent_corbeille','argent_prix_achat','argent_corr_contrat','argent_per_compart'],'reseau':['reseau_envoi','reseau_ouverture'],'ecrans':['ecrans_mobile']}
+GROUPES={'argent':['argent_pea','argent_av','argent_ordre','argent_qr','argent_comptes','argent_corbeille','argent_prix_achat','argent_corr_contrat','argent_per_compart','argent_synchro','argent_loyers_pc','argent_entete'],'reseau':['reseau_envoi','reseau_ouverture'],'ecrans':['ecrans_mobile']}
 choix=sys.argv[1:] or list(GROUPES)
 ok=0; ko=[]
 for s in ['syntaxe']+[x for g in choix for x in GROUPES[g]]:
